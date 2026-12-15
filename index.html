@@ -3,17 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FSE - Fédération Socialiste et Écologiste | Manifeste</title>
-    <meta name="description" content="Site officiel de la Fédération Socialiste et Écologiste (FSE). Pour une République socialiste, écologique et universelle.">
-    
+    <title>FSE - Fédération Socialiste et Écologiste | Groupe SEC</title>
+    <meta name="description" content="Site officiel de la Fédération Socialiste et Écologiste (FSE) et du groupe Socialistes, Écologistes et Communalistes (SEC).">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
-        /* =========================================
-           1. VARIABLES & THÈMES
-           ========================================= */
         :root {
             --rouge-fse: #E3001B;
             --rouge-fonce: #B30015;
@@ -21,7 +16,7 @@
             --vert-fonce: #007A2E;
             --discord-blue: #5865F2;
             --discord-hover: #4752C4;
-            
+
             --bg-body: #E2E8F0;
             --bg-card: #FFFFFF;
             --bg-alt: #F1F5F9;
@@ -31,10 +26,10 @@
             --nav-bg: rgba(255, 255, 255, 0.95);
             --footer-bg: #0F172A;
             --footer-text: #F8FAFC;
-            
-            --ombre-douce: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-            --ombre-forte: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+            --ombre-douce: 0 5px 14px rgba(15, 23, 42, 0.07);
+            --ombre-forte: 0 14px 32px rgba(15, 23, 42, 0.14);
+            --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
 
             --color-ic: #D92D20;
             --color-fse: #F04438;
@@ -43,723 +38,605 @@
             --color-rpf: #42307D;
             --color-irl: #175CD3;
             --color-um: #9B8AFB;
+
+            --num-bg: rgba(227, 0, 27, 0.10);
+            --num-color: #C40017;
+            --num-bg-vert: rgba(0, 159, 61, 0.12);
+            --num-color-vert: #007A2E;
         }
 
         [data-theme="dark"] {
             --bg-body: #121212;
             --bg-card: #1E1E1E;
-            --bg-alt: #2A2A2A;
+            --bg-alt: #27272A;
             --text-main: #F8F9FA;
-            --text-muted: #A0AAB2;
+            --text-muted: #A1A1AA;
             --border-color: #333333;
             --nav-bg: rgba(18, 18, 18, 0.95);
-            --footer-bg: #000000;
-            --footer-text: #F8F9FA;
-            --ombre-douce: 0 4px 20px rgba(0, 0, 0, 0.4);
-            --ombre-forte: 0 15px 35px rgba(0, 0, 0, 0.6);
+            --footer-bg: #0A0A0A;
+            --footer-text: #F8FAFC;
+
+            --ombre-douce: 0 5px 18px rgba(0, 0, 0, 0.45);
+            --ombre-forte: 0 14px 34px rgba(0, 0, 0, 0.7);
+
+            --num-bg: rgba(240, 68, 56, 0.16);
+            --num-color: #FF6B6B;
+            --num-bg-vert: rgba(0, 159, 61, 0.18);
+            --num-color-vert: #4ADE80;
         }
 
-        /* =========================================
-           2. RESET & BASE
-           ========================================= */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-            scroll-behavior: smooth;
+        /* ===== THÈME NOËL ===== */
+        [data-theme="christmas"] {
+            --bg-body: #0B241C;
+            --bg-card: #13382B;
+            --bg-alt: #0F2D22;
+            --text-main: #F8FAFC;
+            --text-muted: #B7D7C8;
+            --border-color: #D4AF37;
+            --nav-bg: rgba(11, 36, 28, 0.96);
+            --footer-bg: #061711;
+            --footer-text: #F8FAFC;
+
+            --rouge-fse: #EF4444;
+            --rouge-fonce: #B91C1C;
+            --vert-eco: #22C55E;
+            --vert-fonce: #15803D;
+
+            --ombre-douce: 0 5px 18px rgba(0, 0, 0, 0.45);
+            --ombre-forte: 0 14px 34px rgba(0, 0, 0, 0.7);
+
+            --num-bg: rgba(250, 204, 21, 0.18);
+            --num-color: #FDE047;
+            --num-bg-vert: rgba(34, 197, 94, 0.2);
+            --num-color-vert: #86EFAC;
         }
 
-        h1, h2, h3, h4, .nav-logo span {
-            font-family: 'Montserrat', sans-serif;
+        [data-theme="christmas"] header {
+            background:
+                radial-gradient(circle at 20% 30%, rgba(185, 28, 28, 0.92) 0%, transparent 55%),
+                radial-gradient(circle at 85% 20%, rgba(21, 128, 61, 0.65) 0%, transparent 50%),
+                linear-gradient(135deg, #3B0A0A 0%, #0B241C 55%, #3B0A0A 100%);
+            border-bottom: 4px solid #FACC15;
         }
 
-        body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-            transition: background-color 0.3s ease, color 0.3s ease;
+        [data-theme="christmas"] .projet-card {
+            border-color: #D4AF37;
+            border-left-color: #EF4444;
         }
 
-        /* =========================================
-           3. ANIMATIONS & UTILITIES
-           ========================================= */
-        .reveal {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
+        [data-theme="christmas"] .projet-card:nth-child(even) {
+            border-left-color: #22C55E;
         }
 
-        /* =========================================
-           4. NAVBAR
-           ========================================= */
+        [data-theme="christmas"] .bureau-mini {
+            border-left-color: #FACC15;
+        }
+
+        [data-theme="christmas"] .sec-badge {
+            background: rgba(250, 204, 21, 0.18);
+            color: #FDE047;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+        }
+
+        [data-theme="christmas"] .cta-compact {
+            background: linear-gradient(135deg, #14532D 0%, #991B1B 100%);
+            border: 2px solid #FACC15;
+        }
+
+        [data-theme="christmas"] .tag {
+            border-color: rgba(250, 204, 21, 0.55);
+            background: rgba(250, 204, 21, 0.12);
+        }
+
+        [data-theme="christmas"] .manifesto-quote {
+            border-left-color: #FACC15;
+        }
+
+        [data-theme="christmas"] .legend-item.fse {
+            border-color: #FACC15;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, h4, .nav-logo span { font-family: 'Montserrat', sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; transition: background 0.3s, color 0.3s; font-size: 16px; }
+
+        .reveal { opacity: 0; transform: translateY(23px); transition: all 0.5s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* NAVBAR */
         nav {
-            background: var(--nav-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 5%;
-            transition: var(--transition);
+            background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 1px 5px rgba(0,0,0,0.09); position: fixed; top: 0; width: 100%; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center; padding: 10px 5%;
         }
+        .nav-logo { display: flex; align-items: center; gap: 11px; font-weight: 900; font-size: 1.55rem; color: var(--rouge-fse); text-decoration: none; z-index: 1001; line-height: 1; }
+        .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
+        .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1001; }
 
-        .nav-logo {
+        /* BOUTONS THÈMES */
+        .theme-toggle, .christmas-toggle {
+            background: none; border: 2px solid var(--border-color); border-radius: 50%;
+            width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-main); transition: var(--transition);
+        }
+        .theme-toggle:hover { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
+        .christmas-toggle:hover { background: var(--bg-alt); border-color: #FACC15; color: #FACC15; }
+        .theme-toggle svg, .christmas-toggle svg { width: 20px; height: 20px; }
+        .christmas-toggle.active { background: #FACC15; border-color: #FDE68A; color: #0B241C; }
+
+        .nav-links { display: flex; gap: 21px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; transition: var(--transition); }
+        .nav-links a:hover { color: var(--rouge-fse); }
+        .btn-discord-nav { display: inline-flex; align-items: center; gap: 7px; background: var(--discord-blue); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.98rem; transition: var(--transition); }
+        .btn-discord-nav svg { width: 18px; height: 18px; display: block; }
+        .btn-discord-nav:hover { background: var(--discord-hover); transform: translateY(-1px); }
+        .menu-toggle { display: none; flex-direction: column; gap: 6px; background: none; border: none; cursor: pointer; padding: 9px; z-index: 1001; }
+        .menu-toggle span { width: 28px; height: 3px; background: var(--text-main); border-radius: 3px; transition: var(--transition); }
+
+        /* HERO */
+        header {
+            background: radial-gradient(circle at 20% 30%, rgba(227, 0, 27, 0.92) 0%, transparent 55%),
+                        radial-gradient(circle at 85% 20%, rgba(0, 159, 61, 0.45) 0%, transparent 50%),
+                        linear-gradient(135deg, #1A0003 0%, #4A000A 100%);
+            color: #fff; padding: 115px 5% 55px; text-align: center; position: relative; overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%);
+            transition: background 0.4s ease;
+        }
+        .hero-content { max-width: 990px; margin: 0 auto; position: relative; z-index: 1; }
+        header h1 { font-size: clamp(2.3rem, 5.2vw, 3.6rem); font-weight: 900; line-height: 1.05; text-transform: uppercase; letter-spacing: -1.15px; margin-bottom: 12px; color: #fff; text-shadow: 0 7px 23px rgba(0,0,0,0.42); }
+        header p { font-size: 1.13rem; max-width: 760px; margin: 0 auto 21px; color: #E2E8F0; }
+        .hero-tags { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; margin-bottom: 23px; }
+        .tag { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 15px; border-radius: 30px; font-weight: 700; font-size: 0.83rem; text-transform: uppercase; letter-spacing: 0.55px; backdrop-filter: blur(8px); display: inline-flex; align-items: center; gap: 7px; }
+        .tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; display: inline-block; }
+        .tag:nth-child(2)::before { background: var(--vert-eco); }
+        .btn-hero-discord { display: inline-flex; align-items: center; gap: 9px; background: #fff; color: var(--discord-blue); padding: 12px 25px; border-radius: 40px; font-weight: 800; font-size: 1.06rem; text-decoration: none; box-shadow: 0 0 34px rgba(255,255,255,0.25), 0 7px 18px rgba(0,0,0,0.32); transition: var(--transition); }
+        .btn-hero-discord svg { width: 22px; height: 22px; }
+        .btn-hero-discord:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 52px rgba(255,255,255,0.5); }
+
+        /* SECTIONS */
+        section { padding: 30px 5%; max-width: 1360px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 21px; }
+        .section-kicker { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.7px; color: var(--rouge-fse); margin-bottom: 5px; display: block; }
+        .section-title { font-size: clamp(1.67rem, 3vw, 2.3rem); font-weight: 800; color: var(--text-main); letter-spacing: -0.6px; margin-bottom: 5px; }
+        .section-title span { color: var(--rouge-fse); }
+        .section-subtitle { color: var(--text-muted); font-size: 1rem; max-width: 715px; margin: 0 auto; }
+
+        /* OVERVIEW */
+        .overview-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; align-items: stretch; }
+        .about-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 21px 23px; box-shadow: var(--ombre-douce); }
+        .about-card h2 { font-size: 1.32rem; margin-bottom: 7px; }
+        .about-card p { font-size: 0.98rem; color: var(--text-muted); margin-bottom: 7px; line-height: 1.55; }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 12px; }
+        .mini-stat { background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 5px; text-align: center; }
+        .mini-stat strong { display: block; font-size: 1.27rem; color: var(--rouge-fse); font-weight: 900; line-height: 1.1; }
+        .mini-stat span { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+
+        /* BUREAU */
+        .bureau-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        .bureau-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid var(--rouge-fse); border-radius: 12px; padding: 10px 13px; box-shadow: var(--ombre-douce); transition: var(--transition); }
+        .bureau-mini:hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); }
+        .bureau-mini .role { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.55px; color: var(--rouge-fse); font-weight: 800; margin-bottom: 2px; }
+        .bureau-mini .name { font-size: 1.06rem; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+        .bureau-mini .date { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* ASSEMBLÉE & SEC */
+        .assembly-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 21px; box-shadow: var(--ombre-douce); }
+        .panel h3 { font-size: 1.17rem; margin-bottom: 9px; text-align: center; }
+
+        .hemicycle-svg-container { width: 100%; max-width: 620px; margin: 0 auto 12px; }
+        .hemicycle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+        .legend-item { display: inline-flex; align-items: center; padding: 7px 16px; border-radius: 50px; font-weight: 700; font-size: 0.86rem; border: 2px solid transparent; box-shadow: 0 5px 12px rgba(0,0,0,0.09); }
+        .color-ic { background: var(--color-ic); color: #fff; }
+        .color-fse { background: var(--color-fse); color: #fff; }
+        .color-dh { background: var(--color-dh); color: #fff; }
+        .color-la { background: var(--color-la); color: #0F172A; }
+        .color-rpf { background: var(--color-rpf); color: #fff; }
+        .color-irl { background: var(--color-irl); color: #fff; }
+        .color-um { background: var(--color-um); color: #fff; }
+        .legend-item.fse { border-color: #fff; box-shadow: 0 0 14px rgba(240, 68, 56, 0.5); }
+
+        .groupes-details { margin-top: 14px; border-top: 1px solid var(--border-color); padding-top: 9px; }
+        .groupes-details summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; color: var(--rouge-fse); list-style: none; text-align: center; padding: 5px; }
+        .groupes-details summary::-webkit-details-marker { display: none; }
+        .groupes-details summary::after { content: ' ▾'; }
+        .groupes-details[open] summary::after { content: ' ▴'; }
+        .groupes-compact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
+        .groupe-mini { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 12px; padding: 9px 12px; }
+        .groupe-mini-top { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+        .groupe-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .groupe-mini strong { font-size: 0.86rem; color: var(--text-main); }
+        .groupe-mini p { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin: 2px 0; }
+        .groupe-mini .meta { font-size: 0.74rem; font-weight: 700; color: var(--text-main); }
+
+        .sec-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 9px; }
+        .sec-header h3 { margin: 0; text-align: left; }
+        .sec-badge { background: rgba(0,159,61,0.14); color: var(--vert-eco); padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 0.8rem; }
+        .sec-hemicycle { display: flex; flex-direction: column; align-items: center; gap: 9px; margin: 9px 0 16px; }
+        .hemicycle-row { display: flex; gap: 12px; justify-content: center; }
+        .siege { width: 46px; height: 46px; background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-weight: 800; font-size: 1rem; box-shadow: 0 5px 10px rgba(0,159,61,0.3); transition: var(--transition); cursor: pointer; position: relative; }
+        .siege::after { content: attr(data-name); position: absolute; bottom: -27px; background: var(--text-main); color: var(--bg-card); font-size: 0.69rem; padding: 3px 7px; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: var(--transition); z-index: 20; }
+        .siege:hover { transform: scale(1.2) translateY(-3px); background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); z-index: 10; }
+        .siege:hover::after { opacity: 1; bottom: -32px; }
+        .sec-leaders { display: flex; justify-content: space-between; gap: 9px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 12px; padding: 9px 14px; font-size: 0.89rem; font-weight: 600; }
+        .sec-leaders span { color: var(--vert-eco); font-weight: 800; }
+
+        /* MANIFESTE */
+        .manifesto-top { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; margin-bottom: 16px; align-items: stretch; }
+        .manifesto-quote {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 7px solid var(--rouge-fse);
+            border-radius: 16px;
+            padding: 21px 23px;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            box-shadow: var(--ombre-douce);
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 12px;
-            font-weight: 900;
-            font-size: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .manifesto-quote::before {
+            content: '“';
+            position: absolute;
+            right: 16px;
+            bottom: -21px;
+            font-size: 6.3rem;
+            font-family: serif;
             color: var(--rouge-fse);
-            text-decoration: none;
-            letter-spacing: -0.5px;
-            z-index: 1001;
+            opacity: 0.07;
+            pointer-events: none;
             line-height: 1;
         }
+        .manifesto-quote strong { color: var(--rouge-fse); font-style: normal; font-weight: 800; }
 
-        .logo-img {
-            height: 48px;
-            width: 48px;
-            object-fit: cover;
-            object-position: center;
-            display: block; 
-            margin: 0;
-            padding: 0;
-            border-radius: 50%;
-            border: 2px solid var(--border-color);
-            background-color: #FFFFFF;
-        }
-
-        .nav-right-actions {
+        .pdf-compact {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px 21px;
             display: flex;
-            align-items: center;
-            gap: 15px;
-            z-index: 1001;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--ombre-douce);
         }
+        .pdf-head { display: flex; align-items: flex-start; gap: 11px; }
+        .pdf-icon-badge {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: rgba(227, 0, 27, 0.1);
+            color: var(--rouge-fse);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.32rem; flex-shrink: 0;
+        }
+        .pdf-compact h3 { font-size: 1.13rem; text-align: left; margin: 0 0 2px; color: var(--text-main); }
+        .pdf-compact p { font-size: 0.87rem; color: var(--text-muted); }
+        .pdf-buttons { display: flex; gap: 9px; flex-wrap: wrap; }
+        .btn-pdf {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 9px 16px; border-radius: 9px; font-weight: 700; font-size: 0.9rem;
+            text-decoration: none; transition: var(--transition); flex: 1;
+        }
+        .btn-pdf-view { background: var(--rouge-fse); color: #fff; box-shadow: 0 5px 12px rgba(227,0,27,0.25); }
+        .btn-pdf-view:hover { background: var(--rouge-fonce); transform: translateY(-1px); }
+        .btn-pdf-download { background: var(--bg-alt); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-pdf-download:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); transform: translateY(-1px); }
 
-        .theme-toggle {
-            background: none;
-            border: 2px solid var(--border-color);
-            border-radius: 50%;
-            width: 42px;
-            height: 42px;
-            display: flex;
+        .constat-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+        .constat-chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 7px 15px;
+            font-size: 0.87rem;
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            color: var(--text-main);
+            gap: 7px;
+            box-shadow: var(--ombre-douce);
             transition: var(--transition);
         }
-        .theme-toggle:hover {
+        .constat-chip:hover { transform: translateY(-2px); border-color: var(--rouge-fse); }
+        .constat-chip strong { color: var(--rouge-fse); font-weight: 800; }
+        .constat-chip.vert strong { color: var(--vert-eco); }
+
+        /* GRILLE 8 AXES */
+        .projet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        .projet-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 6px solid var(--rouge-fse);
+            border-radius: 14px;
+            box-shadow: var(--ombre-douce);
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+        .projet-card:nth-child(even) { border-left-color: var(--vert-eco); }
+        .projet-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--ombre-forte);
+            border-top-color: var(--rouge-fse);
+            border-right-color: var(--rouge-fse);
+            border-bottom-color: var(--rouge-fse);
+        }
+        .projet-card:nth-child(even):hover {
+            border-top-color: var(--vert-eco);
+            border-right-color: var(--vert-eco);
+            border-bottom-color: var(--vert-eco);
+        }
+
+        .projet-header {
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 11px;
+            cursor: pointer;
+            min-height: 64px;
+            user-select: none;
+        }
+        .projet-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+        .projet-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 28px;
+            padding: 0 7px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.45px;
+            background: var(--num-bg);
+            color: var(--num-color);
+            flex-shrink: 0;
+        }
+        .projet-card:nth-child(even) .projet-num {
+            background: var(--num-bg-vert);
+            color: var(--num-color-vert);
+        }
+        .projet-ico {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
             background: var(--bg-alt);
-            border-color: var(--rouge-fse);
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .projet-title-text {
+            font-size: 0.97rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.28;
+            flex: 1;
+        }
+        .projet-header .icon {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            transition: transform 0.25s ease, color 0.25s ease;
+            flex-shrink: 0;
+        }
+        .projet-card.active .projet-header .icon {
+            transform: rotate(180deg);
             color: var(--rouge-fse);
         }
-        .theme-toggle svg { width: 20px; height: 20px; }
-
-        .nav-links {
-            display: flex;
-            gap: 25px;
-            align-items: center;
+        .projet-card:nth-child(even).active .projet-header .icon {
+            color: var(--vert-eco);
         }
 
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: var(--transition);
-            position: relative;
+        .projet-body-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.3s ease;
+            background: var(--bg-alt);
         }
-
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 3px;
-            bottom: -6px;
-            left: 0;
-            background-color: var(--rouge-fse);
-            transition: var(--transition);
-            border-radius: 2px;
-        }
-
-        .nav-links a:hover::after { width: 100%; }
-        .nav-links a:hover { color: var(--rouge-fse); }
-        .nav-links a.mobile-only { display: none; }
-
-        .btn-discord-nav {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--discord-blue);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            gap: 8px;
-            box-shadow: 0 4px 6px -1px rgba(88, 101, 242, 0.2);
-            transition: var(--transition);
-        }
-        .btn-discord-nav svg { width: 20px; height: 20px; }
-        .btn-discord-nav:hover {
-            background-color: var(--discord-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(88, 101, 242, 0.3);
-        }
-
-        .menu-toggle {
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-            cursor: pointer;
-            z-index: 1001;
-            padding: 10px;
-            background: none;
-            border: none;
-        }
-
-        .menu-toggle span {
-            display: block;
-            width: 30px;
-            height: 3px;
-            background-color: var(--text-main);
-            border-radius: 3px;
-            transition: var(--transition);
-        }
-
-        /* =========================================
-           5. HERO SECTION (SANS LA ROSE)
-           ========================================= */
-        header {
-            /* Fond "Aurore Boréale" avec des rouges profonds et des touches de vert */
-            background: 
-                radial-gradient(circle at 15% 50%, rgba(227, 0, 27, 0.8) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(0, 159, 61, 0.4) 0%, transparent 50%),
-                linear-gradient(135deg, #1A0003 0%, #4A000A 100%);
-            color: #FFFFFF;
-            padding: 220px 20px 160px 20px;
-            text-align: center;
-            position: relative;
+        .projet-card.active .projet-body-wrap { grid-template-rows: 1fr; }
+        .projet-body {
             overflow: hidden;
-            clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%);
-            box-shadow: inset 0 -20px 40px -20px rgba(0,0,0,0.6);
-        }
-
-        /* Lueur animée en fond */
-        header::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08) 0%, transparent 60%);
-            z-index: 0;
-            animation: pulseLight 10s infinite alternate;
-        }
-
-        @keyframes pulseLight {
-            0% { transform: scale(1); opacity: 0.3; }
-            100% { transform: scale(1.3); opacity: 0.8; }
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        /* Le titre avec un blanc pur éclatant et une ombre douce */
-        header h1 {
-            font-size: clamp(2.8rem, 6.5vw, 5rem);
-            font-weight: 900;
-            line-height: 1.1;
-            margin-bottom: 25px;
-            text-transform: uppercase;
-            letter-spacing: -2px;
-            color: #FFFFFF;
-            text-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.2);
-        }
-
-        /* Mots mis en valeur dans le sous-titre */
-        header p {
-            font-size: 1.25rem;
-            max-width: 800px;
-            margin: 0 auto 50px auto;
-            opacity: 0.9;
-            font-weight: 500;
-            line-height: 1.6;
-            color: #E2E8F0;
-        }
-        
-        header p strong {
-            color: #FFFFFF;
-            font-weight: 800;
-        }
-
-        /* Tags style "Premium" */
-        .hero-tags {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 60px;
-        }
-
-        .tag {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #FFFFFF;
-            padding: 10px 24px;
-            border-radius: 30px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            transition: var(--transition);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* Petits points de couleur dans les tags */
-        .tag::before {
-            content: '';
-            display: block;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: #FFFFFF;
-        }
-        .tag:nth-child(2)::before { background-color: var(--vert-eco); }
-
-        .tag:hover { 
-            transform: translateY(-5px) scale(1.05); 
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        /* Bouton Hero Discord avec effet lumineux magnétique */
-        .btn-hero-discord {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #FFFFFF;
-            color: var(--discord-blue);
-            padding: 18px 40px;
-            border-radius: 50px;
-            font-size: 1.15rem;
-            font-weight: 900;
-            text-decoration: none;
-            gap: 12px;
-            box-shadow: 0 0 40px rgba(255, 255, 255, 0.3), 0 10px 20px rgba(0,0,0,0.4);
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .btn-hero-discord::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
-            transition: all 0.6s ease;
-        }
-
-        .btn-hero-discord:hover::before {
-            left: 100%;
-        }
-
-        .btn-hero-discord svg { width: 28px; height: 28px; }
-        
-        .btn-hero-discord:hover {
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 0 60px rgba(255, 255, 255, 0.6), 0 15px 30px rgba(0,0,0,0.5);
-        }
-
-        /* =========================================
-           6. SECTIONS GÉNÉRALES
-           ========================================= */
-        section {
-            padding: 100px 5%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .section-title {
-            font-size: clamp(2rem, 4vw, 2.8rem);
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 15px;
-            letter-spacing: -1px;
-        }
-
-        .section-title span { color: var(--rouge-fse); }
-
-        .section-subtitle {
+            padding: 0 16px;
+            font-size: 0.89rem;
             color: var(--text-muted);
-            font-size: 1.15rem;
-            max-width: 650px;
-            margin: 0 auto;
         }
-
-        /* =========================================
-           7. QUI SOMMES-NOUS
-           ========================================= */
-        .about-content { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
-        .about-text p { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.8; }
-        .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .stat-card { background: var(--bg-card); padding: 30px; border-radius: 16px; text-align: center; border: 1px solid var(--border-color); box-shadow: var(--ombre-douce); transition: var(--transition); }
-        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); border-color: var(--rouge-fse); }
-        .stat-card h3 { font-size: 2.5rem; color: var(--rouge-fse); margin-bottom: 5px; font-weight: 900; }
-        .stat-card p { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
-
-        /* =========================================
-           8. LE BUREAU DU PARTI
-           ========================================= */
-        .bureau-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
-        .bureau-card { background: var(--bg-card); border-radius: 16px; padding: 30px; border: 1px solid var(--border-color); box-shadow: var(--ombre-douce); transition: var(--transition); position: relative; overflow: hidden; }
-        .bureau-card::before { content: ''; position: absolute; top: 0; left: 0; width: 5px; height: 100%; background: var(--rouge-fse); transition: var(--transition); }
-        .bureau-card:hover { transform: translateY(-5px); box-shadow: var(--ombre-forte); border-color: var(--rouge-fse); }
-        .bureau-role-title { font-size: 1.1rem; font-weight: 800; color: var(--rouge-fse); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-        .bureau-name { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
-        .bureau-name svg { width: 24px; height: 24px; color: var(--text-muted); }
-        .bureau-date { font-size: 0.85rem; color: var(--text-muted); background: var(--bg-alt); display: inline-block; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-weight: 500; }
-
-        /* =========================================
-           9. COMPOSITION DE L'ASSEMBLÉE
-           ========================================= */
-        .hemicycle-chart-container { background: var(--bg-card); border-radius: 24px; padding: 50px 30px; box-shadow: var(--ombre-forte); border: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; }
-        .chart-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 30px; text-align: center; color: var(--text-main); }
-        .hemicycle-svg-container { width: 100%; max-width: 600px; height: auto; margin-bottom: 30px; }
-        .hemicycle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 50px; }
-        .legend-item { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: var(--transition); border: 2px solid transparent; }
-        .legend-item:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
-        .legend-item.fse { border-color: white; box-shadow: 0 0 15px rgba(240, 68, 56, 0.5); }
-        .color-ic { background-color: var(--color-ic); color: white; }
-        .color-fse { background-color: var(--color-fse); color: white; }
-        .color-dh { background-color: var(--color-dh); color: white; }
-        .color-la { background-color: var(--color-la); color: #0F172A; }
-        .color-rpf { background-color: var(--color-rpf); color: white; }
-        .color-irl { background-color: var(--color-irl); color: white; }
-        .color-um { background-color: var(--color-um); color: white; }
-        .groupes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%; margin-top: 30px; }
-        .groupe-card { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 20px; padding: 25px; transition: var(--transition); display: flex; flex-direction: column; position: relative; cursor: pointer; }
-        .groupe-card:hover { border-color: var(--text-muted); transform: translateY(-3px); box-shadow: var(--ombre-douce); }
-        .groupe-card-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
-        .groupe-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
-        .groupe-card h4 { font-size: 1.1rem; color: var(--text-main); font-weight: 700; margin: 0; }
-        .groupe-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; flex-grow: 1; line-height: 1.5; }
-        .groupe-card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: auto; }
-        .groupe-card-info { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
-        .groupe-card-arrow { color: var(--text-muted); font-size: 1.2rem; transition: var(--transition); }
-        .groupe-card:hover .groupe-card-arrow { color: var(--text-main); transform: translateX(5px); }
-
-        /* =========================================
-           10. GROUPE SEC
-           ========================================= */
-        .groupe-container { background-color: var(--bg-card); border-radius: 24px; padding: 60px 40px; box-shadow: var(--ombre-forte); text-align: center; border-top: 8px solid var(--vert-eco); border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
-        .groupe-container h3 { font-size: 2.2rem; margin-bottom: 15px; color: var(--text-main); }
-        .groupe-container > p { color: var(--text-muted); max-width: 750px; margin: 0 auto 50px auto; font-size: 1.1rem; }
-        .hemicycle-wrapper { display: flex; justify-content: center; margin-bottom: 50px; }
-        .hemicycle { display: flex; flex-direction: column; align-items: center; gap: 15px; }
-        .hemicycle-row { display: flex; gap: 15px; justify-content: center; }
-        .siege { width: 50px; height: 50px; background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-weight: 800; font-size: 1.1rem; box-shadow: 0 6px 15px rgba(0, 159, 61, 0.3); transition: var(--transition); cursor: pointer; position: relative; }
-        .siege::after { content: attr(data-name); position: absolute; bottom: -30px; background: var(--text-main); color: var(--bg-card); font-size: 0.7rem; padding: 4px 8px; border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: var(--transition); }
-        .siege:hover { transform: scale(1.2) translateY(-5px); background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); box-shadow: 0 10px 25px rgba(227, 0, 27, 0.5); z-index: 10; }
-        .siege:hover::after { opacity: 1; bottom: -35px; }
-        .bureau-info { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; background-color: var(--bg-alt); padding: 25px; border-radius: 16px; font-weight: 600; border: 1px solid var(--border-color); }
-        .bureau-info span { color: var(--vert-eco); background: rgba(0, 159, 61, 0.1); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(0, 159, 61, 0.2); }
-
-        /* =========================================
-           11. MANIFESTE & PDF
-           ========================================= */
-        .manifesto-intro { background: var(--bg-card); padding: 40px; border-radius: 20px; border-left: 8px solid var(--rouge-fse); margin-bottom: 60px; box-shadow: var(--ombre-douce); font-size: 1.15rem; line-height: 1.8; color: var(--text-main); font-style: italic; border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
-        .manifesto-intro strong { color: var(--rouge-fse); font-style: normal; }
-        .constat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 80px; }
-        .constat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px; position: relative; transition: var(--transition); box-shadow: var(--ombre-douce); }
-        .constat-card:hover { border-color: var(--rouge-fse); transform: translateY(-5px); box-shadow: var(--ombre-forte); }
-        .constat-card h4 { font-size: 1.3rem; color: var(--text-main); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
-        .constat-card h4::before { content: '⚠️'; font-size: 1.2rem; }
-        .constat-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; }
-        .constat-stat { display: inline-block; background: var(--rouge-fse); color: white; padding: 6px 14px; border-radius: 8px; font-weight: 800; font-size: 0.9rem; box-shadow: 0 4px 10px rgba(227, 0, 27, 0.2); }
-        .constat-stat.vert { background: var(--vert-eco); box-shadow: 0 4px 10px rgba(0, 159, 61, 0.2); }
-        .projet-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        .projet-card { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--ombre-douce); overflow: hidden; transition: var(--transition); }
-        .projet-card:hover { box-shadow: var(--ombre-forte); border-color: var(--vert-eco); }
-        .projet-header { padding: 25px; background: var(--bg-card); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: var(--transition); border-bottom: 1px solid transparent; }
-        .projet-header:hover { background: var(--bg-alt); }
-        .projet-card.active .projet-header { background: var(--bg-alt); border-bottom-color: var(--border-color); }
-        .projet-header h4 { font-size: 1.3rem; color: var(--text-main); margin: 0; font-weight: 700; }
-        .projet-header .icon { font-size: 1.5rem; transition: transform 0.3s ease; }
-        .projet-card.active .projet-header .icon { transform: rotate(180deg); }
-        .projet-body { padding: 0 25px; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease; background: var(--bg-card); }
-        .projet-card.active .projet-body { padding: 25px; max-height: 600px; }
-        .projet-body p { color: var(--text-muted); font-size: 1rem; margin-bottom: 15px; line-height: 1.7; }
+        .projet-card.active .projet-body {
+            padding: 12px 16px 14px;
+            border-top: 1px solid var(--border-color);
+        }
+        .projet-body p { margin-bottom: 7px; line-height: 1.52; }
         .projet-body p:last-child { margin-bottom: 0; }
         .projet-body strong { color: var(--text-main); }
-        .pdf-download-section { margin-top: 60px; }
-        .pdf-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 40px; display: flex; align-items: center; justify-content: space-between; gap: 30px; box-shadow: var(--ombre-forte); border-left: 8px solid var(--rouge-fse); flex-wrap: wrap; }
-        .pdf-icon { font-size: 3rem; background: var(--bg-alt); padding: 15px; border-radius: 16px; border: 1px solid var(--border-color); }
-        .pdf-text { flex: 1; min-width: 250px; }
-        .pdf-text h3 { font-size: 1.5rem; color: var(--text-main); margin-bottom: 5px; }
-        .pdf-text p { color: var(--text-muted); font-size: 1rem; }
-        .pdf-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
-        .btn-pdf-view, .btn-pdf-download { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: 8px; font-weight: 700; text-decoration: none; transition: var(--transition); font-size: 0.95rem; gap: 8px; }
-        .btn-pdf-view { background: var(--rouge-fse); color: white; box-shadow: 0 4px 10px rgba(227, 0, 27, 0.3); }
-        .btn-pdf-view:hover { background: var(--rouge-fonce); transform: translateY(-2px); }
-        .btn-pdf-download { background: var(--bg-alt); color: var(--text-main); border: 2px solid var(--border-color); }
-        .btn-pdf-download:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); transform: translateY(-2px); }
 
-        /* =========================================
-           12. MEMBRES & MODALES
-           ========================================= */
-        .membres-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; }
-        .membre-card { background-color: var(--bg-card); border-radius: 20px; padding: 35px 20px; text-align: center; box-shadow: var(--ombre-douce); border: 1px solid var(--border-color); transition: var(--transition); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-        .membre-card:hover { transform: translateY(-8px); box-shadow: var(--ombre-forte); border-color: var(--rouge-fse); }
-        .membre-avatar { width: 100px; height: 100px; background: var(--bg-alt); border-radius: 50%; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; font-size: 3rem; color: var(--text-muted); border: 4px solid var(--bg-card); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .membre-card h4 { font-size: 1.3rem; margin-bottom: 5px; color: var(--text-main); font-weight: 700; word-break: break-word; }
-        .membre-role { color: var(--rouge-fse); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; background: rgba(227, 0, 27, 0.08); padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(227, 0, 27, 0.2); }
-        .membre-role.president { background: var(--rouge-fse); color: white; border-color: var(--rouge-fse); }
-        .membre-role.bureau { background: var(--vert-eco); color: white; border-color: var(--vert-eco); }
-        
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: var(--transition); }
+        /* MEMBRES */
+        .membres-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+        .membre-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 13px 9px; text-align: center; cursor: pointer; transition: var(--transition); box-shadow: var(--ombre-douce); display: flex; flex-direction: column; align-items: center; }
+        .membre-mini:hover { transform: translateY(-3px); border-color: var(--rouge-fse); box-shadow: var(--ombre-forte); }
+        .membre-mini .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--bg-alt); border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin-bottom: 7px; }
+        .membre-mini h4 { font-size: 0.94rem; font-weight: 800; color: var(--text-main); word-break: break-word; line-height: 1.22; }
+        .membre-mini .role-badge { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 5px; padding: 3px 8px; border-radius: 10px; font-weight: 800; background: rgba(227,0,27,0.08); color: var(--rouge-fse); border: 1px solid rgba(227,0,27,0.15); }
+        .membre-mini .role-badge.bureau { background: var(--vert-eco); color: #fff; border-color: var(--vert-eco); }
+        .membre-mini .role-badge.president { background: var(--rouge-fse); color: #fff; border-color: var(--rouge-fse); }
+
+        /* MODALE */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: var(--transition); }
         .modal-overlay.active { opacity: 1; visibility: visible; }
-        .modal-content { background: var(--bg-card); padding: 40px; border-radius: 24px; max-width: 500px; width: 90%; text-align: center; position: relative; transform: scale(0.8); transition: var(--transition); border-top: 6px solid var(--rouge-fse); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .modal-content { background: var(--bg-card); padding: 28px; border-radius: 20px; max-width: 460px; width: 90%; text-align: center; position: relative; transform: scale(0.9); transition: var(--transition); border-top: 6px solid var(--rouge-fse); box-shadow: 0 23px 58px rgba(0,0,0,0.5); }
         .modal-overlay.active .modal-content { transform: scale(1); }
-        .modal-close { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
-        .modal-close:hover { color: var(--rouge-fse); }
-        .modal-avatar { width: 120px; height: 120px; background: var(--bg-alt); border-radius: 50%; margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; font-size: 4rem; color: var(--text-muted); border: 4px solid var(--bg-card); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .modal-content h3 { font-size: 1.8rem; margin-bottom: 5px; font-weight: 800; }
-        .modal-content .modal-role { color: var(--rouge-fse); font-weight: 700; margin-bottom: 20px; }
-        .modal-content .modal-desc { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+        .modal-close { position: absolute; top: 11px; right: 16px; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+        .modal-avatar { width: 78px; height: 78px; background: var(--bg-alt); border-radius: 50%; margin: 0 auto 14px; display: flex; justify-content: center; align-items: center; font-size: 2.3rem; border: 3px solid var(--border-color); }
+        .modal-content h3 { font-size: 1.44rem; margin-bottom: 3px; }
+        .modal-content .modal-role { color: var(--rouge-fse); font-weight: 700; font-size: 0.92rem; margin-bottom: 12px; }
+        .modal-content .modal-desc { color: var(--text-muted); font-size: 0.99rem; }
 
-        /* =========================================
-           13. CTA & FOOTER
-           ========================================= */
-        .cta-section { background: linear-gradient(135deg, var(--rouge-fonce) 0%, var(--rouge-fse) 100%); padding: 80px 5%; text-align: center; color: white; border-radius: 30px; max-width: 1100px; margin: 50px auto 0 auto; box-shadow: var(--ombre-forte); }
-        .cta-section h2 { font-size: 2.5rem; font-weight: 900; margin-bottom: 20px; }
-        .cta-section p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
-        .btn-cta-discord { display: inline-flex; align-items: center; justify-content: center; background-color: var(--discord-blue); color: white; padding: 16px 36px; border-radius: 50px; font-size: 1.2rem; font-weight: 800; text-decoration: none; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: var(--transition); }
-        .btn-cta-discord svg { width: 28px; height: 28px; }
-        .btn-cta-discord:hover { background-color: var(--discord-hover); transform: translateY(-5px); }
-        footer { background-color: var(--footer-bg); color: var(--footer-text); padding: 70px 5% 30px 5%; margin-top: 100px; }
-        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .footer-brand { display: flex; flex-direction: column; gap: 15px; }
-        .footer-logo { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; font-weight: 900; color: var(--footer-text); display: flex; align-items: center; gap: 12px; line-height: 1; }
-        .footer-logo img { height: 45px; width: 45px; object-fit: cover; border-radius: 50%; border: 2px solid #343A40; }
-        .footer-brand p { color: #adb5bd; font-size: 0.95rem; max-width: 300px; }
-        .footer-links h4 { font-size: 1.2rem; margin-bottom: 20px; color: var(--footer-text); }
-        .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-        .footer-links a { color: #adb5bd; text-decoration: none; transition: var(--transition); }
+        /* CTA */
+        .cta-compact { background: linear-gradient(135deg, var(--rouge-fonce), var(--rouge-fse)); color: #fff; border-radius: 18px; padding: 25px 23px; text-align: center; margin-top: 9px; box-shadow: var(--ombre-forte); }
+        .cta-compact h2 { font-size: 1.44rem; font-weight: 900; margin-bottom: 6px; }
+        .cta-compact p { font-size: 0.97rem; opacity: 0.9; margin-bottom: 14px; }
+        .btn-cta-discord { display: inline-flex; align-items: center; gap: 9px; background: var(--discord-blue); color: #fff; padding: 12px 25px; border-radius: 40px; font-weight: 800; font-size: 1.01rem; text-decoration: none; box-shadow: 0 7px 18px rgba(0,0,0,0.28); transition: var(--transition); }
+        .btn-cta-discord svg { width: 21px; height: 21px; }
+        .btn-cta-discord:hover { background: var(--discord-hover); transform: translateY(-2px); }
+
+        /* FOOTER */
+        footer { background: var(--footer-bg); color: var(--footer-text); padding: 28px 5% 18px; margin-top: 28px; }
+        .footer-content { max-width: 1360px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .footer-brand { display: flex; align-items: center; gap: 11px; }
+        .footer-brand img { height: 35px; width: 35px; border-radius: 50%; border: 2px solid #343A40; }
+        .footer-brand span { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: #fff; }
+        .footer-brand p { font-size: 0.83rem; color: #adb5bd; max-width: 320px; }
+        .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+        .footer-links a { color: #adb5bd; text-decoration: none; font-size: 0.87rem; transition: var(--transition); }
         .footer-links a:hover { color: var(--rouge-fse); }
-        .footer-bottom { max-width: 1200px; margin: 30px auto 0 auto; text-align: center; color: #adb5bd; font-size: 0.85rem; }
+        .footer-bottom { max-width: 1360px; margin: 9px auto 0; text-align: center; color: #6c757d; font-size: 0.8rem; }
 
-        /* =========================================
-           14. RESPONSIVE
-           ========================================= */
+        /* ===== CANVAS NEIGE ===== */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1500;
+            display: none;
+        }
+        [data-theme="christmas"] #snow-canvas {
+            display: block;
+        }
+
+        @media (max-width: 950px) {
+            .projet-grid { grid-template-columns: repeat(2, 1fr); }
+        }
         @media (max-width: 900px) {
-            .nav-links { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background-color: var(--bg-card); flex-direction: column; justify-content: center; gap: 40px; clip-path: circle(0% at 100% 0%); transition: all 0.5s ease-in-out; }
+            .nav-links { position: fixed; inset: 0; background: var(--bg-card); flex-direction: column; justify-content: center; gap: 28px; clip-path: circle(0% at 100% 0%); transition: all 0.4s ease; }
             .nav-links.active { clip-path: circle(150% at 100% 0%); }
-            .nav-links a { font-size: 1.3rem; color: var(--text-main); text-align: center; }
+            .nav-links a { font-size: 1.32rem; }
             .nav-links a.mobile-only { display: block; color: var(--discord-blue); }
             .btn-discord-nav { display: none; }
             .menu-toggle { display: flex; }
-            .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+            .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(4px, 6px); }
             .menu-toggle.active span:nth-child(2) { opacity: 0; }
-            .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(6px, -7px); }
-            .about-content { grid-template-columns: 1fr; }
-            .footer-content { grid-template-columns: 1fr; text-align: center; }
-            .footer-brand { align-items: center; }
-            .footer-logo { justify-content: center; }
-            .footer-links ul { align-items: center; }
-            .manifesto-intro { padding: 25px; }
-            .bureau-grid { grid-template-columns: 1fr; }
-            .pdf-card { flex-direction: column; text-align: center; padding: 30px 20px; }
-            .pdf-buttons { justify-content: center; width: 100%; }
-            .btn-pdf-view, .btn-pdf-download { width: 100%; }
-            .groupes-grid { grid-template-columns: 1fr; }
+            .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -6px); }
+            .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
+            .bureau-strip { grid-template-columns: repeat(2, 1fr); }
+            .groupes-compact-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .projet-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-
-    <!-- NAVBAR -->
-    <nav>
-        <a href="#" class="nav-logo">
-            <img src="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg" 
-                 alt="Logo FSE" 
-                 class="logo-img" 
-                 onerror="this.src='https://via.placeholder.com/48/E3001B/FFFFFF?text=FSE'">
-            <span>FSE</span>
-        </a>
-        
-        <div class="nav-links" id="navLinks">
-            <a href="#qui-sommes-nous">Le Parti</a>
-            <a href="#bureau">Le Bureau</a>
-            <a href="#assemblee">L'Assemblée</a>
-            <a href="#groupe">Le Groupe SEC</a>
-            <a href="#manifeste">Le Manifeste</a>
-            <a href="#membres">Membres</a>
-            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="mobile-only">Rejoindre le Discord</a>
-        </div>
-
-        <div class="nav-right-actions">
-            <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
-                <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
-
-            <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank">
-                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
-                Discord
-            </a>
-        </div>
-
-        <button class="menu-toggle" id="menuToggle">
-            <span></span><span></span><span></span>
+<nav>
+    <a href="#" class="nav-logo">
+        <img src="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg" alt="Logo FSE" class="logo-img" onerror="this.src='https://via.placeholder.com/44/E3001B/FFFFFF?text=FSE'">
+        <span>FSE</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="#parti">Parti</a>
+        <a href="#bureau">Bureau</a>
+        <a href="#assemblee">Assemblée & SEC</a>
+        <a href="#manifeste">Manifeste</a>
+        <a href="#membres">Membres</a>
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="mobile-only">Rejoindre le Discord</a>
+    </div>
+    <div class="nav-right-actions">
+        <button class="christmas-toggle" id="christmasToggle" aria-label="Thème Noël">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
         </button>
-    </nav>
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Discord
+        </a>
+    </div>
+    <button class="menu-toggle" id="menuToggle"><span></span><span></span><span></span></button>
+</nav>
 
-    <!-- HERO SECTION (SANS LA ROSE) -->
-    <header>
-        <div class="hero-content reveal">
-            <h1>Fédération Socialiste<br>et Écologiste</h1>
-            <p>Pour une République <strong>socialiste</strong>, <strong>écologique</strong> et <strong>universelle</strong>.<br>Un manifeste pour reprendre en commun la maîtrise de nos vies.</p>
-            <div class="hero-tags">
-                <span class="tag">Anticapitalisme</span>
-                <span class="tag">Bifurcation Écologique</span>
-                <span class="tag">Démocratie Réelle</span>
-            </div>
-            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="btn-hero-discord">
-                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
-                Rejoindre le serveur Discord
-            </a>
+<!-- Canvas de neige -->
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<header>
+    <div class="hero-content reveal">
+        <h1>Fédération Socialiste<br>et Écologiste</h1>
+        <p>Pour une République socialiste, écologique et universelle. Reprendre en commun la maîtrise de nos vies.</p>
+        <div class="hero-tags">
+            <span class="tag">Anticapitalisme</span>
+            <span class="tag">Bifurcation Écologique</span>
+            <span class="tag">Démocratie Réelle</span>
         </div>
-    </header>
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="btn-hero-discord">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Rejoindre le Discord
+        </a>
+    </div>
+</header>
 
-    <!-- QUI SOMMES-NOUS -->
-    <section id="qui-sommes-nous">
-        <div class="about-content reveal">
-            <div class="about-text">
-                <h2 class="section-title">Qui <span>sommes-nous</span> ?</h2>
-                <p>Nous sommes la Fédération Socialiste et Écologiste. Nous avons choisi de réunir dans une seule organisation deux traditions que l'histoire a longtemps séparées : le socialisme, qui veut rendre aux travailleurs la maîtrise de ce qu'ils produisent, et l'écologie politique, qui rappelle que toute production prend place sur une planète aux ressources limitées.</p>
-                <p>Nous vivons la fin d'un monde, et ceux qui le dirigent le savent. Les crises que nous traversons sont les effets d'un même système, le capitalisme, arrivé au bout de ce qu'il pouvait donner. Nous voulons reprendre en commun la maîtrise de nos vies, de notre travail, de nos territoires et de notre planète.</p>
-            </div>
-            <div class="about-stats">
-                <div class="stat-card">
-                    <h3>7/9</h3>
-                    <p>Limites planétaires dépassées</p>
-                </div>
-                <div class="stat-card">
-                    <h3>60%</h3>
-                    <p>Du patrimoine est hérité</p>
-                </div>
-                <div class="stat-card">
-                    <h3>7</h3>
-                    <p>Députés engagés</p>
-                </div>
-                <div class="stat-card">
-                    <h3>100%</h3>
-                    <p>Rupture avec le système</p>
-                </div>
+<section id="parti">
+    <div class="overview-grid reveal">
+        <div class="about-card">
+            <h2>Qui sommes-nous ?</h2>
+            <p>La FSE réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme.</p>
+            <div class="stats-row">
+                <div class="mini-stat"><strong>7/9</strong><span>Limites dépassées</span></div>
+                <div class="mini-stat"><strong>60%</strong><span>Patrimoine hérité</span></div>
+                <div class="mini-stat"><strong>7</strong><span>Députés SEC</span></div>
+                <div class="mini-stat"><strong>100%</strong><span>Rupture</span></div>
             </div>
         </div>
-    </section>
-
-    <!-- LE BUREAU DU PARTI -->
-    <section id="bureau">
-        <div class="section-header reveal">
-            <h2 class="section-title">Le <span>Bureau</span> de la FSE</h2>
-            <p class="section-subtitle">L'équipe dirigeante du parti, nommée par le Directeur.</p>
-        </div>
-        
-        <div class="bureau-grid reveal">
-            <div class="bureau-card">
-                <div class="bureau-role-title">Directeur</div>
-                <div class="bureau-name">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    TryptoBuball
-                </div>
-                <div class="bureau-date">Depuis le 1er novembre 2026</div>
-            </div>
-
-            <div class="bureau-card">
-                <div class="bureau-role-title">Premier Secrétaire Adjoint</div>
-                <div class="bureau-name">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Lay
-                </div>
-                <div class="bureau-date">Depuis le 4 novembre 2026</div>
-            </div>
-
-            <div class="bureau-card">
-                <div class="bureau-role-title">Secrétaire Général</div>
-                <div class="bureau-name">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Tom C.
-                </div>
-                <div class="bureau-date">Depuis le 4 novembre 2026</div>
-            </div>
-
-            <div class="bureau-card">
-                <div class="bureau-role-title">Secrétaire des relations extérieures</div>
-                <div class="bureau-name">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Clem
-                </div>
-                <div class="bureau-date">Depuis le 7 novembre 2026</div>
-            </div>
-
-            <div class="bureau-card">
-                <div class="bureau-role-title">Secrétaire du Renouveau</div>
-                <div class="bureau-name">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Farès
-                </div>
-                <div class="bureau-date">Depuis le 4 novembre 2026</div>
+        <div class="about-card" style="display:flex;flex-direction:column;justify-content:center;">
+            <h2 style="font-size:1.2rem;color:var(--rouge-fse);margin-bottom:7px;">Le Groupe SEC</h2>
+            <p style="margin-bottom:0;">Socialistes, Écologistes et Communalistes — force parlementaire de la FSE à l’Hémicycle. 7 députés engagés pour porter nos textes et défendre nos convictions.</p>
+            <div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap;">
+                <span class="sec-badge">Président : Farmer</span>
+                <span class="sec-badge">Directeur FSE : TryptoBuball</span>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- COMPOSITION DE L'ASSEMBLÉE -->
-    <section id="assemblee">
-        <div class="section-header reveal">
-            <h2 class="section-title">Composition de <span>l'Assemblée</span></h2>
-            <p class="section-subtitle">50 députés répartis en 7 groupes parlementaires (IIIe législature).</p>
-        </div>
+<section id="bureau" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Direction</span>
+        <h2 class="section-title">Le <span>Bureau</span> de la FSE</h2>
+    </div>
+    <div class="bureau-strip reveal">
+        <div class="bureau-mini"><div class="role">Directeur</div><div class="name">TryptoBuball</div><div class="date">1er nov. 2026</div></div>
+        <div class="bureau-mini"><div class="role">1er Sec. Adjoint</div><div class="name">Lay</div><div class="date">4 nov. 2026</div></div>
+        <div class="bureau-mini"><div class="role">Sec. Général</div><div class="name">Tom C.</div><div class="date">4 nov. 2026</div></div>
+        <div class="bureau-mini"><div class="role">Relations ext.</div><div class="name">Clem</div><div class="date">7 nov. 2026</div></div>
+        <div class="bureau-mini"><div class="role">Renouveau</div><div class="name">Farès</div><div class="date">4 nov. 2026</div></div>
+    </div>
+</section>
 
-        <div class="hemicycle-chart-container reveal">
-            <h3 class="chart-title">Répartition par groupe</h3>
-            
-            <div class="hemicycle-svg-container" id="chart-container">
-                <!-- L'SVG sera généré par JavaScript ici -->
-            </div>
-
+<section id="assemblee" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">IIIe Législature</span>
+        <h2 class="section-title">Assemblée <span>& Groupe SEC</span></h2>
+        <p class="section-subtitle">50 députés, 7 groupes parlementaires.</p>
+    </div>
+    <div class="assembly-layout reveal">
+        <div class="panel">
+            <h3>Répartition par groupe</h3>
+            <div class="hemicycle-svg-container" id="chart-container"></div>
             <div class="hemicycle-legend">
                 <div class="legend-item color-ic">IC 8</div>
                 <div class="legend-item color-fse fse">FSE 7</div>
@@ -769,605 +646,492 @@
                 <div class="legend-item color-irl">IRL 8</div>
                 <div class="legend-item color-um">UM 6</div>
             </div>
-
-            <!-- Grille des Groupes Parlementaires -->
-            <div class="groupes-grid">
-                
-                <!-- IC -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-ic);"></div>
-                        <h4>IC - International Communard</h4>
-                    </div>
-                    <p>Élu sur la liste USEC. Député issu du Front Communard</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">8 députés · Président : Julien_k</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
+            <details class="groupes-details">
+                <summary>Détails des 7 groupes parlementaires</summary>
+                <div class="groupes-compact-grid">
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-ic);"></div><strong>IC - International Communard</strong></div><p>Front Communard, gauche radicale.</p><div class="meta">8 députés · Prés. : Julien_k</div></div>
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-fse);"></div><strong>FSE - SEC</strong></div><p>Socialistes, Écologistes et Communalistes.</p><div class="meta">7 députés · Prés. : Farmer</div></div>
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-dh);"></div><strong>DH - Démocrates et Humanistes</strong></div><p>Centristes humanistes.</p><div class="meta">6 députés · Prés. : Tom</div></div>
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-la);"></div><strong>LA - Libéraux et apparentés</strong></div><p>Libertés économiques.</p><div class="meta">7 députés · Prés. : Kagami</div></div>
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-rpf);"></div><strong>RPF - Puissance Française</strong></div><p>Force Républicaine, souverainisme.</p><div class="meta">8 députés · Prés. : RPF Vianney</div></div>
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-irl);"></div><strong>IRL - Identité, République & Liberté</strong></div><p>Droite républicaine et conservatrice.</p><div class="meta">8 députés · Prés. : Nathan_Bloom</div></div>
+                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-um);"></div><strong>UM - Union pour la Monarchie</strong></div><p>Droite monarchiste et traditions.</p><div class="meta">6 députés · Prés. : Chen</div></div>
                 </div>
-
-                <!-- FSE -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-fse);"></div>
-                        <h4>FSE - Socialistes, Écologistes et Communalistes</h4>
-                    </div>
-                    <p>Notre groupe. Unissant justice sociale et bifurcation écologique.</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">7 députés · Président : Farmer</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
+            </details>
+        </div>
+        <div class="panel">
+            <div class="sec-header">
+                <h3>Groupe Socialistes, Écologistes et Communalistes</h3>
+                <span class="sec-badge">7 députés</span>
+            </div>
+            <div class="sec-hemicycle">
+                <div class="hemicycle-row"><div class="siege" data-name="Farmer">1</div></div>
+                <div class="hemicycle-row">
+                    <div class="siege" data-name="Farès">2</div>
+                    <div class="siege" data-name="nyxy.doll">3</div>
+                    <div class="siege" data-name="Manfoo">4</div>
                 </div>
-
-                <!-- DH -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-dh);"></div>
-                        <h4>DH - Démocrates et Humanistes</h4>
-                    </div>
-                    <p>Groupe centriste défendant les valeurs humanistes et la démocratie.</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">6 députés · Président : Tom</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
+                <div class="hemicycle-row">
+                    <div class="siege" data-name="Xaltoy">5</div>
+                    <div class="siege" data-name="TheRealSpaghetti824">6</div>
+                    <div class="siege" data-name="Ur lover R.zd X0">7</div>
                 </div>
-
-                <!-- LA -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-la);"></div>
-                        <h4>LA - Libéraux et apparentés</h4>
-                    </div>
-                    <p>Défense des libertés économiques et de l'initiative individuelle.</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">7 députés · Président : Kagami</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
-                </div>
-
-                <!-- RPF -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-rpf);"></div>
-                        <h4>RPF - Rassemblement Pour la Puissance Française</h4>
-                    </div>
-                    <p>Groupe parlementaire de la liste RPF du parti Force Républicaine</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">8 députés · Président : RPF Vianney</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
-                </div>
-
-                <!-- IRL -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-irl);"></div>
-                        <h4>IRL - Identité, République & Liberté</h4>
-                    </div>
-                    <p>Groupe de droite républicaine, libérale et conservatrice, attaché à la souveraineté nationale et aux libertés fondamentales. Nous défendons une République forte, des institutions solides et une Nation indépendante. Unis par le pragmatisme, la responsabilité et l'intérêt général.</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">8 députés · Président : Nathan_Bloom</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
-                </div>
-
-                <!-- UM -->
-                <div class="groupe-card">
-                    <div class="groupe-card-header">
-                        <div class="groupe-dot" style="background-color: var(--color-um);"></div>
-                        <h4>UM - Union pour la Monarchie</h4>
-                    </div>
-                    <p>L'Union pour la Monarchie (UM) a pour objectif de rassembler les différentes sensibilités de droite autour de projets communs au sein de l'Hémicycle, de défendre nos traditions et notre patrimoine, et de promouvoir les valeurs conservatrices. Le groupe entend remettre l'institution monarchique au cœur du débat politique et contribuer à raviver l'idéologie monarchiste dans la vie publique.</p>
-                    <div class="groupe-card-footer">
-                        <span class="groupe-card-info">6 députés · Président : Chen</span>
-                        <span class="groupe-card-arrow">→</span>
-                    </div>
-                </div>
-
+            </div>
+            <div class="sec-leaders">
+                <div>Président FSE : <span>TryptoBuball</span></div>
+                <div>Président Groupe : <span>Farmer</span></div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- GROUPE SOCIALISTES, ÉCOLOGISTES ET COMMUNALISTES -->
-    <section id="groupe">
-        <div class="section-header reveal">
-            <h2 class="section-title">Le Groupe <span>Socialistes, Écologistes et Communalistes</span></h2>
-            <p class="section-subtitle">Notre force parlementaire à l'Assemblée, prête à débattre, amender et légiférer.</p>
-        </div>
-        
-        <div class="groupe-container reveal">
-            <h3>7 Députés engagés</h3>
-            <p>Représentant la FSE, le groupe Socialistes, Écologistes et Communalistes (SEC) est un acteur clé de la simulation. Nous portons des projets de loi ambitieux et défendons nos convictions avec rigueur et pragmatisme.</p>
-            
-            <div class="hemicycle-wrapper">
-                <div class="hemicycle">
-                    <div class="hemicycle-row">
-                        <div class="siege" data-name="Farmer">1</div>
-                    </div>
-                    <div class="hemicycle-row">
-                        <div class="siege" data-name="Farès">2</div>
-                        <div class="siege" data-name="nyxy.doll">3</div>
-                        <div class="siege" data-name="Manfoo">4</div>
-                    </div>
-                    <div class="hemicycle-row">
-                        <div class="siege" data-name="Xaltoy">5</div>
-                        <div class="siege" data-name="TheRealSpaghetti824">6</div>
-                        <div class="siege" data-name="Ur lover R.zd X0">7</div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bureau-info">
-                <div>Président de la FSE : <span>TryptoBuball</span></div>
-                <div>Président du Groupe : <span>Farmer</span></div>
+<section id="manifeste" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Programme 2026</span>
+        <h2 class="section-title">Le <span>Manifeste</span></h2>
+        <p class="section-subtitle">Pour une République socialiste, écologique et universelle.</p>
+    </div>
+
+    <div class="manifesto-top reveal">
+        <div class="manifesto-quote">
+            <div>
+                « Les crises que nous traversons sont les effets d’un même système, le capitalisme. <strong>Abolir ce système ouvre la voie à une vie plus large</strong>, plus libre, plus sûre et plus belle. »
             </div>
         </div>
-    </section>
-
-    <!-- LE MANIFESTE -->
-    <section id="manifeste">
-        <div class="section-header reveal">
-            <h2 class="section-title">Le <span>Manifeste</span></h2>
-            <p class="section-subtitle">Pour une République socialiste, écologique et universelle.</p>
-        </div>
-        
-        <div class="manifesto-intro reveal">
-            "Ce manifeste part d'une conviction simple : les crises que nous traversons sont les effets d'un même système, le capitalisme, arrivé au bout de ce qu'il pouvait donner. <strong>Abolir ce système ouvre la voie à ce que nous voulons construire</strong>, une vie plus large, avec plus de temps libre, plus de sécurité, plus de beauté et plus de pouvoir sur ce qui nous concerne."
-        </div>
-
-        <!-- LE CONSTAT -->
-        <div class="section-header reveal" style="margin-top: 80px; margin-bottom: 40px;">
-            <h3 style="font-size: 1.8rem; color: var(--rouge-fse);">Première Partie : Le monde tel qu'il va</h3>
-        </div>
-        
-        <div class="constat-grid reveal">
-            <div class="constat-card">
-                <h4>Une machine folle</h4>
-                <p>Le capital n'existe qu'en s'accumulant. Un système qui doit croître pour survivre sur une planète finie reporte la facture sur les plus pauvres et les générations futures.</p>
-                <span class="constat-stat">7/9 limites dépassées</span>
-            </div>
-            
-            <div class="constat-card">
-                <h4>L'inégalité n'est pas un accident</h4>
-                <p>Ceux qui possèdent le capital en tirent un revenu sans travailler, le réinvestissent, et la richesse se concentre. La naissance redevient un destin.</p>
-                <span class="constat-stat vert">60% du patrimoine hérité</span>
-            </div>
-            
-            <div class="constat-card">
-                <h4>L'autoritarisme</h4>
-                <p>En crise, le système produit du déclassement. Les élites préfèrent souvent désigner des boucs émissaires et renforcer la surveillance plutôt que de redistribuer.</p>
-                <span class="constat-stat">Surveillance de masse</span>
-            </div>
-            
-            <div class="constat-card">
-                <h4>Une démocratie confisquée</h4>
-                <p>La Ve République est une monarchie élective. Le Parlement est une chambre d'enregistrement, et les médias sont aux mains de quelques milliardaires.</p>
-                <span class="constat-stat">Abstention record</span>
-            </div>
-            
-            <div class="constat-card">
-                <h4>Un monde de dominations</h4>
-                <p>Le patriarcat, le racisme, le validisme et les crimes anti-LGBT s'ajoutent à la domination de classe pour fracturer la société.</p>
-                <span class="constat-stat vert">Inégalités systémiques</span>
-            </div>
-        </div>
-
-        <!-- LE PROJET -->
-        <div class="section-header reveal" style="margin-top: 80px; margin-bottom: 40px;">
-            <h3 style="font-size: 1.8rem; color: var(--vert-eco);">Deuxième Partie : Ce que nous voulons</h3>
-            <p class="section-subtitle">Cliquez sur un thème pour découvrir nos propositions.</p>
-        </div>
-
-        <div class="projet-grid reveal">
-            
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>1. Une économie pour une planète finie</h4>
-                    <span class="icon">🌍</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Propriété d'usage vs lucrative :</strong> Nous protégeons votre maison et votre atelier, mais nous abolissons la propriété qui permet de vivre du travail des autres.</p>
-                    <p><strong>Socialisation :</strong> L'énergie, l'eau, les transports, les banques et la santé deviennent des biens communs gérés par l'État, les travailleurs et les usagers.</p>
-                    <p><strong>Planification démocratique :</strong> Fin du marché roi. Les citoyens votent les grandes orientations écologiques et économiques.</p>
-                    <p><strong>Bifurcation écologique :</strong> Sortie des énergies fossiles, rénovation thermique massive, et sortie du nucléaire civil réacteur par réacteur.</p>
+        <div class="pdf-compact">
+            <div class="pdf-head">
+                <div class="pdf-icon-badge">📄</div>
+                <div>
+                    <h3>Manifeste complet (PDF)</h3>
+                    <p>L’intégralité du programme, à lire ou télécharger.</p>
                 </div>
             </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>2. Le travail libéré et protégé</h4>
-                    <span class="icon">⚒️</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Démocratie au travail :</strong> Dans les entreprises socialisées et les coopératives, le pouvoir appartient à ceux qui travaillent.</p>
-                    <p><strong>Le temps libre :</strong> Réduction du temps de travail par étapes vers la semaine de 32 heures.</p>
-                    <p><strong>Retraite à 60 ans :</strong> Rétablissement du droit à la retraite à 60 ans à taux plein, avec départ anticipé pour les métiers pénibles.</p>
-                    <p><strong>Salaire :</strong> Revalorisation du SMIC, plafonnement des écarts de rémunération et égalité salariale stricte femmes/hommes.</p>
-                </div>
+            <div class="pdf-buttons">
+                <a href="Manifeste FSE .pdf" target="_blank" class="btn-pdf btn-pdf-view">👁️ Lire</a>
+                <a href="Manifeste FSE .pdf" download class="btn-pdf btn-pdf-download">⬇️ PDF</a>
             </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>3. Les services publics, patrimoine commun</h4>
-                    <span class="icon">🏛️</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Santé :</strong> La Sécurité sociale est rendue aux assurés, les Ehpad lucratifs sont socialisés.</p>
-                    <p><strong>Protection :</strong> L'assurance chômage retrouve ses droits, les livreurs de plateformes deviennent salariés.</p>
-                    <p><strong>Revenu garanti :</strong> Ouverture d'un revenu garanti au-dessus du seuil de pauvreté dès 18 ans.</p>
-                </div>
-            </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>4. Une justice qui répare, une police qui protège</h4>
-                    <span class="icon">⚖️</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Justice :</strong> Une justice indépendante, plus rapide, recentrée sur la réparation et la réinsertion plutôt que sur la seule punition.</p>
-                    <p><strong>Police :</strong> Une police de proximité, formée à la désescalade, débarrassée des logiques de contrôle au faciès et protégeant réellement les citoyens.</p>
-                </div>
-            </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>5. La République une, la démocratie partout</h4>
-                    <span class="icon">🗳️</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Démocratie :</strong> Fin de l'hyper-présidentialisme, suppression du 49.3, et introduction du référendum d'initiative citoyenne (RIC).</p>
-                    <p><strong>Médias :</strong> Lutte contre la concentration médiatique des milliardaires pour garantir le pluralisme de l'information.</p>
-                </div>
-            </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>6. Une Constitution pour le peuple souverain</h4>
-                    <span class="icon">📜</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>VIe République :</strong> Rédaction d'une nouvelle Constitution par une assemblée constituante élue, qui garantira les droits sociaux, le droit de grève et la souveraineté populaire.</p>
-                </div>
-            </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>7. Une égalité qui n'oublie personne</h4>
-                    <span class="icon">✊</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Antiracisme :</strong> Lutte contre les discriminations à l'embauche et au logement, fin du contrôle au faciès.</p>
-                    <p><strong>LGBTQIA+ :</strong> Renforcement des protections contre les crimes haineux et inclusion réelle dans la société.</p>
-                    <p><strong>Handicap :</strong> Accessibilité totale et fin des rémunérations indignes dans les établissements spécialisés.</p>
-                </div>
-            </div>
-
-            <div class="projet-card">
-                <div class="projet-header">
-                    <h4>8. L'humanité pour horizon</h4>
-                    <span class="icon">🌐</span>
-                </div>
-                <div class="projet-body">
-                    <p><strong>Paix et solidarité :</strong> Refus des logiques guerrières, accueil digne des réfugiés, et lutte contre les rapports de domination néocoloniaux.</p>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- ENCART DE TÉLÉCHARGEMENT DU PDF -->
-        <div class="pdf-download-section reveal">
-            <div class="pdf-card">
-                <div class="pdf-icon">📄</div>
-                <div class="pdf-text">
-                    <h3>Lire le Manifeste complet</h3>
-                    <p>Retrouvez l'intégralité de notre projet pour une République socialiste, écologique et universelle au format PDF.</p>
-                </div>
-                <div class="pdf-buttons">
-                    <a href="Manifeste FSE .pdf" target="_blank" class="btn-pdf-view">
-                        👁️ Lire dans le navigateur
-                    </a>
-                    <a href="Manifeste FSE .pdf" download class="btn-pdf-download">
-                        ⬇️ Télécharger le PDF
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- MEMBRES -->
-    <section id="membres">
-        <div class="section-header reveal">
-            <h2 class="section-title">Nos <span>Membres</span></h2>
-            <p class="section-subtitle">Cliquez sur un profil pour en savoir plus.</p>
-        </div>
-        
-        <div class="membres-grid reveal">
-            
-            <div class="membre-card" onclick="openModal('TryptoBuball', 'Directeur de la FSE', 'Chef de file de la Fédération Socialiste et Écologiste. Définit la ligne politique globale et représente le parti.')">
-                <div class="membre-avatar">👤</div>
-                <h4>TryptoBuball</h4>
-                <div class="membre-role bureau">Directeur de la FSE</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Farmer', 'Président du Groupe SEC', 'Président du groupe parlementaire Socialistes, Écologistes et Communalistes. Mène les débats et coordonne les députés.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Farmer</h4>
-                <div class="membre-role president">Président du Groupe</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Lay', 'Premier Secrétaire Adjoint', 'Nommé par le Directeur. Membre du Bureau de la FSE.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Lay</h4>
-                <div class="membre-role bureau">Premier Secrétaire Adjoint</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Clem', 'Secrétaire aux relations ext.', 'Nommé par le Directeur. Membre du Bureau de la FSE.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Clem</h4>
-                <div class="membre-role bureau">Secrétaire aux relations ext.</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Tom C.', 'Secrétaire Général', 'Nommé par le Directeur. Membre du Bureau de la FSE.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Tom C.</h4>
-                <div class="membre-role bureau">Secrétaire Général</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Farès', 'Secrétaire du Renouveau & Député', 'Nommé par le Directeur. En charge du renouveau et membre du groupe SEC à l\'Assemblée.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Farès</h4>
-                <div class="membre-role bureau">Secrétaire du Renouveau</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Manfoo', 'Député', 'Membre du groupe parlementaire Socialistes, Écologistes et Communalistes à l\'Assemblée.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Manfoo</h4>
-                <div class="membre-role">Député</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('nyxy.doll', 'Député', 'Membre du groupe parlementaire Socialistes, Écologistes et Communalistes à l\'Assemblée.')">
-                <div class="membre-avatar">👤</div>
-                <h4>nyxy.doll</h4>
-                <div class="membre-role">Député</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('TheRealSpaghetti824', 'Député', 'Membre du groupe parlementaire Socialistes, Écologistes et Communalistes à l\'Assemblée.')">
-                <div class="membre-avatar">👤</div>
-                <h4>TheRealSpaghetti824</h4>
-                <div class="membre-role">Député</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Ur lover R.zd X0', 'Député', 'Membre du groupe parlementaire Socialistes, Écologistes et Communalistes à l\'Assemblée.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Ur lover R.zd X0</h4>
-                <div class="membre-role">Député</div>
-            </div>
-
-            <div class="membre-card" onclick="openModal('Xaltoy', 'Député', 'Membre du groupe parlementaire Socialistes, Écologistes et Communalistes à l\'Assemblée.')">
-                <div class="membre-avatar">👤</div>
-                <h4>Xaltoy</h4>
-                <div class="membre-role">Député</div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- MODALE MEMBRE -->
-    <div class="modal-overlay" id="memberModal">
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
-            <div class="modal-avatar">👤</div>
-            <h3 id="modalName">Nom</h3>
-            <div class="modal-role" id="modalRole">Rôle</div>
-            <div class="modal-desc" id="modalDesc">Description</div>
         </div>
     </div>
 
-    <!-- CTA -->
-    <section style="padding: 0 5%; max-width: 1200px; margin: 0 auto;" class="reveal">
-        <div class="cta-section">
-            <h2>Prêt à faire entendre votre voix ?</h2>
-            <p>Rejoignez la simulation parlementaire L'Hémicycle et participez aux débats avec la FSE et le groupe SEC.</p>
-            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="btn-cta-discord">
-                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
-                Rejoindre le serveur
-            </a>
-        </div>
-    </section>
+    <div class="constat-strip reveal">
+        <div class="constat-chip">⚠️ <span><strong>7/9</strong> limites dépassées</span></div>
+        <div class="constat-chip vert">💰 <span><strong>60%</strong> du patrimoine hérité</span></div>
+        <div class="constat-chip">👁️ <span>Surveillance de masse</span></div>
+        <div class="constat-chip vert">🗳️ <span>Abstention record</span></div>
+        <div class="constat-chip">✊ <span>Inégalités systémiques</span></div>
+    </div>
 
-    <!-- FOOTER -->
-    <footer>
-        <div class="footer-content">
-            <div class="footer-brand">
-                <div class="footer-logo">
-                    <img src="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg" 
-                         alt="Logo FSE"
-                         onerror="this.src='https://via.placeholder.com/45/E3001B/FFFFFF?text=FSE'">
-                    FSE
+    <div class="projet-grid reveal">
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">01</span>
+                    <span class="projet-ico">🌍</span>
+                    <span class="projet-title-text">Économie pour une planète finie</span>
                 </div>
-                <p>Fédération Socialiste et Écologiste. Simulation parlementaire L'Hémicycle.</p>
+                <span class="icon">▼</span>
             </div>
-            <div class="footer-links">
-                <h4>Navigation</h4>
-                <ul>
-                    <li><a href="#qui-sommes-nous">Le Parti</a></li>
-                    <li><a href="#bureau">Le Bureau</a></li>
-                    <li><a href="#assemblee">L'Assemblée</a></li>
-                    <li><a href="#groupe">Le Groupe SEC</a></li>
-                    <li><a href="#manifeste">Le Manifeste</a></li>
-                    <li><a href="#membres">Nos Membres</a></li>
-                    <li><a href="https://discord.gg/Z5XBs6MRvn" target="_blank" style="color: var(--discord-blue); font-weight: bold;">Rejoindre le Discord</a></li>
-                </ul>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p><strong>Propriété d’usage protégée</strong>, propriété lucrative abolie. Socialisation de l’énergie, l’eau, les transports, les banques et la santé.</p>
+                <p><strong>Planification démocratique</strong> et bifurcation écologique (sortie du nucléaire réacteur par réacteur).</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">02</span>
+                    <span class="projet-ico">⚒️</span>
+                    <span class="projet-title-text">Travail libéré et protégé</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p><strong>Démocratie au travail</strong> dans les entreprises socialisées et coopératives.</p>
+                <p><strong>Semaine de 32h</strong> par étapes, retraite à 60 ans à taux plein, SMIC revalorisé, égalité salariale stricte.</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">03</span>
+                    <span class="projet-ico">🏛️</span>
+                    <span class="projet-title-text">Services publics, patrimoine commun</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p><strong>Sécurité sociale rendue aux assurés</strong>, Ehpad socialisés, assurance chômage restaurée, livreurs salariés.</p>
+                <p><strong>Revenu garanti</strong> au-dessus du seuil de pauvreté dès 18 ans.</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">04</span>
+                    <span class="projet-ico">⚖️</span>
+                    <span class="projet-title-text">Justice qui répare, police qui protège</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>Justice indépendante recentrée sur la <strong>réparation et la réinsertion</strong>.</p>
+                <p>Police de proximité formée à la désescalade, fin du contrôle au faciès.</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">05</span>
+                    <span class="projet-ico">🗳️</span>
+                    <span class="projet-title-text">République une, démocratie partout</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p><strong>Fin de l’hyper-présidentialisme</strong>, suppression du 49.3, référendum d’initiative citoyenne.</p>
+                <p>Lutte contre la concentration médiatique.</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">06</span>
+                    <span class="projet-ico">📜</span>
+                    <span class="projet-title-text">Constitution pour le peuple souverain</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p><strong>VIe République</strong> : assemblée constituante élue garantissant droits sociaux, droit de grève et souveraineté populaire.</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">07</span>
+                    <span class="projet-ico">✊</span>
+                    <span class="projet-title-text">Égalité qui n’oublie personne</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>Lutte contre le racisme et le contrôle au faciès, <strong>droits LGBTQIA+</strong>, accessibilité et dignité pour les personnes handicapées.</p>
+            </div></div>
+        </div>
+
+        <div class="projet-card">
+            <div class="projet-header">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">08</span>
+                    <span class="projet-ico">🌐</span>
+                    <span class="projet-title-text">L’humanité pour horizon</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>Refus des logiques guerrières, accueil digne des réfugiés, lutte contre les dominations néocoloniales.</p>
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<section id="membres" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Équipe</span>
+        <h2 class="section-title">Nos <span>Membres</span></h2>
+        <p class="section-subtitle">Cliquez sur un profil pour plus de détails.</p>
+    </div>
+    <div class="membres-grid reveal">
+        <div class="membre-mini" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.')"><div class="avatar">👤</div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
+        <div class="membre-mini" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.')"><div class="avatar">👤</div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
+        <div class="membre-mini" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.')"><div class="avatar">👤</div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
+        <div class="membre-mini" onclick="openModal('Clem','Secrétaire aux relations ext.','Membre du Bureau, relations extérieures.')"><div class="avatar">👤</div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
+        <div class="membre-mini" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.')"><div class="avatar">👤</div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
+        <div class="membre-mini" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.')"><div class="avatar">👤</div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
+        <div class="membre-mini" onclick="openModal('Manfoo','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
+    </div>
+</section>
+
+<section style="padding:0 5%;max-width:1360px;margin:0 auto;">
+    <div class="cta-compact reveal">
+        <h2>Prêt à faire entendre votre voix ?</h2>
+        <p>Rejoignez la simulation parlementaire L’Hémicycle avec la FSE et le groupe SEC.</p>
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="btn-cta-discord">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Rejoindre le serveur Discord
+        </a>
+    </div>
+</section>
+
+<div class="modal-overlay" id="memberModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <div class="modal-avatar">👤</div>
+        <h3 id="modalName">Nom</h3>
+        <div class="modal-role" id="modalRole">Rôle</div>
+        <div class="modal-desc" id="modalDesc">Description</div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg" alt="Logo FSE" onerror="this.src='https://via.placeholder.com/35/E3001B/FFFFFF?text=FSE'">
+            <div>
+                <span>FSE</span>
+                <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
             </div>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</p>
+        <div class="footer-links">
+            <a href="#parti">Parti</a>
+            <a href="#bureau">Bureau</a>
+            <a href="#assemblee">Assemblée</a>
+            <a href="#manifeste">Manifeste</a>
+            <a href="#membres">Membres</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
-    </footer>
+    </div>
+    <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
+</footer>
 
-    <!-- JAVASCRIPT -->
-    <script>
-        // 1. Menu mobile
-        const menuToggle = document.getElementById('menuToggle');
-        const navLinks = document.getElementById('navLinks');
-        menuToggle.addEventListener('click', () => {
-            menuToggle.classList.toggle('active');
-            navLinks.classList.toggle('active');
+<script>
+    // Menu mobile
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+        menuToggle.classList.toggle('active');
+        navLinks.classList.toggle('active');
+    });
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
         });
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                menuToggle.classList.remove('active');
-                navLinks.classList.remove('active');
-            });
-        });
+    });
 
-        // 2. Animations au scroll
-        const revealElements = document.querySelectorAll('.reveal');
-        const revealObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                    observer.unobserve(entry.target); 
-                }
-            });
-        }, { threshold: 0.15 });
-        revealElements.forEach(el => revealObserver.observe(el));
-
-        // 3. Dark Mode
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        
-        const currentTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', currentTheme);
-        updateIcon(currentTheme);
-
-        themeToggle.addEventListener('click', () => {
-            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', theme);
-            localStorage.setItem('theme', theme);
-            updateIcon(theme);
-        });
-
-        function updateIcon(theme) {
-            if (theme === 'dark') {
-                themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
-            } else {
-                themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-            }
-        }
-
-        // 4. Accordéons du Manifeste
-        const projetHeaders = document.querySelectorAll('.projet-header');
-        
-        projetHeaders.forEach(header => {
-            header.addEventListener('click', () => {
-                const card = header.parentElement;
-                card.classList.toggle('active');
-            });
-        });
-
-        // 5. Modale Membres
-        const modal = document.getElementById('memberModal');
-        const modalName = document.getElementById('modalName');
-        const modalRole = document.getElementById('modalRole');
-        const modalDesc = document.getElementById('modalDesc');
-
-        function openModal(name, role, desc) {
-            modalName.textContent = name;
-            modalRole.textContent = role;
-            modalDesc.textContent = desc;
-            modal.classList.add('active');
-        }
-
-        function closeModal() {
-            modal.classList.remove('active');
-        }
-
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closeModal();
+    // Reveal au scroll
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                observer.unobserve(entry.target);
             }
         });
+    }, { threshold: 0.08 });
+    revealElements.forEach(el => revealObserver.observe(el));
 
-        // 6. GÉNÉRATION DU GRAPHIQUE EN SVG (HÉMICYCLE MODERNE ET ARRONDI)
-        document.addEventListener("DOMContentLoaded", () => {
-            const container = document.getElementById('chart-container');
-            if (!container) return;
+    // ===== NEIGE CANVAS NATIVE =====
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+    let snowAnimationId = null;
 
-            // Récupération des couleurs depuis les variables CSS pour être synchronisé
-            const style = getComputedStyle(document.documentElement);
-            const colors = {
-                ic: style.getPropertyValue('--color-ic').trim(),
-                fse: style.getPropertyValue('--color-fse').trim(),
-                dh: style.getPropertyValue('--color-dh').trim(),
-                la: style.getPropertyValue('--color-la').trim(),
-                rpf: style.getPropertyValue('--color-rpf').trim(),
-                irl: style.getPropertyValue('--color-irl').trim(),
-                um: style.getPropertyValue('--color-um').trim()
-            };
+    function resizeSnowCanvas() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSnowCanvas);
+    resizeSnowCanvas();
 
-            const groups = [
-                { id: 'IC', seats: 8, color: colors.ic },
-                { id: 'FSE', seats: 7, color: colors.fse },
-                { id: 'DH', seats: 6, color: colors.dh },
-                { id: 'LA', seats: 7, color: colors.la },
-                { id: 'RPF', seats: 8, color: colors.rpf },
-                { id: 'IRL', seats: 8, color: colors.irl },
-                { id: 'UM', seats: 6, color: colors.um }
-            ];
-
-            const totalSeats = groups.reduce((acc, curr) => acc + curr.seats, 0); // 50
-            const width = 600;
-            const height = 350;
-            const cx = width / 2;
-            const cy = height; // Le centre est en bas
-            const outerRadius = 280;
-            const innerRadius = 140; // Épaisseur de l'anneau
-
-            let currentAngle = -180; // Commence à gauche
-            let svgContent = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.15));">`;
-
-            groups.forEach(group => {
-                // Calcul de l'angle pour ce groupe
-                const angleSpan = (group.seats / totalSeats) * 180;
-                const startAngle = currentAngle;
-                const endAngle = currentAngle + angleSpan;
-                
-                // Calcul des coordonnées pour dessiner le chemin (arc)
-                const startRad = startAngle * Math.PI / 180;
-                const endRad = endAngle * Math.PI / 180;
-
-                // Points pour l'arc extérieur
-                const x1 = cx + outerRadius * Math.cos(startRad);
-                const y1 = cy + outerRadius * Math.sin(startRad);
-                const x2 = cx + outerRadius * Math.cos(endRad);
-                const y2 = cy + outerRadius * Math.sin(endRad);
-
-                // Points pour l'arc intérieur
-                const x3 = cx + innerRadius * Math.cos(endRad);
-                const y3 = cy + innerRadius * Math.sin(endRad);
-                const x4 = cx + innerRadius * Math.cos(startRad);
-                const y4 = cy + innerRadius * Math.sin(startRad);
-
-                const largeArcFlag = angleSpan > 180 ? 1 : 0;
-
-                const pathData = [
-                    `M ${x1} ${y1}`,
-                    `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
-                    `L ${x3} ${y3}`,
-                    `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${x4} ${y4}`,
-                    `Z`
-                ].join(' ');
-
-                // Bordure très épaisse et arrondie pour un effet "détaché" et moderne
-                svgContent += `<path d="${pathData}" fill="${group.color}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`;
-
-                currentAngle = endAngle;
+    function createSnowflakes() {
+        snowflakes = [];
+        const count = Math.floor((window.innerWidth * window.innerHeight) / 9000);
+        for (let i = 0; i < Math.min(Math.max(count, 90), 220); i++) {
+            snowflakes.push({
+                x: Math.random() * snowCanvas.width,
+                y: Math.random() * snowCanvas.height,
+                r: Math.random() * 2.8 + 1.2,
+                speedY: Math.random() * 1.4 + 0.6,
+                speedX: Math.random() * 0.8 - 0.4,
+                opacity: Math.random() * 0.6 + 0.35
             });
+        }
+    }
 
-            svgContent += `</svg>`;
-            container.innerHTML = svgContent;
+    function drawSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        snowCtx.fillStyle = '#ffffff';
+        snowCtx.beginPath();
+        snowflakes.forEach(f => {
+            snowCtx.globalAlpha = f.opacity;
+            snowCtx.moveTo(f.x, f.y);
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            f.y += f.speedY;
+            f.x += f.speedX;
+            if (f.y > snowCanvas.height + 5) {
+                f.y = -5;
+                f.x = Math.random() * snowCanvas.width;
+            }
+            if (f.x > snowCanvas.width + 5) f.x = -5;
+            if (f.x < -5) f.x = snowCanvas.width + 5;
         });
-    </script>
+        snowCtx.fill();
+        snowCtx.globalAlpha = 1;
+        snowAnimationId = requestAnimationFrame(drawSnow);
+    }
+
+    function startSnow() {
+        if (!snowflakes.length) createSnowflakes();
+        if (!snowAnimationId) {
+            snowCanvas.style.display = 'block';
+            snowAnimationId = requestAnimationFrame(drawSnow);
+        }
+    }
+
+    function stopSnow() {
+        if (snowAnimationId) {
+            cancelAnimationFrame(snowAnimationId);
+            snowAnimationId = null;
+        }
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        snowCanvas.style.display = 'none';
+    }
+
+    // ===== GESTION DES THÈMES =====
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const christmasToggle = document.getElementById('christmasToggle');
+
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        updateThemeIcon(theme);
+        updateChristmasButton(theme);
+
+        if (theme === 'christmas') {
+            createSnowflakes();
+            startSnow();
+        } else {
+            stopSnow();
+        }
+    }
+
+    function updateThemeIcon(theme) {
+        if (theme === 'dark') {
+            themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+        } else {
+            themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+    }
+
+    function updateChristmasButton(theme) {
+        christmasToggle.classList.toggle('active', theme === 'christmas');
+    }
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    christmasToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        setTheme(current === 'christmas' ? 'light' : 'christmas');
+    });
+
+    // Accordéons Manifeste
+    document.querySelectorAll('.projet-header').forEach(header => {
+        header.addEventListener('click', () => {
+            header.closest('.projet-card').classList.toggle('active');
+        });
+    });
+
+    // Modale membres
+    const modal = document.getElementById('memberModal');
+    const modalName = document.getElementById('modalName');
+    const modalRole = document.getElementById('modalRole');
+    const modalDesc = document.getElementById('modalDesc');
+    function openModal(name, role, desc) {
+        modalName.textContent = name;
+        modalRole.textContent = role;
+        modalDesc.textContent = desc;
+        modal.classList.add('active');
+    }
+    function closeModal() { modal.classList.remove('active'); }
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    // Hémicycle SVG
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById('chart-container');
+        if (!container) return;
+
+        const style = getComputedStyle(document.documentElement);
+        const colors = {
+            ic: style.getPropertyValue('--color-ic').trim(),
+            fse: style.getPropertyValue('--color-fse').trim(),
+            dh: style.getPropertyValue('--color-dh').trim(),
+            la: style.getPropertyValue('--color-la').trim(),
+            rpf: style.getPropertyValue('--color-rpf').trim(),
+            irl: style.getPropertyValue('--color-irl').trim(),
+            um: style.getPropertyValue('--color-um').trim()
+        };
+
+        const groups = [
+            { id: 'IC', seats: 8, color: colors.ic },
+            { id: 'FSE', seats: 7, color: colors.fse },
+            { id: 'DH', seats: 6, color: colors.dh },
+            { id: 'LA', seats: 7, color: colors.la },
+            { id: 'RPF', seats: 8, color: colors.rpf },
+            { id: 'IRL', seats: 8, color: colors.irl },
+            { id: 'UM', seats: 6, color: colors.um }
+        ];
+
+        const totalSeats = groups.reduce((acc, curr) => acc + curr.seats, 0);
+        const width = 600;
+        const height = 350;
+        const cx = width / 2;
+        const cy = height;
+        const outerRadius = 280;
+        const innerRadius = 140;
+
+        let currentAngle = -180;
+        let svgContent = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.15));">`;
+
+        groups.forEach(group => {
+            const angleSpan = (group.seats / totalSeats) * 180;
+            const startAngle = currentAngle;
+            const endAngle = currentAngle + angleSpan;
+            const startRad = startAngle * Math.PI / 180;
+            const endRad = endAngle * Math.PI / 180;
+
+            const x1 = cx + outerRadius * Math.cos(startRad);
+            const y1 = cy + outerRadius * Math.sin(startRad);
+            const x2 = cx + outerRadius * Math.cos(endRad);
+            const y2 = cy + outerRadius * Math.sin(endRad);
+            const x3 = cx + innerRadius * Math.cos(endRad);
+            const y3 = cy + innerRadius * Math.sin(endRad);
+            const x4 = cx + innerRadius * Math.cos(startRad);
+            const y4 = cy + innerRadius * Math.sin(startRad);
+            const largeArcFlag = angleSpan > 180 ? 1 : 0;
+
+            const pathData = [
+                `M ${x1} ${y1}`,
+                `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+                `L ${x3} ${y3}`,
+                `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${x4} ${y4}`,
+                `Z`
+            ].join(' ');
+
+            svgContent += `<path d="${pathData}" fill="${group.color}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`;
+            currentAngle = endAngle;
+        });
+
+        svgContent += `</svg>`;
+        container.innerHTML = svgContent;
+    });
+</script>
 </body>
 </html>
