@@ -65,75 +65,103 @@
             --num-color-vert: #4ADE80;
         }
 
-        /* THÈME NOËL */
-        [data-theme="christmas"] {
-            --bg-body: #0B241C;
-            --bg-card: #13382B;
-            --bg-alt: #0F2D22;
-            --text-main: #F8FAFC;
-            --text-muted: #B7D7C8;
-            --border-color: #D4AF37;
-            --nav-bg: rgba(11, 36, 28, 0.96);
-            --footer-bg: #061711;
-            --footer-text: #F8FAFC;
+        /* ===== THÈME HIVER ===== */
+        [data-theme="winter"] {
+            --bg-body: #0B1220;
+            --bg-card: #111C2E;
+            --bg-alt: #16233A;
+            --text-main: #E2E8F0;
+            --text-muted: #94A3B8;
+            --border-color: #2A3B55;
+            --nav-bg: rgba(11, 18, 32, 0.95);
+            --footer-bg: #060B14;
+            --footer-text: #E2E8F0;
 
-            --rouge-fse: #EF4444;
-            --rouge-fonce: #B91C1C;
-            --vert-eco: #22C55E;
-            --vert-fonce: #15803D;
+            --rouge-fse: #38BDF8;
+            --rouge-fonce: #0EA5E9;
+            --vert-eco: #67E8F9;
+            --vert-fonce: #22D3EE;
 
-            --ombre-douce: 0 5px 18px rgba(0, 0, 0, 0.45);
-            --ombre-forte: 0 14px 34px rgba(0, 0, 0, 0.7);
+            --ombre-douce: 0 5px 18px rgba(0, 0, 0, 0.55);
+            --ombre-forte: 0 14px 34px rgba(0, 0, 0, 0.8);
 
-            --num-bg: rgba(250, 204, 21, 0.18);
-            --num-color: #FDE047;
-            --num-bg-vert: rgba(34, 197, 94, 0.2);
-            --num-color-vert: #86EFAC;
+            --num-bg: rgba(56, 189, 248, 0.15);
+            --num-color: #7DD3FC;
+            --num-bg-vert: rgba(103, 232, 249, 0.15);
+            --num-color-vert: #A5F3FC;
         }
 
-        [data-theme="christmas"] header {
+        [data-theme="winter"] header {
             background:
-                radial-gradient(circle at 20% 30%, rgba(185, 28, 28, 0.92) 0%, transparent 55%),
-                radial-gradient(circle at 85% 20%, rgba(21, 128, 61, 0.65) 0%, transparent 50%),
-                linear-gradient(135deg, #3B0A0A 0%, #0B241C 55%, #3B0A0A 100%);
-            border-bottom: 4px solid #FACC15;
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 85% 20%, rgba(103, 232, 249, 0.35) 0%, transparent 50%),
+                linear-gradient(135deg, #060B14 0%, #0F233A 100%);
+            border-bottom: 4px solid rgba(125, 211, 252, 0.4);
         }
 
-        [data-theme="christmas"] .projet-card {
-            border-color: #D4AF37;
-            border-left-color: #EF4444;
+        [data-theme="winter"] .projet-card {
+            border-color: #2A3B55;
+            border-left-color: #38BDF8;
         }
 
-        [data-theme="christmas"] .projet-card:nth-child(even) {
-            border-left-color: #22C55E;
+        [data-theme="winter"] .projet-card:nth-child(even) {
+            border-left-color: #67E8F9;
         }
 
-        [data-theme="christmas"] .bureau-mini {
-            border-left-color: #FACC15;
+        [data-theme="winter"] .bureau-mini {
+            border-left-color: #7DD3FC;
         }
 
-        [data-theme="christmas"] .sec-badge {
-            background: rgba(250, 204, 21, 0.18);
-            color: #FDE047;
-            border: 1px solid rgba(250, 204, 21, 0.4);
+        [data-theme="winter"] .sec-badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7DD3FC;
+            border: 1px solid rgba(56, 189, 248, 0.3);
         }
 
-        [data-theme="christmas"] .cta-compact {
-            background: linear-gradient(135deg, #14532D 0%, #991B1B 100%);
-            border: 2px solid #FACC15;
+        [data-theme="winter"] .cta-compact {
+            background: linear-gradient(135deg, #0F233A 0%, #1E3A5F 100%);
+            border: 2px solid #38BDF8;
         }
 
-        [data-theme="christmas"] .tag {
-            border-color: rgba(250, 204, 21, 0.55);
-            background: rgba(250, 204, 21, 0.12);
+        [data-theme="winter"] .tag {
+            border-color: rgba(125, 211, 252, 0.4);
+            background: rgba(125, 211, 252, 0.1);
         }
 
-        [data-theme="christmas"] .manifesto-quote {
-            border-left-color: #FACC15;
+        [data-theme="winter"] .manifesto-quote {
+            border-left-color: #38BDF8;
         }
 
-        [data-theme="christmas"] .legend-item.fse {
-            border-color: #FACC15;
+        [data-theme="winter"] .legend-item.fse {
+            border-color: #7DD3FC;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+        }
+
+        /* ===== FIX CONTRASTE HIVER (badges, sièges, boutons) ===== */
+        [data-theme="winter"] .membre-mini .role-badge {
+            background: rgba(56, 189, 248, 0.14);
+            color: #7DD3FC;
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        [data-theme="winter"] .membre-mini .role-badge.bureau {
+            background: linear-gradient(135deg, #67E8F9, #22D3EE);
+            color: #0B1220;
+            border-color: transparent;
+        }
+
+        [data-theme="winter"] .membre-mini .role-badge.president {
+            background: linear-gradient(135deg, #7DD3FC, #38BDF8);
+            color: #0B1220;
+            border-color: transparent;
+        }
+
+        [data-theme="winter"] .siege {
+            color: #0B1220;
+        }
+
+        [data-theme="winter"] .btn-pdf-view {
+            color: #0B1220;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
@@ -154,15 +182,15 @@
         .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
         .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1002; }
 
-        .theme-toggle, .christmas-toggle {
+        .theme-toggle, .winter-toggle {
             background: none; border: 2px solid var(--border-color); border-radius: 50%;
             width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
             cursor: pointer; color: var(--text-main); transition: var(--transition);
         }
         .theme-toggle:hover { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
-        .christmas-toggle:hover { background: var(--bg-alt); border-color: #FACC15; color: #FACC15; }
-        .theme-toggle svg, .christmas-toggle svg { width: 20px; height: 20px; }
-        .christmas-toggle.active { background: #FACC15; border-color: #FDE68A; color: #0B241C; }
+        .winter-toggle:hover { background: var(--bg-alt); border-color: #38BDF8; color: #38BDF8; }
+        .theme-toggle svg, .winter-toggle svg { width: 20px; height: 20px; }
+        .winter-toggle.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
 
         .nav-links { display: flex; gap: 21px; align-items: center; }
         .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; transition: var(--transition); }
@@ -175,7 +203,6 @@
         .menu-toggle { display: none; flex-direction: column; gap: 6px; background: none; border: none; cursor: pointer; padding: 9px; z-index: 1002; }
         .menu-toggle span { width: 28px; height: 3px; background: var(--text-main); border-radius: 3px; transition: var(--transition); }
 
-        /* Sélecteur de thème mobile (dans le menu) */
         .mobile-theme-picker { display: none; }
 
         /* HERO */
@@ -482,7 +509,6 @@
         .membre-mini .role-badge.bureau { background: var(--vert-eco); color: #fff; border-color: var(--vert-eco); }
         .membre-mini .role-badge.president { background: var(--rouge-fse); color: #fff; border-color: var(--rouge-fse); }
 
-        /* === Avatars à initiales (fallback si l'image Discord casse) === */
         .membre-mini .avatar.avatar-init {
             background: linear-gradient(135deg, #64748B, #475569);
             color: #fff;
@@ -553,7 +579,7 @@
             position: fixed; inset: 0; width: 100vw; height: 100vh;
             pointer-events: none; z-index: 1500; display: none;
         }
-        [data-theme="christmas"] #snow-canvas { display: block; }
+        [data-theme="winter"] #snow-canvas { display: block; }
 
         /* RESPONSIVE */
         @media (max-width: 950px) {
@@ -665,10 +691,10 @@
                 color: #fff;
             }
 
-            [data-theme="christmas"] .mtp-btn.active {
-                background: #FACC15;
-                border-color: #FDE68A;
-                color: #0B241C;
+            [data-theme="winter"] .mtp-btn.active {
+                background: #38BDF8;
+                border-color: #7DD3FC;
+                color: #0B1220;
             }
 
             .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
@@ -679,12 +705,12 @@
         }
     </style>
 
-    <!-- Anti-FOUC : applique le thème sauvegardé avant le rendu -->
+    <!-- Anti-FOUC -->
     <script>
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'christmas' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -713,7 +739,7 @@
             <div class="mtp-buttons">
                 <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
                 <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
-                <button type="button" class="mtp-btn" data-theme-set="christmas">❄️ Noël</button>
+                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
             </div>
         </div>
 
@@ -721,7 +747,7 @@
     </div>
 
     <div class="nav-right-actions">
-        <button class="christmas-toggle" id="christmasToggle" aria-label="Thème Noël">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
             </svg>
@@ -1125,61 +1151,504 @@
     }, { threshold: 0.08 });
     revealElements.forEach(el => revealObserver.observe(el));
 
-    // ===== NEIGE CANVAS =====
+    // ===== NEIGE + CONGÈRES + PERSONNAGE ANIMÉ =====
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
-    let snowflakes = [];
+
+    let W = 0, H = 0;
+    let flakes = [];
+    let pile = [];
+    let pileCols = 180;
+    let colWidth = 1;
+    let maxPile = 150;
+
     let snowAnimationId = null;
+    let lastTime = 0;
+
+    const character = {
+        active: false,
+        x: -140,
+        dir: 1,
+        speed: 115,
+        nextSpawn: 3500,
+        spawnTimer: 0,
+        sweepWidth: 105,
+        walkPhase: 0,
+        onSnow: false
+    };
+
+    let puffs = [];
+    let clearedMask = [];
 
     function resizeSnowCanvas() {
-        snowCanvas.width = window.innerWidth;
-        snowCanvas.height = window.innerHeight;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        snowCanvas.width = W;
+        snowCanvas.height = H;
+        colWidth = W / pileCols;
+
+        const newPile = new Array(pileCols).fill(0);
+        const newMask = new Array(pileCols).fill(0);
+        const oldLen = pile.length;
+        for (let i = 0; i < pileCols; i++) {
+            const src = Math.floor(i * oldLen / pileCols);
+            newPile[i] = oldLen ? pile[src] : 0;
+            if (clearedMask.length) {
+                const msrc = Math.floor(i * clearedMask.length / pileCols);
+                newMask[i] = clearedMask[msrc] || 0;
+            }
+        }
+        pile = newPile;
+        clearedMask = newMask;
     }
     window.addEventListener('resize', resizeSnowCanvas);
     resizeSnowCanvas();
 
     function createSnowflakes() {
-        snowflakes = [];
-        const count = Math.floor((window.innerWidth * window.innerHeight) / 9000);
-        for (let i = 0; i < Math.min(Math.max(count, 90), 220); i++) {
-            snowflakes.push({
-                x: Math.random() * snowCanvas.width,
-                y: Math.random() * snowCanvas.height,
-                r: Math.random() * 2.8 + 1.2,
-                speedY: Math.random() * 1.4 + 0.6,
-                speedX: Math.random() * 0.8 - 0.4,
+        flakes = [];
+        const count = Math.floor((W * H) / 6500);
+        for (let i = 0; i < Math.min(Math.max(count, 110), 320); i++) {
+            flakes.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: Math.random() * 2.9 + 1.0,
+                vy: Math.random() * 1.8 + 0.8,
+                vx: Math.random() * 0.8 - 0.4,
                 opacity: Math.random() * 0.6 + 0.35
             });
         }
     }
 
-    function drawSnow() {
-        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-        snowCtx.fillStyle = '#ffffff';
-        snowCtx.beginPath();
-        snowflakes.forEach(f => {
-            snowCtx.globalAlpha = f.opacity;
-            snowCtx.moveTo(f.x, f.y);
-            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            f.y += f.speedY;
-            f.x += f.speedX;
-            if (f.y > snowCanvas.height + 5) {
-                f.y = -5;
-                f.x = Math.random() * snowCanvas.width;
+    function pileHeightAt(x) {
+        const idx = Math.max(0, Math.min(pileCols - 1, Math.floor(x / colWidth)));
+        return pile[idx];
+    }
+
+    function addSnowAt(x, amount) {
+        const idx = Math.max(0, Math.min(pileCols - 1, Math.floor(x / colWidth)));
+        const kernel = [
+            { d: 0, w: 1.0 },
+            { d: -1, w: 0.65 },
+            { d: 1, w: 0.65 },
+            { d: -2, w: 0.35 },
+            { d: 2, w: 0.35 },
+            { d: -3, w: 0.15 },
+            { d: 3, w: 0.15 }
+        ];
+        for (const k of kernel) {
+            const j = idx + k.d;
+            if (j < 0 || j >= pileCols) continue;
+            const cap = maxPile * (0.85 + 0.15 * Math.sin(j * 0.12));
+            pile[j] = Math.min(cap, pile[j] + amount * k.w);
+        }
+    }
+
+    function relaxPile() {
+        for (let c = 1; c < pileCols - 1; c++) {
+            const diffR = pile[c] - pile[c + 1];
+            if (Math.abs(diffR) > 1.2) {
+                const flow = diffR * 0.16;
+                pile[c] -= flow;
+                pile[c + 1] += flow;
             }
-            if (f.x > snowCanvas.width + 5) f.x = -5;
-            if (f.x < -5) f.x = snowCanvas.width + 5;
+            const diffL = pile[c] - pile[c - 1];
+            if (Math.abs(diffL) > 1.2) {
+                const flow = diffL * 0.16;
+                pile[c] -= flow;
+                pile[c - 1] += flow;
+            }
+        }
+    }
+
+    function spawnPuff(x, y, big) {
+        puffs.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 140,
+            vy: -Math.random() * 110 - 30,
+            r: big ? Math.random() * 3.5 + 2 : Math.random() * 2.6 + 1.2,
+            life: 0.55 + Math.random() * 0.6
         });
+    }
+
+    function averagePile() {
+        let sum = 0;
+        for (let i = 0; i < pileCols; i++) sum += pile[i];
+        return sum / pileCols;
+    }
+
+    function updateSnow(dt) {
+        for (let i = flakes.length - 1; i >= 0; i--) {
+            const f = flakes[i];
+            f.y += f.vy * dt * 60;
+            f.x += f.vx * dt * 60;
+
+            if (f.x < -10) f.x = W + 10;
+            if (f.x > W + 10) f.x = -10;
+
+            const groundY = H - pileHeightAt(f.x);
+            if (f.y >= groundY) {
+                addSnowAt(f.x, 0.85 + f.r * 0.18);
+                f.y = -10;
+                f.x = Math.random() * W;
+            }
+        }
+
+        relaxPile();
+
+        const avg = averagePile();
+        if (!character.active) {
+            character.spawnTimer += dt * 1000;
+            if (character.spawnTimer >= character.nextSpawn && avg > 38) {
+                character.dir = Math.random() < 0.5 ? 1 : -1;
+                character.x = character.dir === 1 ? -140 : W + 140;
+                character.active = true;
+                character.spawnTimer = 0;
+                character.walkPhase = 0;
+            }
+        } else {
+            const inSnowHeight = pileHeightAt(character.x);
+            character.onSnow = inSnowHeight > 8;
+            const speedFactor = character.onSnow ? 0.85 : 1.05;
+            character.x += character.dir * character.speed * speedFactor * dt;
+            character.walkPhase += dt * 11.5 * (character.onSnow ? 0.85 : 1.0);
+
+            const bladeOffset = 34;
+            const bladeX = character.x + character.dir * bladeOffset;
+            const sweepStart = character.dir === 1 ? bladeX - 18 : bladeX - character.sweepWidth + 18;
+            const sweepEnd = sweepStart + character.sweepWidth + 18;
+
+            for (let c = 0; c < pileCols; c++) {
+                const cx = c * colWidth + colWidth / 2;
+                if (cx >= sweepStart && cx <= sweepEnd && pile[c] > 0) {
+                    const remove = Math.min(pile[c], 165 * dt);
+                    pile[c] -= remove;
+                    clearedMask[c] = Math.min(1, (clearedMask[c] || 0) + dt * 2);
+                    if (Math.random() < 0.42) {
+                        spawnPuff(cx, H - pile[c] - 4, Math.random() < 0.3);
+                    }
+                }
+            }
+
+            if (character.onSnow && Math.random() < 0.75) {
+                spawnPuff(bladeX + (Math.random() - 0.5) * 18, H - inSnowHeight + 6, false);
+            }
+
+            if ((character.dir === 1 && character.x > W + 140) ||
+                (character.dir === -1 && character.x < -140)) {
+                character.active = false;
+                character.nextSpawn = 4500 + Math.random() * 3500;
+            }
+        }
+
+        for (let i = puffs.length - 1; i >= 0; i--) {
+            const p = puffs[i];
+            p.life -= dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 210 * dt;
+            if (p.life <= 0) puffs.splice(i, 1);
+        }
+    }
+
+    function drawPile() {
+        for (let c = 0; c < pileCols; c++) {
+            if (clearedMask[c] > 0) {
+                clearedMask[c] = Math.max(0, clearedMask[c] - 0.002);
+            }
+        }
+
+        snowCtx.beginPath();
+        snowCtx.moveTo(0, H);
+        for (let c = 0; c < pileCols; c++) {
+            const x = c * colWidth + colWidth / 2;
+            const y = H - pile[c];
+            snowCtx.lineTo(x, y);
+        }
+        snowCtx.lineTo(W, H);
+        snowCtx.closePath();
+
+        const grad = snowCtx.createLinearGradient(0, H - maxPile, 0, H);
+        grad.addColorStop(0, 'rgba(248, 250, 252, 0.97)');
+        grad.addColorStop(0.55, 'rgba(226, 232, 240, 0.95)');
+        grad.addColorStop(1, 'rgba(186, 230, 253, 0.92)');
+        snowCtx.fillStyle = grad;
         snowCtx.fill();
+
+        snowCtx.beginPath();
+        for (let c = 0; c < pileCols; c++) {
+            const x = c * colWidth + colWidth / 2;
+            const y = H - pile[c];
+            if (c === 0) snowCtx.moveTo(x, y);
+            else snowCtx.lineTo(x, y);
+        }
+        snowCtx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
+        snowCtx.lineWidth = 2.2;
+        snowCtx.lineJoin = 'round';
+        snowCtx.stroke();
+
+        snowCtx.beginPath();
+        let drawing = false;
+        for (let c = 0; c < pileCols; c++) {
+            const x = c * colWidth + colWidth / 2;
+            if (clearedMask[c] > 0.15) {
+                const y = H - pile[c] + 1;
+                if (!drawing) {
+                    snowCtx.moveTo(x, y);
+                    drawing = true;
+                } else {
+                    snowCtx.lineTo(x, y);
+                }
+            } else {
+                drawing = false;
+            }
+        }
+        snowCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        snowCtx.lineWidth = 3;
+        snowCtx.stroke();
+    }
+
+    function drawCharacter() {
+        if (!character.active) return;
+
+        const x = character.x;
+        const baseY = H - 2;
+        const phase = character.walkPhase;
+
+        const stepL = Math.sin(phase);
+        const stepR = Math.sin(phase + Math.PI);
+        const liftL = Math.max(0, Math.cos(phase)) * 7;
+        const liftR = Math.max(0, Math.cos(phase + Math.PI)) * 7;
+        const bob = Math.abs(Math.sin(phase)) * 3.5;
+        const lean = character.onSnow ? -0.09 : -0.04;
+
+        snowCtx.save();
+        snowCtx.translate(x, baseY);
+        snowCtx.scale(character.dir, 1);
+
+        snowCtx.fillStyle = 'rgba(2, 6, 23, 0.32)';
+        snowCtx.beginPath();
+        snowCtx.ellipse(0, 0, 28, 6.5, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.rotate(lean);
+
+        // Jambes
+        snowCtx.save();
+        snowCtx.translate(-7 + stepR * 6, -10 - liftR * 0.55);
+        snowCtx.fillStyle = '#64748B';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-6, 0, 12, 16, 5);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#0F172A';
+        snowCtx.beginPath();
+        snowCtx.ellipse(2 + stepR * 2, 15, 9, 4.5, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.restore();
+
+        snowCtx.save();
+        snowCtx.translate(7 + stepL * 7, -10 - liftL * 0.65);
+        snowCtx.fillStyle = '#94A3B8';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-6, 0, 12, 16, 5);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#0F172A';
+        snowCtx.beginPath();
+        snowCtx.ellipse(3 + stepL * 2, 15, 9.5, 4.5, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.restore();
+
+        // Corps
+        const bodyY = -44 - bob;
+        const bodyGrad = snowCtx.createRadialGradient(-6, bodyY - 8, 4, 0, bodyY, 30);
+        bodyGrad.addColorStop(0, '#FFFFFF');
+        bodyGrad.addColorStop(0.6, '#E2E8F0');
+        bodyGrad.addColorStop(1, '#94A3B8');
+
+        snowCtx.fillStyle = bodyGrad;
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.lineWidth = 1.8;
+
+        snowCtx.beginPath();
+        snowCtx.ellipse(0, bodyY, 23, 25, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.stroke();
+
+        snowCtx.fillStyle = '#F8FAFC';
+        for (let i = -2; i <= 2; i++) {
+            const ang = -0.4 + i * 0.35;
+            const fx = Math.cos(ang) * 23;
+            const fy = bodyY + Math.sin(ang) * 18;
+            snowCtx.beginPath();
+            snowCtx.arc(fx, fy, 4.2, 0, Math.PI * 2);
+            snowCtx.fill();
+        }
+
+        // Tête
+        const headY = bodyY - 27;
+        snowCtx.fillStyle = bodyGrad;
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.beginPath();
+        snowCtx.ellipse(4, headY, 16.5, 15.5, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.stroke();
+
+        snowCtx.fillStyle = '#CBD5E1';
+        snowCtx.beginPath();
+        snowCtx.arc(-9, headY - 10, 4.5, 0, Math.PI * 2);
+        snowCtx.arc(12, headY - 12, 4, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.fillStyle = '#F8FAFC';
+        snowCtx.beginPath();
+        snowCtx.ellipse(8, headY + 2, 10, 8.5, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.fillStyle = '#0F172A';
+        snowCtx.beginPath();
+        snowCtx.arc(5, headY - 1, 2.2, 0, Math.PI * 2);
+        snowCtx.arc(13, headY - 1, 2.2, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.fillStyle = '#FFFFFF';
+        snowCtx.beginPath();
+        snowCtx.arc(5.7, headY - 1.7, 0.7, 0, Math.PI * 2);
+        snowCtx.arc(13.7, headY - 1.7, 0.7, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.strokeStyle = '#475569';
+        snowCtx.lineWidth = 1.6;
+        snowCtx.beginPath();
+        snowCtx.moveTo(2, headY - 5.5);
+        snowCtx.lineTo(7.5, headY - 4);
+        snowCtx.moveTo(16, headY - 5.5);
+        snowCtx.lineTo(10.5, headY - 4);
+        snowCtx.stroke();
+
+        snowCtx.fillStyle = '#334155';
+        snowCtx.beginPath();
+        snowCtx.ellipse(11, headY + 4, 2.6, 2, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.strokeStyle = '#475569';
+        snowCtx.lineWidth = 1.4;
+        snowCtx.beginPath();
+        snowCtx.arc(11, headY + 7.5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        snowCtx.stroke();
+
+        // Écharpe
+        snowCtx.fillStyle = '#0284C7';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-13, bodyY - 13, 26, 8, 4);
+        snowCtx.fill();
+
+        snowCtx.save();
+        snowCtx.translate(-9, bodyY - 9);
+        snowCtx.rotate(-0.25 + Math.sin(phase) * 0.12);
+        snowCtx.fillStyle = '#0369A1';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-8, 0, 8, 22, 4);
+        snowCtx.fill();
+        snowCtx.restore();
+
+        // Bras + pelle
+        const armSwing = Math.sin(phase + Math.PI * 0.5) * 0.12;
+
+        snowCtx.save();
+        snowCtx.translate(14, bodyY + 2);
+        snowCtx.rotate(0.55 + armSwing);
+
+        snowCtx.fillStyle = '#E2E8F0';
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.lineWidth = 1.5;
+        snowCtx.beginPath();
+        snowCtx.roundRect(0, -5, 22, 10, 5);
+        snowCtx.fill();
+        snowCtx.stroke();
+
+        snowCtx.strokeStyle = '#92400E';
+        snowCtx.lineWidth = 3.6;
+        snowCtx.lineCap = 'round';
+        snowCtx.beginPath();
+        snowCtx.moveTo(16, 2);
+        snowCtx.lineTo(46, 18);
+        snowCtx.stroke();
+
+        snowCtx.save();
+        snowCtx.translate(46, 18);
+        snowCtx.rotate(0.4);
+        snowCtx.fillStyle = '#CBD5E1';
+        snowCtx.strokeStyle = '#475569';
+        snowCtx.lineWidth = 1.6;
+        snowCtx.beginPath();
+        snowCtx.roundRect(-4, -4, 18, 26, 4);
+        snowCtx.fill();
+        snowCtx.stroke();
+        snowCtx.fillStyle = 'rgba(255,255,255,0.65)';
+        snowCtx.fillRect(0, -1, 3, 20);
+        snowCtx.restore();
+
+        snowCtx.restore();
+
+        // Bras arrière
+        snowCtx.save();
+        snowCtx.translate(-12, bodyY - 2);
+        snowCtx.rotate(-0.5 - Math.sin(phase) * 0.18);
+        snowCtx.fillStyle = '#CBD5E1';
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.lineWidth = 1.5;
+        snowCtx.beginPath();
+        snowCtx.roundRect(-16, -4, 18, 9, 4.5);
+        snowCtx.fill();
+        snowCtx.stroke();
+        snowCtx.restore();
+
+        snowCtx.restore();
+    }
+
+    function drawSnow() {
+        snowCtx.clearRect(0, 0, W, H);
+
+        snowCtx.fillStyle = '#ffffff';
+        for (const f of flakes) {
+            snowCtx.globalAlpha = f.opacity;
+            snowCtx.beginPath();
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            snowCtx.fill();
+        }
         snowCtx.globalAlpha = 1;
-        snowAnimationId = requestAnimationFrame(drawSnow);
+
+        drawPile();
+
+        for (const p of puffs) {
+            snowCtx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+            snowCtx.fillStyle = '#E2E8F0';
+            snowCtx.beginPath();
+            snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            snowCtx.fill();
+        }
+        snowCtx.globalAlpha = 1;
+
+        drawCharacter();
+    }
+
+    function loopSnow(time) {
+        if (!lastTime) lastTime = time;
+        const dt = Math.min((time - lastTime) / 1000, 0.05);
+        lastTime = time;
+
+        updateSnow(dt);
+        drawSnow();
+
+        snowAnimationId = requestAnimationFrame(loopSnow);
     }
 
     function startSnow() {
-        if (!snowflakes.length) createSnowflakes();
+        if (!flakes.length) createSnowflakes();
+        if (!pile.length) pile = new Array(pileCols).fill(0);
+        if (!clearedMask.length) clearedMask = new Array(pileCols).fill(0);
         if (!snowAnimationId) {
-            snowCanvas.style.display = 'block';
-            snowAnimationId = requestAnimationFrame(drawSnow);
+            lastTime = 0;
+            snowAnimationId = requestAnimationFrame(loopSnow);
         }
     }
 
@@ -1188,24 +1657,28 @@
             cancelAnimationFrame(snowAnimationId);
             snowAnimationId = null;
         }
-        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-        snowCanvas.style.display = 'none';
+        snowCtx.clearRect(0, 0, W, H);
+        flakes = [];
+        pile = [];
+        clearedMask = [];
+        puffs = [];
+        character.active = false;
+        character.spawnTimer = 0;
     }
 
     // ===== GESTION DES THÈMES =====
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
-    const christmasToggle = document.getElementById('christmasToggle');
+    const winterToggle = document.getElementById('winterToggle');
 
     function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         try { localStorage.setItem('theme', theme); } catch (e) {}
         updateThemeIcon(theme);
-        updateChristmasButton(theme);
+        updateWinterButton(theme);
         updateMobileThemeButtons(theme);
 
-        if (theme === 'christmas') {
-            createSnowflakes();
+        if (theme === 'winter') {
             startSnow();
         } else {
             stopSnow();
@@ -1220,8 +1693,8 @@
         }
     }
 
-    function updateChristmasButton(theme) {
-        christmasToggle.classList.toggle('active', theme === 'christmas');
+    function updateWinterButton(theme) {
+        winterToggle.classList.toggle('active', theme === 'winter');
     }
 
     function updateMobileThemeButtons(theme) {
@@ -1238,9 +1711,9 @@
         setTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    christmasToggle.addEventListener('click', () => {
+    winterToggle.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme');
-        setTheme(current === 'christmas' ? 'light' : 'christmas');
+        setTheme(current === 'winter' ? 'light' : 'winter');
     });
 
     document.querySelectorAll('[data-theme-set]').forEach(btn => {
@@ -1251,7 +1724,7 @@
         });
     });
 
-    // ===== ACCORDÉONS MANIFESTE (accessibles clavier + aria) =====
+    // ===== ACCORDÉONS MANIFESTE =====
     document.querySelectorAll('.projet-header').forEach(header => {
         const card = header.closest('.projet-card');
         const toggle = () => {
@@ -1267,7 +1740,7 @@
         });
     });
 
-    // ===== MODALE MEMBRES (avatar synchronisé + clavier) =====
+    // ===== MODALE MEMBRES =====
     const modal = document.getElementById('memberModal');
     const modalName = document.getElementById('modalName');
     const modalRole = document.getElementById('modalRole');
