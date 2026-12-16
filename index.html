@@ -65,7 +65,7 @@
             --num-color-vert: #4ADE80;
         }
 
-        /* ===== THÈME NOËL ===== */
+        /* THÈME NOËL */
         [data-theme="christmas"] {
             --bg-body: #0B241C;
             --bg-card: #13382B;
@@ -139,6 +139,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
         h1, h2, h3, h4, .nav-logo span { font-family: 'Montserrat', sans-serif; }
         body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; transition: background 0.3s, color 0.3s; font-size: 16px; }
+        body.menu-open { overflow: hidden; }
 
         .reveal { opacity: 0; transform: translateY(23px); transition: all 0.5s ease; }
         .reveal.active { opacity: 1; transform: translateY(0); }
@@ -149,11 +150,10 @@
             box-shadow: 0 1px 5px rgba(0,0,0,0.09); position: fixed; top: 0; width: 100%; z-index: 1000;
             display: flex; justify-content: space-between; align-items: center; padding: 10px 5%;
         }
-        .nav-logo { display: flex; align-items: center; gap: 11px; font-weight: 900; font-size: 1.55rem; color: var(--rouge-fse); text-decoration: none; z-index: 1001; line-height: 1; }
+        .nav-logo { display: flex; align-items: center; gap: 11px; font-weight: 900; font-size: 1.55rem; color: var(--rouge-fse); text-decoration: none; z-index: 1002; line-height: 1; }
         .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
-        .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1001; }
+        .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1002; }
 
-        /* BOUTONS THÈMES */
         .theme-toggle, .christmas-toggle {
             background: none; border: 2px solid var(--border-color); border-radius: 50%;
             width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
@@ -167,11 +167,16 @@
         .nav-links { display: flex; gap: 21px; align-items: center; }
         .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; transition: var(--transition); }
         .nav-links a:hover { color: var(--rouge-fse); }
+        .nav-links a.mobile-only { display: none; } /* FIX : masqué sur desktop */
         .btn-discord-nav { display: inline-flex; align-items: center; gap: 7px; background: var(--discord-blue); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.98rem; transition: var(--transition); }
         .btn-discord-nav svg { width: 18px; height: 18px; display: block; }
         .btn-discord-nav:hover { background: var(--discord-hover); transform: translateY(-1px); }
-        .menu-toggle { display: none; flex-direction: column; gap: 6px; background: none; border: none; cursor: pointer; padding: 9px; z-index: 1001; }
+
+        .menu-toggle { display: none; flex-direction: column; gap: 6px; background: none; border: none; cursor: pointer; padding: 9px; z-index: 1002; }
         .menu-toggle span { width: 28px; height: 3px; background: var(--text-main); border-radius: 3px; transition: var(--transition); }
+
+        /* Sélecteur de thème mobile (dans le menu) */
+        .mobile-theme-picker { display: none; }
 
         /* HERO */
         header {
@@ -383,6 +388,7 @@
             min-height: 64px;
             user-select: none;
         }
+        .projet-header:focus-visible { outline: 3px solid var(--rouge-fse); outline-offset: -3px; }
         .projet-title-wrap {
             display: flex;
             align-items: center;
@@ -468,7 +474,9 @@
         .membres-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
         .membre-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 13px 9px; text-align: center; cursor: pointer; transition: var(--transition); box-shadow: var(--ombre-douce); display: flex; flex-direction: column; align-items: center; }
         .membre-mini:hover { transform: translateY(-3px); border-color: var(--rouge-fse); box-shadow: var(--ombre-forte); }
-        .membre-mini .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--bg-alt); border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin-bottom: 7px; }
+        .membre-mini:focus-visible { outline: 3px solid var(--rouge-fse); outline-offset: 2px; }
+        .membre-mini .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--bg-alt); border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin-bottom: 7px; overflow: hidden; }
+        .membre-mini .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .membre-mini h4 { font-size: 0.94rem; font-weight: 800; color: var(--text-main); word-break: break-word; line-height: 1.22; }
         .membre-mini .role-badge { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 5px; padding: 3px 8px; border-radius: 10px; font-weight: 800; background: rgba(227,0,27,0.08); color: var(--rouge-fse); border: 1px solid rgba(227,0,27,0.15); }
         .membre-mini .role-badge.bureau { background: var(--vert-eco); color: #fff; border-color: var(--vert-eco); }
@@ -480,7 +488,8 @@
         .modal-content { background: var(--bg-card); padding: 28px; border-radius: 20px; max-width: 460px; width: 90%; text-align: center; position: relative; transform: scale(0.9); transition: var(--transition); border-top: 6px solid var(--rouge-fse); box-shadow: 0 23px 58px rgba(0,0,0,0.5); }
         .modal-overlay.active .modal-content { transform: scale(1); }
         .modal-close { position: absolute; top: 11px; right: 16px; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
-        .modal-avatar { width: 78px; height: 78px; background: var(--bg-alt); border-radius: 50%; margin: 0 auto 14px; display: flex; justify-content: center; align-items: center; font-size: 2.3rem; border: 3px solid var(--border-color); }
+        .modal-avatar { width: 78px; height: 78px; background: var(--bg-alt); border-radius: 50%; margin: 0 auto 14px; display: flex; justify-content: center; align-items: center; font-size: 2.3rem; border: 3px solid var(--border-color); overflow: hidden; }
+        .modal-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .modal-content h3 { font-size: 1.44rem; margin-bottom: 3px; }
         .modal-content .modal-role { color: var(--rouge-fse); font-weight: 700; font-size: 0.92rem; margin-bottom: 12px; }
         .modal-content .modal-desc { color: var(--text-muted); font-size: 0.99rem; }
@@ -505,33 +514,130 @@
         .footer-links a:hover { color: var(--rouge-fse); }
         .footer-bottom { max-width: 1360px; margin: 9px auto 0; text-align: center; color: #6c757d; font-size: 0.8rem; }
 
-        /* ===== CANVAS NEIGE ===== */
+        /* CANVAS NEIGE */
         #snow-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 1500;
-            display: none;
+            position: fixed; inset: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 1500; display: none;
         }
-        [data-theme="christmas"] #snow-canvas {
-            display: block;
-        }
+        [data-theme="christmas"] #snow-canvas { display: block; }
 
+        /* RESPONSIVE */
         @media (max-width: 950px) {
             .projet-grid { grid-template-columns: repeat(2, 1fr); }
         }
+
         @media (max-width: 900px) {
-            .nav-links { position: fixed; inset: 0; background: var(--bg-card); flex-direction: column; justify-content: center; gap: 28px; clip-path: circle(0% at 100% 0%); transition: all 0.4s ease; }
-            .nav-links.active { clip-path: circle(150% at 100% 0%); }
-            .nav-links a { font-size: 1.32rem; }
-            .nav-links a.mobile-only { display: block; color: var(--discord-blue); }
+            .nav-right-actions { display: none; }
+
+            .nav-links {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                background: var(--bg-card);
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: center;
+                gap: 22px;
+                padding: 95px 20px 45px;
+                overflow-y: auto;
+                clip-path: circle(0% at calc(100% - 30px) 30px);
+                visibility: hidden;
+                pointer-events: none;
+                transition: clip-path 0.45s ease-in-out, visibility 0.45s;
+                z-index: 1001;
+            }
+
+            .nav-links.active {
+                clip-path: circle(150% at calc(100% - 30px) 30px);
+                visibility: visible;
+                pointer-events: auto;
+            }
+
+            .nav-links a {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-main);
+            }
+
+            .nav-links a.mobile-only {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                background: var(--discord-blue);
+                color: #fff;
+                padding: 10px 22px;
+                border-radius: 30px;
+                margin-top: 4px;
+                font-size: 1.05rem;
+            }
+
             .btn-discord-nav { display: none; }
+
             .menu-toggle { display: flex; }
+
             .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(4px, 6px); }
             .menu-toggle.active span:nth-child(2) { opacity: 0; }
             .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -6px); }
+
+            /* Sélecteur de thème dans le menu mobile */
+            .mobile-theme-picker {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                margin-top: 10px;
+                padding-top: 16px;
+                border-top: 1px solid var(--border-color);
+                width: 100%;
+                max-width: 260px;
+            }
+
+            .mobile-theme-picker .mtp-label {
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 1.2px;
+                color: var(--text-muted);
+            }
+
+            .mtp-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .mtp-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 10px 14px;
+                border-radius: 12px;
+                background: var(--bg-alt);
+                border: 1px solid var(--border-color);
+                color: var(--text-main);
+                font-weight: 700;
+                font-size: 0.95rem;
+                cursor: pointer;
+                transition: var(--transition);
+            }
+
+            .mtp-btn.active {
+                background: var(--rouge-fse);
+                border-color: var(--rouge-fse);
+                color: #fff;
+            }
+
+            [data-theme="christmas"] .mtp-btn.active {
+                background: #FACC15;
+                border-color: #FDE68A;
+                color: #0B241C;
+            }
+
             .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
             .bureau-strip { grid-template-columns: repeat(2, 1fr); }
             .groupes-compact-grid { grid-template-columns: 1fr; }
@@ -539,40 +645,68 @@
             .projet-grid { grid-template-columns: 1fr; }
         }
     </style>
+
+    <!-- FIX FOUC : applique le thème sauvegardé AVANT le rendu du body -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'christmas' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
 <nav>
     <a href="#" class="nav-logo">
         <img src="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg" alt="Logo FSE" class="logo-img" onerror="this.src='https://via.placeholder.com/44/E3001B/FFFFFF?text=FSE'">
         <span>FSE</span>
     </a>
+
     <div class="nav-links" id="navLinks">
         <a href="#parti">Parti</a>
         <a href="#bureau">Bureau</a>
         <a href="#assemblee">Assemblée & SEC</a>
         <a href="#manifeste">Manifeste</a>
         <a href="#membres">Membres</a>
-        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="mobile-only">Rejoindre le Discord</a>
+
+        <!-- Thèmes adaptés au mobile -->
+        <div class="mobile-theme-picker">
+            <span class="mtp-label">Thème</span>
+            <div class="mtp-buttons">
+                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
+                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
+                <button type="button" class="mtp-btn" data-theme-set="christmas">❄️ Noël</button>
+            </div>
+        </div>
+
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
     </div>
+
     <div class="nav-right-actions">
         <button class="christmas-toggle" id="christmasToggle" aria-label="Thème Noël">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
             </svg>
         </button>
-        <button class="theme-toggle" id="themeToggle" aria-label="Thème">
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
-        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank">
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
             Discord
         </a>
     </div>
-    <button class="menu-toggle" id="menuToggle"><span></span><span></span><span></span></button>
-</nav>
 
-<!-- Canvas de neige -->
-<canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
 
 <header>
     <div class="hero-content reveal">
@@ -583,7 +717,7 @@
             <span class="tag">Bifurcation Écologique</span>
             <span class="tag">Démocratie Réelle</span>
         </div>
-        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="btn-hero-discord">
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="btn-hero-discord">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
             Rejoindre le Discord
         </a>
@@ -678,7 +812,7 @@
                 </div>
             </div>
             <div class="sec-leaders">
-                <div>Président FSE : <span>TryptoBuball</span></div>
+                <div>Directeur FSE : <span>TryptoBuball</span></div>
                 <div>Président Groupe : <span>Farmer</span></div>
             </div>
         </div>
@@ -707,8 +841,8 @@
                 </div>
             </div>
             <div class="pdf-buttons">
-                <a href="Manifeste FSE .pdf" target="_blank" class="btn-pdf btn-pdf-view">👁️ Lire</a>
-                <a href="Manifeste FSE .pdf" download class="btn-pdf btn-pdf-download">⬇️ PDF</a>
+                <a href="manifeste-fse.pdf" target="_blank" rel="noopener noreferrer" class="btn-pdf btn-pdf-view">👁️ Lire</a>
+                <a href="manifeste-fse.pdf" download class="btn-pdf btn-pdf-download">⬇️ PDF</a>
             </div>
         </div>
     </div>
@@ -723,13 +857,13 @@
 
     <div class="projet-grid reveal">
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">01</span>
                     <span class="projet-ico">🌍</span>
                     <span class="projet-title-text">Économie pour une planète finie</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p><strong>Propriété d’usage protégée</strong>, propriété lucrative abolie. Socialisation de l’énergie, l’eau, les transports, les banques et la santé.</p>
@@ -738,13 +872,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">02</span>
                     <span class="projet-ico">⚒️</span>
                     <span class="projet-title-text">Travail libéré et protégé</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p><strong>Démocratie au travail</strong> dans les entreprises socialisées et coopératives.</p>
@@ -753,13 +887,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">03</span>
                     <span class="projet-ico">🏛️</span>
                     <span class="projet-title-text">Services publics, patrimoine commun</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p><strong>Sécurité sociale rendue aux assurés</strong>, Ehpad socialisés, assurance chômage restaurée, livreurs salariés.</p>
@@ -768,13 +902,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">04</span>
                     <span class="projet-ico">⚖️</span>
                     <span class="projet-title-text">Justice qui répare, police qui protège</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p>Justice indépendante recentrée sur la <strong>réparation et la réinsertion</strong>.</p>
@@ -783,13 +917,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">05</span>
                     <span class="projet-ico">🗳️</span>
                     <span class="projet-title-text">République une, démocratie partout</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p><strong>Fin de l’hyper-présidentialisme</strong>, suppression du 49.3, référendum d’initiative citoyenne.</p>
@@ -798,13 +932,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">06</span>
                     <span class="projet-ico">📜</span>
                     <span class="projet-title-text">Constitution pour le peuple souverain</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p><strong>VIe République</strong> : assemblée constituante élue garantissant droits sociaux, droit de grève et souveraineté populaire.</p>
@@ -812,13 +946,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">07</span>
                     <span class="projet-ico">✊</span>
                     <span class="projet-title-text">Égalité qui n’oublie personne</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p>Lutte contre le racisme et le contrôle au faciès, <strong>droits LGBTQIA+</strong>, accessibilité et dignité pour les personnes handicapées.</p>
@@ -826,13 +960,13 @@
         </div>
 
         <div class="projet-card">
-            <div class="projet-header">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
                 <div class="projet-title-wrap">
                     <span class="projet-num">08</span>
                     <span class="projet-ico">🌐</span>
                     <span class="projet-title-text">L’humanité pour horizon</span>
                 </div>
-                <span class="icon">▼</span>
+                <span class="icon" aria-hidden="true">▼</span>
             </div>
             <div class="projet-body-wrap"><div class="projet-body">
                 <p>Refus des logiques guerrières, accueil digne des réfugiés, lutte contre les dominations néocoloniales.</p>
@@ -848,17 +982,18 @@
         <p class="section-subtitle">Cliquez sur un profil pour plus de détails.</p>
     </div>
     <div class="membres-grid reveal">
-        <div class="membre-mini" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.')"><div class="avatar">👤</div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
-        <div class="membre-mini" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.')"><div class="avatar">👤</div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
-        <div class="membre-mini" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.')"><div class="avatar">👤</div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
-        <div class="membre-mini" onclick="openModal('Clem','Secrétaire aux relations ext.','Membre du Bureau, relations extérieures.')"><div class="avatar">👤</div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
-        <div class="membre-mini" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.')"><div class="avatar">👤</div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
-        <div class="membre-mini" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.')"><div class="avatar">👤</div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
-        <div class="membre-mini" onclick="openModal('Manfoo','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.')"><div class="avatar">👤</div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
+        <!-- Pour une photo, remplace 👤 par : <img src="URL_DE_LA_PHOTO" alt="Nom"> -->
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.', this)"><div class="avatar">👤</div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.', this)"><div class="avatar">👤</div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.', this)"><div class="avatar">👤</div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations ext.','Membre du Bureau, relations extérieures.', this)"><div class="avatar">👤</div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar">👤</div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar">👤</div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
     </div>
 </section>
 
@@ -866,7 +1001,7 @@
     <div class="cta-compact reveal">
         <h2>Prêt à faire entendre votre voix ?</h2>
         <p>Rejoignez la simulation parlementaire L’Hémicycle avec la FSE et le groupe SEC.</p>
-        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" class="btn-cta-discord">
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="btn-cta-discord">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
             Rejoindre le serveur Discord
         </a>
@@ -874,9 +1009,9 @@
 </section>
 
 <div class="modal-overlay" id="memberModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeModal()">&times;</button>
-        <div class="modal-avatar">👤</div>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalName">
+        <button class="modal-close" onclick="closeModal()" aria-label="Fermer">&times;</button>
+        <div class="modal-avatar" id="modalAvatar">👤</div>
         <h3 id="modalName">Nom</h3>
         <div class="modal-role" id="modalRole">Rôle</div>
         <div class="modal-desc" id="modalDesc">Description</div>
@@ -898,28 +1033,46 @@
             <a href="#assemblee">Assemblée</a>
             <a href="#manifeste">Manifeste</a>
             <a href="#membres">Membres</a>
-            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" style="color:var(--discord-blue);font-weight:700;">Discord</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
     </div>
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
 </footer>
 
 <script>
-    // Menu mobile
+    // ===== MENU MOBILE =====
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
+
+    function openMenu() {
+        menuToggle.classList.add('active');
+        navLinks.classList.add('active');
+        menuToggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('menu-open');
+    }
+
+    function closeMenu() {
+        menuToggle.classList.remove('active');
+        navLinks.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('menu-open');
+    }
+
     menuToggle.addEventListener('click', () => {
-        menuToggle.classList.toggle('active');
-        navLinks.classList.toggle('active');
+        if (navLinks.classList.contains('active')) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
     });
+
     document.querySelectorAll('.nav-links a').forEach(link => {
         link.addEventListener('click', () => {
-            menuToggle.classList.remove('active');
-            navLinks.classList.remove('active');
+            closeMenu();
         });
     });
 
-    // Reveal au scroll
+    // ===== REVEAL AU SCROLL =====
     const revealElements = document.querySelectorAll('.reveal');
     const revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
@@ -931,7 +1084,7 @@
     }, { threshold: 0.08 });
     revealElements.forEach(el => revealObserver.observe(el));
 
-    // ===== NEIGE CANVAS NATIVE =====
+    // ===== NEIGE CANVAS =====
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
     let snowflakes = [];
@@ -1005,9 +1158,10 @@
 
     function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('theme', theme);
+        try { localStorage.setItem('theme', theme); } catch (e) {}
         updateThemeIcon(theme);
         updateChristmasButton(theme);
+        updateMobileThemeButtons(theme);
 
         if (theme === 'christmas') {
             createSnowflakes();
@@ -1029,6 +1183,12 @@
         christmasToggle.classList.toggle('active', theme === 'christmas');
     }
 
+    function updateMobileThemeButtons(theme) {
+        document.querySelectorAll('[data-theme-set]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-theme-set') === theme);
+        });
+    }
+
     const savedTheme = localStorage.getItem('theme') || 'light';
     setTheme(savedTheme);
 
@@ -1042,28 +1202,69 @@
         setTheme(current === 'christmas' ? 'light' : 'christmas');
     });
 
-    // Accordéons Manifeste
-    document.querySelectorAll('.projet-header').forEach(header => {
-        header.addEventListener('click', () => {
-            header.closest('.projet-card').classList.toggle('active');
+    document.querySelectorAll('[data-theme-set]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const theme = btn.getAttribute('data-theme-set');
+            setTheme(theme);
+            closeMenu();
         });
     });
 
-    // Modale membres
+    // ===== ACCORDÉONS MANIFESTE (accessibles clavier + aria) =====
+    document.querySelectorAll('.projet-header').forEach(header => {
+        const card = header.closest('.projet-card');
+        const toggle = () => {
+            const active = card.classList.toggle('active');
+            header.setAttribute('aria-expanded', active ? 'true' : 'false');
+        };
+        header.addEventListener('click', toggle);
+        header.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+            }
+        });
+    });
+
+    // ===== MODALE MEMBRES (avatar synchronisé + clavier) =====
     const modal = document.getElementById('memberModal');
     const modalName = document.getElementById('modalName');
     const modalRole = document.getElementById('modalRole');
     const modalDesc = document.getElementById('modalDesc');
-    function openModal(name, role, desc) {
+    const modalAvatar = document.getElementById('modalAvatar');
+
+    function openModal(name, role, desc, el) {
         modalName.textContent = name;
         modalRole.textContent = role;
         modalDesc.textContent = desc;
+        const av = el ? el.querySelector('.avatar') : null;
+        modalAvatar.innerHTML = av ? av.innerHTML : '👤';
         modal.classList.add('active');
     }
-    function closeModal() { modal.classList.remove('active'); }
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
-    // Hémicycle SVG
+    function closeModal() {
+        modal.classList.remove('active');
+    }
+
+    modal.addEventListener('click', e => {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+
+    // Clavier sur les cartes membres
+    document.querySelectorAll('.membre-mini').forEach(el => {
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
+
+    // ===== HÉMICYCLE SVG =====
     document.addEventListener("DOMContentLoaded", () => {
         const container = document.getElementById('chart-container');
         if (!container) return;
