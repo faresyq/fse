@@ -167,7 +167,7 @@
         .nav-links { display: flex; gap: 21px; align-items: center; }
         .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; transition: var(--transition); }
         .nav-links a:hover { color: var(--rouge-fse); }
-        .nav-links a.mobile-only { display: none; } /* FIX : masqué sur desktop */
+        .nav-links a.mobile-only { display: none; }
         .btn-discord-nav { display: inline-flex; align-items: center; gap: 7px; background: var(--discord-blue); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.98rem; transition: var(--transition); }
         .btn-discord-nav svg { width: 18px; height: 18px; display: block; }
         .btn-discord-nav:hover { background: var(--discord-hover); transform: translateY(-1px); }
@@ -482,6 +482,40 @@
         .membre-mini .role-badge.bureau { background: var(--vert-eco); color: #fff; border-color: var(--vert-eco); }
         .membre-mini .role-badge.president { background: var(--rouge-fse); color: #fff; border-color: var(--rouge-fse); }
 
+        /* === Avatars à initiales (fallback si l'image Discord casse) === */
+        .membre-mini .avatar.avatar-init {
+            background: linear-gradient(135deg, #64748B, #475569);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            border-color: rgba(255,255,255,0.25);
+        }
+        .membre-mini .avatar.avatar-init.bureau {
+            background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce));
+        }
+        .membre-mini .avatar.avatar-init.president {
+            background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce));
+            box-shadow: 0 0 0 2px rgba(227,0,27,0.25), 0 4px 10px rgba(227,0,27,0.3);
+        }
+
+        .modal-avatar.avatar-init {
+            background: linear-gradient(135deg, #64748B, #475569);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-color: rgba(255,255,255,0.25);
+        }
+        .modal-avatar.avatar-init.bureau {
+            background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce));
+        }
+        .modal-avatar.avatar-init.president {
+            background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce));
+        }
+
         /* MODALE */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: var(--transition); }
         .modal-overlay.active { opacity: 1; visibility: visible; }
@@ -582,7 +616,6 @@
             .menu-toggle.active span:nth-child(2) { opacity: 0; }
             .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -6px); }
 
-            /* Sélecteur de thème dans le menu mobile */
             .mobile-theme-picker {
                 display: flex;
                 flex-direction: column;
@@ -646,7 +679,7 @@
         }
     </style>
 
-    <!-- FIX FOUC : applique le thème sauvegardé AVANT le rendu du body -->
+    <!-- Anti-FOUC : applique le thème sauvegardé avant le rendu -->
     <script>
         (function () {
             try {
@@ -675,7 +708,6 @@
         <a href="#manifeste">Manifeste</a>
         <a href="#membres">Membres</a>
 
-        <!-- Thèmes adaptés au mobile -->
         <div class="mobile-theme-picker">
             <span class="mtp-label">Thème</span>
             <div class="mtp-buttons">
@@ -982,18 +1014,27 @@
         <p class="section-subtitle">Cliquez sur un profil pour plus de détails.</p>
     </div>
     <div class="membres-grid reveal">
-        <!-- Pour une photo, remplace 👤 par : <img src="URL_DE_LA_PHOTO" alt="Nom"> -->
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.', this)"><div class="avatar">👤</div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.', this)"><div class="avatar">👤</div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.', this)"><div class="avatar">👤</div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations ext.','Membre du Bureau, relations extérieures.', this)"><div class="avatar">👤</div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar">👤</div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar">👤</div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.', this)"><div class="avatar">👤</div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1421101019537866762/d46e84b0c450143bd86380e5ff98c309.webp?size=256" alt="TryptoBuball" onerror="this.parentElement.textContent='TB'; this.parentElement.classList.add('avatar-init')"></div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.', this)"><div class="avatar president"><img src="https://cdn.discordapp.com/avatars/1383886410724933766/971b0254a6f728d6e2e993026d66e67a.webp?size=256" alt="Farmer" onerror="this.parentElement.textContent='FA'; this.parentElement.classList.add('avatar-init')"></div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1170840004600266833/1a79ad86c08defd2fa8b6aff5f8eb2ff.webp?size=256" alt="Lay" onerror="this.parentElement.textContent='LA'; this.parentElement.classList.add('avatar-init')"></div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations ext.','Membre du Bureau, relations extérieures.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1566579627848245269/ad84d043ec2b9160119abb6ecbff9d9f.webp?size=256" alt="Clem" onerror="this.parentElement.textContent='CL'; this.parentElement.classList.add('avatar-init')"></div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256" alt="Tom C." onerror="this.parentElement.textContent='TC'; this.parentElement.classList.add('avatar-init')"></div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1317895820414029895/d9e5adae83cc32f1483795744f5a83d0.webp?size=256" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/327414679213441037/fd630e7f36ad15c644091de3f840e957.webp?size=256" alt="Manfoo" onerror="this.parentElement.textContent='MF'; this.parentElement.classList.add('avatar-init')"></div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/851878644799373332/1b68a1f28633fb882235747592cac60b.webp?size=256" alt="nyxy.doll" onerror="this.parentElement.textContent='ND'; this.parentElement.classList.add('avatar-init')"></div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/1167876821208006748/73d22794fba115ddb7841ed168920350.webp?size=256" alt="TheRealSpaghetti824" onerror="this.parentElement.textContent='TS'; this.parentElement.classList.add('avatar-init')"></div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/1017167151905378415/7a8d27ea2a15a95e09683350a2fc1138.webp?size=256" alt="Ur lover R.zd X0" onerror="this.parentElement.textContent='UL'; this.parentElement.classList.add('avatar-init')"></div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/1470175498045886586/c412e394a5abbe2220f312bad693cd81.webp?size=256" alt="Xaltoy" onerror="this.parentElement.textContent='XT'; this.parentElement.classList.add('avatar-init')"></div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
     </div>
 </section>
 
@@ -1238,7 +1279,15 @@
         modalRole.textContent = role;
         modalDesc.textContent = desc;
         const av = el ? el.querySelector('.avatar') : null;
-        modalAvatar.innerHTML = av ? av.innerHTML : '👤';
+        modalAvatar.className = 'modal-avatar';
+        if (av && av.innerHTML.trim()) {
+            modalAvatar.innerHTML = av.innerHTML;
+            ['avatar-init', 'bureau', 'president'].forEach(c => {
+                if (av.classList.contains(c)) modalAvatar.classList.add(c);
+            });
+        } else {
+            modalAvatar.innerHTML = '👤';
+        }
         modal.classList.add('active');
     }
 
@@ -1254,7 +1303,6 @@
         if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
     });
 
-    // Clavier sur les cartes membres
     document.querySelectorAll('.membre-mini').forEach(el => {
         el.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
