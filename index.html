@@ -137,7 +137,7 @@
             box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
         }
 
-        /* ===== FIX CONTRASTE HIVER (badges, sièges, boutons) ===== */
+        /* ===== FIX CONTRASTE HIVER ===== */
         [data-theme="winter"] .membre-mini .role-badge {
             background: rgba(56, 189, 248, 0.14);
             color: #7DD3FC;
@@ -243,10 +243,11 @@
         .mini-stat strong { display: block; font-size: 1.27rem; color: var(--rouge-fse); font-weight: 900; line-height: 1.1; }
         .mini-stat span { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
 
-        /* BUREAU */
+        /* BUREAU (cliquable) */
         .bureau-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-        .bureau-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid var(--rouge-fse); border-radius: 12px; padding: 10px 13px; box-shadow: var(--ombre-douce); transition: var(--transition); }
-        .bureau-mini:hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); }
+        .bureau-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid var(--rouge-fse); border-radius: 12px; padding: 10px 13px; box-shadow: var(--ombre-douce); transition: var(--transition); cursor: pointer; }
+        .bureau-mini:hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); border-color: var(--rouge-fse); }
+        .bureau-mini:focus-visible { outline: 3px solid var(--rouge-fse); outline-offset: 2px; }
         .bureau-mini .role { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.55px; color: var(--rouge-fse); font-weight: 800; margin-bottom: 2px; }
         .bureau-mini .name { font-size: 1.06rem; font-weight: 800; color: var(--text-main); line-height: 1.2; }
         .bureau-mini .date { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
@@ -809,13 +810,34 @@
     <div class="section-header reveal">
         <span class="section-kicker">Direction</span>
         <h2 class="section-title">Le <span>Bureau</span> de la FSE</h2>
+        <p class="section-subtitle">Cliquez sur un membre du Bureau pour découvrir son rôle et sa mission.</p>
     </div>
     <div class="bureau-strip reveal">
-        <div class="bureau-mini"><div class="role">Directeur</div><div class="name">TryptoBuball</div><div class="date">1er nov. 2026</div></div>
-        <div class="bureau-mini"><div class="role">1er Sec. Adjoint</div><div class="name">Lay</div><div class="date">4 nov. 2026</div></div>
-        <div class="bureau-mini"><div class="role">Sec. Général</div><div class="name">Tom C.</div><div class="date">4 nov. 2026</div></div>
-        <div class="bureau-mini"><div class="role">Relations ext.</div><div class="name">Clem</div><div class="date">7 nov. 2026</div></div>
-        <div class="bureau-mini"><div class="role">Renouveau</div><div class="name">Farès</div><div class="date">4 nov. 2026</div></div>
+        <div class="bureau-mini" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la Fédération Socialiste et Écologiste','Chef de file de la FSE, définit la ligne politique du parti et coordonne l’ensemble des instances.', this)">
+            <div class="role">Directeur</div>
+            <div class="name">TryptoBuball</div>
+            <div class="date">1er nov. 2026</div>
+        </div>
+        <div class="bureau-mini" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Second du Bureau de la FSE, assiste le Directeur et assure la continuité de la direction.', this)">
+            <div class="role">1er Sec. Adjoint</div>
+            <div class="name">Lay</div>
+            <div class="date">4 nov. 2026</div>
+        </div>
+        <div class="bureau-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Garant du fonctionnement interne du parti et de l’organisation de la FSE.', this)">
+            <div class="role">Sec. Général</div>
+            <div class="name">Tom C.</div>
+            <div class="date">4 nov. 2026</div>
+        </div>
+        <div class="bureau-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations extérieures','Porte-parole du parti, s’occupe des relations avec les autres groupes de l’Hémicycle.', this)">
+            <div class="role">Relations ext.</div>
+            <div class="name">Clem</div>
+            <div class="date">7 nov. 2026</div>
+        </div>
+        <div class="bureau-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Chargé du renouveau militant, de l’accueil des nouveaux membres et du renouvellement des idées au sein de la FSE.', this)">
+            <div class="role">Renouveau</div>
+            <div class="name">Farès</div>
+            <div class="date">4 nov. 2026</div>
+        </div>
     </div>
 </section>
 
@@ -1046,7 +1068,7 @@
 
         <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1170840004600266833/1a79ad86c08defd2fa8b6aff5f8eb2ff.webp?size=256" alt="Lay" onerror="this.parentElement.textContent='LA'; this.parentElement.classList.add('avatar-init')"></div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations ext.','Membre du Bureau, relations extérieures.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1566579627848245269/ad84d043ec2b9160119abb6ecbff9d9f.webp?size=256" alt="Clem" onerror="this.parentElement.textContent='CL'; this.parentElement.classList.add('avatar-init')"></div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations extérieures','Porte-parole du parti, s’occupe des relations avec les autres groupes de l’Hémicycle.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1566579627848245269/ad84d043ec2b9160119abb6ecbff9d9f.webp?size=256" alt="Clem" onerror="this.parentElement.textContent='CL'; this.parentElement.classList.add('avatar-init')"></div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
 
         <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256" alt="Tom C." onerror="this.parentElement.textContent='TC'; this.parentElement.classList.add('avatar-init')"></div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
 
@@ -1740,7 +1762,7 @@
         });
     });
 
-    // ===== MODALE MEMBRES =====
+    // ===== MODALE MEMBRES & BUREAU =====
     const modal = document.getElementById('memberModal');
     const modalName = document.getElementById('modalName');
     const modalRole = document.getElementById('modalRole');
@@ -1751,16 +1773,22 @@
         modalName.textContent = name;
         modalRole.textContent = role;
         modalDesc.textContent = desc;
+
         const av = el ? el.querySelector('.avatar') : null;
         modalAvatar.className = 'modal-avatar';
+
         if (av && av.innerHTML.trim()) {
             modalAvatar.innerHTML = av.innerHTML;
             ['avatar-init', 'bureau', 'president'].forEach(c => {
                 if (av.classList.contains(c)) modalAvatar.classList.add(c);
             });
         } else {
-            modalAvatar.innerHTML = '👤';
+            const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            modalAvatar.textContent = initials || '👤';
+            modalAvatar.classList.add('avatar-init');
+            if (el && el.classList.contains('bureau-mini')) modalAvatar.classList.add('bureau');
         }
+
         modal.classList.add('active');
     }
 
@@ -1776,7 +1804,7 @@
         if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
     });
 
-    document.querySelectorAll('.membre-mini').forEach(el => {
+    document.querySelectorAll('.membre-mini, .bureau-mini').forEach(el => {
         el.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
