@@ -99,70 +99,21 @@
             border-bottom: 4px solid rgba(125, 211, 252, 0.4);
         }
 
-        [data-theme="winter"] .projet-card {
-            border-color: #2A3B55;
-            border-left-color: #38BDF8;
-        }
-
-        [data-theme="winter"] .projet-card:nth-child(even) {
-            border-left-color: #67E8F9;
-        }
-
-        [data-theme="winter"] .bureau-mini {
-            border-left-color: #7DD3FC;
-        }
-
-        [data-theme="winter"] .sec-badge {
-            background: rgba(56, 189, 248, 0.15);
-            color: #7DD3FC;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
-
-        [data-theme="winter"] .cta-compact {
-            background: linear-gradient(135deg, #0F233A 0%, #1E3A5F 100%);
-            border: 2px solid #38BDF8;
-        }
-
-        [data-theme="winter"] .tag {
-            border-color: rgba(125, 211, 252, 0.4);
-            background: rgba(125, 211, 252, 0.1);
-        }
-
-        [data-theme="winter"] .manifesto-quote {
-            border-left-color: #38BDF8;
-        }
-
-        [data-theme="winter"] .legend-item.fse {
-            border-color: #7DD3FC;
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
-        }
+        [data-theme="winter"] .projet-card { border-color: #2A3B55; border-left-color: #38BDF8; }
+        [data-theme="winter"] .projet-card:nth-child(even) { border-left-color: #67E8F9; }
+        [data-theme="winter"] .bureau-mini { border-left-color: #7DD3FC; }
+        [data-theme="winter"] .sec-badge { background: rgba(56, 189, 248, 0.15); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.3); }
+        [data-theme="winter"] .cta-compact { background: linear-gradient(135deg, #0F233A 0%, #1E3A5F 100%); border: 2px solid #38BDF8; }
+        [data-theme="winter"] .tag { border-color: rgba(125, 211, 252, 0.4); background: rgba(125, 211, 252, 0.1); }
+        [data-theme="winter"] .manifesto-quote { border-left-color: #38BDF8; }
+        [data-theme="winter"] .legend-item.fse { border-color: #7DD3FC; box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
 
         /* ===== FIX CONTRASTE HIVER ===== */
-        [data-theme="winter"] .membre-mini .role-badge {
-            background: rgba(56, 189, 248, 0.14);
-            color: #7DD3FC;
-            border-color: rgba(56, 189, 248, 0.3);
-        }
-
-        [data-theme="winter"] .membre-mini .role-badge.bureau {
-            background: linear-gradient(135deg, #67E8F9, #22D3EE);
-            color: #0B1220;
-            border-color: transparent;
-        }
-
-        [data-theme="winter"] .membre-mini .role-badge.president {
-            background: linear-gradient(135deg, #7DD3FC, #38BDF8);
-            color: #0B1220;
-            border-color: transparent;
-        }
-
-        [data-theme="winter"] .siege {
-            color: #0B1220;
-        }
-
-        [data-theme="winter"] .btn-pdf-view {
-            color: #0B1220;
-        }
+        [data-theme="winter"] .membre-mini .role-badge { background: rgba(56, 189, 248, 0.14); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.3); }
+        [data-theme="winter"] .membre-mini .role-badge.bureau { background: linear-gradient(135deg, #67E8F9, #22D3EE); color: #0B1220; border-color: transparent; }
+        [data-theme="winter"] .membre-mini .role-badge.president { background: linear-gradient(135deg, #7DD3FC, #38BDF8); color: #0B1220; border-color: transparent; }
+        [data-theme="winter"] .siege { color: #0B1220; }
+        [data-theme="winter"] .btn-pdf-view { color: #0B1220; }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
         h1, h2, h3, h4, .nav-logo span { font-family: 'Montserrat', sans-serif; }
@@ -243,7 +194,7 @@
         .mini-stat strong { display: block; font-size: 1.27rem; color: var(--rouge-fse); font-weight: 900; line-height: 1.1; }
         .mini-stat span { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
 
-        /* BUREAU (cliquable) */
+        /* BUREAU */
         .bureau-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
         .bureau-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid var(--rouge-fse); border-radius: 12px; padding: 10px 13px; box-shadow: var(--ombre-douce); transition: var(--transition); cursor: pointer; }
         .bureau-mini:hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); border-color: var(--rouge-fse); }
@@ -439,61 +390,17 @@
             color: var(--num-color);
             flex-shrink: 0;
         }
-        .projet-card:nth-child(even) .projet-num {
-            background: var(--num-bg-vert);
-            color: var(--num-color-vert);
-        }
-        .projet-ico {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: var(--bg-alt);
-            border: 1px solid var(--border-color);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            flex-shrink: 0;
-            line-height: 1;
-        }
-        .projet-title-text {
-            font-size: 0.97rem;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.28;
-            flex: 1;
-        }
-        .projet-header .icon {
-            font-size: 0.83rem;
-            color: var(--text-muted);
-            transition: transform 0.25s ease, color 0.25s ease;
-            flex-shrink: 0;
-        }
-        .projet-card.active .projet-header .icon {
-            transform: rotate(180deg);
-            color: var(--rouge-fse);
-        }
-        .projet-card:nth-child(even).active .projet-header .icon {
-            color: var(--vert-eco);
-        }
+        .projet-card:nth-child(even) .projet-num { background: var(--num-bg-vert); color: var(--num-color-vert); }
+        .projet-ico { width: 30px; height: 30px; border-radius: 8px; background: var(--bg-alt); border: 1px solid var(--border-color); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; line-height: 1; }
+        .projet-title-text { font-size: 0.97rem; font-weight: 700; color: var(--text-main); line-height: 1.28; flex: 1; }
+        .projet-header .icon { font-size: 0.83rem; color: var(--text-muted); transition: transform 0.25s ease, color 0.25s ease; flex-shrink: 0; }
+        .projet-card.active .projet-header .icon { transform: rotate(180deg); color: var(--rouge-fse); }
+        .projet-card:nth-child(even).active .projet-header .icon { color: var(--vert-eco); }
 
-        .projet-body-wrap {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.3s ease;
-            background: var(--bg-alt);
-        }
+        .projet-body-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; background: var(--bg-alt); }
         .projet-card.active .projet-body-wrap { grid-template-rows: 1fr; }
-        .projet-body {
-            overflow: hidden;
-            padding: 0 16px;
-            font-size: 0.89rem;
-            color: var(--text-muted);
-        }
-        .projet-card.active .projet-body {
-            padding: 12px 16px 14px;
-            border-top: 1px solid var(--border-color);
-        }
+        .projet-body { overflow: hidden; padding: 0 16px; font-size: 0.89rem; color: var(--text-muted); }
+        .projet-card.active .projet-body { padding: 12px 16px 14px; border-top: 1px solid var(--border-color); }
         .projet-body p { margin-bottom: 7px; line-height: 1.52; }
         .projet-body p:last-child { margin-bottom: 0; }
         .projet-body strong { color: var(--text-main); }
@@ -510,38 +417,13 @@
         .membre-mini .role-badge.bureau { background: var(--vert-eco); color: #fff; border-color: var(--vert-eco); }
         .membre-mini .role-badge.president { background: var(--rouge-fse); color: #fff; border-color: var(--rouge-fse); }
 
-        .membre-mini .avatar.avatar-init {
-            background: linear-gradient(135deg, #64748B, #475569);
-            color: #fff;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            border-color: rgba(255,255,255,0.25);
-        }
-        .membre-mini .avatar.avatar-init.bureau {
-            background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce));
-        }
-        .membre-mini .avatar.avatar-init.president {
-            background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce));
-            box-shadow: 0 0 0 2px rgba(227,0,27,0.25), 0 4px 10px rgba(227,0,27,0.3);
-        }
+        .membre-mini .avatar.avatar-init { background: linear-gradient(135deg, #64748B, #475569); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 800; letter-spacing: 0.5px; border-color: rgba(255,255,255,0.25); }
+        .membre-mini .avatar.avatar-init.bureau { background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); }
+        .membre-mini .avatar.avatar-init.president { background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); box-shadow: 0 0 0 2px rgba(227,0,27,0.25), 0 4px 10px rgba(227,0,27,0.3); }
 
-        .modal-avatar.avatar-init {
-            background: linear-gradient(135deg, #64748B, #475569);
-            color: #fff;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-            border-color: rgba(255,255,255,0.25);
-        }
-        .modal-avatar.avatar-init.bureau {
-            background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce));
-        }
-        .modal-avatar.avatar-init.president {
-            background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce));
-        }
+        .modal-avatar.avatar-init { background: linear-gradient(135deg, #64748B, #475569); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; border-color: rgba(255,255,255,0.25); }
+        .modal-avatar.avatar-init.bureau { background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); }
+        .modal-avatar.avatar-init.president { background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); }
 
         /* MODALE */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: var(--transition); }
@@ -576,11 +458,65 @@
         .footer-bottom { max-width: 1360px; margin: 9px auto 0; text-align: center; color: #6c757d; font-size: 0.8rem; }
 
         /* CANVAS NEIGE */
-        #snow-canvas {
-            position: fixed; inset: 0; width: 100vw; height: 100vh;
-            pointer-events: none; z-index: 1500; display: none;
-        }
+        #snow-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1500; display: none; }
         [data-theme="winter"] #snow-canvas { display: block; }
+
+        /* ===== CONTRÔLES MUSIQUE HIVER (3 boutons + indicateur) ===== */
+        #winter-music-controls {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1600;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            padding: 6px 14px 6px 8px;
+            box-shadow: var(--ombre-forte);
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        [data-theme="winter"] #winter-music-controls { display: flex; }
+
+        #winter-music-controls button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: var(--bg-alt);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0;
+            font-family: inherit;
+        }
+        #winter-music-controls button:hover {
+            background: #38BDF8;
+            color: #0B1220;
+            border-color: #7DD3FC;
+            transform: scale(1.08);
+        }
+        #winter-music-controls button:focus-visible {
+            outline: 3px solid #38BDF8;
+            outline-offset: 2px;
+        }
+        #music-vol-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            min-width: 46px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            padding: 0 4px;
+            user-select: none;
+        }
 
         /* RESPONSIVE */
         @media (max-width: 950px) {
@@ -616,11 +552,7 @@
                 pointer-events: auto;
             }
 
-            .nav-links a {
-                font-size: 1.25rem;
-                font-weight: 700;
-                color: var(--text-main);
-            }
+            .nav-links a { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
 
             .nav-links a.mobile-only {
                 display: inline-flex;
@@ -636,7 +568,6 @@
             }
 
             .btn-discord-nav { display: none; }
-
             .menu-toggle { display: flex; }
 
             .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(4px, 6px); }
@@ -663,12 +594,7 @@
                 color: var(--text-muted);
             }
 
-            .mtp-buttons {
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                width: 100%;
-            }
+            .mtp-buttons { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
             .mtp-btn {
                 display: flex;
@@ -685,24 +611,24 @@
                 cursor: pointer;
                 transition: var(--transition);
             }
-
-            .mtp-btn.active {
-                background: var(--rouge-fse);
-                border-color: var(--rouge-fse);
-                color: #fff;
-            }
-
-            [data-theme="winter"] .mtp-btn.active {
-                background: #38BDF8;
-                border-color: #7DD3FC;
-                color: #0B1220;
-            }
+            .mtp-btn.active { background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
+            [data-theme="winter"] .mtp-btn.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
 
             .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
             .bureau-strip { grid-template-columns: repeat(2, 1fr); }
             .groupes-compact-grid { grid-template-columns: 1fr; }
             .stats-row { grid-template-columns: repeat(2, 1fr); }
             .projet-grid { grid-template-columns: 1fr; }
+
+            /* Contrôles musique plus compacts sur mobile */
+            #winter-music-controls {
+                bottom: 14px;
+                right: 14px;
+                padding: 5px 10px 5px 6px;
+                gap: 4px;
+            }
+            #winter-music-controls button { width: 28px; height: 28px; font-size: 0.9rem; }
+            #music-vol-label { font-size: 0.72rem; min-width: 40px; }
         }
     </style>
 
@@ -1127,6 +1053,15 @@
     </div>
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
 </footer>
+
+<!-- ===== MUSIQUE D'HIVER (fichier local + contrôles) ===== -->
+<audio id="winter-music" src="musique-hiver.mp3" loop preload="auto"></audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
 
 <script>
     // ===== MENU MOBILE =====
@@ -1688,6 +1623,102 @@
         character.spawnTimer = 0;
     }
 
+    // ===== MUSIQUE D'HIVER (fichier local + 3 boutons) =====
+    (function () {
+        const audio = document.getElementById('winter-music');
+        const muteBtn = document.getElementById('music-mute');
+        const volDownBtn = document.getElementById('music-vol-down');
+        const volUpBtn = document.getElementById('music-vol-up');
+        const volLabel = document.getElementById('music-vol-label');
+
+        const state = {
+            muted: true,          // démarre muet (autoplay silencieux navigateur)
+            volume: 0.7,          // volume par défaut quand on active le son
+            wanted: false         // le thème hiver est-il actif ?
+        };
+
+        function updateUI() {
+            if (!muteBtn || !volLabel) return;
+            if (state.muted || state.volume === 0) {
+                muteBtn.textContent = '🔇';
+                volLabel.textContent = 'Muet';
+            } else {
+                muteBtn.textContent = '🔊';
+                volLabel.textContent = Math.round(state.volume * 100) + '%';
+            }
+        }
+
+        function applyAudio() {
+            if (!audio) return;
+            audio.volume = state.volume;
+            audio.muted = state.muted;
+            if (!state.muted && state.wanted && audio.paused) {
+                audio.play().catch(() => {});
+            }
+            updateUI();
+        }
+
+        function startMusic() {
+            state.wanted = true;
+            state.muted = true;
+            if (audio) {
+                audio.muted = true;
+                audio.volume = state.volume;
+                audio.play().catch(() => {});
+            }
+            updateUI();
+        }
+
+        function stopMusic() {
+            state.wanted = false;
+            if (!audio) return;
+            audio.pause();
+            try { audio.currentTime = 0; } catch (e) {}
+        }
+
+        window.startWinterMusic = startMusic;
+        window.stopWinterMusic = stopMusic;
+
+        // Bouton muet : coupe / active la musique
+        if (muteBtn) {
+            muteBtn.addEventListener('click', function () {
+                state.muted = !state.muted;
+                if (!state.muted && state.volume === 0) state.volume = 0.5;
+                applyAudio();
+            });
+        }
+
+        // Bouton "−" : baisser le volume de 10%
+        if (volDownBtn) {
+            volDownBtn.addEventListener('click', function () {
+                state.volume = Math.max(0, Math.round((state.volume - 0.1) * 10) / 10);
+                if (state.volume === 0) state.muted = true;
+                applyAudio();
+            });
+        }
+
+        // Bouton "+" : augmenter le volume de 10% (et désactive le mute)
+        if (volUpBtn) {
+            volUpBtn.addEventListener('click', function () {
+                if (state.muted && state.volume === 0) {
+                    state.volume = 0.5;
+                } else {
+                    state.volume = Math.min(1, Math.round((state.volume + 0.1) * 10) / 10);
+                }
+                state.muted = false;
+                applyAudio();
+            });
+        }
+
+        // Si le thème hiver est déjà actif au chargement de la page
+        if (document.documentElement.getAttribute('data-theme') === 'winter') {
+            startMusic();
+        }
+
+        // Synchronisation de l'icône au démarrage
+        updateUI();
+    })();
+
     // ===== GESTION DES THÈMES =====
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
@@ -1702,8 +1733,10 @@
 
         if (theme === 'winter') {
             startSnow();
+            if (window.startWinterMusic) window.startWinterMusic();
         } else {
             stopSnow();
+            if (window.stopWinterMusic) window.stopWinterMusic();
         }
     }
 
