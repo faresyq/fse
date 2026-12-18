@@ -108,7 +108,6 @@
         [data-theme="winter"] .manifesto-quote { border-left-color: #38BDF8; }
         [data-theme="winter"] .legend-item.fse { border-color: #7DD3FC; box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
 
-        /* ===== FIX CONTRASTE HIVER ===== */
         [data-theme="winter"] .membre-mini .role-badge { background: rgba(56, 189, 248, 0.14); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.3); }
         [data-theme="winter"] .membre-mini .role-badge.bureau { background: linear-gradient(135deg, #67E8F9, #22D3EE); color: #0B1220; border-color: transparent; }
         [data-theme="winter"] .membre-mini .role-badge.president { background: linear-gradient(135deg, #7DD3FC, #38BDF8); color: #0B1220; border-color: transparent; }
@@ -117,7 +116,7 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
         h1, h2, h3, h4, .nav-logo span { font-family: 'Montserrat', sans-serif; }
-        body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; transition: background 0.3s, color 0.3s; font-size: 16px; }
+        body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; transition: background 0.3s, color 0.3s; font-size: 1rem; }
         body.menu-open { overflow: hidden; }
 
         .reveal { opacity: 0; transform: translateY(23px); transition: all 0.5s ease; }
@@ -461,62 +460,148 @@
         #snow-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1500; display: none; }
         [data-theme="winter"] #snow-canvas { display: block; }
 
-        /* ===== CONTRÔLES MUSIQUE HIVER (3 boutons + indicateur) ===== */
+        /* CONTRÔLES MUSIQUE HIVER */
         #winter-music-controls {
+            /* Réduction de 15 % de tout le contrôle musique (boutons, libellé et espacements) */
+            /* Valeurs en px : ce contrôle garde sa taille quand l'échelle globale change */
+            --music-scale: 0.85;
             display: none;
             position: fixed;
             bottom: 20px;
             right: 20px;
             z-index: 1600;
             background: var(--bg-card);
-            border: 2px solid var(--border-color);
-            border-radius: 50px;
-            padding: 6px 14px 6px 8px;
+            border: calc(2px * var(--music-scale)) solid var(--border-color);
+            border-radius: calc(50px * var(--music-scale));
+            padding: calc(6px * var(--music-scale)) calc(14px * var(--music-scale)) calc(6px * var(--music-scale)) calc(8px * var(--music-scale));
             box-shadow: var(--ombre-forte);
             align-items: center;
-            gap: 6px;
+            gap: calc(6px * var(--music-scale));
             transition: var(--transition);
         }
         [data-theme="winter"] #winter-music-controls { display: flex; }
-
         #winter-music-controls button {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 2px solid transparent;
+            width: calc(32px * var(--music-scale)); height: calc(32px * var(--music-scale)); border-radius: 50%;
+            border: calc(2px * var(--music-scale)) solid transparent;
             background: var(--bg-alt);
             color: var(--text-main);
-            font-size: 1rem;
-            font-weight: 800;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-            padding: 0;
-            font-family: inherit;
+            font-size: calc(18.4px * var(--music-scale)); font-weight: 800;
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+            line-height: 1; padding: 0; font-family: inherit;
         }
-        #winter-music-controls button:hover {
-            background: #38BDF8;
-            color: #0B1220;
-            border-color: #7DD3FC;
-            transform: scale(1.08);
-        }
-        #winter-music-controls button:focus-visible {
-            outline: 3px solid #38BDF8;
-            outline-offset: 2px;
-        }
-        #music-vol-label {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            min-width: 46px;
-            text-align: center;
-            font-variant-numeric: tabular-nums;
-            padding: 0 4px;
-            user-select: none;
-        }
+        #winter-music-controls button:hover { background: #38BDF8; color: #0B1220; border-color: #7DD3FC; transform: scale(1.08); }
+        #winter-music-controls button:focus-visible { outline: 3px solid #38BDF8; outline-offset: 2px; }
+        #music-vol-label { font-size: calc(14.352px * var(--music-scale)); font-weight: 700; color: var(--text-muted); min-width: calc(46px * var(--music-scale)); text-align: center; font-variant-numeric: tabular-nums; padding: 0 calc(4px * var(--music-scale)); user-select: none; }
+
+        /* ===== ÉCHELLE GLOBALE : 16.56px = 18.4px − 10 % (override en fin de <style>) ===== */
+        html { font-size: 16.56px; }
+        nav { padding: 0.625rem 5%; }
+        .nav-logo { gap: 0.6875rem; }
+        .logo-img { height: 2.75rem; width: 2.75rem; }
+        .nav-right-actions { gap: 0.6875rem; }
+        .theme-toggle, .winter-toggle { width: 2.625rem; height: 2.625rem; }
+        .theme-toggle svg, .winter-toggle svg { width: 1.25rem; height: 1.25rem; }
+        .nav-links { gap: 1.3125rem; }
+        .btn-discord-nav { gap: 0.4375rem; padding: 0.625rem 1rem; border-radius: 0.5rem; }
+        .btn-discord-nav svg { width: 1.125rem; height: 1.125rem; }
+        .menu-toggle { gap: 0.375rem; padding: 0.5625rem; }
+        .menu-toggle span { width: 1.75rem; height: 0.1875rem; }
+        header { padding: 7.1875rem 5% 3.4375rem; }
+        header h1 { margin-bottom: 0.75rem; }
+        header p { margin-bottom: 1.3125rem; }
+        .hero-tags { gap: 0.5625rem; margin-bottom: 1.4375rem; }
+        .tag { padding: 0.375rem 0.9375rem; border-radius: 1.875rem; gap: 0.4375rem; }
+        .tag::before { width: 0.4375rem; height: 0.4375rem; }
+        .btn-hero-discord { gap: 0.5625rem; padding: 0.75rem 1.5625rem; border-radius: 2.5rem; }
+        .btn-hero-discord svg { width: 1.375rem; height: 1.375rem; }
+        section { padding: 1.875rem 5%; }
+        .section-header { margin-bottom: 1.3125rem; }
+        .section-kicker { margin-bottom: 0.3125rem; }
+        .section-title { margin-bottom: 0.3125rem; }
+        .section-subtitle { max-width: 44.6875rem; }
+        .about-card { padding: 1.3125rem 1.4375rem; border-radius: 1.125rem; }
+        .about-card h2 { margin-bottom: 0.4375rem; }
+        .about-card p { margin-bottom: 0.4375rem; }
+        .overview-grid { gap: 1rem; }
+        .stats-row { gap: 0.5625rem; margin-top: 0.75rem; }
+        .mini-stat { padding: 0.5rem 0.3125rem; border-radius: 0.75rem; }
+        .bureau-strip { gap: 0.75rem; }
+        .bureau-mini { padding: 0.625rem 0.8125rem; border-radius: 0.75rem; }
+        .bureau-mini .role { margin-bottom: 0.125rem; }
+        .bureau-mini .date { margin-top: 0.125rem; }
+        .assembly-layout { gap: 1rem; }
+        .panel { padding: 1.3125rem; border-radius: 1.125rem; }
+        .panel h3 { margin-bottom: 0.5625rem; }
+        .hemicycle-svg-container { margin-bottom: 0.75rem; }
+        .hemicycle-legend { gap: 0.5625rem; }
+        .legend-item { padding: 0.4375rem 1rem; border-radius: 3.125rem; }
+        .sec-header { margin-bottom: 0.5625rem; gap: 0.5625rem; }
+        .sec-badge { padding: 0.25rem 0.75rem; border-radius: 1.25rem; }
+        .sec-hemicycle { gap: 0.5625rem; margin: 0.5625rem 0 1rem; }
+        .hemicycle-row { gap: 0.75rem; }
+        .siege { width: 2.875rem; height: 2.875rem; }
+        .sec-leaders { padding: 0.5625rem 0.875rem; border-radius: 0.75rem; gap: 0.5625rem; }
+        .groupes-details { margin-top: 0.875rem; padding-top: 0.5625rem; }
+        .groupes-details summary { padding: 0.3125rem; }
+        .groupes-compact-grid { gap: 0.5625rem; margin-top: 0.5625rem; }
+        .groupe-mini { padding: 0.5625rem 0.75rem; border-radius: 0.75rem; }
+        .groupe-mini-top { gap: 0.4375rem; margin-bottom: 0.125rem; }
+        .groupe-dot { width: 0.5625rem; height: 0.5625rem; }
+        .groupe-mini p { margin: 0.125rem 0; }
+        .manifesto-top { gap: 1rem; margin-bottom: 1rem; }
+        .manifesto-quote { padding: 1.3125rem 1.4375rem; border-radius: 1rem; }
+        .pdf-compact { padding: 1.125rem 1.3125rem; border-radius: 1rem; gap: 0.75rem; }
+        .pdf-head { gap: 0.6875rem; }
+        .pdf-icon-badge { width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; }
+        .pdf-buttons { gap: 0.5625rem; }
+        .btn-pdf { padding: 0.5625rem 1rem; border-radius: 0.5625rem; gap: 0.4375rem; }
+        .constat-strip { gap: 0.5625rem; margin-bottom: 1rem; }
+        .constat-chip { padding: 0.4375rem 0.9375rem; border-radius: 1.875rem; gap: 0.4375rem; }
+        .projet-grid { gap: 0.875rem; }
+        .projet-card { border-radius: 0.875rem; }
+        .projet-header { padding: 0.8125rem 1rem; min-height: 4rem; gap: 0.6875rem; }
+        .projet-title-wrap { gap: 0.625rem; }
+        .projet-num { min-width: 2rem; height: 1.75rem; padding: 0 0.4375rem; border-radius: 0.5rem; }
+        .projet-ico { width: 1.875rem; height: 1.875rem; border-radius: 0.5rem; }
+        .projet-body { padding: 0 1rem; }
+        .projet-body p { margin-bottom: 0.4375rem; }
+        .membres-grid { gap: 0.75rem; }
+        .membre-mini { padding: 0.8125rem 0.5625rem; border-radius: 0.875rem; }
+        .membre-mini .avatar { width: 2.875rem; height: 2.875rem; margin-bottom: 0.4375rem; }
+        .membre-mini .role-badge { margin-top: 0.3125rem; padding: 0.1875rem 0.5rem; border-radius: 0.625rem; }
+        .modal-content { padding: 1.75rem; max-width: 28.75rem; border-radius: 1.25rem; }
+        .modal-close { top: 0.6875rem; right: 1rem; }
+        .modal-avatar { width: 4.875rem; height: 4.875rem; margin: 0 auto 0.875rem; }
+        .modal-content h3 { margin-bottom: 0.1875rem; }
+        .modal-content .modal-role { margin-bottom: 0.75rem; }
+        .cta-compact { padding: 1.5625rem 1.4375rem; border-radius: 1.125rem; }
+        .cta-compact h2 { margin-bottom: 0.375rem; }
+        .cta-compact p { margin-bottom: 0.875rem; }
+        .btn-cta-discord { gap: 0.5625rem; padding: 0.75rem 1.5625rem; border-radius: 2.5rem; }
+        .btn-cta-discord svg { width: 1.3125rem; height: 1.3125rem; }
+        footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
+        .footer-content { gap: 1rem; padding-bottom: 0.875rem; }
+        .footer-brand { gap: 0.6875rem; }
+        .footer-brand img { height: 2.1875rem; width: 2.1875rem; }
+        .footer-brand p { max-width: 20rem; }
+        .footer-links { gap: 1rem; }
+        .footer-bottom { margin: 0.5625rem auto 0; }
+        #winter-music-controls button { width: calc(42.32px * var(--music-scale)); height: calc(42.32px * var(--music-scale)); font-size: calc(21.16px * var(--music-scale)); }
+        #music-vol-label { font-size: calc(16.56px * var(--music-scale)); min-width: calc(60.72px * var(--music-scale)); }
+
+        /* ===== ESPACE MEMBRES : agrandi de 15 % (coefficient 1,15) ===== */
+        #membres { --membres-scale: 1.15; }
+        #membres .section-header { margin-bottom: calc(1.3125rem * var(--membres-scale)); }
+        #membres .section-kicker { font-size: calc(0.8rem * var(--membres-scale)); letter-spacing: calc(1.7px * var(--membres-scale)); margin-bottom: calc(0.3125rem * var(--membres-scale)); }
+        #membres .section-title { font-size: clamp(calc(1.67rem * var(--membres-scale)), calc(3vw * var(--membres-scale)), calc(2.3rem * var(--membres-scale))); letter-spacing: calc(-0.6px * var(--membres-scale)); margin-bottom: calc(0.3125rem * var(--membres-scale)); }
+        #membres .section-subtitle { font-size: calc(1rem * var(--membres-scale)); max-width: calc(44.6875rem * var(--membres-scale)); }
+        #membres .membres-grid { grid-template-columns: repeat(auto-fill, minmax(calc(160px * var(--membres-scale)), 1fr)); gap: calc(0.75rem * var(--membres-scale)); }
+        #membres .membre-mini { padding: calc(0.8125rem * var(--membres-scale)) calc(0.5625rem * var(--membres-scale)); border-radius: calc(0.875rem * var(--membres-scale)); border-width: calc(1px * var(--membres-scale)); }
+        #membres .membre-mini .avatar { width: calc(2.875rem * var(--membres-scale)); height: calc(2.875rem * var(--membres-scale)); margin-bottom: calc(0.4375rem * var(--membres-scale)); border-width: calc(2px * var(--membres-scale)); }
+        #membres .membre-mini .avatar.avatar-init { font-size: calc(1rem * var(--membres-scale)); letter-spacing: calc(0.5px * var(--membres-scale)); }
+        #membres .membre-mini h4 { font-size: calc(0.94rem * var(--membres-scale)); }
+        #membres .membre-mini .role-badge { font-size: calc(0.64rem * var(--membres-scale)); letter-spacing: calc(0.35px * var(--membres-scale)); margin-top: calc(0.3125rem * var(--membres-scale)); padding: calc(0.1875rem * var(--membres-scale)) calc(0.5rem * var(--membres-scale)); border-radius: calc(0.625rem * var(--membres-scale)); border-width: calc(1px * var(--membres-scale)); }
 
         /* RESPONSIVE */
         @media (max-width: 950px) {
@@ -620,15 +705,10 @@
             .stats-row { grid-template-columns: repeat(2, 1fr); }
             .projet-grid { grid-template-columns: 1fr; }
 
-            /* Contrôles musique plus compacts sur mobile */
-            #winter-music-controls {
-                bottom: 14px;
-                right: 14px;
-                padding: 5px 10px 5px 6px;
-                gap: 4px;
-            }
-            #winter-music-controls button { width: 28px; height: 28px; font-size: 0.9rem; }
-            #music-vol-label { font-size: 0.72rem; min-width: 40px; }
+            #winter-music-controls { bottom: 14px; right: 14px; padding: calc(5px * var(--music-scale)) calc(10px * var(--music-scale)) calc(5px * var(--music-scale)) calc(6px * var(--music-scale)); gap: calc(4px * var(--music-scale)); }
+            #winter-music-controls button { width: calc(28px * var(--music-scale)); height: calc(28px * var(--music-scale)); font-size: calc(16.56px * var(--music-scale)); }
+            #music-vol-label { font-size: calc(13.248px * var(--music-scale)); min-width: calc(40px * var(--music-scale)); }
+            #membres .membres-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
         }
     </style>
 
@@ -998,7 +1078,7 @@
 
         <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256" alt="Tom C." onerror="this.parentElement.textContent='TC'; this.parentElement.classList.add('avatar-init')"></div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1317895820414029895/d9e5adae83cc32f1483795744f5a83d0.webp?size=256" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1317895820414029895/a9d6b928208b756366610a19e406f3ad.webp?size=1280" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
 
         <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/327414679213441037/fd630e7f36ad15c644091de3f840e957.webp?size=256" alt="Manfoo" onerror="this.parentElement.textContent='MF'; this.parentElement.classList.add('avatar-init')"></div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
 
@@ -1054,7 +1134,6 @@
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
 </footer>
 
-<!-- ===== MUSIQUE D'HIVER (fichier local + contrôles) ===== -->
 <audio id="winter-music" src="musique-hiver.mp3" loop preload="auto"></audio>
 <div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
     <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
@@ -1108,7 +1187,7 @@
     }, { threshold: 0.08 });
     revealElements.forEach(el => revealObserver.observe(el));
 
-    // ===== NEIGE + CONGÈRES + PERSONNAGE ANIMÉ =====
+    // ===== NEIGE + CONGÈRES + PERSONNAGE AMÉLIORÉ =====
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
 
@@ -1364,6 +1443,7 @@
         snowCtx.stroke();
     }
 
+    // ===== PERSONNAGE AMÉLIORÉ (visuel uniquement, pas agrandi) =====
     function drawCharacter() {
         if (!character.active) return;
 
@@ -1371,192 +1451,384 @@
         const baseY = H - 2;
         const phase = character.walkPhase;
 
+        // Cycle de marche
         const stepL = Math.sin(phase);
         const stepR = Math.sin(phase + Math.PI);
         const liftL = Math.max(0, Math.cos(phase)) * 7;
         const liftR = Math.max(0, Math.cos(phase + Math.PI)) * 7;
         const bob = Math.abs(Math.sin(phase)) * 3.5;
+        const sway = Math.sin(phase) * 0.02;
+        const headBob = Math.sin(phase * 2) * 1.4;
         const lean = character.onSnow ? -0.09 : -0.04;
 
         snowCtx.save();
         snowCtx.translate(x, baseY);
         snowCtx.scale(character.dir, 1);
 
-        snowCtx.fillStyle = 'rgba(2, 6, 23, 0.32)';
+        // Ombre au sol
+        snowCtx.fillStyle = 'rgba(2, 6, 23, 0.35)';
         snowCtx.beginPath();
-        snowCtx.ellipse(0, 0, 28, 6.5, 0, 0, Math.PI * 2);
+        snowCtx.ellipse(0, 0, 32, 7, 0, 0, Math.PI * 2);
         snowCtx.fill();
 
-        snowCtx.rotate(lean);
+        snowCtx.rotate(lean + sway);
 
-        // Jambes
+        // ===== JAMBES =====
+        // Jambe arrière
         snowCtx.save();
-        snowCtx.translate(-7 + stepR * 6, -10 - liftR * 0.55);
-        snowCtx.fillStyle = '#64748B';
+        snowCtx.translate(-8 + stepR * 6, -12 - liftR * 0.55);
+        const legGradBack = snowCtx.createLinearGradient(0, 0, 0, 20);
+        legGradBack.addColorStop(0, '#64748B');
+        legGradBack.addColorStop(1, '#475569');
+        snowCtx.fillStyle = legGradBack;
+        snowCtx.strokeStyle = '#334155';
+        snowCtx.lineWidth = 1.4;
         snowCtx.beginPath();
-        snowCtx.roundRect(-6, 0, 12, 16, 5);
+        snowCtx.roundRect(-7, 0, 14, 18, 7);
         snowCtx.fill();
-        snowCtx.fillStyle = '#0F172A';
+        snowCtx.stroke();
+        snowCtx.fillStyle = '#1E293B';
         snowCtx.beginPath();
-        snowCtx.ellipse(2 + stepR * 2, 15, 9, 4.5, 0, 0, Math.PI * 2);
+        snowCtx.ellipse(3 + stepR * 2, 17, 10, 5, 0, 0, Math.PI * 2);
         snowCtx.fill();
         snowCtx.restore();
 
+        // Jambe avant
         snowCtx.save();
-        snowCtx.translate(7 + stepL * 7, -10 - liftL * 0.65);
-        snowCtx.fillStyle = '#94A3B8';
+        snowCtx.translate(8 + stepL * 7, -12 - liftL * 0.65);
+        const legGradFront = snowCtx.createLinearGradient(0, 0, 0, 20);
+        legGradFront.addColorStop(0, '#CBD5E1');
+        legGradFront.addColorStop(1, '#94A3B8');
+        snowCtx.fillStyle = legGradFront;
+        snowCtx.strokeStyle = '#475569';
+        snowCtx.lineWidth = 1.4;
         snowCtx.beginPath();
-        snowCtx.roundRect(-6, 0, 12, 16, 5);
+        snowCtx.roundRect(-7, 0, 14, 18, 7);
         snowCtx.fill();
+        snowCtx.stroke();
         snowCtx.fillStyle = '#0F172A';
         snowCtx.beginPath();
-        snowCtx.ellipse(3 + stepL * 2, 15, 9.5, 4.5, 0, 0, Math.PI * 2);
+        snowCtx.ellipse(3 + stepL * 2, 17, 10.5, 5, 0, 0, Math.PI * 2);
         snowCtx.fill();
         snowCtx.restore();
 
-        // Corps
-        const bodyY = -44 - bob;
-        const bodyGrad = snowCtx.createRadialGradient(-6, bodyY - 8, 4, 0, bodyY, 30);
+        // ===== CORPS (fourrure dense) =====
+        const bodyY = -46 - bob;
+        const bodyGrad = snowCtx.createRadialGradient(-8, bodyY - 10, 4, 0, bodyY, 34);
         bodyGrad.addColorStop(0, '#FFFFFF');
-        bodyGrad.addColorStop(0.6, '#E2E8F0');
+        bodyGrad.addColorStop(0.5, '#F1F5F9');
+        bodyGrad.addColorStop(0.85, '#CBD5E1');
         bodyGrad.addColorStop(1, '#94A3B8');
 
         snowCtx.fillStyle = bodyGrad;
         snowCtx.strokeStyle = '#64748B';
-        snowCtx.lineWidth = 1.8;
-
+        snowCtx.lineWidth = 2;
         snowCtx.beginPath();
-        snowCtx.ellipse(0, bodyY, 23, 25, 0, 0, Math.PI * 2);
+        snowCtx.ellipse(0, bodyY, 26, 28, 0, 0, Math.PI * 2);
         snowCtx.fill();
         snowCtx.stroke();
 
+        // Touffes de fourrure
         snowCtx.fillStyle = '#F8FAFC';
-        for (let i = -2; i <= 2; i++) {
-            const ang = -0.4 + i * 0.35;
-            const fx = Math.cos(ang) * 23;
-            const fy = bodyY + Math.sin(ang) * 18;
+        const tuftAngles = [-2.4, -1.8, -1.2, -0.6, 0, 0.6, 1.2, 1.8, 2.4];
+        tuftAngles.forEach((ang, i) => {
+            const fx = Math.cos(ang) * 26;
+            const fy = bodyY + Math.sin(ang) * 20;
+            const tuftSize = 4 + (i % 3) * 0.8;
             snowCtx.beginPath();
-            snowCtx.arc(fx, fy, 4.2, 0, Math.PI * 2);
+            snowCtx.arc(fx, fy, tuftSize, 0, Math.PI * 2);
             snowCtx.fill();
-        }
+        });
 
-        // Tête
-        const headY = bodyY - 27;
-        snowCtx.fillStyle = bodyGrad;
-        snowCtx.strokeStyle = '#64748B';
+        // Reflet ventre
+        snowCtx.fillStyle = 'rgba(255, 255, 255, 0.6)';
         snowCtx.beginPath();
-        snowCtx.ellipse(4, headY, 16.5, 15.5, 0, 0, Math.PI * 2);
+        snowCtx.ellipse(-5, bodyY + 8, 14, 10, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        // ===== TÊTE =====
+        const headY = bodyY - 30 + headBob;
+        const headGrad = snowCtx.createRadialGradient(-3, headY - 5, 3, 4, headY, 20);
+        headGrad.addColorStop(0, '#FFFFFF');
+        headGrad.addColorStop(0.6, '#F1F5F9');
+        headGrad.addColorStop(1, '#CBD5E1');
+
+        snowCtx.fillStyle = headGrad;
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.lineWidth = 2;
+        snowCtx.beginPath();
+        snowCtx.ellipse(4, headY, 18, 17, 0, 0, Math.PI * 2);
         snowCtx.fill();
         snowCtx.stroke();
 
+        // Oreilles avec intérieur rose
         snowCtx.fillStyle = '#CBD5E1';
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.lineWidth = 1.5;
         snowCtx.beginPath();
-        snowCtx.arc(-9, headY - 10, 4.5, 0, Math.PI * 2);
-        snowCtx.arc(12, headY - 12, 4, 0, Math.PI * 2);
+        snowCtx.arc(-10, headY - 11, 5.5, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.stroke();
+        snowCtx.beginPath();
+        snowCtx.arc(13, headY - 13, 5, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.stroke();
+        snowCtx.fillStyle = '#FBCFE8';
+        snowCtx.beginPath();
+        snowCtx.arc(-10, headY - 11, 2.5, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.beginPath();
+        snowCtx.arc(13, headY - 13, 2.2, 0, Math.PI * 2);
         snowCtx.fill();
 
+        // Zone claire du visage
         snowCtx.fillStyle = '#F8FAFC';
         snowCtx.beginPath();
-        snowCtx.ellipse(8, headY + 2, 10, 8.5, 0, 0, Math.PI * 2);
+        snowCtx.ellipse(9, headY + 2, 11, 9, 0, 0, Math.PI * 2);
         snowCtx.fill();
 
-        snowCtx.fillStyle = '#0F172A';
-        snowCtx.beginPath();
-        snowCtx.arc(5, headY - 1, 2.2, 0, Math.PI * 2);
-        snowCtx.arc(13, headY - 1, 2.2, 0, Math.PI * 2);
-        snowCtx.fill();
-
+        // Œil gauche
         snowCtx.fillStyle = '#FFFFFF';
         snowCtx.beginPath();
-        snowCtx.arc(5.7, headY - 1.7, 0.7, 0, Math.PI * 2);
-        snowCtx.arc(13.7, headY - 1.7, 0.7, 0, Math.PI * 2);
+        snowCtx.ellipse(6, headY - 1, 3.5, 3.8, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#0F172A';
+        snowCtx.beginPath();
+        snowCtx.arc(6.5, headY - 1, 2.4, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#FFFFFF';
+        snowCtx.beginPath();
+        snowCtx.arc(7.2, headY - 1.7, 0.9, 0, Math.PI * 2);
         snowCtx.fill();
 
+        // Œil droit
+        snowCtx.fillStyle = '#FFFFFF';
+        snowCtx.beginPath();
+        snowCtx.ellipse(14, headY - 1, 3.5, 3.8, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#0F172A';
+        snowCtx.beginPath();
+        snowCtx.arc(14.5, headY - 1, 2.4, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#FFFFFF';
+        snowCtx.beginPath();
+        snowCtx.arc(15.2, headY - 1.7, 0.9, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        // Sourcils
         snowCtx.strokeStyle = '#475569';
-        snowCtx.lineWidth = 1.6;
-        snowCtx.beginPath();
-        snowCtx.moveTo(2, headY - 5.5);
-        snowCtx.lineTo(7.5, headY - 4);
-        snowCtx.moveTo(16, headY - 5.5);
-        snowCtx.lineTo(10.5, headY - 4);
-        snowCtx.stroke();
-
-        snowCtx.fillStyle = '#334155';
-        snowCtx.beginPath();
-        snowCtx.ellipse(11, headY + 4, 2.6, 2, 0, 0, Math.PI * 2);
-        snowCtx.fill();
-
-        snowCtx.strokeStyle = '#475569';
-        snowCtx.lineWidth = 1.4;
-        snowCtx.beginPath();
-        snowCtx.arc(11, headY + 7.5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
-        snowCtx.stroke();
-
-        // Écharpe
-        snowCtx.fillStyle = '#0284C7';
-        snowCtx.beginPath();
-        snowCtx.roundRect(-13, bodyY - 13, 26, 8, 4);
-        snowCtx.fill();
-
-        snowCtx.save();
-        snowCtx.translate(-9, bodyY - 9);
-        snowCtx.rotate(-0.25 + Math.sin(phase) * 0.12);
-        snowCtx.fillStyle = '#0369A1';
-        snowCtx.beginPath();
-        snowCtx.roundRect(-8, 0, 8, 22, 4);
-        snowCtx.fill();
-        snowCtx.restore();
-
-        // Bras + pelle
-        const armSwing = Math.sin(phase + Math.PI * 0.5) * 0.12;
-
-        snowCtx.save();
-        snowCtx.translate(14, bodyY + 2);
-        snowCtx.rotate(0.55 + armSwing);
-
-        snowCtx.fillStyle = '#E2E8F0';
-        snowCtx.strokeStyle = '#64748B';
-        snowCtx.lineWidth = 1.5;
-        snowCtx.beginPath();
-        snowCtx.roundRect(0, -5, 22, 10, 5);
-        snowCtx.fill();
-        snowCtx.stroke();
-
-        snowCtx.strokeStyle = '#92400E';
-        snowCtx.lineWidth = 3.6;
+        snowCtx.lineWidth = 2;
         snowCtx.lineCap = 'round';
         snowCtx.beginPath();
-        snowCtx.moveTo(16, 2);
-        snowCtx.lineTo(46, 18);
+        snowCtx.moveTo(2, headY - 6);
+        snowCtx.lineTo(8, headY - 4.5);
+        snowCtx.moveTo(18, headY - 6);
+        snowCtx.lineTo(12, headY - 4.5);
         snowCtx.stroke();
 
+        // Nez
+        snowCtx.fillStyle = '#1E293B';
+        snowCtx.beginPath();
+        snowCtx.ellipse(12, headY + 4, 3.2, 2.4, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.fillStyle = 'rgba(255,255,255,0.4)';
+        snowCtx.beginPath();
+        snowCtx.ellipse(11, headY + 3, 1.2, 0.8, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        // Bouche souriante
+        snowCtx.strokeStyle = '#475569';
+        snowCtx.lineWidth = 1.8;
+        snowCtx.beginPath();
+        snowCtx.arc(12, headY + 8, 4, 0.1 * Math.PI, 0.9 * Math.PI);
+        snowCtx.stroke();
+
+        // Joues roses
+        snowCtx.fillStyle = 'rgba(244, 114, 182, 0.4)';
+        snowCtx.beginPath();
+        snowCtx.arc(3, headY + 5, 2.5, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.beginPath();
+        snowCtx.arc(17, headY + 5, 2.5, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        // ===== BONNET EN LAINE =====
+        snowCtx.fillStyle = '#0284C7';
+        snowCtx.beginPath();
+        snowCtx.arc(4, headY - 10, 16, Math.PI, 0);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#0369A1';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-12, headY - 12, 32, 6, 3);
+        snowCtx.fill();
+        // Pompon
+        snowCtx.fillStyle = '#F8FAFC';
+        snowCtx.beginPath();
+        snowCtx.arc(4, headY - 26, 5, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.strokeStyle = '#CBD5E1';
+        snowCtx.lineWidth = 1;
+        for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            snowCtx.beginPath();
+            snowCtx.moveTo(4 + Math.cos(ang) * 2, headY - 26 + Math.sin(ang) * 2);
+            snowCtx.lineTo(4 + Math.cos(ang) * 4.5, headY - 26 + Math.sin(ang) * 4.5);
+            snowCtx.stroke();
+        }
+
+        // ===== ÉCHARPE ROUGE À RAYURES =====
+        snowCtx.fillStyle = '#DC2626';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-16, bodyY - 16, 32, 10, 5);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#FCA5A5';
+        snowCtx.fillRect(-14, bodyY - 14, 5, 6);
+        snowCtx.fillRect(-3, bodyY - 14, 5, 6);
+        snowCtx.fillRect(8, bodyY - 14, 5, 6);
+
+        // Pan qui flotte
         snowCtx.save();
-        snowCtx.translate(46, 18);
+        snowCtx.translate(-12, bodyY - 10);
+        snowCtx.rotate(-0.3 + Math.sin(phase) * 0.15);
+        snowCtx.fillStyle = '#B91C1C';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-9, 0, 10, 26, 5);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#FCA5A5';
+        snowCtx.fillRect(-8, 4, 8, 3);
+        snowCtx.fillRect(-8, 12, 8, 3);
+        snowCtx.fillRect(-8, 20, 8, 3);
+        snowCtx.strokeStyle = '#7F1D1D';
+        snowCtx.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) {
+            snowCtx.beginPath();
+            snowCtx.moveTo(-8 + i * 2.2, 26);
+            snowCtx.lineTo(-8 + i * 2.2, 30);
+            snowCtx.stroke();
+        }
+        snowCtx.restore();
+
+        // ===== BRAS + PELLE À NEIGE =====
+        const armSwing = Math.sin(phase + Math.PI * 0.5) * 0.15;
+
+        snowCtx.save();
+        snowCtx.translate(16, bodyY + 2);
+        snowCtx.rotate(0.5 + armSwing);
+
+        // Bras fourré
+        const armGrad = snowCtx.createLinearGradient(0, -6, 0, 6);
+        armGrad.addColorStop(0, '#FFFFFF');
+        armGrad.addColorStop(1, '#94A3B8');
+        snowCtx.fillStyle = armGrad;
+        snowCtx.strokeStyle = '#64748B';
+        snowCtx.lineWidth = 1.8;
+        snowCtx.beginPath();
+        snowCtx.roundRect(0, -6, 24, 12, 6);
+        snowCtx.fill();
+        snowCtx.stroke();
+
+        snowCtx.fillStyle = '#F8FAFC';
+        snowCtx.beginPath();
+        snowCtx.arc(6, -6, 2.5, 0, Math.PI * 2);
+        snowCtx.arc(14, -6, 2.5, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        // Patte
+        snowCtx.fillStyle = '#475569';
+        snowCtx.beginPath();
+        snowCtx.arc(22, 0, 5, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.fillStyle = '#1E293B';
+        snowCtx.beginPath();
+        snowCtx.arc(24, -2, 1.5, 0, Math.PI * 2);
+        snowCtx.arc(24, 2, 1.5, 0, Math.PI * 2);
+        snowCtx.arc(21, 0, 1.5, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        // Manche de la pelle
+        snowCtx.strokeStyle = '#92400E';
+        snowCtx.lineWidth = 4;
+        snowCtx.lineCap = 'round';
+        snowCtx.beginPath();
+        snowCtx.moveTo(20, 2);
+        snowCtx.lineTo(52, 20);
+        snowCtx.stroke();
+        snowCtx.strokeStyle = '#B45309';
+        snowCtx.lineWidth = 1.5;
+        snowCtx.beginPath();
+        snowCtx.moveTo(21, 0);
+        snowCtx.lineTo(51, 17);
+        snowCtx.stroke();
+
+        // Poignée en T
+        snowCtx.strokeStyle = '#78350F';
+        snowCtx.lineWidth = 4;
+        snowCtx.lineCap = 'round';
+        snowCtx.beginPath();
+        snowCtx.moveTo(48, 24);
+        snowCtx.lineTo(56, 16);
+        snowCtx.stroke();
+
+        // Lame de la pelle
+        snowCtx.save();
+        snowCtx.translate(52, 20);
         snowCtx.rotate(0.4);
-        snowCtx.fillStyle = '#CBD5E1';
+        const bladeGrad = snowCtx.createLinearGradient(-5, -6, 15, 24);
+        bladeGrad.addColorStop(0, '#E2E8F0');
+        bladeGrad.addColorStop(0.5, '#CBD5E1');
+        bladeGrad.addColorStop(1, '#94A3B8');
+        snowCtx.fillStyle = bladeGrad;
+        snowCtx.strokeStyle = '#475569';
+        snowCtx.lineWidth = 1.8;
+        snowCtx.beginPath();
+        snowCtx.roundRect(-5, -6, 20, 30, 5);
+        snowCtx.fill();
+        snowCtx.stroke();
+        // Reflet métallique
+        snowCtx.fillStyle = 'rgba(255,255,255,0.7)';
+        snowCtx.beginPath();
+        snowCtx.roundRect(-3, -4, 4, 24, 2);
+        snowCtx.fill();
+        // Ligne de pliure
+        snowCtx.strokeStyle = 'rgba(71, 85, 105, 0.4)';
+        snowCtx.lineWidth = 1;
+        snowCtx.beginPath();
+        snowCtx.moveTo(0, -4);
+        snowCtx.lineTo(0, 22);
+        snowCtx.stroke();
+        // Rivets
+        snowCtx.fillStyle = '#64748B';
+        snowCtx.beginPath();
+        snowCtx.arc(2, 0, 1, 0, Math.PI * 2);
+        snowCtx.arc(2, 18, 1, 0, Math.PI * 2);
+        snowCtx.fill();
+        // Neige sur la lame
+        snowCtx.fillStyle = '#FFFFFF';
+        snowCtx.beginPath();
+        snowCtx.ellipse(8, 22, 8, 3, 0, 0, Math.PI * 2);
+        snowCtx.fill();
+
+        snowCtx.restore();
+        snowCtx.restore();
+
+        // ===== BRAS ARRIÈRE =====
+        snowCtx.save();
+        snowCtx.translate(-14, bodyY - 3);
+        snowCtx.rotate(-0.5 - Math.sin(phase) * 0.2);
+        const backArmGrad = snowCtx.createLinearGradient(0, -5, 0, 5);
+        backArmGrad.addColorStop(0, '#CBD5E1');
+        backArmGrad.addColorStop(1, '#64748B');
+        snowCtx.fillStyle = backArmGrad;
         snowCtx.strokeStyle = '#475569';
         snowCtx.lineWidth = 1.6;
         snowCtx.beginPath();
-        snowCtx.roundRect(-4, -4, 18, 26, 4);
+        snowCtx.roundRect(-18, -5, 20, 10, 5);
         snowCtx.fill();
         snowCtx.stroke();
-        snowCtx.fillStyle = 'rgba(255,255,255,0.65)';
-        snowCtx.fillRect(0, -1, 3, 20);
-        snowCtx.restore();
-
-        snowCtx.restore();
-
-        // Bras arrière
-        snowCtx.save();
-        snowCtx.translate(-12, bodyY - 2);
-        snowCtx.rotate(-0.5 - Math.sin(phase) * 0.18);
-        snowCtx.fillStyle = '#CBD5E1';
-        snowCtx.strokeStyle = '#64748B';
-        snowCtx.lineWidth = 1.5;
+        snowCtx.fillStyle = '#475569';
         snowCtx.beginPath();
-        snowCtx.roundRect(-16, -4, 18, 9, 4.5);
+        snowCtx.arc(-18, 0, 4, 0, Math.PI * 2);
         snowCtx.fill();
-        snowCtx.stroke();
         snowCtx.restore();
 
         snowCtx.restore();
@@ -1631,11 +1903,7 @@
         const volUpBtn = document.getElementById('music-vol-up');
         const volLabel = document.getElementById('music-vol-label');
 
-        const state = {
-            muted: true,          // démarre muet (autoplay silencieux navigateur)
-            volume: 0.7,          // volume par défaut quand on active le son
-            wanted: false         // le thème hiver est-il actif ?
-        };
+        const state = { muted: true, volume: 0.7, wanted: false };
 
         function updateUI() {
             if (!muteBtn || !volLabel) return;
@@ -1679,7 +1947,6 @@
         window.startWinterMusic = startMusic;
         window.stopWinterMusic = stopMusic;
 
-        // Bouton muet : coupe / active la musique
         if (muteBtn) {
             muteBtn.addEventListener('click', function () {
                 state.muted = !state.muted;
@@ -1688,7 +1955,6 @@
             });
         }
 
-        // Bouton "−" : baisser le volume de 10%
         if (volDownBtn) {
             volDownBtn.addEventListener('click', function () {
                 state.volume = Math.max(0, Math.round((state.volume - 0.1) * 10) / 10);
@@ -1697,7 +1963,6 @@
             });
         }
 
-        // Bouton "+" : augmenter le volume de 10% (et désactive le mute)
         if (volUpBtn) {
             volUpBtn.addEventListener('click', function () {
                 if (state.muted && state.volume === 0) {
@@ -1710,12 +1975,10 @@
             });
         }
 
-        // Si le thème hiver est déjà actif au chargement de la page
         if (document.documentElement.getAttribute('data-theme') === 'winter') {
             startMusic();
         }
 
-        // Synchronisation de l'icône au démarrage
         updateUI();
     })();
 
