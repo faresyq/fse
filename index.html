@@ -404,6 +404,51 @@
         [data-theme="winter"] #manifeste-search:focus { border-color: #38BDF8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
         .projet-card.hidden, .constat-chip.hidden, .constat-strip.hidden, .manifesto-quote.hidden { display: none; }
         .manifesto-top.single { grid-template-columns: 1fr; }
+        /* GROUPE SEC : sièges en arc */
+        .sec-hemicycle.sec-arc { display: block; position: relative; width: 100%; max-width: 500px; margin: 14px auto 22px; aspect-ratio: 100 / 70; container-type: inline-size; }
+        .arc-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .arc-centre { position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%); text-align: center; line-height: 1.1; pointer-events: none; }
+        .arc-centre strong { display: block; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(20px, 9cqw, 40px); color: var(--vert-eco); }
+        .arc-centre span { font-size: clamp(9px, 2.6cqw, 12px); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+        .seat { position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; z-index: 1; transition: transform 0.2s ease; }
+        .seat-pic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); color: #fff; font-weight: 800; font-size: clamp(14px, 5cqw, 22px); border: 3px solid var(--bg-card); box-shadow: 0 0 0 2px var(--vert-eco), 0 6px 14px rgba(0, 159, 61, 0.3); transition: box-shadow 0.2s ease; }
+        .seat-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .seat-name { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 21cqw; margin-top: 6px; text-align: center; font-size: clamp(9px, 2.6cqw, 12px); font-weight: 700; line-height: 1.2; color: var(--text-main); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+        .seat.president .seat-pic { box-shadow: 0 0 0 3px #FACC15, 0 6px 16px rgba(250, 204, 21, 0.45); }
+        .seat-crown { position: absolute; top: -24%; left: 50%; transform: translateX(-50%); font-size: clamp(12px, 4cqw, 18px); line-height: 1; z-index: 2; }
+        @media (hover: hover) {
+            .seat:hover { transform: translate(-50%, -50%) scale(1.1); z-index: 3; }
+            .seat:hover .seat-pic { box-shadow: 0 0 0 3px var(--rouge-fse), 0 8px 18px rgba(0, 0, 0, 0.25); }
+        }
+        .seat:focus-visible .seat-pic { outline: 3px solid var(--text-main); outline-offset: 3px; }
+        [data-theme="election"] .seat-pic { color: #050A1A; }
+        [data-theme="winter"] .seat-pic { color: #0B1220; }
+        html.motion-reduced .seat, html.motion-reduced .seat-pic { transition: none; }
+        /* HÉMICYCLE CLIQUABLE */
+        .arc { cursor: pointer; outline: none; transform-box: view-box; transform-origin: 300px 350px; transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease; }
+        @media (hover: hover) { .arc:hover { transform: scale(1.025); filter: brightness(1.08); } }
+        .arc.selected { transform: scale(1.045); }
+        .arc.dim { opacity: 0.4; }
+        .arc:focus-visible path { stroke: var(--text-main); }
+        .legend-item[role="button"] { cursor: pointer; transition: var(--transition); user-select: none; -webkit-user-select: none; }
+        @media (hover: hover) { .legend-item[role="button"]:hover { transform: translateY(-2px); } }
+        .legend-item.selected { outline: 3px solid var(--text-main); outline-offset: 2px; }
+        .legend-item.dim { opacity: 0.45; }
+        .legend-item[role="button"]:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+        .groupe-fiche { margin-top: 14px; }
+        .fiche-hint { text-align: center; color: var(--text-muted); font-size: 0.88rem; }
+        .fiche { background: var(--bg-alt); border: 1px solid var(--border-color); border-left: 6px solid var(--g); border-radius: 14px; padding: 14px 16px; animation: ficheIn 0.25s ease; }
+        @keyframes ficheIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .fiche-head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+        .fiche-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--g); flex-shrink: 0; box-shadow: 0 0 0 2px var(--bg-card); }
+        .fiche h4 { font-size: 1.02rem; text-align: left; margin: 0; }
+        .fiche-desc { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 10px; }
+        .fiche-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .fiche-stats div { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 7px 8px; text-align: center; min-width: 0; }
+        .fiche-stats span { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+        .fiche-stats strong { display: block; font-size: 1rem; font-weight: 800; color: var(--text-main); overflow-wrap: anywhere; }
+        .fiche-link { margin-top: 10px; width: 100%; padding: 9px 14px; border: none; border-radius: 10px; background: var(--rouge-fse); color: #fff; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+        html.motion-reduced .arc, html.motion-reduced .fiche { transition: none; animation: none; }
         mark.sr-hit { background: rgba(250, 204, 21, 0.5); color: inherit; border-radius: 3px; padding: 0 2px; }
         .manifeste-search-status { text-align: center; font-size: 0.88rem; color: var(--text-muted); min-height: 1.3em; margin: -0.4rem 0 0.9rem; }
         .manifeste-search-status a { color: var(--rouge-fse); font-weight: 700; }
@@ -1000,18 +1045,40 @@
                 <span class="sec-badge">7 députés</span>
 		<span class="sec-badge presence">Présence : 6/7</span>
             </div>
-            <div class="sec-hemicycle">
-                <div class="hemicycle-row"><div class="siege" data-name="Farmer">1</div></div>
-                <div class="hemicycle-row">
-                    <div class="siege" data-name="Farès">2</div>
-                    <div class="siege" data-name="nyxy.doll">3</div>
-                    <div class="siege" data-name="Manfoo">4</div>
-                </div>
-                <div class="hemicycle-row">
-                    <div class="siege" data-name="Xaltoy">5</div>
-                    <div class="siege" data-name="TheRealSpaghetti824">6</div>
-                    <div class="siege" data-name="Ur lover R.zd X0">7</div>
-                </div>
+            <div class="sec-hemicycle sec-arc">
+                <svg class="arc-bg" viewBox="0 0 100 70" aria-hidden="true">
+                    <path d="M10.61 54.45 A40 40 0 1 1 89.39 54.45" fill="none" stroke="var(--bg-alt)" stroke-width="19" stroke-linecap="round"/>
+                    <path d="M10.61 54.45 A40 40 0 1 1 89.39 54.45" fill="none" stroke="var(--border-color)" stroke-width="0.5" stroke-dasharray="1.6 1.6"/>
+                </svg>
+                <div class="arc-centre" aria-hidden="true"><strong>SEC</strong><span>7 sièges</span></div>
+                <button type="button" class="seat" data-name="Farès" title="Farès" style="left:10.61%;top:77.78%" aria-label="Voir la fiche de Farès">
+                    <span class="seat-pic"><span class="seat-ini">F</span></span>
+                    <span class="seat-name">Farès</span>
+                </button>
+                <button type="button" class="seat" data-name="nyxy.doll" title="nyxy.doll" style="left:13.27%;top:45.22%" aria-label="Voir la fiche de nyxy.doll">
+                    <span class="seat-pic"><span class="seat-ini">N</span></span>
+                    <span class="seat-name">nyxy.doll</span>
+                </button>
+                <button type="button" class="seat" data-name="Manfoo" title="Manfoo" style="left:28.02%;top:20.11%" aria-label="Voir la fiche de Manfoo">
+                    <span class="seat-pic"><span class="seat-ini">M</span></span>
+                    <span class="seat-name">Manfoo</span>
+                </button>
+                <button type="button" class="seat president" data-name="Farmer" title="Farmer" style="left:50.00%;top:10.71%" aria-label="Voir la fiche de Farmer (président du groupe)">
+                    <span class="seat-crown" aria-hidden="true">👑</span><span class="seat-pic"><span class="seat-ini">F</span></span>
+                    <span class="seat-name">Farmer</span>
+                </button>
+                <button type="button" class="seat" data-name="Xaltoy" title="Xaltoy" style="left:71.98%;top:20.11%" aria-label="Voir la fiche de Xaltoy">
+                    <span class="seat-pic"><span class="seat-ini">X</span></span>
+                    <span class="seat-name">Xaltoy</span>
+                </button>
+                <button type="button" class="seat" data-name="TheRealSpaghetti824" title="TheRealSpaghetti824" style="left:86.73%;top:45.22%" aria-label="Voir la fiche de TheRealSpaghetti824">
+                    <span class="seat-pic"><span class="seat-ini">T</span></span>
+                    <span class="seat-name">TheRealSpaghetti824</span>
+                </button>
+                <button type="button" class="seat" data-name="Ur lover R.zd X0" title="Ur lover R.zd X0" style="left:89.39%;top:77.78%" aria-label="Voir la fiche de Ur lover R.zd X0">
+                    <span class="seat-pic"><span class="seat-ini">U</span></span>
+                    <span class="seat-name">Ur lover R.zd X0</span>
+                </button>
             </div>
             <div class="sec-leaders">
                 <div>Directeur FSE : <span>TryptoBuball</span></div>
@@ -2394,4 +2461,367 @@
                 status.append('Aucun résultat pour « ' + brut + ' ». Le texte complet est dans le ');
                 const a = document.createElement('a');
                 a.textContent = 'Manifeste (PDF)';
-                a.href = pdfLink ? pdfLink.getAttribute('href'
+                a.href = pdfLink ? pdfLink.getAttribute('href') : '#manifeste';
+                a.target = '_blank';
+                a.rel = 'noopener';
+                status.append(a, '.');
+            } else {
+                status.textContent = total + ' résultat' + (total > 1 ? 's' : '') + ' dans le Manifeste'
+                    + (axes ? ' · ' + axes + ' axe' + (axes > 1 ? 's' : '') : '')
+                    + (autres ? ' · ' + autres + ' autre' + (autres > 1 ? 's' : '') + ' passage' + (autres > 1 ? 's' : '') : '');
+            }
+        }
+
+        let minuteur = null;
+        search.addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(lancer, 120); });
+        search.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && search.value) { search.value = ''; lancer(); }
+        });
+    })();
+    // ===== ACCORDÉONS MANIFESTE =====
+    document.querySelectorAll('.projet-header').forEach(header => {
+        const card = header.closest('.projet-card');
+        const toggle = () => {
+            const active = card.classList.toggle('active');
+            header.setAttribute('aria-expanded', active ? 'true' : 'false');
+        };
+        header.addEventListener('click', toggle);
+        header.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+            }
+        });
+    });
+
+    // ===== MODALE MEMBRES & BUREAU =====
+    const modal = document.getElementById('memberModal');
+    const modalName = document.getElementById('modalName');
+    const modalRole = document.getElementById('modalRole');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalAvatar = document.getElementById('modalAvatar');
+
+    function openModal(name, role, desc, el) {
+        modalName.textContent = name;
+        modalRole.textContent = role;
+        modalDesc.textContent = desc;
+
+        const av = el ? el.querySelector('.avatar') : null;
+        modalAvatar.className = 'modal-avatar';
+
+        if (av && av.innerHTML.trim()) {
+            modalAvatar.innerHTML = av.innerHTML;
+            ['avatar-init', 'bureau', 'president'].forEach(c => {
+                if (av.classList.contains(c)) modalAvatar.classList.add(c);
+            });
+        } else {
+            const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            modalAvatar.textContent = initials || '👤';
+            modalAvatar.classList.add('avatar-init');
+            if (el && el.classList.contains('bureau-mini')) modalAvatar.classList.add('bureau');
+        }
+
+        modal.classList.add('active');
+	document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+	document.body.style.overflow = '';
+    }
+
+    modal.addEventListener('click', e => {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+
+    document.querySelectorAll('.membre-mini, .bureau-mini').forEach(el => {
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
+
+    // ===== HÉMICYCLE SVG =====
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById('chart-container');
+        if (!container) return;
+
+        const style = getComputedStyle(document.documentElement);
+        const colors = {
+            ic: style.getPropertyValue('--color-ic').trim(),
+            fse: style.getPropertyValue('--color-fse').trim(),
+            dh: style.getPropertyValue('--color-dh').trim(),
+            la: style.getPropertyValue('--color-la').trim(),
+            rpf: style.getPropertyValue('--color-rpf').trim(),
+            irl: style.getPropertyValue('--color-irl').trim(),
+            um: style.getPropertyValue('--color-um').trim()
+        };
+
+        const groups = [
+            { id: 'IC', seats: 8, color: colors.ic },
+            { id: 'FSE', seats: 7, color: colors.fse },
+            { id: 'DH', seats: 6, color: colors.dh },
+            { id: 'LA', seats: 7, color: colors.la },
+            { id: 'RPF', seats: 8, color: colors.rpf },
+            { id: 'IRL', seats: 8, color: colors.irl },
+            { id: 'UM', seats: 6, color: colors.um }
+        ];
+
+        const totalSeats = groups.reduce((acc, curr) => acc + curr.seats, 0);
+        const width = 600;
+        const height = 350;
+        const cx = width / 2;
+        const cy = height;
+        const outerRadius = 280;
+        const innerRadius = 140;
+
+        let currentAngle = -180;
+        let svgContent = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.15));">`;
+
+        groups.forEach((group, idx) => {
+            const angleSpan = (group.seats / totalSeats) * 180;
+            const startAngle = currentAngle;
+            const endAngle = currentAngle + angleSpan;
+            const startRad = startAngle * Math.PI / 180;
+            const endRad = endAngle * Math.PI / 180;
+
+            const x1 = cx + outerRadius * Math.cos(startRad);
+            const y1 = cy + outerRadius * Math.sin(startRad);
+            const x2 = cx + outerRadius * Math.cos(endRad);
+            const y2 = cy + outerRadius * Math.sin(endRad);
+            const x3 = cx + innerRadius * Math.cos(endRad);
+            const y3 = cy + innerRadius * Math.sin(endRad);
+            const x4 = cx + innerRadius * Math.cos(startRad);
+            const y4 = cy + innerRadius * Math.sin(startRad);
+            const largeArcFlag = angleSpan > 180 ? 1 : 0;
+
+            const pathData = [
+                `M ${x1} ${y1}`,
+                `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+                `L ${x3} ${y3}`,
+                `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${x4} ${y4}`,
+                `Z`
+            ].join(' ');
+
+            svgContent += `<g class="arc" data-i="${idx}" tabindex="0" role="button" aria-pressed="false" aria-label="Groupe ${group.id}, ${group.seats} députés">`
+                + `<path d="${pathData}" fill="${group.color}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`
+                + `</g>`;
+            currentAngle = endAngle;
+        });
+
+        svgContent += `</svg>`;
+        container.innerHTML = svgContent;
+
+        // ===== Interaction : clic sur un groupe => fiche (données lues dans « Détails des groupes ») =====
+        const legende = container.parentElement.querySelector('.hemicycle-legend');
+        const arcs = [...container.querySelectorAll('.arc')];
+        const pastilles = legende ? [...legende.querySelectorAll('.legend-item')] : [];
+        const fiches = [...document.querySelectorAll('.groupes-compact-grid .groupe-mini')].map(el => {
+            const meta = (el.querySelector('.meta') || {}).textContent || '';
+            return {
+                nom: (el.querySelector('strong') || {}).textContent || '',
+                desc: (el.querySelector('p') || {}).textContent || '',
+                president: (meta.split('Prés. :')[1] || '').trim()
+            };
+        });
+        const zone = document.createElement('div');
+        zone.id = 'groupe-fiche';
+        zone.className = 'groupe-fiche';
+        zone.setAttribute('aria-live', 'polite');
+        if (legende) legende.after(zone); else container.after(zone);
+
+        let choisi = -1;
+        function afficher() {
+            zone.textContent = '';
+            if (choisi < 0) {
+                const p = document.createElement('p');
+                p.className = 'fiche-hint';
+                p.textContent = 'Clique sur un groupe de l’hémicycle pour afficher sa fiche.';
+                zone.append(p);
+                return;
+            }
+            const g = groups[choisi], f = fiches[choisi] || { nom: g.id, desc: '', president: '' };
+            const boite = document.createElement('div');
+            boite.className = 'fiche';
+            boite.style.setProperty('--g', g.color);
+            const tete = document.createElement('div');
+            tete.className = 'fiche-head';
+            const point = document.createElement('span');
+            point.className = 'fiche-dot';
+            const titre = document.createElement('h4');
+            titre.textContent = f.nom;
+            tete.append(point, titre);
+            const desc = document.createElement('p');
+            desc.className = 'fiche-desc';
+            desc.textContent = f.desc;
+            const stats = document.createElement('div');
+            stats.className = 'fiche-stats';
+            [['Sièges', String(g.seats)], ['Part', Math.round(g.seats / totalSeats * 100) + ' %'], ['Président', f.president || '—']].forEach(([lib, val]) => {
+                const d = document.createElement('div');
+                const a = document.createElement('span'); a.textContent = lib;
+                const b = document.createElement('strong'); b.textContent = val;
+                d.append(a, b);
+                stats.append(d);
+            });
+            boite.append(tete, desc, stats);
+            if (g.id === 'FSE') {
+                const lien = document.createElement('button');
+                lien.type = 'button';
+                lien.className = 'fiche-link';
+                lien.textContent = 'Voir les ' + g.seats + ' députés SEC ↓';
+                lien.addEventListener('click', () => {
+                    const cible = document.querySelector('.sec-hemicycle');
+                    if (cible) cible.scrollIntoView({ behavior: document.documentElement.classList.contains('motion-reduced') ? 'auto' : 'smooth', block: 'center' });
+                });
+                boite.append(lien);
+            }
+            zone.append(boite);
+        }
+
+        function choisir(i) {
+            choisi = (i === choisi) ? -1 : i;
+            arcs.forEach((a, k) => {
+                a.classList.toggle('selected', k === choisi);
+                a.classList.toggle('dim', choisi >= 0 && k !== choisi);
+                a.setAttribute('aria-pressed', String(k === choisi));
+            });
+            pastilles.forEach((p, k) => {
+                p.classList.toggle('selected', k === choisi);
+                p.classList.toggle('dim', choisi >= 0 && k !== choisi);
+                p.setAttribute('aria-pressed', String(k === choisi));
+            });
+            afficher();
+            if (choisi >= 0 && window.matchMedia('(max-width: 900px)').matches) {
+                zone.scrollIntoView({ behavior: document.documentElement.classList.contains('motion-reduced') ? 'auto' : 'smooth', block: 'nearest' });
+            }
+        }
+
+        const auClavier = (el, i) => el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(i); }
+        });
+        arcs.forEach((a, i) => { a.addEventListener('click', () => choisir(i)); auClavier(a, i); });
+        pastilles.forEach((p, i) => {
+            p.setAttribute('role', 'button');
+            p.tabIndex = 0;
+            p.setAttribute('aria-pressed', 'false');
+            p.addEventListener('click', () => choisir(i));
+            auClavier(p, i);
+        });
+        afficher();
+    });
+</script>
+<script>
+(function () {
+    // Animations : activées par défaut, désactivables avec le bouton
+    const racine = document.documentElement;
+    let reduit = false;
+    try { reduit = localStorage.getItem('motion') === 'reduced'; } catch (e) {}
+
+    const neigeOriginale = (typeof startSnow === 'function') ? startSnow : null;
+    if (neigeOriginale) startSnow = function () { if (!reduit) neigeOriginale(); };
+
+    const bouton = document.createElement('button');
+    bouton.id = 'motion-toggle';
+    bouton.type = 'button';
+    // Même bouton dans le menu mobile, sous le choix du thème
+    let boutonMobile = null;
+    const picker = document.querySelector('.mobile-theme-picker');
+    if (picker) {
+        const titre = document.createElement('span');
+        titre.className = 'mtp-label';
+        titre.textContent = 'Animations';
+        boutonMobile = document.createElement('button');
+        boutonMobile.type = 'button';
+        boutonMobile.className = 'mtp-btn';
+        boutonMobile.style.width = '100%';
+        picker.append(titre, boutonMobile);
+    }
+    function appliquer() {
+        racine.classList.toggle('motion-reduced', reduit);
+        bouton.setAttribute('aria-pressed', String(reduit));
+        bouton.innerHTML = '<span aria-hidden="true">' + (reduit ? '⏸' : '✨') + '</span><span class="mt-word">Animations</span><span class="mt-state">' + (reduit ? 'NON' : 'OUI') + '</span>';
+        const txt = reduit ? 'Animations désactivées : cliquer pour les réactiver' : 'Animations activées : cliquer pour les désactiver';
+        bouton.setAttribute('aria-label', txt);
+        bouton.title = txt;
+        if (boutonMobile) {
+            boutonMobile.textContent = (reduit ? '⏸ Animations : NON' : '✨ Animations : OUI');
+            boutonMobile.classList.toggle('active', !reduit);
+            boutonMobile.setAttribute('aria-pressed', String(reduit));
+            boutonMobile.setAttribute('aria-label', txt);
+        }
+        if (reduit && typeof stopSnow === 'function') stopSnow();
+        if (!reduit && neigeOriginale && racine.getAttribute('data-theme') === 'winter') neigeOriginale();
+    }
+    function basculer() {
+        reduit = !reduit;
+        try { localStorage.setItem('motion', reduit ? 'reduced' : 'full'); } catch (e) {}
+        appliquer();
+    }
+    bouton.addEventListener('click', basculer);
+    if (boutonMobile) boutonMobile.addEventListener('click', basculer);
+    // Ordinateur : dans la zone d'actions. Mobile : directement dans la barre (la zone d'actions y est masquée).
+    const actions = document.querySelector('.nav-right-actions');
+    const menuBtn = document.getElementById('menuToggle');
+    const mobile = window.matchMedia('(max-width: 900px)');
+    function placer() {
+        if (mobile.matches && menuBtn && menuBtn.parentNode) {
+            bouton.classList.add('en-barre');
+            menuBtn.parentNode.insertBefore(bouton, menuBtn);
+        } else if (actions) {
+            bouton.classList.remove('en-barre');
+            actions.prepend(bouton);
+        }
+    }
+    placer();
+    if (mobile.addEventListener) mobile.addEventListener('change', placer);
+    appliquer();
+
+    const barre = document.createElement('div');
+    barre.id = 'scroll-progress';
+    barre.setAttribute('aria-hidden', 'true');
+    const haut = document.createElement('button');
+    haut.id = 'back-to-top';
+    haut.type = 'button';
+    haut.textContent = '↑';
+    haut.setAttribute('aria-label', 'Retour en haut');
+    haut.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }));
+    document.body.append(barre, haut);
+
+    let attente = false;
+    function maj() {
+        attente = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const y = window.scrollY;
+        barre.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+        haut.classList.toggle('visible', y > 600);
+    }
+    window.addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+    window.addEventListener('resize', maj);
+    maj();
+
+    // Sièges SEC : un clic ouvre la fiche du député ; l'avatar est repris de la carte du membre
+    document.querySelectorAll('.seat').forEach(seat => {
+        const nom = seat.dataset.name;
+        const carte = [...document.querySelectorAll('.membre-mini')]
+            .find(c => c.querySelector('h4') && c.querySelector('h4').textContent.trim() === nom);
+        seat.addEventListener('click', () => { if (carte) carte.click(); });
+        const photo = carte && carte.querySelector('img');
+        const src = photo && photo.getAttribute('src');
+        if (src) {
+            const img = new Image();
+            img.alt = '';
+            img.decoding = 'async';
+            img.onload = () => seat.querySelector('.seat-pic').append(img);
+            img.src = src;
+        }
+    });
+})();
+</script>
+</body>
+</html>
