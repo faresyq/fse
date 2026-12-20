@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FSE - Fédération Socialiste et Écologiste | Groupe SEC</title>
     <meta name="description" content="Site officiel de la Fédération Socialiste et Écologiste (FSE) et du groupe Socialistes, Écologistes et Communalistes (SEC).">
+    <!-- Aperçu réseaux sociaux -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fse.my.to/">
+    <meta property="og:title" content="FSE — Fédération Socialiste et Écologiste">
+    <meta property="og:description" content="Pour une République socialiste, écologique et universelle. Programme, députés et organisation du groupe SEC à l'Hémicycle.">
+    <meta property="og:image" content="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg">
+    <meta property="og:site_name" content="FSE">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FSE — Fédération Socialiste et Écologiste">
+    <meta name="twitter:description" content="Pour une République socialiste, écologique et universelle.">
+    <meta name="twitter:image" content="https://i.postimg.cc/76srcSp0/Logo-FSE.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23E3001B'/%3E%3Ctext x='50' y='50' font-family='Arial,sans-serif' font-size='46' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='central'%3EFSE%3C/text%3E%3C/svg%3E">
+<noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
@@ -64,7 +78,51 @@
             --num-bg-vert: rgba(0, 159, 61, 0.18);
             --num-color-vert: #4ADE80;
         }
+        /* ===== THÈME NUIT ÉLECTORALE ===== */
+        [data-theme="election"] {
+            --bg-body: #050A1A;
+            --bg-card: #0D1A33;
+            --bg-alt: #122647;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border-color: #1E3A5F;
+            --nav-bg: rgba(5, 10, 26, 0.95);
+            --footer-bg: #030610;
+            --footer-text: #F8FAFC;
 
+            --rouge-fse: #F59E0B;
+            --rouge-fonce: #D97706;
+            --vert-eco: #10B981;
+            --vert-fonce: #059669;
+
+            --ombre-douce: 0 5px 18px rgba(0, 0, 0, 0.55);
+            --ombre-forte: 0 14px 34px rgba(0, 0, 0, 0.8);
+
+            --num-bg: rgba(245, 158, 11, 0.15);
+            --num-color: #FBBF24;
+            --num-bg-vert: rgba(16, 185, 129, 0.15);
+            --num-color-vert: #34D399;
+        }
+
+        [data-theme="election"] header {
+            background:
+                radial-gradient(circle at 20% 30%, rgba(245, 158, 11, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.35) 0%, transparent 50%),
+                linear-gradient(135deg, #050A1A 0%, #0F1F3F 100%);
+            border-bottom: 4px solid rgba(251, 191, 36, 0.4);
+        }
+        [data-theme="election"] .projet-card { border-color: #1E3A5F; border-left-color: #F59E0B; }
+        [data-theme="election"] .projet-card:nth-child(even) { border-left-color: #10B981; }
+        [data-theme="election"] .bureau-mini { border-left-color: #FBBF24; }
+        [data-theme="election"] .sec-badge { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        [data-theme="election"] .cta-compact { background: linear-gradient(135deg, #0F1F3F 0%, #1E3A5F 100%); border: 2px solid #F59E0B; }
+        [data-theme="election"] .tag { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.1); }
+        [data-theme="election"] .manifesto-quote { border-left-color: #F59E0B; }
+        [data-theme="election"] .legend-item.fse { border-color: #FBBF24; box-shadow: 0 0 14px rgba(245, 158, 11, 0.5); }
+        [data-theme="election"] .siege { color: #050A1A; }
+        [data-theme="election"] .btn-pdf-view { color: #050A1A; }
+        [data-theme="election"] .membre-mini .role-badge.bureau { background: linear-gradient(135deg, #34D399, #10B981); color: #050A1A; border-color: transparent; }
+        [data-theme="election"] .membre-mini .role-badge.president { background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #050A1A; border-color: transparent; }
         /* ===== THÈME HIVER ===== */
         [data-theme="winter"] {
             --bg-body: #0B1220;
@@ -132,15 +190,18 @@
         .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
         .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1002; }
 
-        .theme-toggle, .winter-toggle {
+        .theme-toggle, .winter-toggle, .election-toggle { 
             background: none; border: 2px solid var(--border-color); border-radius: 50%;
             width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
             cursor: pointer; color: var(--text-main); transition: var(--transition);
         }
         .theme-toggle:hover { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
         .winter-toggle:hover { background: var(--bg-alt); border-color: #38BDF8; color: #38BDF8; }
-        .theme-toggle svg, .winter-toggle svg { width: 20px; height: 20px; }
+        .theme-toggle svg, .winter-toggle svg, .election-toggle svg { width: 20px; height: 20px; }
         .winter-toggle.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
+        .election-toggle:hover { background: var(--bg-alt); border-color: #F59E0B; color: #F59E0B; }
+        .election-toggle.active { background: #F59E0B; border-color: #FBBF24; color: #050A1A; }
+        .election-toggle { font-size: 1.25rem; }
 
         .nav-links { display: flex; gap: 21px; align-items: center; }
         .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; transition: var(--transition); }
@@ -235,10 +296,11 @@
         .sec-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 9px; }
         .sec-header h3 { margin: 0; text-align: left; }
         .sec-badge { background: rgba(0,159,61,0.14); color: var(--vert-eco); padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 0.8rem; }
+	.sec-badge.presence { background: rgba(240, 68, 56, 0.14); color: var(--rouge-fse); border: 1px solid rgba(240, 68, 56, 0.3); }
         .sec-hemicycle { display: flex; flex-direction: column; align-items: center; gap: 9px; margin: 9px 0 16px; }
         .hemicycle-row { display: flex; gap: 12px; justify-content: center; }
         .siege { width: 46px; height: 46px; background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-weight: 800; font-size: 1rem; box-shadow: 0 5px 10px rgba(0,159,61,0.3); transition: var(--transition); cursor: pointer; position: relative; }
-        .siege::after { content: attr(data-name); position: absolute; bottom: -27px; background: var(--text-main); color: var(--bg-card); font-size: 0.69rem; padding: 3px 7px; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: var(--transition); z-index: 20; }
+        .siege::after { content: attr(data-name); position: absolute; bottom: -1.6875rem; background: var(--text-main); color: var(--bg-card); font-size: 0.69rem; padding:  0.1875rem 0.4375rem; border-radius: 0.3125rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: var(--transition); z-index: 20; }
         .siege:hover { transform: scale(1.2) translateY(-3px); background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); z-index: 10; }
         .siege:hover::after { opacity: 1; bottom: -32px; }
         .sec-leaders { display: flex; justify-content: space-between; gap: 9px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 12px; padding: 9px 14px; font-size: 0.89rem; font-weight: 600; }
@@ -264,8 +326,8 @@
         .manifesto-quote::before {
             content: '“';
             position: absolute;
-            right: 16px;
-            bottom: -21px;
+            right: 1rem;
+            bottom: -1.3125rem;
             font-size: 6.3rem;
             font-family: serif;
             color: var(--rouge-fse);
@@ -323,7 +385,18 @@
         .constat-chip:hover { transform: translateY(-2px); border-color: var(--rouge-fse); }
         .constat-chip strong { color: var(--rouge-fse); font-weight: 800; }
         .constat-chip.vert strong { color: var(--vert-eco); }
-
+        /* RECHERCHE MANIFESTE */
+        .manifeste-search-wrap { display: flex; justify-content: center; margin-bottom: 1rem; }
+        #manifeste-search {
+            width: 100%; max-width: 26rem; padding: 0.625rem 1rem;
+            border: 2px solid var(--border-color); border-radius: 30px;
+            background: var(--bg-card); color: var(--text-main);
+            font-family: inherit; font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        #manifeste-search:focus { outline: none; border-color: var(--rouge-fse); box-shadow: 0 0 0 3px rgba(227, 0, 27, 0.15); }
+        [data-theme="winter"] #manifeste-search:focus { border-color: #38BDF8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+        .projet-card.hidden { display: none; }
         /* GRILLE 8 AXES */
         .projet-grid {
             display: grid;
@@ -399,7 +472,7 @@
         .projet-body-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; background: var(--bg-alt); }
         .projet-card.active .projet-body-wrap { grid-template-rows: 1fr; }
         .projet-body { overflow: hidden; padding: 0 16px; font-size: 0.89rem; color: var(--text-muted); }
-        .projet-card.active .projet-body { padding: 12px 16px 14px; border-top: 1px solid var(--border-color); }
+        .projet-card.active .projet-body { padding:  0.75rem 1rem 0.875rem; border-top: 1px solid var(--border-color); }
         .projet-body p { margin-bottom: 7px; line-height: 1.52; }
         .projet-body p:last-child { margin-bottom: 0; }
         .projet-body strong { color: var(--text-main); }
@@ -500,8 +573,8 @@
         .nav-logo { gap: 0.6875rem; }
         .logo-img { height: 2.75rem; width: 2.75rem; }
         .nav-right-actions { gap: 0.6875rem; }
-        .theme-toggle, .winter-toggle { width: 2.625rem; height: 2.625rem; }
-        .theme-toggle svg, .winter-toggle svg { width: 1.25rem; height: 1.25rem; }
+        .theme-toggle, .winter-toggle, .election-toggle { width: 2.625rem; height: 2.625rem; }
+        .theme-toggle svg, .winter-toggle svg, .election-toggle svg { width: 1.25rem; height: 1.25rem; }
         .nav-links { gap: 1.3125rem; }
         .btn-discord-nav { gap: 0.4375rem; padding: 0.625rem 1rem; border-radius: 0.5rem; }
         .btn-discord-nav svg { width: 1.125rem; height: 1.125rem; }
@@ -698,6 +771,7 @@
             }
             .mtp-btn.active { background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
             [data-theme="winter"] .mtp-btn.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
+            [data-theme="election"] .mtp-btn.active { background: #F59E0B; border-color: #FBBF24; color: #050A1A; }
 
             .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
             .bureau-strip { grid-template-columns: repeat(2, 1fr); }
@@ -717,7 +791,7 @@
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -747,6 +821,7 @@
                 <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
                 <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
                 <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
+                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
             </div>
         </div>
 
@@ -754,9 +829,15 @@
     </div>
 
     <div class="nav-right-actions">
-        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver">
+               <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="14" rx="2"/>
+                <path d="m9 13 2 2 4-4"/>
             </svg>
         </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
@@ -883,6 +964,7 @@
             <div class="sec-header">
                 <h3>Groupe Socialistes, Écologistes et Communalistes</h3>
                 <span class="sec-badge">7 députés</span>
+		<span class="sec-badge presence">Présence : 7/8</span>
             </div>
             <div class="sec-hemicycle">
                 <div class="hemicycle-row"><div class="siege" data-name="Farmer">1</div></div>
@@ -940,7 +1022,9 @@
         <div class="constat-chip vert">🗳️ <span>Abstention record</span></div>
         <div class="constat-chip">✊ <span>Inégalités systémiques</span></div>
     </div>
-
+    <div class="manifeste-search-wrap reveal">
+        <input type="search" id="manifeste-search" placeholder="Rechercher dans les 8 axes…" aria-label="Rechercher dans le Manifeste">
+    </div>
     <div class="projet-grid reveal">
         <div class="projet-card">
             <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
@@ -1078,7 +1162,7 @@
 
         <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256" alt="Tom C." onerror="this.parentElement.textContent='TC'; this.parentElement.classList.add('avatar-init')"></div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1317895820414029895/a9d6b928208b756366610a19e406f3ad.webp?size=1280" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img src="https://cdn.discordapp.com/avatars/1317895820414029895/a9d6b928208b756366610a19e406f3ad.webp?size=256" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
 
         <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar"><img src="https://cdn.discordapp.com/avatars/327414679213441037/fd630e7f36ad15c644091de3f840e957.webp?size=256" alt="Manfoo" onerror="this.parentElement.textContent='MF'; this.parentElement.classList.add('avatar-init')"></div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
 
@@ -1134,7 +1218,7 @@
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
 </footer>
 
-<audio id="winter-music" src="musique-hiver.mp3" loop preload="auto"></audio>
+<audio id="winter-music" src="musique-hiver.mp3" loop preload="none"></audio>
 <div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
     <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
     <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
@@ -1986,12 +2070,14 @@
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const winterToggle = document.getElementById('winterToggle');
+    const electionToggle = document.getElementById('electionToggle');
 
     function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         try { localStorage.setItem('theme', theme); } catch (e) {}
         updateThemeIcon(theme);
         updateWinterButton(theme);
+
         updateMobileThemeButtons(theme);
 
         if (theme === 'winter') {
@@ -2012,7 +2098,11 @@
     }
 
     function updateWinterButton(theme) {
-        winterToggle.classList.toggle('active', theme === 'winter');
+        if (winterToggle) winterToggle.classList.toggle('active', theme === 'winter');
+    }
+    
+	function updateElectionButton(theme) {
+        if (electionToggle) electionToggle.classList.toggle('active', theme === 'election');
     }
 
     function updateMobileThemeButtons(theme) {
@@ -2029,10 +2119,17 @@
         setTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    winterToggle.addEventListener('click', () => {
+    if (winterToggle) winterToggle.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme');
         setTheme(current === 'winter' ? 'light' : 'winter');
     });
+    
+	if (electionToggle) {
+        electionToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            setTheme(current === 'election' ? 'light' : 'election');
+        });
+    }
 
     document.querySelectorAll('[data-theme-set]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2041,7 +2138,19 @@
             closeMenu();
         });
     });
-
+    // ===== RECHERCHE MANIFESTE =====
+    (function () {
+        const search = document.getElementById('manifeste-search');
+        if (!search) return;
+        const cards = document.querySelectorAll('.projet-card');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.classList.toggle('hidden', q && !text.includes(q));
+            });
+        });
+    })();
     // ===== ACCORDÉONS MANIFESTE =====
     document.querySelectorAll('.projet-header').forEach(header => {
         const card = header.closest('.projet-card');
@@ -2086,10 +2195,12 @@
         }
 
         modal.classList.add('active');
+	document.body.style.overflow = 'hidden';
     }
 
     function closeModal() {
         modal.classList.remove('active');
+	document.body.style.overflow = '';
     }
 
     modal.addEventListener('click', e => {
