@@ -402,7 +402,11 @@
         }
         #manifeste-search:focus { outline: none; border-color: var(--rouge-fse); box-shadow: 0 0 0 3px rgba(227, 0, 27, 0.15); }
         [data-theme="winter"] #manifeste-search:focus { border-color: #38BDF8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
-        .projet-card.hidden { display: none; }
+        .projet-card.hidden, .constat-chip.hidden, .constat-strip.hidden, .manifesto-quote.hidden { display: none; }
+        .manifesto-top.single { grid-template-columns: 1fr; }
+        mark.sr-hit { background: rgba(250, 204, 21, 0.5); color: inherit; border-radius: 3px; padding: 0 2px; }
+        .manifeste-search-status { text-align: center; font-size: 0.88rem; color: var(--text-muted); min-height: 1.3em; margin: -0.4rem 0 0.9rem; }
+        .manifeste-search-status a { color: var(--rouge-fse); font-weight: 700; }
         /* GRILLE 8 AXES */
         .projet-grid {
             display: grid;
@@ -805,6 +809,12 @@
         #motion-toggle:hover { background: var(--bg-alt); }
         #motion-toggle .mt-state { padding: 2px 8px; border-radius: 10px; font-weight: 800; background: var(--vert-eco); color: #fff; }
         #motion-toggle[aria-pressed="true"] .mt-state { background: var(--rouge-fse); }
+        @media (min-width: 901px) and (max-width: 1320px) {
+            .nav-links { gap: 14px; }
+            .nav-links a { white-space: nowrap; font-size: 0.9rem; }
+            #motion-toggle .mt-word { display: none; }
+            .nav-right-actions { gap: 8px; }
+        }
         #motion-toggle.en-barre { margin-left: auto; margin-right: 8px; position: relative; z-index: 1002; }
         @media (max-width: 520px) { #motion-toggle { padding: 0 9px; font-size: 0.74rem; } #motion-toggle .mt-word { display: none; } }
     </style>
@@ -836,6 +846,7 @@
         <a href="#bureau">Bureau</a>
         <a href="#assemblee">Assemblée & SEC</a>
         <a href="#manifeste">Manifeste</a>
+        <a href="#faq">FAQ</a>
         <a href="#membres">Membres</a>
 
         <div class="mobile-theme-picker">
@@ -987,7 +998,7 @@
             <div class="sec-header">
                 <h3>Groupe Socialistes, Écologistes et Communalistes</h3>
                 <span class="sec-badge">7 députés</span>
-		<span class="sec-badge presence">Présence : 7/8</span>
+		<span class="sec-badge presence">Présence : 6/7</span>
             </div>
             <div class="sec-hemicycle">
                 <div class="hemicycle-row"><div class="siege" data-name="Farmer">1</div></div>
@@ -1046,8 +1057,9 @@
         <div class="constat-chip">✊ <span>Inégalités systémiques</span></div>
     </div>
     <div class="manifeste-search-wrap reveal">
-        <input type="search" id="manifeste-search" placeholder="Rechercher dans les 8 axes…" aria-label="Rechercher dans le Manifeste">
+        <input type="search" id="manifeste-search" placeholder="Rechercher dans tout le Manifeste…" aria-label="Rechercher dans tout le Manifeste" autocomplete="off">
     </div>
+    <div id="manifeste-search-status" class="manifeste-search-status" role="status" aria-live="polite"></div>
     <div class="projet-grid reveal">
         <div class="projet-card">
             <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
@@ -1168,6 +1180,86 @@
     </div>
 </section>
 
+<section id="faq" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Pour comprendre</span>
+        <h2 class="section-title">Questions <span>fréquentes</span></h2>
+        <p class="section-subtitle">Les réponses essentielles en quelques lignes.</p>
+    </div>
+    <div class="projet-grid reveal" style="grid-template-columns: 1fr; max-width: 820px; margin: 0 auto;">
+        <div class="projet-card">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">Q1</span>
+                    <span class="projet-ico">🌹</span>
+                    <span class="projet-title-text">C’est quoi la FSE ?</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>La <strong>Fédération Socialiste et Écologiste</strong> réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent, sur une planète aux ressources limitées.</p>
+                <p>Nous portons un projet de rupture avec le capitalisme.</p>
+            </div></div>
+        </div>
+        <div class="projet-card">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">Q2</span>
+                    <span class="projet-ico">🏛️</span>
+                    <span class="projet-title-text">C’est quoi le groupe SEC ?</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p><strong>Socialistes, Écologistes et Communalistes</strong> : la force parlementaire de la FSE à l’Hémicycle.</p>
+                <p>Il compte 7 députés, présidés par Farmer.</p>
+            </div></div>
+        </div>
+        <div class="projet-card">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">Q3</span>
+                    <span class="projet-ico">📜</span>
+                    <span class="projet-title-text">Que propose le Manifeste ?</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>Huit axes : une économie pour une planète finie, le travail libéré et protégé, des services publics et un patrimoine commun, une justice qui répare, la démocratie partout, une Constitution pour le peuple souverain, l’égalité, et l’humanité pour horizon.</p>
+                <p>Le détail est dans la section <a href="#manifeste"><strong>Manifeste</strong></a>.</p>
+            </div></div>
+        </div>
+        <div class="projet-card">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">Q4</span>
+                    <span class="projet-ico">👥</span>
+                    <span class="projet-title-text">Qui dirige la FSE ?</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>Le <strong>Directeur</strong> est TryptoBuball. Le Bureau compte aussi Lay (1er Secrétaire adjoint), Tom C. (Secrétaire général), Clem (relations extérieures) et Farès (Renouveau).</p>
+                <p>Retrouve-les dans les sections <a href="#bureau"><strong>Bureau</strong></a> et <a href="#membres"><strong>Membres</strong></a>.</p>
+            </div></div>
+        </div>
+        <div class="projet-card">
+            <div class="projet-header" role="button" tabindex="0" aria-expanded="false">
+                <div class="projet-title-wrap">
+                    <span class="projet-num">Q5</span>
+                    <span class="projet-ico">💬</span>
+                    <span class="projet-title-text">Comment rejoindre la FSE ?</span>
+                </div>
+                <span class="icon">▼</span>
+            </div>
+            <div class="projet-body-wrap"><div class="projet-body">
+                <p>Tout se passe sur le serveur Discord de la simulation parlementaire L’Hémicycle.</p>
+                <p><a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer"><strong>Rejoindre le Discord</strong></a></p>
+            </div></div>
+        </div>
+    </div>
+</section>
+
 <section id="membres" style="padding-top:16px;">
     <div class="section-header reveal">
         <span class="section-kicker">Équipe</span>
@@ -1234,6 +1326,7 @@
             <a href="#bureau">Bureau</a>
             <a href="#assemblee">Assemblée</a>
             <a href="#manifeste">Manifeste</a>
+            <a href="#faq">FAQ</a>
             <a href="#membres">Membres</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
@@ -2186,260 +2279,119 @@
             closeMenu();
         });
     });
-    // ===== RECHERCHE MANIFESTE =====
+    // ===== RECHERCHE MANIFESTE (citation, chiffres clés et 8 axes) =====
     (function () {
         const search = document.getElementById('manifeste-search');
-        if (!search) return;
-        const cards = document.querySelectorAll('.projet-card');
-        search.addEventListener('input', () => {
-            const q = search.value.trim().toLowerCase();
-            cards.forEach(card => {
-                const text = card.textContent.toLowerCase();
-                card.classList.toggle('hidden', q && !text.includes(q));
+        const section = document.getElementById('manifeste');
+        const status = document.getElementById('manifeste-search-status');
+        if (!search || !section) return;
+
+        const cards = [...section.querySelectorAll('.projet-card')];
+        const strip = section.querySelector('.constat-strip');
+        const chips = [...section.querySelectorAll('.constat-chip')];
+        const quote = section.querySelector('.manifesto-quote');
+        const top = section.querySelector('.manifesto-top');
+        const pdfLink = section.querySelector('.btn-pdf-view');
+        const blocs = [...cards, ...chips, quote].filter(Boolean);
+
+        // Sans accents, sans majuscules, ponctuation = espace (la longueur du texte est conservée)
+        const norm = t => Array.prototype.map.call(t, c => {
+            const b = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            return b.length === 1 && /[\p{L}\p{N}]/u.test(b) ? b : ' ';
+        }).join('');
+
+        function unmark(root) {
+            root.querySelectorAll('mark.sr-hit').forEach(m => {
+                const p = m.parentNode;
+                p.replaceChild(document.createTextNode(m.textContent), m);
+                p.normalize();
             });
-        });
-    })();
-    // ===== ACCORDÉONS MANIFESTE =====
-    document.querySelectorAll('.projet-header').forEach(header => {
-        const card = header.closest('.projet-card');
-        const toggle = () => {
-            const active = card.classList.toggle('active');
-            header.setAttribute('aria-expanded', active ? 'true' : 'false');
-        };
-        header.addEventListener('click', toggle);
-        header.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                toggle();
-            }
-        });
-    });
+        }
 
-    // ===== MODALE MEMBRES & BUREAU =====
-    const modal = document.getElementById('memberModal');
-    const modalName = document.getElementById('modalName');
-    const modalRole = document.getElementById('modalRole');
-    const modalDesc = document.getElementById('modalDesc');
-    const modalAvatar = document.getElementById('modalAvatar');
-
-    function openModal(name, role, desc, el) {
-        modalName.textContent = name;
-        modalRole.textContent = role;
-        modalDesc.textContent = desc;
-
-        const av = el ? el.querySelector('.avatar') : null;
-        modalAvatar.className = 'modal-avatar';
-
-        if (av && av.innerHTML.trim()) {
-            modalAvatar.innerHTML = av.innerHTML;
-            ['avatar-init', 'bureau', 'president'].forEach(c => {
-                if (av.classList.contains(c)) modalAvatar.classList.add(c);
+        function mark(root, words) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(node => {
+                const t = node.nodeValue, n = norm(t), ranges = [];
+                words.forEach(w => {
+                    let i = n.indexOf(w);
+                    while (i !== -1) { ranges.push([i, i + w.length]); i = n.indexOf(w, i + w.length); }
+                });
+                if (!ranges.length) return;
+                ranges.sort((a, b) => a[0] - b[0]);
+                const merged = [ranges[0].slice()];
+                ranges.slice(1).forEach(r => {
+                    const last = merged[merged.length - 1];
+                    if (r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice());
+                });
+                const frag = document.createDocumentFragment();
+                let pos = 0;
+                merged.forEach(([a, b]) => {
+                    if (a > pos) frag.append(t.slice(pos, a));
+                    const m = document.createElement('mark');
+                    m.className = 'sr-hit';
+                    m.textContent = t.slice(a, b);
+                    frag.append(m);
+                    pos = b;
+                });
+                if (pos < t.length) frag.append(t.slice(pos));
+                node.parentNode.replaceChild(frag, node);
             });
-        } else {
-            const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-            modalAvatar.textContent = initials || '👤';
-            modalAvatar.classList.add('avatar-init');
-            if (el && el.classList.contains('bureau-mini')) modalAvatar.classList.add('bureau');
         }
 
-        modal.classList.add('active');
-	document.body.style.overflow = 'hidden';
-    }
+        function setOpen(card, open) {
+            card.classList.toggle('active', open);
+            const h = card.querySelector('.projet-header');
+            if (h) h.setAttribute('aria-expanded', String(open));
+        }
 
-    function closeModal() {
-        modal.classList.remove('active');
-	document.body.style.overflow = '';
-    }
+        let enCours = false;
+        function lancer() {
+            const brut = search.value.trim();
+            const words = norm(brut).split(/\s+/).filter(Boolean);
+            const actif = brut.length >= 2 && words.length > 0;
 
-    modal.addEventListener('click', e => {
-        if (e.target === modal) closeModal();
-    });
+            blocs.forEach(unmark);
 
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
-    });
-
-    document.querySelectorAll('.membre-mini, .bureau-mini').forEach(el => {
-        el.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                el.click();
+            if (!actif) {
+                if (enCours) {
+                    cards.forEach(c => { setOpen(c, c.dataset.avant === '1'); delete c.dataset.avant; });
+                    enCours = false;
+                }
+                blocs.forEach(b => b.classList.remove('hidden'));
+                if (strip) strip.classList.remove('hidden');
+                if (top) top.classList.remove('single');
+                status.textContent = '';
+                return;
             }
-        });
-    });
 
-    // ===== HÉMICYCLE SVG =====
-    document.addEventListener("DOMContentLoaded", () => {
-        const container = document.getElementById('chart-container');
-        if (!container) return;
+            if (!enCours) {
+                cards.forEach(c => { c.dataset.avant = c.classList.contains('active') ? '1' : '0'; });
+                enCours = true;
+            }
 
-        const style = getComputedStyle(document.documentElement);
-        const colors = {
-            ic: style.getPropertyValue('--color-ic').trim(),
-            fse: style.getPropertyValue('--color-fse').trim(),
-            dh: style.getPropertyValue('--color-dh').trim(),
-            la: style.getPropertyValue('--color-la').trim(),
-            rpf: style.getPropertyValue('--color-rpf').trim(),
-            irl: style.getPropertyValue('--color-irl').trim(),
-            um: style.getPropertyValue('--color-um').trim()
-        };
+            let axes = 0, autres = 0;
+            blocs.forEach(b => {
+                const texte = norm(b.textContent);
+                const ok = words.every(w => texte.includes(w));
+                b.classList.toggle('hidden', !ok);
+                if (!ok) return;
+                mark(b, words);
+                if (b.classList.contains('projet-card')) {
+                    axes++;
+                    setOpen(b, !!b.querySelector('.projet-body mark.sr-hit'));
+                } else {
+                    autres++;
+                }
+            });
+            if (strip) strip.classList.toggle('hidden', !chips.some(c => !c.classList.contains('hidden')));
+            if (top) top.classList.toggle('single', !!quote && quote.classList.contains('hidden'));
 
-        const groups = [
-            { id: 'IC', seats: 8, color: colors.ic },
-            { id: 'FSE', seats: 7, color: colors.fse },
-            { id: 'DH', seats: 6, color: colors.dh },
-            { id: 'LA', seats: 7, color: colors.la },
-            { id: 'RPF', seats: 8, color: colors.rpf },
-            { id: 'IRL', seats: 8, color: colors.irl },
-            { id: 'UM', seats: 6, color: colors.um }
-        ];
-
-        const totalSeats = groups.reduce((acc, curr) => acc + curr.seats, 0);
-        const width = 600;
-        const height = 350;
-        const cx = width / 2;
-        const cy = height;
-        const outerRadius = 280;
-        const innerRadius = 140;
-
-        let currentAngle = -180;
-        let svgContent = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.15));">`;
-
-        groups.forEach(group => {
-            const angleSpan = (group.seats / totalSeats) * 180;
-            const startAngle = currentAngle;
-            const endAngle = currentAngle + angleSpan;
-            const startRad = startAngle * Math.PI / 180;
-            const endRad = endAngle * Math.PI / 180;
-
-            const x1 = cx + outerRadius * Math.cos(startRad);
-            const y1 = cy + outerRadius * Math.sin(startRad);
-            const x2 = cx + outerRadius * Math.cos(endRad);
-            const y2 = cy + outerRadius * Math.sin(endRad);
-            const x3 = cx + innerRadius * Math.cos(endRad);
-            const y3 = cy + innerRadius * Math.sin(endRad);
-            const x4 = cx + innerRadius * Math.cos(startRad);
-            const y4 = cy + innerRadius * Math.sin(startRad);
-            const largeArcFlag = angleSpan > 180 ? 1 : 0;
-
-            const pathData = [
-                `M ${x1} ${y1}`,
-                `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
-                `L ${x3} ${y3}`,
-                `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${x4} ${y4}`,
-                `Z`
-            ].join(' ');
-
-            svgContent += `<path d="${pathData}" fill="${group.color}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`;
-            currentAngle = endAngle;
-        });
-
-        svgContent += `</svg>`;
-        container.innerHTML = svgContent;
-    });
-</script>
-<script>
-(function () {
-    // Animations : activées par défaut, désactivables avec le bouton
-    const racine = document.documentElement;
-    let reduit = false;
-    try { reduit = localStorage.getItem('motion') === 'reduced'; } catch (e) {}
-
-    const neigeOriginale = (typeof startSnow === 'function') ? startSnow : null;
-    if (neigeOriginale) startSnow = function () { if (!reduit) neigeOriginale(); };
-
-    const bouton = document.createElement('button');
-    bouton.id = 'motion-toggle';
-    bouton.type = 'button';
-    // Même bouton dans le menu mobile, sous le choix du thème
-    let boutonMobile = null;
-    const picker = document.querySelector('.mobile-theme-picker');
-    if (picker) {
-        const titre = document.createElement('span');
-        titre.className = 'mtp-label';
-        titre.textContent = 'Animations';
-        boutonMobile = document.createElement('button');
-        boutonMobile.type = 'button';
-        boutonMobile.className = 'mtp-btn';
-        boutonMobile.style.width = '100%';
-        picker.append(titre, boutonMobile);
-    }
-    function appliquer() {
-        racine.classList.toggle('motion-reduced', reduit);
-        bouton.setAttribute('aria-pressed', String(reduit));
-        bouton.innerHTML = '<span aria-hidden="true">' + (reduit ? '⏸' : '✨') + '</span><span class="mt-word">Animations</span><span class="mt-state">' + (reduit ? 'NON' : 'OUI') + '</span>';
-        const txt = reduit ? 'Animations désactivées : cliquer pour les réactiver' : 'Animations activées : cliquer pour les désactiver';
-        bouton.setAttribute('aria-label', txt);
-        bouton.title = txt;
-        if (boutonMobile) {
-            boutonMobile.textContent = (reduit ? '⏸ Animations : NON' : '✨ Animations : OUI');
-            boutonMobile.classList.toggle('active', !reduit);
-            boutonMobile.setAttribute('aria-pressed', String(reduit));
-            boutonMobile.setAttribute('aria-label', txt);
-        }
-        if (reduit && typeof stopSnow === 'function') stopSnow();
-        if (!reduit && neigeOriginale && racine.getAttribute('data-theme') === 'winter') neigeOriginale();
-    }
-    function basculer() {
-        reduit = !reduit;
-        try { localStorage.setItem('motion', reduit ? 'reduced' : 'full'); } catch (e) {}
-        appliquer();
-    }
-    bouton.addEventListener('click', basculer);
-    if (boutonMobile) boutonMobile.addEventListener('click', basculer);
-    // Ordinateur : dans la zone d'actions. Mobile : directement dans la barre (la zone d'actions y est masquée).
-    const actions = document.querySelector('.nav-right-actions');
-    const menuBtn = document.getElementById('menuToggle');
-    const mobile = window.matchMedia('(max-width: 900px)');
-    function placer() {
-        if (mobile.matches && menuBtn && menuBtn.parentNode) {
-            bouton.classList.add('en-barre');
-            menuBtn.parentNode.insertBefore(bouton, menuBtn);
-        } else if (actions) {
-            bouton.classList.remove('en-barre');
-            actions.prepend(bouton);
-        }
-    }
-    placer();
-    if (mobile.addEventListener) mobile.addEventListener('change', placer);
-    appliquer();
-
-    const barre = document.createElement('div');
-    barre.id = 'scroll-progress';
-    barre.setAttribute('aria-hidden', 'true');
-    const haut = document.createElement('button');
-    haut.id = 'back-to-top';
-    haut.type = 'button';
-    haut.textContent = '↑';
-    haut.setAttribute('aria-label', 'Retour en haut');
-    haut.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }));
-    document.body.append(barre, haut);
-
-    let attente = false;
-    function maj() {
-        attente = false;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const y = window.scrollY;
-        barre.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
-        haut.classList.toggle('visible', y > 600);
-    }
-    window.addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
-    window.addEventListener('resize', maj);
-    maj();
-
-    document.querySelectorAll('.siege').forEach(siege => {
-        const nom = siege.dataset.name;
-        const ouvrir = () => [...document.querySelectorAll('.membre-mini')]
-            .find(c => c.querySelector('h4') && c.querySelector('h4').textContent.trim() === nom)?.click();
-        siege.tabIndex = 0;
-        siege.setAttribute('role', 'button');
-        siege.setAttribute('aria-label', 'Voir la fiche de ' + nom);
-        siege.addEventListener('click', ouvrir);
-        siege.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); }
-        });
-    });
-})();
-</script>
-</body>
-</html>
+            const total = axes + autres;
+            if (total === 0) {
+                status.textContent = '';
+                status.append('Aucun résultat pour « ' + brut + ' ». Le texte complet est dans le ');
+                const a = document.createElement('a');
+                a.textContent = 'Manifeste (PDF)';
+                a.href = pdfLink ? pdfLink.getAttribute('href'
