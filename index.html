@@ -805,6 +805,7 @@
         #motion-toggle:hover { background: var(--bg-alt); }
         #motion-toggle .mt-state { padding: 2px 8px; border-radius: 10px; font-weight: 800; background: var(--vert-eco); color: #fff; }
         #motion-toggle[aria-pressed="true"] .mt-state { background: var(--rouge-fse); }
+        #motion-toggle.en-barre { margin-left: auto; margin-right: 8px; position: relative; z-index: 1002; }
         @media (max-width: 520px) { #motion-toggle { padding: 0 9px; font-size: 0.74rem; } #motion-toggle .mt-word { display: none; } }
     </style>
 
@@ -2254,4 +2255,167 @@
             fse: style.getPropertyValue('--color-fse').trim(),
             dh: style.getPropertyValue('--color-dh').trim(),
             la: style.getPropertyValue('--color-la').trim(),
-            rpf: style.getPropertyValue('--color-rpf')
+            rpf: style.getPropertyValue('--color-rpf').trim(),
+            irl: style.getPropertyValue('--color-irl').trim(),
+            um: style.getPropertyValue('--color-um').trim()
+        };
+
+        const groups = [
+            { id: 'IC', seats: 8, color: colors.ic },
+            { id: 'FSE', seats: 7, color: colors.fse },
+            { id: 'DH', seats: 6, color: colors.dh },
+            { id: 'LA', seats: 7, color: colors.la },
+            { id: 'RPF', seats: 8, color: colors.rpf },
+            { id: 'IRL', seats: 8, color: colors.irl },
+            { id: 'UM', seats: 6, color: colors.um }
+        ];
+
+        const totalSeats = groups.reduce((acc, curr) => acc + curr.seats, 0);
+        const width = 600;
+        const height = 350;
+        const cx = width / 2;
+        const cy = height;
+        const outerRadius = 280;
+        const innerRadius = 140;
+
+        let currentAngle = -180;
+        let svgContent = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.15));">`;
+
+        groups.forEach(group => {
+            const angleSpan = (group.seats / totalSeats) * 180;
+            const startAngle = currentAngle;
+            const endAngle = currentAngle + angleSpan;
+            const startRad = startAngle * Math.PI / 180;
+            const endRad = endAngle * Math.PI / 180;
+
+            const x1 = cx + outerRadius * Math.cos(startRad);
+            const y1 = cy + outerRadius * Math.sin(startRad);
+            const x2 = cx + outerRadius * Math.cos(endRad);
+            const y2 = cy + outerRadius * Math.sin(endRad);
+            const x3 = cx + innerRadius * Math.cos(endRad);
+            const y3 = cy + innerRadius * Math.sin(endRad);
+            const x4 = cx + innerRadius * Math.cos(startRad);
+            const y4 = cy + innerRadius * Math.sin(startRad);
+            const largeArcFlag = angleSpan > 180 ? 1 : 0;
+
+            const pathData = [
+                `M ${x1} ${y1}`,
+                `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+                `L ${x3} ${y3}`,
+                `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${x4} ${y4}`,
+                `Z`
+            ].join(' ');
+
+            svgContent += `<path d="${pathData}" fill="${group.color}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`;
+            currentAngle = endAngle;
+        });
+
+        svgContent += `</svg>`;
+        container.innerHTML = svgContent;
+    });
+</script>
+<script>
+(function () {
+    // Animations : activées par défaut, désactivables avec le bouton
+    const racine = document.documentElement;
+    let reduit = false;
+    try { reduit = localStorage.getItem('motion') === 'reduced'; } catch (e) {}
+
+    const neigeOriginale = (typeof startSnow === 'function') ? startSnow : null;
+    if (neigeOriginale) startSnow = function () { if (!reduit) neigeOriginale(); };
+
+    const bouton = document.createElement('button');
+    bouton.id = 'motion-toggle';
+    bouton.type = 'button';
+    // Même bouton dans le menu mobile, sous le choix du thème
+    let boutonMobile = null;
+    const picker = document.querySelector('.mobile-theme-picker');
+    if (picker) {
+        const titre = document.createElement('span');
+        titre.className = 'mtp-label';
+        titre.textContent = 'Animations';
+        boutonMobile = document.createElement('button');
+        boutonMobile.type = 'button';
+        boutonMobile.className = 'mtp-btn';
+        boutonMobile.style.width = '100%';
+        picker.append(titre, boutonMobile);
+    }
+    function appliquer() {
+        racine.classList.toggle('motion-reduced', reduit);
+        bouton.setAttribute('aria-pressed', String(reduit));
+        bouton.innerHTML = '<span aria-hidden="true">' + (reduit ? '⏸' : '✨') + '</span><span class="mt-word">Animations</span><span class="mt-state">' + (reduit ? 'NON' : 'OUI') + '</span>';
+        const txt = reduit ? 'Animations désactivées : cliquer pour les réactiver' : 'Animations activées : cliquer pour les désactiver';
+        bouton.setAttribute('aria-label', txt);
+        bouton.title = txt;
+        if (boutonMobile) {
+            boutonMobile.textContent = (reduit ? '⏸ Animations : NON' : '✨ Animations : OUI');
+            boutonMobile.classList.toggle('active', !reduit);
+            boutonMobile.setAttribute('aria-pressed', String(reduit));
+            boutonMobile.setAttribute('aria-label', txt);
+        }
+        if (reduit && typeof stopSnow === 'function') stopSnow();
+        if (!reduit && neigeOriginale && racine.getAttribute('data-theme') === 'winter') neigeOriginale();
+    }
+    function basculer() {
+        reduit = !reduit;
+        try { localStorage.setItem('motion', reduit ? 'reduced' : 'full'); } catch (e) {}
+        appliquer();
+    }
+    bouton.addEventListener('click', basculer);
+    if (boutonMobile) boutonMobile.addEventListener('click', basculer);
+    // Ordinateur : dans la zone d'actions. Mobile : directement dans la barre (la zone d'actions y est masquée).
+    const actions = document.querySelector('.nav-right-actions');
+    const menuBtn = document.getElementById('menuToggle');
+    const mobile = window.matchMedia('(max-width: 900px)');
+    function placer() {
+        if (mobile.matches && menuBtn && menuBtn.parentNode) {
+            bouton.classList.add('en-barre');
+            menuBtn.parentNode.insertBefore(bouton, menuBtn);
+        } else if (actions) {
+            bouton.classList.remove('en-barre');
+            actions.prepend(bouton);
+        }
+    }
+    placer();
+    if (mobile.addEventListener) mobile.addEventListener('change', placer);
+    appliquer();
+
+    const barre = document.createElement('div');
+    barre.id = 'scroll-progress';
+    barre.setAttribute('aria-hidden', 'true');
+    const haut = document.createElement('button');
+    haut.id = 'back-to-top';
+    haut.type = 'button';
+    haut.textContent = '↑';
+    haut.setAttribute('aria-label', 'Retour en haut');
+    haut.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }));
+    document.body.append(barre, haut);
+
+    let attente = false;
+    function maj() {
+        attente = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const y = window.scrollY;
+        barre.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+        haut.classList.toggle('visible', y > 600);
+    }
+    window.addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+    window.addEventListener('resize', maj);
+    maj();
+
+    document.querySelectorAll('.siege').forEach(siege => {
+        const nom = siege.dataset.name;
+        const ouvrir = () => [...document.querySelectorAll('.membre-mini')]
+            .find(c => c.querySelector('h4') && c.querySelector('h4').textContent.trim() === nom)?.click();
+        siege.tabIndex = 0;
+        siege.setAttribute('role', 'button');
+        siege.setAttribute('aria-label', 'Voir la fiche de ' + nom);
+        siege.addEventListener('click', ouvrir);
+        siege.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); }
+        });
+    });
+})();
+</script>
+</body>
+</html>
