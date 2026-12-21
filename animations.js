@@ -51,7 +51,7 @@ if (boutonMobile) boutonMobile.addEventListener('click', basculer);
 // Ordinateur : dans la zone d'actions. Mobile : directement dans la barre (la zone d'actions y est masquée).
 const actions = document.querySelector('.nav-right-actions');
 const menuBtn = document.getElementById('menuToggle');
-const mobile = window.matchMedia('(max-width: 1220px)');
+const mobile = window.matchMedia('(max-width: 1100px)');
 function placer() {
     if (mobile.matches && menuBtn && menuBtn.parentNode) {
         bouton.classList.add('en-barre');
