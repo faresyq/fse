@@ -779,7 +779,7 @@
             .projet-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1180px) {
             .nav-right-actions { display: none; }
 
             .nav-links {
@@ -888,7 +888,7 @@
         #back-to-top { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-size: 1.2rem; cursor: pointer; box-shadow: var(--ombre-forte); opacity: 0; visibility: hidden; transform: translateY(10px); transition: var(--transition); z-index: 1200; }
         #back-to-top.visible { opacity: 1; visibility: visible; transform: none; }
         .siege:focus-visible { outline: 3px solid var(--text-main); outline-offset: 3px; }
-        @media (max-width: 900px) { .siege::after { display: none; } }
+        @media (max-width: 1180px) { .siege::after { display: none; } }
         html.motion-reduced, html.motion-reduced * { scroll-behavior: auto !important; }
         html.motion-reduced .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
         html.motion-reduced #snow-canvas { display: none !important; }
@@ -897,7 +897,7 @@
         #motion-toggle:hover { background: var(--bg-alt); }
         #motion-toggle .mt-state { padding: 2px 8px; border-radius: 10px; font-weight: 800; background: var(--vert-eco); color: #fff; }
         #motion-toggle[aria-pressed="true"] .mt-state { background: var(--rouge-fse); }
-        @media (min-width: 901px) and (max-width: 1320px) {
+        @media (min-width: 1181px) and (max-width: 1320px) {
             .nav-links { gap: 14px; }
             .nav-links a { white-space: nowrap; font-size: 0.9rem; }
             #motion-toggle .mt-word { display: none; }
@@ -937,6 +937,7 @@
         <a href="#manifeste">Manifeste</a>
         <a href="#faq">FAQ</a>
         <a href="#membres">Membres</a>
+        <a href="#presse">Presse</a>
 
         <div class="mobile-theme-picker">
             <span class="mtp-label">Thème</span>
@@ -1411,6 +1412,21 @@
     </div>
 </section>
 
+<section id="presse" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Dans les journaux</span>
+        <h2 class="section-title">La <span>Presse</span></h2>
+        <p class="section-subtitle">Les journaux de gauche de l’Hémicycle. Cliquez sur un journal pour plus de détails.</p>
+    </div>
+    <div class="membres-grid reveal" style="max-width:720px;margin:0 auto;">
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Presse Populaire','Journal de gauche de l’Hémicycle','Journal de gauche de l’Hémicycle, fondé le 9 octobre 2026.', this, 'https://presse.hemicycle.org/journaux/presse-populaire')"><div class="avatar"><img loading="lazy" decoding="async" src="presse-populaire.webp" width="46" height="46" alt="Logo du journal Presse Populaire" onerror="this.parentElement.textContent='PP'; this.parentElement.classList.add('avatar-init')"></div><h4>Presse Populaire</h4><div class="role-badge">Journal de gauche</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('L’Action','Journal socialiste de l’Hémicycle','Journal socialiste de l’Hémicycle, animé par des membres de la FSE. La rédaction reste indépendante : elle promeut les valeurs et les idées socialistes par des articles de fond, documentés et argumentés. Parution mensuelle.', this, 'https://presse.hemicycle.org/journaux/l-action')"><div class="avatar"><img loading="lazy" decoding="async" src="l-action.webp" width="46" height="46" alt="Logo du journal L’Action" onerror="this.parentElement.textContent='LA'; this.parentElement.classList.add('avatar-init')"></div><h4>L’Action</h4><div class="role-badge">Journal de gauche</div></div>
+
+        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('La Voie Libre','Journal anarchiste de l’Hémicycle','Le journal anarchiste de l’Hémicycle, fondé le 13 décembre 2026.', this, 'https://presse.hemicycle.org/journaux/la-voie-libre')"><div class="avatar"><img loading="lazy" decoding="async" src="la-voie-libre.webp" width="46" height="46" alt="Logo du journal La Voie Libre" onerror="this.parentElement.textContent='VL'; this.parentElement.classList.add('avatar-init')"></div><h4>La Voie Libre</h4><div class="role-badge">Journal de gauche</div></div>
+    </div>
+</section>
+
 <section style="padding:0 5%;max-width:1360px;margin:0 auto;">
     <div class="cta-compact reveal">
         <h2>Prêt à faire entendre votre voix ?</h2>
@@ -1429,6 +1445,7 @@
         <h3 id="modalName">Nom</h3>
         <div class="modal-role" id="modalRole">Rôle</div>
         <div class="modal-desc" id="modalDesc">Description</div>
+        <a class="btn-pdf btn-pdf-view" id="modalLink" target="_blank" rel="noopener noreferrer" style="margin-top:14px;display:none;">Ouvrir le journal ↗</a>
     </div>
 </div>
 
@@ -1449,6 +1466,7 @@
             <a href="#manifeste">Manifeste</a>
             <a href="#faq">FAQ</a>
             <a href="#membres">Membres</a>
+            <a href="#presse">Presse</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
     </div>
@@ -2683,11 +2701,20 @@
     const modalRole = document.getElementById('modalRole');
     const modalDesc = document.getElementById('modalDesc');
     const modalAvatar = document.getElementById('modalAvatar');
+    const modalLink = document.getElementById('modalLink');
 
-    function openModal(name, role, desc, el) {
+    function openModal(name, role, desc, el, url) {
         modalName.textContent = name;
         modalRole.textContent = role;
         modalDesc.textContent = desc;
+        if (url) {
+            modalLink.href = url;
+            modalLink.textContent = 'Lire ' + name + ' ↗';
+            modalLink.style.display = 'inline-flex';
+        } else {
+            modalLink.style.display = 'none';
+            modalLink.removeAttribute('href');
+        }
 
         const av = el ? el.querySelector('.avatar') : null;
         modalAvatar.className = 'modal-avatar';
@@ -2880,7 +2907,7 @@
                 p.setAttribute('aria-pressed', String(k === choisi));
             });
             afficher();
-            if (choisi >= 0 && window.matchMedia('(max-width: 900px)').matches) {
+            if (choisi >= 0 && window.matchMedia('(max-width: 1180px)').matches) {
                 zone.scrollIntoView({ behavior: document.documentElement.classList.contains('motion-reduced') ? 'auto' : 'smooth', block: 'nearest' });
             }
         }
@@ -2951,7 +2978,7 @@
     // Ordinateur : dans la zone d'actions. Mobile : directement dans la barre (la zone d'actions y est masquée).
     const actions = document.querySelector('.nav-right-actions');
     const menuBtn = document.getElementById('menuToggle');
-    const mobile = window.matchMedia('(max-width: 900px)');
+    const mobile = window.matchMedia('(max-width: 1180px)');
     function placer() {
         if (mobile.matches && menuBtn && menuBtn.parentNode) {
             bouton.classList.add('en-barre');
