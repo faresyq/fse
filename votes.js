@@ -143,7 +143,7 @@
                 }
             }
 
-            // ----- Page /votes/ : tous les scrutins, groupés par séance -----
+            // ----- Page /votes/ : une carte par séance, qui s'ouvre au clic -----
             const liste = document.getElementById('votes-liste');
             if (liste) {
                 liste.textContent = '';
@@ -151,26 +151,72 @@
                     message(liste, 'Aucun vote publié pour le moment.');
                     return;
                 }
-                const blocs = [];
-                let blocCourant = null;
+
+                // Regroupe les scrutins par séance (ils sont déjà triés du plus récent au plus ancien)
+                const seances = [];
                 scrutins.forEach(s => {
-                    if (!blocCourant || blocCourant.seance !== s.seance) {
-                        const bloc = el('section', 'vote-seance-bloc');
-                        const titre = el('h2', 'vote-seance-titre');
-                        titre.append(document.createTextNode(s.seance || 'Séance'), el('span', 'vote-seance-nb'));
-                        bloc.append(titre);
-                        const cartes = el('div', 'votes-liste-interne');
-                        bloc.append(cartes);
-                        liste.append(bloc);
-                        blocCourant = { seance: s.seance, bloc, cartes };
-                        blocs.push(blocCourant);
+                    const cle = (s.date || '').slice(0, 10) + '|' + (s.seance || '');
+                    let seance = seances.find(x => x.cle === cle);
+                    if (!seance) {
+                        seance = { cle, titre: s.seance || 'Séance', date: s.date, scrutins: [] };
+                        seances.push(seance);
                     }
-                    blocCourant.cartes.append(creerCarte(s, couleurs, true));
+                    seance.scrutins.push(s);
                 });
+
+                // Bilan affiché dans l'en-tête d'une séance : nombre de scrutins, adoptés, rejetés
+                function majBilan(bloc) {
+                    const bilan = bloc.querySelector('.vote-seance-bilan');
+                    if (!bilan) return;
+                    const visibles = [...bloc.querySelectorAll('.vote-card')].filter(c => !c.hidden);
+                    const nb = visibles.length;
+                    const adoptes = visibles.filter(c => c.querySelector('.vote-badge.adopte')).length;
+                    const rejetes = nb - adoptes;
+                    bilan.textContent = '';
+                    bilan.append(el('span', 'vote-seance-nb', nb + (nb > 1 ? ' scrutins' : ' scrutin')));
+                    if (adoptes) bilan.append(el('span', 'vote-seance-pilule adopte', adoptes + (adoptes > 1 ? ' adoptés' : ' adopté')));
+                    if (rejetes) bilan.append(el('span', 'vote-seance-pilule rejete', rejetes + (rejetes > 1 ? ' rejetés' : ' rejeté')));
+                }
+
+                seances.forEach((seance, i) => {
+                    const bloc = el('details', 'vote-seance-bloc');
+                    bloc.id = 'seance-' + ((seance.date || '').slice(0, 10) || i);
+
+                    const entete = el('summary', 'vote-seance-entete');
+                    entete.append(el('span', 'vote-seance-titre', seance.titre), el('span', 'vote-seance-bilan'));
+                    const chevron = el('span', 'vote-seance-chevron');
+                    chevron.setAttribute('aria-hidden', 'true');
+                    chevron.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+                    entete.append(chevron);
+                    bloc.append(entete);
+
+                    const contenu = el('div', 'vote-seance-contenu');
+                    seance.scrutins.forEach(s => contenu.append(creerCarte(s, couleurs, true)));
+                    bloc.append(contenu);
+                    liste.append(bloc);
+                    majBilan(bloc);
+                });
+
+                const blocs = [...liste.querySelectorAll('.vote-seance-bloc')];
+
+                // Une seule séance ouverte à la fois
+                blocs.forEach(bloc => {
+                    bloc.addEventListener('toggle', () => {
+                        if (!bloc.open) return;
+                        blocs.forEach(autre => { if (autre !== bloc && autre.open) autre.open = false; });
+                    });
+                });
+
+                // Message si le filtre ne laisse aucun scrutin
+                const vide = el('p', 'votes-vide');
+                vide.hidden = true;
+                liste.append(vide);
+
                 // Filtres Tout / Textes / Amendements / Motions
                 const filtres = document.getElementById('votes-filtres');
                 function appliquerFiltre(type) {
-                    document.querySelectorAll('.vote-seance-bloc').forEach(bloc => {
+                    let seancesVisibles = 0;
+                    blocs.forEach(bloc => {
                         let visibles = 0;
                         bloc.querySelectorAll('.vote-card').forEach(c => {
                             const ok = type === 'tout' || c.dataset.type === type;
@@ -178,9 +224,20 @@
                             if (ok) visibles++;
                         });
                         bloc.hidden = visibles === 0;
-                        const nb = bloc.querySelector('.vote-seance-nb');
-                        if (nb) nb.textContent = visibles + (visibles > 1 ? ' scrutins' : ' scrutin');
+                        if (visibles) seancesVisibles++;
+                        majBilan(bloc);
                     });
+                    // Ferme tout, puis ouvre la première séance qui correspond au filtre
+                    blocs.forEach(b => { b.open = false; });
+                    if (type !== 'tout') {
+                        const premiere = blocs.find(b => !b.hidden);
+                        if (premiere) {
+                            premiere.open = true;
+                            premiere.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                        }
+                    }
+                    vide.hidden = seancesVisibles > 0;
+                    vide.textContent = seancesVisibles > 0 ? '' : 'Aucun scrutin pour ce filtre.';
                 }
                 if (filtres) {
                     filtres.hidden = false;
@@ -195,6 +252,16 @@
                         });
                     });
                     appliquerFiltre('tout');
+                }
+
+                // Lien direct vers une séance : /votes/#seance-2026-12-13
+                if (location.hash) {
+                    let cible = null;
+                    try { cible = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+                    if (cible && cible.classList.contains('vote-seance-bloc')) {
+                        cible.open = true;
+                        setTimeout(() => cible.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+                    }
                 }
             }
         })
