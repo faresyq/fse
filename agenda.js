@@ -29,9 +29,9 @@
         }
     ];
 
-    // Sur la page Agenda, les liens vers les sections de l'accueil doivent pointer vers index.html
+    // Sur la page Agenda (/agenda/), les liens vers les sections de l'accueil doivent pointer vers la racine
     const surAccueil = !!document.getElementById('manifeste');
-    const lienAccueil = href => (href.startsWith('#') && !surAccueil) ? 'index.html' + href : href;
+    const lienAccueil = href => (href.startsWith('#') && !surAccueil) ? '/' + href : href;
 
     const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 

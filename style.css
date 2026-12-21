@@ -896,7 +896,7 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
 #motion-toggle.en-barre { margin-left: auto; margin-right: 8px; position: relative; z-index: 1002; }
 @media (max-width: 520px) { #motion-toggle { padding: 0 9px; font-size: 0.74rem; } #motion-toggle .mt-word { display: none; } }
 
-/* ===== AGENDA (aperçu sur l'accueil + page agenda.html) ===== */
+/* ===== AGENDA (aperçu sur l'accueil + page /agenda/) ===== */
 header.agenda-header { padding: 118px 5% 44px; clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%); }
 header.agenda-header h1 { margin-bottom: 6px; }
 header.agenda-header p { margin-bottom: 0; }
