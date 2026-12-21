@@ -165,7 +165,7 @@ body.menu-open { overflow: hidden; }
 nav {
     background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 1px 5px rgba(0,0,0,0.09); position: fixed; top: 0; width: 100%; z-index: 1000;
-    display: flex; justify-content: space-between; align-items: center; padding: 10px 5%;
+    display: flex; justify-content: space-between; align-items: center; padding: 10px 4%;
 }
 .nav-logo { display: flex; align-items: center; gap: 11px; font-weight: 900; font-size: 1.55rem; color: var(--rouge-fse); text-decoration: none; z-index: 1002; line-height: 1; }
 .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
@@ -185,7 +185,7 @@ nav {
 .election-toggle { font-size: 1.25rem; }
 
 .nav-links { display: flex; gap: 21px; align-items: center; }
-.nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; transition: var(--transition); }
+.nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.98rem; white-space: nowrap; transition: var(--transition); }
 .nav-links a:hover { color: var(--rouge-fse); }
 .nav-links a.mobile-only { display: none; }
 .btn-discord-nav { display: inline-flex; align-items: center; gap: 7px; background: var(--discord-blue); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.98rem; transition: var(--transition); }
@@ -887,11 +887,25 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
 #motion-toggle:hover { background: var(--bg-alt); }
 #motion-toggle .mt-state { padding: 2px 8px; border-radius: 10px; font-weight: 800; background: var(--vert-eco); color: #fff; }
 #motion-toggle[aria-pressed="true"] .mt-state { background: var(--rouge-fse); }
-@media (min-width: 1221px) and (max-width: 1380px) {
-    .nav-links { gap: 14px; }
-    .nav-links a { white-space: nowrap; font-size: 0.9rem; }
+@media (min-width: 1221px) and (max-width: 1439px) {
+    nav { padding: 10px 3%; }
+    .nav-logo { font-size: 1.35rem; gap: 9px; }
+    .logo-img { height: 40px; width: 40px; }
+    .nav-links { gap: 11px; }
+    .nav-links a { font-size: 0.88rem; }
     #motion-toggle .mt-word { display: none; }
-    .nav-right-actions { gap: 8px; }
+    #motion-toggle { height: 38px; padding: 0 10px; }
+    .nav-right-actions { gap: 7px; }
+    .theme-toggle, .winter-toggle, .election-toggle { width: 38px; height: 38px; }
+    .btn-discord-nav { padding: 9px 13px; font-size: 0.92rem; }
+}
+
+/* Barre complète : un peu plus d'air entre les liens */
+@media (min-width: 1440px) {
+    nav { padding: 0.625rem 4%; }
+    .nav-links { gap: 15px; }
+    .nav-links a { font-size: 0.94rem; }
+    .nav-right-actions { gap: 9px; }
 }
 #motion-toggle.en-barre { margin-left: auto; margin-right: 8px; position: relative; z-index: 1002; }
 @media (max-width: 520px) { #motion-toggle { padding: 0 9px; font-size: 0.74rem; } #motion-toggle .mt-word { display: none; } }
