@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mentions légales — FSE | Fédération Socialiste et Écologiste</title>
+    <meta name="description" content="Mentions légales du site de la Fédération Socialiste et Écologiste (FSE) : éditeur, hébergement, contenus, données personnelles et accessibilité.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fse.my.to/mentions-legales/">
+    <link rel="canonical" href="https://fse.my.to/mentions-legales/">
+    <meta property="og:title" content="Mentions légales — FSE | Fédération Socialiste et Écologiste">
+    <meta property="og:description" content="Éditeur, hébergement, contenus, données personnelles et accessibilité du site de la FSE.">
+    <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:site_name" content="FSE">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="theme-color" content="#E3001B">
+    <!-- Icônes : favicon et icône pour mobile -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- Données structurées pour les moteurs de recherche -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Fédération Socialiste et Écologiste",
+        "alternateName": "FSE",
+        "url": "https://fse.my.to/",
+        "logo": "https://fse.my.to/apple-touch-icon.png",
+        "description": "Fédération Socialiste et Écologiste (FSE) et groupe Socialistes, Écologistes et Communalistes (SEC) à l’Hémicycle : un projet socialiste, écologique et universel.",
+        "sameAs": ["https://discord.gg/Z5XBs6MRvn"]
+    }
+    </script>
+
+    <!-- Anti-FOUC -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body data-page="mentions">
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <img src="/logo-fse-160.webp" alt="Logo FSE" class="logo-img" width="44" height="44" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+        <span>FSE</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        <a href="/#parti">Parti</a>
+        <a href="/#bureau">Bureau</a>
+        <a href="/#assemblee">Assemblée &amp; SEC</a>
+        <a href="/#textes">Textes</a>
+        <a href="/agenda">Agenda</a>
+        <a href="/#manifeste">Manifeste</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#membres">Membres</a>
+        <a href="/#presse">Presse</a>
+
+        <div class="mobile-theme-picker">
+            <span class="mtp-label">Thème</span>
+            <div class="mtp-buttons">
+                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
+                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
+                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
+                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
+            </div>
+        </div>
+
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
+    </div>
+
+    <div class="nav-right-actions">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="14" rx="2"/>
+                <path d="m9 13 2 2 4-4"/>
+            </svg>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Discord
+        </a>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<header class="agenda-header">
+    <div class="hero-content reveal">
+        <h1>Mentions légales</h1>
+        <p>Éditeur, hébergement, contenus, données personnelles et accessibilité.</p>
+    </div>
+</header>
+
+<section style="padding-top:22px;">
+    <div class="legal-page reveal">
+
+        <div class="legal-bloc">
+            <h2>Éditeur</h2>
+            <p>Le site <strong>fse.my.to</strong> est édité par l’association <strong>Hémicycle France</strong>, association régie par la loi du 1er juillet 1901.</p>
+            <ul>
+                <li>Siège : 10 Camin de Mesplaterra, 64150 Sauvelade</li>
+                <li>RNA : W643013550 · SIREN : 933 867 632</li>
+                <li>Contact (par courriel uniquement) : <a href="mailto:contact@hemicycle.org">contact@hemicycle.org</a></li>
+                <li>Directeur de la publication : Tom Cayon, président de l’association</li>
+            </ul>
+            <p>Le site présente la Fédération Socialiste et Écologiste (FSE), un parti de la simulation parlementaire L’Hémicycle. Il fait partie de l’écosystème Hémicycle : assemblee.hemicycle.org, parti.hemicycle.org, politica.hemicycle.org, presse.hemicycle.org, legicycle.hemicycle.org, test.hemicycle.org et recrutements.hemicycle.org.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Hébergement</h2>
+            <p>Le site est hébergé par GitHub Pages : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis · téléphone : +1 415 448 6673 · <a href="https://github.com" target="_blank" rel="noopener noreferrer">github.com</a>.</p>
+            <p>Le code du site est conservé dans un dépôt GitHub public.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Nature des contenus</h2>
+            <p>Les contenus du site (propositions de loi, amendements, votes, résultats, agenda, articles) relèvent d’une simulation à but pédagogique et ludique. Ils ne constituent ni des actes officiels, ni des textes authentiques, ni des publications opposables. Les partis, groupes, députés et journaux sont des organisations de jeu.</p>
+            <p>Ce site n’est pas un site officiel du gouvernement français. Il n’est ni associé, ni approuvé, ni mandaté par une administration publique. Les références graphiques inspirées des services publics ne créent aucun lien avec l’État ou ses institutions.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Responsabilité et contenus des membres</h2>
+            <p>Les propos tenus sur le serveur Discord de la FSE ou relayés depuis Politica n’engagent que leurs auteurs. L’association et les responsables du site ne peuvent être tenus responsables des contenus publiés par les membres sur les services tiers.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Propriété intellectuelle</h2>
+            <p>Le nom et le logo Hémicycle appartiennent à l’association. Le nom, le logo et les textes propres à la FSE sont utilisés dans le cadre de la simulation. Les textes publiés restent la propriété de leurs auteurs, qui autorisent leur affichage sur les sites de l’écosystème pendant la durée de la simulation et leur conservation dans les archives publiques de celle-ci.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Liens externes</h2>
+            <p>Le site renvoie vers des services tiers (Discord, GitHub, sites de l’écosystème Hémicycle, journaux). L’association ne contrôle ni leur contenu ni leur politique de traitement des données.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Données personnelles</h2>
+            <p>Le site FSE ne demande aucun compte et ne collecte aucune donnée personnelle par formulaire : aucun nom, courriel ou adresse IP n’est enregistré par nos soins.</p>
+            <ul>
+                <li>Aucun cookie publicitaire et aucun outil de mesure d’audience tiers.</li>
+                <li>Vos préférences d’affichage (thème, animations, musique d’hiver) sont gardées dans le stockage local de votre navigateur. Elles ne sont jamais envoyées.</li>
+                <li>Les données des votes viennent de l’API publique de L’Hémicycle (assemblee.hemicycle.org) et sont publiées telles quelles.</li>
+            </ul>
+            <p>Pour toute question ou pour exercer vos droits (accès, rectification, effacement, opposition), écrivez à <a href="mailto:contact@hemicycle.org">contact@hemicycle.org</a>. Vous pouvez aussi adresser une réclamation à la CNIL : <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">www.cnil.fr/fr/plaintes</a>.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Accessibilité</h2>
+            <p>Ce site n’a pas fait l’objet d’un audit d’accessibilité : il est déclaré non conforme. Nous faisons au mieux pour faciliter la lecture (navigation au clavier, contrastes, textes alternatifs, réduction des animations). Pour signaler un problème : <a href="mailto:contact@hemicycle.org">contact@hemicycle.org</a>.</p>
+        </div>
+
+        <p class="legal-maj">Dernière mise à jour : 21 décembre 2026.</p>
+    </div>
+
+    <div class="reveal" style="text-align:center;margin-top:26px;">
+        <a class="agenda-plus" href="/">← Retour à l’accueil</a>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="/logo-fse-160.webp" alt="Logo FSE" width="35" height="35" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+            <div>
+                <span>FSE</span>
+                <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="/#parti">Parti</a>
+            <a href="/#bureau">Bureau</a>
+            <a href="/#assemblee">Assemblée</a>
+            <a href="/#textes">Textes</a>
+            <a href="/agenda">Agenda</a>
+            <a href="/#manifeste">Manifeste</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/#membres">Membres</a>
+            <a href="/#presse">Presse</a>
+            <a href="/votes">Votes</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés. · <a href="/mentions-legales/">Mentions légales</a>.</div>
+</footer>
+
+<audio id="winter-music" loop preload="none">
+    <source src="/musique-hiver.webm" type="audio/webm; codecs=opus">
+</audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
+
+<script src="/hiver.js"></script>
+<script src="/animations.js"></script>
+<script src="/page-commune.js"></script>
+</body>
+</html>
