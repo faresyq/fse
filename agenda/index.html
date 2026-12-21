@@ -35,6 +35,8 @@
 </head>
 <body data-page="agenda">
 
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
 <nav>
     <a href="/" class="nav-logo">
         <img src="/logo-fse-160.webp" alt="Logo FSE" class="logo-img" width="44" height="44" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
@@ -130,6 +132,17 @@
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
 </footer>
 
+<audio id="winter-music" loop preload="none">
+    <source src="/musique-hiver.webm" type="audio/webm; codecs=opus">
+</audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
+
+<script src="/hiver.js"></script>
 <script>
     // ===== MENU MOBILE =====
     const menuToggle = document.getElementById('menuToggle');
@@ -197,6 +210,14 @@
         document.querySelectorAll('[data-theme-set]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-theme-set') === theme);
         });
+        // Hiver : neige, yétis et musique, comme sur l'accueil
+        if (theme === 'winter') {
+            startSnow();
+            if (window.startWinterMusic) window.startWinterMusic();
+        } else {
+            stopSnow();
+            if (window.stopWinterMusic) window.stopWinterMusic();
+        }
     }
 
     let themeEnregistre = 'light';
