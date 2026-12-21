@@ -12,6 +12,16 @@
             lien: { texte: 'Lire le texte', href: '#textes' }
         },
         {
+            date: '2027-01-03',
+            titre: 'Élections directoriales du parti',
+            description: 'Les membres de la FSE élisent leur direction.'
+        },
+        {
+            date: '2027-01-31',
+            titre: 'Élections législatives',
+            description: 'Prochaines élections législatives de L’Hémicycle : renouvellement de l’Assemblée.'
+        },
+        {
             date: '2026-12-05',
             titre: 'Dépôt de la proposition de loi N°2026-46',
             lieu: 'Bureau de l’Assemblée',
