@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>FSE - Fédération Socialiste et Écologiste | Groupe SEC</title>
     <meta name="description" content="Site officiel de la Fédération Socialiste et Écologiste (FSE) et du groupe Socialistes, Écologistes et Communalistes (SEC).">
     <!-- Aperçu réseaux sociaux -->
@@ -603,7 +603,7 @@
         .footer-bottom { max-width: 1360px; margin: 9px auto 0; text-align: center; color: #6c757d; font-size: 0.8rem; }
 
         /* CANVAS NEIGE */
-        #snow-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1500; display: none; }
+        #snow-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 1500; display: none; }
         [data-theme="winter"] #snow-canvas { display: block; }
 
         /* CONTRÔLES MUSIQUE HIVER */
@@ -750,6 +750,31 @@
         #membres .membre-mini .role-badge { font-size: calc(0.64rem * var(--membres-scale)); letter-spacing: calc(0.35px * var(--membres-scale)); margin-top: calc(0.3125rem * var(--membres-scale)); padding: calc(0.1875rem * var(--membres-scale)) calc(0.5rem * var(--membres-scale)); border-radius: calc(0.625rem * var(--membres-scale)); border-width: calc(1px * var(--membres-scale)); }
 
         /* RESPONSIVE */
+        /* ===== MODE PAYSAGE : téléphones et petites tablettes ===== */
+        @media (max-height: 500px) and (orientation: landscape) {
+            html { font-size: 14px; }
+            nav { padding: 5px 3%; }
+            .logo-img { height: 34px; width: 34px; }
+            .theme-toggle, .winter-toggle, .election-toggle { width: 34px; height: 34px; }
+            #motion-toggle { height: 34px; padding: 0 10px; }
+
+            header { padding: 80px 4% 34px; clip-path: none; }
+            header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+            header p { margin-bottom: 12px; }
+            .hero-tags { display: none; }
+            .btn-hero-discord { padding: 8px 18px; }
+
+            section { padding: 16px 4%; }
+            .section-header { margin-bottom: 10px; }
+            .bureau-strip { grid-template-columns: repeat(5, 1fr); }
+
+            .nav-links { padding: 70px 20px 25px; gap: 14px; }
+            .nav-links a { font-size: 1rem; }
+            .mobile-theme-picker { margin-top: 4px; padding-top: 10px; }
+
+            #snow-canvas { width: 100vw; height: 100dvh; }
+        }
+
         @media (max-width: 950px) {
             .projet-grid { grid-template-columns: repeat(2, 1fr); }
         }
