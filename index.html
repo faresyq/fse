@@ -570,6 +570,21 @@
         .modal-avatar.avatar-init.bureau { background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); }
         .modal-avatar.avatar-init.president { background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); }
 
+        /* PRESSE : cartes de journaux */
+        .presse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 980px; margin: 0 auto; align-items: stretch; }
+        .journal-card { --j: var(--rouge-fse); background: var(--bg-card); border: 1px solid var(--border-color); border-top: 5px solid var(--j); border-radius: 16px; padding: 20px 20px 18px; box-shadow: var(--ombre-douce); display: flex; flex-direction: column; align-items: center; text-align: center; transition: var(--transition); }
+        .journal-card:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); }
+        .journal-logo { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); background: var(--bg-alt); display: block; margin-bottom: 11px; }
+        .journal-name { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.15rem; line-height: 1.15; color: var(--text-main); }
+        .journal-kind { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-top: 4px; }
+        .journal-rule { width: 44px; height: 3px; border-radius: 3px; background: var(--j); margin: 11px auto 12px; }
+        .journal-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; flex: 1; }
+        .journal-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--j); color: #fff; padding: 9px 18px; border-radius: 40px; font-weight: 800; font-size: 0.86rem; text-decoration: none; transition: var(--transition); box-shadow: 0 5px 12px rgba(15, 23, 42, 0.15); }
+        .journal-link:hover { transform: translateY(-1px); filter: brightness(1.12); }
+        .journal-link:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+        @media (max-width: 950px) { .presse-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .presse-grid { grid-template-columns: 1fr; } }
+
         /* MODALE */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: var(--transition); }
         .modal-overlay.active { opacity: 1; visibility: visible; }
@@ -1416,14 +1431,35 @@
     <div class="section-header reveal">
         <span class="section-kicker">Dans les journaux</span>
         <h2 class="section-title">La <span>Presse</span></h2>
-        <p class="section-subtitle">Les journaux de gauche de l’Hémicycle. Cliquez sur un journal pour plus de détails.</p>
+        <p class="section-subtitle">Les journaux de gauche de l’Hémicycle, à lire sur Hémicycle Presse.</p>
     </div>
-    <div class="membres-grid reveal" style="max-width:720px;margin:0 auto;">
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Presse Populaire','Journal de gauche de l’Hémicycle','Journal de gauche de l’Hémicycle, fondé le 9 octobre 2026.', this, 'https://presse.hemicycle.org/journaux/presse-populaire')"><div class="avatar"><img loading="lazy" decoding="async" src="presse-populaire.webp" width="46" height="46" alt="Logo du journal Presse Populaire" onerror="this.parentElement.textContent='PP'; this.parentElement.classList.add('avatar-init')"></div><h4>Presse Populaire</h4><div class="role-badge">Journal de gauche</div></div>
+    <div class="presse-grid reveal">
+        <article class="journal-card" style="--j:#AD0000;">
+            <img class="journal-logo" loading="lazy" decoding="async" src="presse-populaire.webp" width="66" height="66" alt="Logo du journal Presse Populaire">
+            <h3 class="journal-name">Presse Populaire</h3>
+            <div class="journal-kind">Journal de gauche</div>
+            <div class="journal-rule" aria-hidden="true"></div>
+            <p class="journal-desc">Journal de gauche de l’Hémicycle, fondé le 9 octobre 2026.</p>
+            <a class="journal-link" href="https://presse.hemicycle.org/journaux/presse-populaire" target="_blank" rel="noopener noreferrer">Lire le journal ↗</a>
+        </article>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('L’Action','Journal socialiste de l’Hémicycle','Journal socialiste de l’Hémicycle, animé par des membres de la FSE. La rédaction reste indépendante : elle promeut les valeurs et les idées socialistes par des articles de fond, documentés et argumentés. Parution mensuelle.', this, 'https://presse.hemicycle.org/journaux/l-action')"><div class="avatar"><img loading="lazy" decoding="async" src="l-action.webp" width="46" height="46" alt="Logo du journal L’Action" onerror="this.parentElement.textContent='LA'; this.parentElement.classList.add('avatar-init')"></div><h4>L’Action</h4><div class="role-badge">Journal de gauche</div></div>
+        <article class="journal-card" style="--j:#A80000;">
+            <img class="journal-logo" loading="lazy" decoding="async" src="l-action.webp" width="66" height="66" alt="Logo du journal L’Action">
+            <h3 class="journal-name">L’Action</h3>
+            <div class="journal-kind">Journal socialiste</div>
+            <div class="journal-rule" aria-hidden="true"></div>
+            <p class="journal-desc">Journal socialiste de l’Hémicycle, animé par des membres de la FSE. La rédaction reste indépendante : elle promeut les valeurs et les idées socialistes par des articles de fond, documentés et argumentés. Parution mensuelle.</p>
+            <a class="journal-link" href="https://presse.hemicycle.org/journaux/l-action" target="_blank" rel="noopener noreferrer">Lire le journal ↗</a>
+        </article>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('La Voie Libre','Journal anarchiste de l’Hémicycle','Le journal anarchiste de l’Hémicycle, fondé le 13 décembre 2026.', this, 'https://presse.hemicycle.org/journaux/la-voie-libre')"><div class="avatar"><img loading="lazy" decoding="async" src="la-voie-libre.webp" width="46" height="46" alt="Logo du journal La Voie Libre" onerror="this.parentElement.textContent='VL'; this.parentElement.classList.add('avatar-init')"></div><h4>La Voie Libre</h4><div class="role-badge">Journal de gauche</div></div>
+        <article class="journal-card" style="--j:#9A0909;">
+            <img class="journal-logo" loading="lazy" decoding="async" src="la-voie-libre.webp" width="66" height="66" alt="Logo du journal La Voie Libre">
+            <h3 class="journal-name">La Voie Libre</h3>
+            <div class="journal-kind">Journal anarchiste</div>
+            <div class="journal-rule" aria-hidden="true"></div>
+            <p class="journal-desc">Le journal anarchiste de l’Hémicycle, fondé le 13 décembre 2026.</p>
+            <a class="journal-link" href="https://presse.hemicycle.org/journaux/la-voie-libre" target="_blank" rel="noopener noreferrer">Lire le journal ↗</a>
+        </article>
     </div>
 </section>
 
@@ -1445,7 +1481,6 @@
         <h3 id="modalName">Nom</h3>
         <div class="modal-role" id="modalRole">Rôle</div>
         <div class="modal-desc" id="modalDesc">Description</div>
-        <a class="btn-pdf btn-pdf-view" id="modalLink" target="_blank" rel="noopener noreferrer" style="margin-top:14px;display:none;">Ouvrir le journal ↗</a>
     </div>
 </div>
 
@@ -2701,20 +2736,11 @@
     const modalRole = document.getElementById('modalRole');
     const modalDesc = document.getElementById('modalDesc');
     const modalAvatar = document.getElementById('modalAvatar');
-    const modalLink = document.getElementById('modalLink');
 
-    function openModal(name, role, desc, el, url) {
+    function openModal(name, role, desc, el) {
         modalName.textContent = name;
         modalRole.textContent = role;
         modalDesc.textContent = desc;
-        if (url) {
-            modalLink.href = url;
-            modalLink.textContent = 'Lire ' + name + ' ↗';
-            modalLink.style.display = 'inline-flex';
-        } else {
-            modalLink.style.display = 'none';
-            modalLink.removeAttribute('href');
-        }
 
         const av = el ? el.querySelector('.avatar') : null;
         modalAvatar.className = 'modal-avatar';
