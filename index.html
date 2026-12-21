@@ -25,10 +25,16 @@
     <meta name="twitter:image" content="https://fse.my.to/og-banner.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23E3001B'/%3E%3Ctext x='50' y='50' font-family='Arial,sans-serif' font-size='46' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='central'%3EFSE%3C/text%3E%3C/svg%3E">
 <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
     <style>
+        /* POLICES : Inter et Montserrat servies par le site */
+        @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/inter.woff2') format('woff2'); }
+        @font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/montserrat.woff2') format('woff2'); }
+
+        /* Texte réservé aux lecteurs d'écran */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         :root {
             --rouge-fse: #E3001B;
             --rouge-fonce: #B30015;
@@ -1508,7 +1514,10 @@
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés.</div>
 </footer>
 
-<audio id="winter-music" src="musique-hiver.mp3" loop preload="none"></audio>
+<audio id="winter-music" loop preload="none">
+    <source src="musique-hiver.webm" type="audio/webm; codecs=opus">
+    <source src="musique-hiver.mp3" type="audio/mpeg">
+</audio>
 <div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
     <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
     <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
@@ -2422,6 +2431,21 @@
         pileGradient = null;
     }
 
+    // Perf : met la neige en pause quand l'onglet est caché, puis la reprend au retour
+    let neigeEnPause = false;
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (snowAnimationId) {
+                cancelAnimationFrame(snowAnimationId);
+                snowAnimationId = null;
+                neigeEnPause = true;
+            }
+        } else if (neigeEnPause) {
+            neigeEnPause = false;
+            if (document.documentElement.getAttribute('data-theme') === 'winter') startSnow();
+        }
+    });
+
     // ===== MUSIQUE D'HIVER (fichier local + 3 boutons) =====
     (function () {
         const audio = document.getElementById('winter-music');
@@ -3127,6 +3151,16 @@
         zone.append(carte);
     });
 })();
+</script>
+<script>
+// ===== LIENS EXTERNES : préciser « nouvelle fenêtre » aux lecteurs d'écran =====
+document.querySelectorAll('a[target="_blank"]').forEach(a => {
+    if (a.querySelector('.sr-only')) return;
+    const span = document.createElement('span');
+    span.className = 'sr-only';
+    span.textContent = ' (nouvelle fenêtre)';
+    a.append(span);
+});
 </script>
 </body>
 </html>
