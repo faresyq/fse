@@ -570,6 +570,21 @@
         .modal-avatar.avatar-init.bureau { background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); }
         .modal-avatar.avatar-init.president { background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); }
 
+        /* PRESSE : cartes de journaux */
+        .presse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 980px; margin: 0 auto; align-items: stretch; }
+        .journal-card { --j: var(--rouge-fse); background: var(--bg-card); border: 1px solid var(--border-color); border-top: 5px solid var(--j); border-radius: 16px; padding: 20px 20px 18px; box-shadow: var(--ombre-douce); display: flex; flex-direction: column; align-items: center; text-align: center; transition: var(--transition); }
+        .journal-card:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); }
+        .journal-logo { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); background: var(--bg-alt); display: block; margin-bottom: 11px; }
+        .journal-name { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.15rem; line-height: 1.15; color: var(--text-main); }
+        .journal-kind { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-top: 4px; }
+        .journal-rule { width: 44px; height: 3px; border-radius: 3px; background: var(--j); margin: 11px auto 12px; }
+        .journal-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; flex: 1; }
+        .journal-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--j); color: #fff; padding: 9px 18px; border-radius: 40px; font-weight: 800; font-size: 0.86rem; text-decoration: none; transition: var(--transition); box-shadow: 0 5px 12px rgba(15, 23, 42, 0.15); }
+        .journal-link:hover { transform: translateY(-1px); filter: brightness(1.12); }
+        .journal-link:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+        @media (max-width: 950px) { .presse-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .presse-grid { grid-template-columns: 1fr; } }
+
         /* MODALE */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: var(--transition); }
         .modal-overlay.active { opacity: 1; visibility: visible; }
@@ -779,7 +794,7 @@
             .projet-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1180px) {
             .nav-right-actions { display: none; }
 
             .nav-links {
@@ -888,7 +903,7 @@
         #back-to-top { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-size: 1.2rem; cursor: pointer; box-shadow: var(--ombre-forte); opacity: 0; visibility: hidden; transform: translateY(10px); transition: var(--transition); z-index: 1200; }
         #back-to-top.visible { opacity: 1; visibility: visible; transform: none; }
         .siege:focus-visible { outline: 3px solid var(--text-main); outline-offset: 3px; }
-        @media (max-width: 900px) { .siege::after { display: none; } }
+        @media (max-width: 1180px) { .siege::after { display: none; } }
         html.motion-reduced, html.motion-reduced * { scroll-behavior: auto !important; }
         html.motion-reduced .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
         html.motion-reduced #snow-canvas { display: none !important; }
@@ -897,7 +912,7 @@
         #motion-toggle:hover { background: var(--bg-alt); }
         #motion-toggle .mt-state { padding: 2px 8px; border-radius: 10px; font-weight: 800; background: var(--vert-eco); color: #fff; }
         #motion-toggle[aria-pressed="true"] .mt-state { background: var(--rouge-fse); }
-        @media (min-width: 901px) and (max-width: 1320px) {
+        @media (min-width: 1181px) and (max-width: 1320px) {
             .nav-links { gap: 14px; }
             .nav-links a { white-space: nowrap; font-size: 0.9rem; }
             #motion-toggle .mt-word { display: none; }
@@ -937,6 +952,7 @@
         <a href="#manifeste">Manifeste</a>
         <a href="#faq">FAQ</a>
         <a href="#membres">Membres</a>
+        <a href="#presse">Presse</a>
 
         <div class="mobile-theme-picker">
             <span class="mtp-label">Thème</span>
@@ -1411,6 +1427,42 @@
     </div>
 </section>
 
+<section id="presse" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Dans les journaux</span>
+        <h2 class="section-title">La <span>Presse</span></h2>
+        <p class="section-subtitle">Les journaux de gauche de l’Hémicycle, à lire sur Hémicycle Presse.</p>
+    </div>
+    <div class="presse-grid reveal">
+        <article class="journal-card" style="--j:#AD0000;">
+            <img class="journal-logo" loading="lazy" decoding="async" src="presse-populaire.webp" width="66" height="66" alt="Logo du journal Presse Populaire">
+            <h3 class="journal-name">Presse Populaire</h3>
+            <div class="journal-kind">Journal de gauche</div>
+            <div class="journal-rule" aria-hidden="true"></div>
+            <p class="journal-desc">Journal de gauche de l’Hémicycle, fondé le 9 octobre 2026.</p>
+            <a class="journal-link" href="https://presse.hemicycle.org/journaux/presse-populaire" target="_blank" rel="noopener noreferrer">Lire le journal ↗</a>
+        </article>
+
+        <article class="journal-card" style="--j:#A80000;">
+            <img class="journal-logo" loading="lazy" decoding="async" src="l-action.webp" width="66" height="66" alt="Logo du journal L’Action">
+            <h3 class="journal-name">L’Action</h3>
+            <div class="journal-kind">Journal socialiste</div>
+            <div class="journal-rule" aria-hidden="true"></div>
+            <p class="journal-desc">Journal socialiste de l’Hémicycle, animé par des membres de la FSE. La rédaction reste indépendante : elle promeut les valeurs et les idées socialistes par des articles de fond, documentés et argumentés. Parution mensuelle.</p>
+            <a class="journal-link" href="https://presse.hemicycle.org/journaux/l-action" target="_blank" rel="noopener noreferrer">Lire le journal ↗</a>
+        </article>
+
+        <article class="journal-card" style="--j:#9A0909;">
+            <img class="journal-logo" loading="lazy" decoding="async" src="la-voie-libre.webp" width="66" height="66" alt="Logo du journal La Voie Libre">
+            <h3 class="journal-name">La Voie Libre</h3>
+            <div class="journal-kind">Journal anarchiste</div>
+            <div class="journal-rule" aria-hidden="true"></div>
+            <p class="journal-desc">Le journal anarchiste de l’Hémicycle, fondé le 13 décembre 2026.</p>
+            <a class="journal-link" href="https://presse.hemicycle.org/journaux/la-voie-libre" target="_blank" rel="noopener noreferrer">Lire le journal ↗</a>
+        </article>
+    </div>
+</section>
+
 <section style="padding:0 5%;max-width:1360px;margin:0 auto;">
     <div class="cta-compact reveal">
         <h2>Prêt à faire entendre votre voix ?</h2>
@@ -1449,6 +1501,7 @@
             <a href="#manifeste">Manifeste</a>
             <a href="#faq">FAQ</a>
             <a href="#membres">Membres</a>
+            <a href="#presse">Presse</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
     </div>
@@ -2880,7 +2933,7 @@
                 p.setAttribute('aria-pressed', String(k === choisi));
             });
             afficher();
-            if (choisi >= 0 && window.matchMedia('(max-width: 900px)').matches) {
+            if (choisi >= 0 && window.matchMedia('(max-width: 1180px)').matches) {
                 zone.scrollIntoView({ behavior: document.documentElement.classList.contains('motion-reduced') ? 'auto' : 'smooth', block: 'nearest' });
             }
         }
@@ -2951,7 +3004,7 @@
     // Ordinateur : dans la zone d'actions. Mobile : directement dans la barre (la zone d'actions y est masquée).
     const actions = document.querySelector('.nav-right-actions');
     const menuBtn = document.getElementById('menuToggle');
-    const mobile = window.matchMedia('(max-width: 900px)');
+    const mobile = window.matchMedia('(max-width: 1180px)');
     function placer() {
         if (mobile.matches && menuBtn && menuBtn.parentNode) {
             bouton.classList.add('en-barre');
