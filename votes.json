@@ -1,0 +1,2612 @@
+{
+  "source": "https://assemblee.hemicycle.org",
+  "genere": "2026-12-21T22:00:23.357Z",
+  "groupes": [
+    {
+      "id": 20,
+      "sigle": "IC",
+      "nom": "International Communard",
+      "couleur": "#e22400",
+      "ordre": 1
+    },
+    {
+      "id": 18,
+      "sigle": "SEC",
+      "nom": "Socialistes, Écologistes et Communalistes",
+      "couleur": "#f24545",
+      "ordre": 2
+    },
+    {
+      "id": 19,
+      "sigle": "DH",
+      "nom": "Démocrates et Humanistes",
+      "couleur": "#e63b7a",
+      "ordre": 3
+    },
+    {
+      "id": 14,
+      "sigle": "LA",
+      "nom": "Libéraux et apparentés",
+      "couleur": "#fff197",
+      "ordre": 4
+    },
+    {
+      "id": 15,
+      "sigle": "RPF",
+      "nom": "Rassemblement Pour la Puissance Française",
+      "couleur": "#2a0b8d",
+      "ordre": 5
+    },
+    {
+      "id": 17,
+      "sigle": "IRL",
+      "nom": "Identité, République & Liberté",
+      "couleur": "#001fb8",
+      "ordre": 6
+    },
+    {
+      "id": 16,
+      "sigle": "UM",
+      "nom": "Union pour la Monarchie",
+      "couleur": "#8558f5",
+      "ordre": 7
+    }
+  ],
+  "scrutins": [
+    {
+      "id": 33,
+      "date": "2026-12-13T18:06:27.424+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-45",
+      "objet": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs",
+      "texte": {
+        "id": 74,
+        "numero": "2026-45",
+        "titre": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs"
+      },
+      "resultat": {
+        "pour": 16,
+        "contre": 9,
+        "abstentions": 0,
+        "votants": 25,
+        "inscrits": 50,
+        "exprimes": 25,
+        "requis": 13,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 8,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 0,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "date": "2026-12-13T17:57:28.758+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-45-01",
+      "objet": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs",
+      "texte": {
+        "id": 74,
+        "numero": "2026-45",
+        "titre": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs"
+      },
+      "resultat": {
+        "pour": 17,
+        "contre": 12,
+        "abstentions": 0,
+        "votants": 29,
+        "inscrits": 50,
+        "exprimes": 29,
+        "requis": 15,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 7,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 0,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "date": "2026-12-13T17:33:50.371+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-44",
+      "objet": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "resultat": {
+        "pour": 0,
+        "contre": 30,
+        "abstentions": 2,
+        "votants": 32,
+        "inscrits": 50,
+        "exprimes": 30,
+        "requis": 16,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 2
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 8,
+          "abstention": 0
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 6,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "contre",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "date": "2026-12-13T17:23:31.623+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-44-01",
+      "objet": "Amendement N°2026-44-01 (Suppression de l'article 2)",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "resultat": {
+        "pour": 16,
+        "contre": 15,
+        "abstentions": 1,
+        "votants": 32,
+        "inscrits": 50,
+        "exprimes": 31,
+        "requis": 16,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 6,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 0,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "date": "2026-12-13T17:15:13.754+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-44-04",
+      "objet": "Amendement N°2026-44-04 (Précision concernant les subventions temporaires)",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "resultat": {
+        "pour": 14,
+        "contre": 17,
+        "abstentions": 6,
+        "votants": 37,
+        "inscrits": 50,
+        "exprimes": 31,
+        "requis": 16,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 2
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 6,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 1,
+          "contre": 6,
+          "abstention": 1
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 6,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 2
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 4,
+        "abstention": 2,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "contre",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "abstention",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "abstention",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "date": "2026-12-13T17:07:11.597+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-44-03",
+      "objet": "Amendement N°2026-44-03 (Précision concernant les subventions indirectes)",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "resultat": {
+        "pour": 16,
+        "contre": 21,
+        "abstentions": 1,
+        "votants": 38,
+        "inscrits": 50,
+        "exprimes": 37,
+        "requis": 19,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 6,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 8,
+          "abstention": 0
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 6,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 6,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "contre",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "date": "2026-12-13T17:00:12.591+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-44-02",
+      "objet": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "resultat": {
+        "pour": 11,
+        "contre": 19,
+        "abstentions": 6,
+        "votants": 36,
+        "inscrits": 50,
+        "exprimes": 30,
+        "requis": 16,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 1
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 1
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 2,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 3
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 7,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 0,
+        "abstention": 1,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "abstention",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "date": "2026-12-13T16:43:03.654+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "motion",
+      "titre": "Motion de rejet préalable",
+      "objet": "Motion de rejet préalable de la PPL N°2026-44 - IC",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "resultat": {
+        "pour": 12,
+        "contre": 22,
+        "abstentions": 2,
+        "votants": 36,
+        "inscrits": 50,
+        "exprimes": 34,
+        "requis": 18,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 3,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 3,
+          "contre": 3,
+          "abstention": 1
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 1,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "date": "2026-12-13T16:27:15.549+01:00",
+      "seance": "Séance plénière du 13 décembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-25",
+      "objet": "Proposition de loi N°2026-25 visant à instaurer une immatriculation saisonnière des véhicules",
+      "texte": {
+        "id": 48,
+        "numero": "2026-25",
+        "titre": "Proposition de loi N°2026-25 visant à instaurer une immatriculation saisonnière des véhicules"
+      },
+      "resultat": {
+        "pour": 5,
+        "contre": 21,
+        "abstentions": 8,
+        "votants": 34,
+        "inscrits": 50,
+        "exprimes": 26,
+        "requis": 14,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 1
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 1,
+          "contre": 2,
+          "abstention": 3
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 2
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 7,
+          "abstention": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 2
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 6,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Farmer",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "contre",
+            "procuration": true,
+            "par": "Farmer"
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "date": "2026-11-22T17:21:27.290+01:00",
+      "seance": "Séance plénière du 22 novembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-41",
+      "objet": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+      "texte": {
+        "id": 63,
+        "numero": "2026-41",
+        "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,"
+      },
+      "resultat": {
+        "pour": 10,
+        "contre": 12,
+        "abstentions": 1,
+        "votants": 23,
+        "inscrits": 49,
+        "exprimes": 22,
+        "requis": 12,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 2,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 23,
+      "date": "2026-11-22T17:12:02.273+01:00",
+      "seance": "Séance plénière du 22 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-41-02",
+      "objet": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+      "texte": {
+        "id": 63,
+        "numero": "2026-41",
+        "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,"
+      },
+      "resultat": {
+        "pour": 12,
+        "contre": 6,
+        "abstentions": 5,
+        "votants": 23,
+        "inscrits": 49,
+        "exprimes": 18,
+        "requis": 10,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 1,
+          "contre": 2,
+          "abstention": 1
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 1
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 4,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 4,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 2
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 22,
+      "date": "2026-11-22T17:04:48.370+01:00",
+      "seance": "Séance plénière du 22 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-41-01",
+      "objet": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+      "texte": {
+        "id": 63,
+        "numero": "2026-41",
+        "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,"
+      },
+      "resultat": {
+        "pour": 8,
+        "contre": 7,
+        "abstentions": 6,
+        "votants": 21,
+        "inscrits": 49,
+        "exprimes": 15,
+        "requis": 8,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 1
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 2,
+          "contre": 1,
+          "abstention": 3
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 21,
+      "date": "2026-11-22T16:41:46.692+01:00",
+      "seance": "Séance plénière du 22 novembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-39",
+      "objet": "Proposition de loi N°2026-39 visant à garantir la liberté de conscience des élèves dans le respect du principe de laïcité",
+      "texte": {
+        "id": 65,
+        "numero": "2026-39",
+        "titre": "Proposition de loi N°2026-39 visant à garantir la liberté de conscience des élèves dans le respect du principe de laïcité"
+      },
+      "resultat": {
+        "pour": 6,
+        "contre": 11,
+        "abstentions": 5,
+        "votants": 22,
+        "inscrits": 49,
+        "exprimes": 17,
+        "requis": 9,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 2
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 2
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 2,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 20,
+      "date": "2026-11-22T16:28:35.421+01:00",
+      "seance": "Séance plénière du 22 novembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPLC n°2026-33",
+      "objet": "Proposition de loi constitutionnelle N°2026-33 de modification du préambule de la Constitution de la IVe République",
+      "texte": {
+        "id": 54,
+        "numero": "2026-33",
+        "titre": "Proposition de loi constitutionnelle N°2026-33 de modification du préambule de la Constitution de la IVe République"
+      },
+      "resultat": {
+        "pour": 4,
+        "contre": 16,
+        "abstentions": 3,
+        "votants": 23,
+        "inscrits": 49,
+        "exprimes": 20,
+        "requis": 11,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 3,
+          "contre": 1,
+          "abstention": 2
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 19,
+      "date": "2026-11-22T16:17:49.186+01:00",
+      "seance": "Séance plénière du 22 novembre 2026",
+      "type": "motion",
+      "titre": "Motion de rejet préalable",
+      "objet": "Motion de rejet préalable de la PPL N°2026-33 - FC",
+      "texte": {
+        "id": 54,
+        "numero": "2026-33",
+        "titre": "Proposition de loi constitutionnelle N°2026-33 de modification du préambule de la Constitution de la IVe République"
+      },
+      "resultat": {
+        "pour": 8,
+        "contre": 11,
+        "abstentions": 1,
+        "votants": 20,
+        "inscrits": 49,
+        "exprimes": 19,
+        "requis": 10,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 18,
+      "date": "2026-11-08T18:28:41.170+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "motion",
+      "titre": "Motion de rejet préalable",
+      "objet": "Motion de rejet préalable de la PPL N°2026-38 - UFL",
+      "texte": {
+        "id": 64,
+        "numero": "2026-38",
+        "titre": "Proposition de loi N°2026-38 visant à interdire dans l’espace public toutes les statues de personnes ayant contribué directement ou indirectement à la colonisation et a l’esclavage ainsi qu’a la légitimation de telles idéologies"
+      },
+      "resultat": {
+        "pour": 11,
+        "contre": 9,
+        "abstentions": 3,
+        "votants": 23,
+        "inscrits": 25,
+        "exprimes": 20,
+        "requis": 11,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 3
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 6,
+          "contre": 0,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 17,
+      "date": "2026-11-08T18:05:13.031+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-37",
+      "objet": "Proposition de loi N°2026-37 visant a introduire la proportionnelle au législative",
+      "texte": {
+        "id": 62,
+        "numero": "2026-37",
+        "titre": "Proposition de loi N°2026-37 visant a introduire la proportionnelle au législative"
+      },
+      "resultat": {
+        "pour": 11,
+        "contre": 8,
+        "abstentions": 0,
+        "votants": 19,
+        "inscrits": 23,
+        "exprimes": 19,
+        "requis": 10,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 16,
+      "date": "2026-11-08T17:56:31.589+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-37-01",
+      "objet": "Amendement N°2026-37-01 de la proposition de loi N°2026-37",
+      "texte": {
+        "id": 62,
+        "numero": "2026-37",
+        "titre": "Proposition de loi N°2026-37 visant a introduire la proportionnelle au législative"
+      },
+      "resultat": {
+        "pour": 15,
+        "contre": 1,
+        "abstentions": 5,
+        "votants": 21,
+        "inscrits": 23,
+        "exprimes": 16,
+        "requis": 9,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 2
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 3
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 15,
+      "date": "2026-11-08T17:38:26.399+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-32",
+      "objet": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 11,
+        "contre": 6,
+        "abstentions": 0,
+        "votants": 17,
+        "inscrits": 22,
+        "exprimes": 17,
+        "requis": 9,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 2,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 3,
+          "contre": 1,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 14,
+      "date": "2026-11-08T17:29:19.903+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-07",
+      "objet": "Amendement N°2026-32-07 Redéfinition du viol et de l’agression sexuel et mise en place de nouvelle procédure",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 6,
+        "contre": 13,
+        "abstentions": 2,
+        "votants": 21,
+        "inscrits": 24,
+        "exprimes": 19,
+        "requis": 10,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 1
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 13,
+      "date": "2026-11-08T17:17:00.488+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-06",
+      "objet": "Amendement N°2026-32-06 : Modification de l'article 4",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 5,
+        "contre": 7,
+        "abstentions": 8,
+        "votants": 20,
+        "inscrits": 23,
+        "exprimes": 12,
+        "requis": 7,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 3
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 4
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 1,
+          "contre": 5,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 12,
+      "date": "2026-11-08T17:06:46.690+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-05",
+      "objet": "Amendement N°2026-32-05 Préserver la valeur des preuves médico-légales",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 17,
+        "contre": 1,
+        "abstentions": 1,
+        "votants": 19,
+        "inscrits": 23,
+        "exprimes": 18,
+        "requis": 10,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 3,
+          "contre": 1,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 11,
+      "date": "2026-11-08T17:01:30.736+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-01",
+      "objet": "Amendement N°2026-32-01 Garantir le droit de porter plainte",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 15,
+        "contre": 1,
+        "abstentions": 3,
+        "votants": 19,
+        "inscrits": 23,
+        "exprimes": 16,
+        "requis": 9,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 2,
+          "contre": 1,
+          "abstention": 3
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 10,
+      "date": "2026-11-08T16:56:26.765+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-04",
+      "objet": "Amendement N°2026-32-04 Sécuriser la définition du viol",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 13,
+        "contre": 2,
+        "abstentions": 3,
+        "votants": 18,
+        "inscrits": 23,
+        "exprimes": 15,
+        "requis": 8,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 3,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 3
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 9,
+      "date": "2026-11-08T16:49:21.632+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-03",
+      "objet": "Amendement N°2026-32-03 Garantir la clarté de la loi pénale",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 13,
+        "contre": 4,
+        "abstentions": 2,
+        "votants": 19,
+        "inscrits": 23,
+        "exprimes": 17,
+        "requis": 9,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 2
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 1,
+          "contre": 4,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 8,
+      "date": "2026-11-08T16:36:29.382+01:00",
+      "seance": "Séance plénière du 8 novembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-32-02",
+      "objet": "Amendement N°2026-32-02 exiger la connaissance de l'auteur",
+      "texte": {
+        "id": 56,
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure"
+      },
+      "resultat": {
+        "pour": 10,
+        "contre": 5,
+        "abstentions": 3,
+        "votants": 18,
+        "inscrits": 22,
+        "exprimes": 15,
+        "requis": 8,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 2,
+          "contre": 1,
+          "abstention": 1
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 1
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 1,
+          "contre": 4,
+          "abstention": 0
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 7,
+      "date": "2026-10-25T18:50:57.517+01:00",
+      "seance": "Séance plénière du 25 octobre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-35",
+      "objet": "Proposition de loi N°2026-35 visant à une modification de la loi de 2004 sur la laïcité dans les établissements scolaires publics",
+      "texte": {
+        "id": 58,
+        "numero": "2026-35",
+        "titre": "Proposition de loi N°2026-35 visant à une modification de la loi de 2004 sur la laïcité dans les établissements scolaires publics"
+      },
+      "resultat": {
+        "pour": 5,
+        "contre": 12,
+        "abstentions": 6,
+        "votants": 23,
+        "inscrits": 49,
+        "exprimes": 17,
+        "requis": 9,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 1,
+          "contre": 3,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 2
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 1
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 3
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 6,
+      "date": "2026-10-25T18:30:29.017+01:00",
+      "seance": "Séance plénière du 25 octobre 2026",
+      "type": "motion",
+      "titre": "Motion de rejet préalable proposition de loi N°2026-35",
+      "objet": "Proposition de loi N°2026-35 visant à une modification de la loi de 2004 sur la laïcité dans les établissements scolaires publics",
+      "texte": {
+        "id": 58,
+        "numero": "2026-35",
+        "titre": "Proposition de loi N°2026-35 visant à une modification de la loi de 2004 sur la laïcité dans les établissements scolaires publics"
+      },
+      "resultat": {
+        "pour": 9,
+        "contre": 16,
+        "abstentions": 1,
+        "votants": 26,
+        "inscrits": 49,
+        "exprimes": 25,
+        "requis": 13,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 3,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 3,
+          "contre": 2,
+          "abstention": 1
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 3,
+          "contre": 2,
+          "abstention": 0
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    },
+    {
+      "id": 5,
+      "date": "2026-10-25T18:05:37.870+01:00",
+      "seance": "Séance plénière du 25 octobre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPLC n°2026-34",
+      "objet": "Proposition de loi constitutionnelle N°2026-34 visant a la modification de laconstitution par référendum uniquement (Article 89 Constitution)",
+      "texte": {
+        "id": 57,
+        "numero": "2026-34",
+        "titre": "Proposition de loi constitutionnelle N°2026-34 visant a la modification de laconstitution par référendum uniquement (Article 89 Constitution)"
+      },
+      "resultat": {
+        "pour": 9,
+        "contre": 6,
+        "abstentions": 7,
+        "votants": 22,
+        "inscrits": 49,
+        "exprimes": 15,
+        "requis": 8,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 12,
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 2
+        },
+        {
+          "id": 10,
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 3
+        },
+        {
+          "id": 11,
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "pour": 2,
+          "contre": 3,
+          "abstention": 1
+        },
+        {
+          "id": 9,
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0
+        },
+        {
+          "id": 8,
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "pour": 1,
+          "contre": 2,
+          "abstention": 1
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 0,
+        "abstention": 0,
+        "votes": []
+      }
+    }
+  ]
+}

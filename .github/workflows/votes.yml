@@ -1,0 +1,38 @@
+# Met à jour votes.json chaque jour à partir de l'API publique de L'Hémicycle.
+# Peut aussi être lancé à la main : onglet Actions → « Mise à jour des votes » → Run workflow.
+name: Mise à jour des votes
+
+on:
+  schedule:
+    - cron: '0 21 * * *'   # tous les jours à 21 h UTC (22 h à Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  maj-votes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lire l'API de L'Hémicycle
+        run: node scripts/maj-votes.mjs
+
+      - name: Enregistrer les changements
+        run: |
+          if git diff --quiet -- votes.json; then
+            echo "Aucun changement : rien à enregistrer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add votes.json
+          git commit -m "Mise à jour automatique des votes"
+          git push

@@ -283,6 +283,18 @@
     <div class="textes-liste reveal" id="textes-liste"></div>
 </section>
 
+<section id="votes" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Scrutins publics</span>
+        <h2 class="section-title">Derniers <span>votes</span></h2>
+        <p class="section-subtitle">Les derniers scrutins à l’Hémicycle et le vote du groupe SEC.</p>
+    </div>
+    <div class="votes-liste" id="votes-apercu"><p class="votes-vide">Chargement des votes…</p></div>
+    <div class="reveal" style="text-align:center;margin-top:18px;">
+        <a class="agenda-plus" href="votes/">Voir tous les votes →</a>
+    </div>
+</section>
+
 <section id="agenda" style="padding-top:16px;">
     <div class="section-header reveal">
         <span class="section-kicker">Agenda</span>
@@ -641,6 +653,7 @@
             <a href="#faq">FAQ</a>
             <a href="#membres">Membres</a>
             <a href="#presse">Presse</a>
+            <a href="votes/">Votes</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
     </div>
@@ -1227,5 +1240,6 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 });
 </script>
 <script src="agenda.js"></script>
+<script src="votes.js"></script>
 </body>
 </html>
