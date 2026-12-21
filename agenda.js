@@ -1,0 +1,123 @@
+// ===== AGENDA : données et affichage (aperçu sur l'accueil + page Agenda) =====
+// Pour ajouter un événement : copier un bloc { ... } ci-dessous, le coller au bon endroit, puis changer les valeurs.
+// date : AAAA-MM-JJ · lieu et lien sont facultatifs.
+// Le statut « à venir » ou « passé » est calculé tout seul à partir de la date.
+(function () {
+    const EVENEMENTS = [
+        {
+            date: '2026-12-27',
+            titre: 'Séance plénière : proposition de loi N°2026-46',
+            lieu: 'L’Hémicycle (Discord)',
+            description: 'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.',
+            lien: { texte: 'Lire le texte', href: '#textes' }
+        },
+        {
+            date: '2027-01-03',
+            titre: 'Élections directoriales du parti',
+            description: 'Les membres de la FSE élisent leur direction.'
+        },
+        {
+            date: '2027-01-31',
+            titre: 'Élections législatives',
+            description: 'Prochaines élections législatives de L’Hémicycle : renouvellement de l’Assemblée.'
+        },
+        {
+            date: '2026-12-05',
+            titre: 'Dépôt de la proposition de loi N°2026-46',
+            lieu: 'Bureau de l’Assemblée',
+            description: 'Texte déposé par Farès et cosigné par cinq députés du groupe SEC : un impôt plancher de 2 % pour les patrimoines de plus de 100 millions d’euros.'
+        }
+    ];
+
+    // Sur la page Agenda, les liens vers les sections de l'accueil doivent pointer vers index.html
+    const surAccueil = !!document.getElementById('manifeste');
+    const lienAccueil = href => (href.startsWith('#') && !surAccueil) ? 'index.html' + href : href;
+
+    const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+    // Date locale à minuit pour comparer deux jours sans l'heure
+    function jour(iso) {
+        const [a, m, j] = iso.split('-').map(Number);
+        return new Date(a, m - 1, j);
+    }
+
+    function aujourdHui() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+
+    function joursRestants(iso) {
+        return Math.round((jour(iso) - aujourdHui()) / 86400000);
+    }
+
+    function etiquette(iso) {
+        const j = joursRestants(iso);
+        if (j < 0) return 'Passé';
+        if (j === 0) return 'Aujourd’hui';
+        if (j === 1) return 'Demain';
+        return 'Dans ' + j + ' jours';
+    }
+
+    function el(tag, cls, txt) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt) e.textContent = txt;
+        return e;
+    }
+
+    function creerCarte(evt) {
+        const passe = joursRestants(evt.date) < 0;
+        const d = jour(evt.date);
+        const carte = el('article', 'evt-card' + (passe ? ' passe' : ''));
+
+        const date = el('div', 'evt-date');
+        date.append(el('strong', '', String(d.getDate())), el('span', '', MOIS[d.getMonth()] + ' ' + d.getFullYear()));
+        carte.append(date);
+
+        const corps = el('div', 'evt-body');
+        corps.append(el('span', 'evt-quand', etiquette(evt.date)));
+        corps.append(el('h3', '', evt.titre));
+        if (evt.description) corps.append(el('p', '', evt.description));
+        if (evt.lieu) corps.append(el('div', 'evt-lieu', '📍 ' + evt.lieu));
+        if (evt.lien) {
+            const a = el('p', 'evt-lien');
+            const lien = el('a', '', evt.lien.texte + ' →');
+            lien.href = lienAccueil(evt.lien.href);
+            a.append(lien);
+            corps.append(a);
+        }
+        carte.append(corps);
+        return carte;
+    }
+
+    const tries = [...EVENEMENTS].sort((a, b) => a.date.localeCompare(b.date));
+    const aVenir = tries.filter(e => joursRestants(e.date) >= 0);
+    const passes = tries.filter(e => joursRestants(e.date) < 0).reverse();
+
+    // Aperçu sur la page d'accueil : les 2 prochains rendez-vous
+    const apercu = document.getElementById('agenda-apercu');
+    if (apercu) {
+        if (aVenir.length === 0) {
+            apercu.append(el('p', 'agenda-vide', 'Aucune date prévue pour le moment.'));
+        } else {
+            aVenir.slice(0, 2).forEach(evt => apercu.append(creerCarte(evt)));
+        }
+    }
+
+    // Page Agenda : tous les événements, à venir puis passés
+    const liste = document.getElementById('agenda-liste');
+    if (liste) {
+        if (aVenir.length === 0) {
+            liste.append(el('p', 'agenda-vide', 'Aucune date prévue pour le moment.'));
+        } else {
+            aVenir.forEach(evt => liste.append(creerCarte(evt)));
+        }
+        if (passes.length > 0) {
+            const bloc = el('div', 'agenda-groupe');
+            bloc.append(el('h2', 'agenda-groupe-titre', 'Événements passés'));
+            passes.forEach(evt => bloc.append(creerCarte(evt)));
+            liste.append(bloc);
+        }
+    }
+})();
