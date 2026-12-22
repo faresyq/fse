@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mon compte — FSE | Fédération Socialiste et Écologiste</title>
+    <meta name="description" content="Compte personnel de la FSE (bêta) : crée ton compte, écris ta bio pour « Nos membres » et gère ton rôle.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#E3001B">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- Anti-FOUC -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body data-page="compte">
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <img src="/logo-fse-160.webp" alt="Logo FSE" class="logo-img" width="44" height="44" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+        <span>FSE</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        <a href="/#parti">Parti</a>
+        <a href="/#bureau">Bureau</a>
+        <a href="/#assemblee">Assemblée &amp; SEC</a>
+        <a href="/#textes">Textes</a>
+        <a href="/agenda">Agenda</a>
+        <a href="/#manifeste">Manifeste</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#membres">Membres</a>
+        <a href="/#presse">Presse</a>
+
+        <div class="mobile-theme-picker">
+            <span class="mtp-label">Thème</span>
+            <div class="mtp-buttons">
+                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
+                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
+                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
+                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
+            </div>
+        </div>
+
+        <a href="/compte/" class="mobile-only mobile-compte" aria-current="page">Mon compte</a>
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
+    </div>
+
+    <div class="nav-right-actions">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="14" rx="2"/>
+                <path d="m9 13 2 2 4-4"/>
+            </svg>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="/compte/" class="compte-nav actif" aria-label="Mon compte" title="Mon compte" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </a>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Discord
+        </a>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<header class="agenda-header">
+    <div class="hero-content reveal">
+        <h1>Mon compte</h1>
+        <p>Crée ton compte personnel, écris ta bio pour « Nos membres » et découvre ce que ton rôle te permet de faire.</p>
+        <div class="hero-tags">
+            <span class="tag">Bêta</span>
+            <span class="tag">Comptes &amp; rôles</span>
+        </div>
+    </div>
+</header>
+
+<section class="compte-section" id="compte-app">
+    <p class="compte-chargement" id="compte-chargement">Chargement de ton compte…</p>
+    <p class="compte-erreur" id="message-discord" role="alert" hidden></p>
+
+    <!-- Non connecté : Discord, connexion ou création de compte -->
+    <div id="compte-auth" class="compte-auth" hidden>
+        <div class="compte-discord" id="bloc-discord">
+            <div class="compte-discord-texte">
+                <h2>Continuer avec Discord</h2>
+                <p>Ton compte est relié à ta fiche « Nos membres ». À la connexion, le site lit tes rôles Discord (bureau, député, secrétaire du Renouveau…).</p>
+            </div>
+            <button type="button" class="compte-btn discord" id="btn-discord" hidden>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+                Se connecter avec Discord
+            </button>
+        </div>
+
+        <form class="compte-carte" id="form-connexion" novalidate>
+            <h2>Se connecter</h2>
+            <p class="compte-aide">Tu as déjà un compte ? Entre ton e-mail et ton mot de passe.</p>
+            <label>E-mail
+                <input type="email" name="email" id="connexion-email" autocomplete="email" maxlength="120" required>
+            </label>
+            <label>Mot de passe
+                <input type="password" name="motDePasse" id="connexion-mdp" autocomplete="current-password" maxlength="100" required>
+            </label>
+            <p class="compte-erreur" id="erreur-connexion" role="alert" hidden></p>
+            <button class="compte-btn primaire" type="submit" id="btn-connexion">Se connecter</button>
+        </form>
+
+        <form class="compte-carte" id="form-inscription" novalidate>
+            <h2>Créer un compte</h2>
+            <p class="compte-aide">Choisis un nom affiché, un e-mail et un mot de passe. Tu pourras écrire ta bio juste après.</p>
+            <label>Nom affiché
+                <input type="text" name="nom" id="inscription-nom" autocomplete="nickname" maxlength="30" minlength="2" required>
+            </label>
+            <label>E-mail
+                <input type="email" name="email" id="inscription-email" autocomplete="email" maxlength="120" required>
+            </label>
+            <label>Mot de passe
+                <input type="password" name="motDePasse" id="inscription-mdp" autocomplete="new-password" maxlength="100" minlength="8" required>
+                <span class="compte-indice">8 caractères minimum. Ne réutilise pas un mot de passe d’un autre site.</span>
+            </label>
+            <p class="compte-erreur" id="erreur-inscription" role="alert" hidden></p>
+            <p class="compte-succes" id="succes-inscription" role="status" hidden></p>
+            <button class="compte-btn primaire" type="submit" id="btn-inscription">Créer mon compte</button>
+            <p class="compte-note">Ton compte est actif tout de suite : pas d’e-mail de confirmation à attendre. Les rôles (bureau, député, modérateur) viennent des fiches « Nos membres » et de Discord.</p>
+        </form>
+    </div>
+
+    <!-- Connecté -->
+    <div id="compte-connecte" hidden>
+        <div class="compte-entete">
+            <div class="compte-avatar" id="mon-avatar" aria-hidden="true">—</div>
+            <div class="compte-entete-texte">
+                <h2 id="mon-nom">—</h2>
+                <div class="compte-meta">
+                    <span class="badge-compte" id="mon-role">—</span>
+                    <span class="compte-puce-fiche" id="mon-fiche" hidden></span>
+                    <span id="mon-email"></span>
+                    <span id="mon-sep-email" aria-hidden="true">·</span>
+                    <span id="mon-depuis"></span>
+                </div>
+            </div>
+            <button type="button" class="compte-btn discret" id="btn-deconnexion">Se déconnecter</button>
+        </div>
+
+        <div class="compte-grille">
+            <form class="compte-carte" id="form-profil" novalidate>
+                <h3 id="profil">Mon profil public</h3>
+                <p class="compte-aide">Ton nom et ta bio s’affichent dans « Nos membres » sur l’accueil, quand quelqu’un clique sur ton profil.</p>
+                <label>Nom affiché
+                    <input type="text" name="nom" id="profil-nom" maxlength="30" minlength="2" autocomplete="nickname" required>
+                </label>
+                <label>Ma bio
+                    <textarea name="bio" id="profil-bio" rows="5" maxlength="400" placeholder="Présente-toi en quelques lignes : ton rôle, tes idées, ce que tu défends…"></textarea>
+                </label>
+                <div class="compte-compteur"><span id="bio-compteur">0</span> / 400 caractères</div>
+                <p class="compte-erreur" id="erreur-profil" role="alert" hidden></p>
+                <p class="compte-succes" id="succes-profil" role="status" hidden></p>
+                <button class="compte-btn primaire" type="submit" id="btn-profil">Enregistrer mon profil</button>
+                <div class="compte-liaison" id="bloc-liaison">
+                    <div class="compte-liaison-texte">
+                        <strong>Discord</strong>
+                        <span id="liaison-etat">…</span>
+                        <span class="compte-liaison-roles" id="liaison-roles" hidden></span>
+                    </div>
+                    <button type="button" class="compte-btn discret" id="btn-lier-discord" hidden>Relier mon compte Discord</button>
+                </div>
+            </form>
+
+            <aside class="compte-carte" id="carte-droits">
+                <h3>Mon rôle : <span id="role-titre">Membre</span></h3>
+                <ul class="compte-droits" id="liste-droits"></ul>
+            </aside>
+
+            <form class="compte-carte" id="form-mot-de-passe" novalidate>
+                <h3 id="mot-de-passe">Mot de passe</h3>
+                <p class="compte-aide">Pour te connecter aussi avec ton e-mail (<strong id="mdp-email">ton adresse e-mail</strong>) et un mot de passe, définis-en un ici. Si tu en as déjà un, il sera remplacé. La connexion avec Discord reste possible.</p>
+                <div class="mdp-champs">
+                    <label>Nouveau mot de passe
+                        <input type="password" name="nouveauMotDePasse" id="mdp-nouveau" autocomplete="new-password" minlength="8" maxlength="100" required>
+                        <span class="compte-indice">8 caractères minimum. Ne réutilise pas un mot de passe d’un autre site.</span>
+                    </label>
+                    <label>Confirmer le mot de passe
+                        <input type="password" name="confirmationMotDePasse" id="mdp-confirmer" autocomplete="new-password" minlength="8" maxlength="100" required>
+                    </label>
+                </div>
+                <p class="compte-erreur" id="erreur-mdp" role="alert" hidden></p>
+                <p class="compte-succes" id="succes-mdp" role="status" hidden></p>
+                <button class="compte-btn primaire" type="submit" id="btn-mdp">Enregistrer le mot de passe</button>
+            </form>
+        </div>
+
+        <div id="bloc-redaction" class="compte-carte compte-bloc" hidden>
+            <h3>Publier une annonce</h3>
+            <p class="compte-aide">Réservé au bureau, aux députés et aux modérateurs. Les annonces s’affichent sur l’accueil, dans « Annonces du groupe ».</p>
+            <form id="form-annonce" novalidate>
+                <label>Titre
+                    <input type="text" id="annonce-titre" maxlength="80" minlength="3" required>
+                </label>
+                <label>Texte
+                    <textarea id="annonce-texte" rows="3" maxlength="600" minlength="3" required></textarea>
+                </label>
+                <p class="compte-erreur" id="erreur-annonce" role="alert" hidden></p>
+                <p class="compte-succes" id="succes-annonce" role="status" hidden></p>
+                <button class="compte-btn primaire" type="submit" id="btn-annonce">Publier l’annonce</button>
+            </form>
+            <div id="mes-annonces"></div>
+        </div>
+
+        <div id="bloc-moderation" class="compte-carte compte-bloc" hidden>
+            <h3>Modération</h3>
+            <p class="compte-aide">Tu as tous les pouvoirs : change le rôle d’un compte, relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, supprime un compte ou une annonce. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
+            <div id="moderation-comptes"></div>
+            <h3 class="mod-sous-titre">Toutes les annonces</h3>
+            <div id="moderation-annonces"></div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="/logo-fse-160.webp" alt="Logo FSE" width="35" height="35" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+            <div>
+                <span>FSE</span>
+                <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="/#parti">Parti</a>
+            <a href="/#bureau">Bureau</a>
+            <a href="/#assemblee">Assemblée</a>
+            <a href="/#textes">Textes</a>
+            <a href="/agenda">Agenda</a>
+            <a href="/#manifeste">Manifeste</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/#membres">Membres</a>
+            <a href="/#presse">Presse</a>
+            <a href="/votes">Votes</a>
+            <a href="/compte/" aria-current="page">Mon compte</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés. · <a href="/mentions-legales/">Mentions légales</a>.</div>
+</footer>
+
+<audio id="winter-music" loop preload="none">
+    <source src="/musique-hiver.webm" type="audio/webm; codecs=opus">
+</audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
+
+<script src="/hiver.js"></script>
+<script src="/animations.js"></script>
+<script src="/page-commune.js"></script>
+<script src="/supabase.min.js"></script>
+<script src="/config-supabase.js"></script>
+<script src="/comptes-commun.js"></script>
+<script src="/compte.js"></script>
+</body>
+</html>

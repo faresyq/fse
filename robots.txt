@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /compte/
 
 Sitemap: https://fse.my.to/sitemap.xml
