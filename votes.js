@@ -133,9 +133,16 @@
         conteneur.append(el('p', 'votes-vide', texte));
     }
 
+    // Composition officielle du groupe SEC (groupe.json) : sert au bloc « Participation ».
+    // Si le fichier ne charge pas, on se rabat sur les noms trouvés dans les votes.
+    const chargerGroupe = fetch('/groupe.json')
+        .then(rep => { if (!rep.ok) throw new Error('HTTP ' + rep.status); return rep.json(); })
+        .catch(() => null);
+
     fetch('/votes.json')
         .then(rep => { if (!rep.ok) throw new Error('HTTP ' + rep.status); return rep.json(); })
-        .then(donnees => {
+        .then(async donnees => {
+            const groupe = await chargerGroupe;
             const scrutins = Array.isArray(donnees.scrutins) ? donnees.scrutins : [];
             const couleurs = {};
             (donnees.groupes || []).forEach(g => { couleurs[g.sigle] = g.couleur; });
@@ -208,22 +215,31 @@
                 const blocs = [...liste.querySelectorAll('.vote-seance-bloc')];
 
                 // ----- Participation des députés SEC (page /votes/ seulement) -----
-                // Pour chaque député : nombre de scrutins où il a voté (procuration comprise) sur le total.
+                // On ne compte que les scrutins où le groupe SEC a pris part (au moins un vote SEC).
+                // Un vote par procuration compte comme une participation.
                 const blocPart = document.getElementById('votes-participation');
                 if (blocPart) {
-                    const total = scrutins.length;
+                    const avecSec = scrutins.filter(s => s.sec && Array.isArray(s.sec.votes) && s.sec.votes.length);
+                    const total = avecSec.length;
                     const comptes = new Map();
-                    scrutins.forEach(s => {
+                    const noms = new Map();
+                    if (groupe && Array.isArray(groupe.membres)) {
+                        groupe.membres.forEach(m => { if (m && m.nom) noms.set(m.nom, { nom: m.nom, president: !!m.president }); });
+                    }
+                    avecSec.forEach(s => {
                         const vus = new Set();
-                        const votes = (s.sec && Array.isArray(s.sec.votes)) ? s.sec.votes : [];
-                        votes.forEach(v => {
-                            if (!v || !v.nom || vus.has(v.nom)) return;
+                        s.sec.votes.forEach(v => {
+                            if (!v || !v.nom) return;
+                            if (!noms.has(v.nom)) noms.set(v.nom, { nom: v.nom, president: false });
+                            if (vus.has(v.nom)) return;
                             vus.add(v.nom);
                             comptes.set(v.nom, (comptes.get(v.nom) || 0) + 1);
                         });
                     });
-                    if (total && comptes.size) {
-                        const lignes = [...comptes.entries()].sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'fr'));
+                    if (total && noms.size) {
+                        const lignes = [...noms.values()]
+                            .map(m => ({ nom: m.nom, president: m.president, n: comptes.get(m.nom) || 0 }))
+                            .sort((a, b) => (b.n - a.n) || (Number(b.president) - Number(a.president)) || a.nom.localeCompare(b.nom, 'fr'));
                         blocPart.textContent = '';
                         const resume = el('summary', 'participation-entete');
                         resume.append(el('span', 'participation-titre', 'Participation des députés SEC'), el('span', 'participation-sous', `${total} scrutins · ${lignes.length} députés`));
@@ -234,7 +250,7 @@
                         blocPart.append(resume);
                         const contenu = el('div', 'participation-contenu');
                         const ul = el('ul', 'participation-liste');
-                        lignes.forEach(([nom, n]) => {
+                        lignes.forEach(({ nom, n }) => {
                             const li = el('li', 'participation-ligne');
                             li.append(el('span', 'part-nom', nom));
                             const barre = el('span', 'part-barre');
@@ -247,7 +263,7 @@
                             li.append(nb);
                             ul.append(li);
                         });
-                        contenu.append(ul, el('p', 'participation-note', 'Un vote par procuration compte comme une participation. Source : scrutins publics de L’Hémicycle.'));
+                        contenu.append(ul, el('p', 'participation-note', `Calcul sur les ${total} scrutins où le groupe SEC a pris part. Un vote par procuration compte comme une participation.`));
                         blocPart.append(contenu);
                         blocPart.hidden = false;
                     }
