@@ -140,14 +140,14 @@
             const couleurs = {};
             (donnees.groupes || []).forEach(g => { couleurs[g.sigle] = g.couleur; });
 
-            // ----- Aperçu sur l'accueil : les 3 derniers scrutins -----
+            // ----- Aperçu sur l'accueil : les 2 derniers scrutins -----
             const apercu = document.getElementById('votes-apercu');
             if (apercu) {
                 apercu.textContent = '';
                 if (!scrutins.length) {
                     message(apercu, 'Aucun vote publié pour le moment.');
                 } else {
-                    scrutins.slice(0, 3).forEach(s => apercu.append(creerCarte(s, couleurs, false)));
+                    scrutins.slice(0, 2).forEach(s => apercu.append(creerCarte(s, couleurs, false)));
                 }
             }
 
