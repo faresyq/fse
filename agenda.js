@@ -1,6 +1,7 @@
 // ===== AGENDA : données et affichage (aperçu sur l'accueil + page Agenda) =====
 // Pour ajouter un événement : copier un bloc { ... } ci-dessous, le coller au bon endroit, puis changer les valeurs.
-// date : AAAA-MM-JJ · lieu et lien sont facultatifs.
+// date : AAAA-MM-JJ · lieu, lien (un seul) ou liens (plusieurs) sont facultatifs.
+// Un href qui commence par http ouvre une nouvelle fenêtre (target="_blank").
 // Le statut « à venir » ou « passé » est calculé tout seul à partir de la date.
 (function () {
     const EVENEMENTS = [
@@ -9,7 +10,10 @@
             titre: 'Séance plénière : proposition de loi N°2026-46',
             lieu: 'L’Hémicycle (Discord)',
             description: 'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.',
-            lien: { texte: 'Lire le texte', href: '#textes' }
+            liens: [
+                { texte: 'Voir la séance sur L’Hémicycle', href: 'https://assemblee.hemicycle.org/seances/2026-12-27' },
+                { texte: 'Lire le texte', href: '#textes' }
+            ]
         },
         {
             date: '2027-01-03',
@@ -80,12 +84,20 @@
         corps.append(el('h3', '', evt.titre));
         if (evt.description) corps.append(el('p', '', evt.description));
         if (evt.lieu) corps.append(el('div', 'evt-lieu', '📍 ' + evt.lieu));
-        if (evt.lien) {
-            const a = el('p', 'evt-lien');
-            const lien = el('a', '', evt.lien.texte + ' →');
-            lien.href = lienAccueil(evt.lien.href);
-            a.append(lien);
-            corps.append(a);
+        const liens = evt.liens || (evt.lien ? [evt.lien] : []);
+        if (liens.length > 0) {
+            const p = el('p', 'evt-lien');
+            liens.forEach(l => {
+                const externe = /^https?:/i.test(l.href);
+                const a = el('a', '', l.texte + (externe ? ' ↗' : ' →'));
+                a.href = externe ? l.href : lienAccueil(l.href);
+                if (externe) {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                }
+                p.append(a);
+            });
+            corps.append(p);
         }
         carte.append(corps);
         return carte;
