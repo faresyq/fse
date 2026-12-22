@@ -97,11 +97,10 @@
                         const li = el('li', 'parti-rangee' + (p.nous ? ' nous' : ''));
                         li.append(el('span', 'parti-rang', String(i + 1)));
                         const pastille = el('span', 'parti-pastille');
+                        // Couleur officielle du parti (celle de l'API), adaptée au thème actif ;
+                        // pour la FSE, on prend la couleur donnée par l'API du parti, pas l'accent du thème.
                         const couleur = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(p.couleur || '') ? p.couleur : '';
-                        if (p.nous) {
-                            // Notre parti prend la couleur d'accent du thème actif
-                            pastille.style.background = 'var(--rouge-fse)';
-                        } else if (couleur) {
+                        if (couleur) {
                             pastille.style.background = couleur;
                             TEINTES.push({ el: pastille, hex: couleur });
                         }
@@ -113,9 +112,7 @@
                         const barre = el('span', 'parti-barre');
                         const rempli = el('span', 'parti-rempli');
                         rempli.style.width = Math.max(2, Math.round((p.adherents / max) * 100)) + '%';
-                        if (p.nous) {
-                            rempli.style.background = 'var(--rouge-fse)';
-                        } else if (couleur) {
+                        if (couleur) {
                             rempli.style.background = couleur;
                             TEINTES.push({ el: rempli, hex: couleur });
                         }
