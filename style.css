@@ -1263,7 +1263,8 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .v-siege:focus-visible, .v-siege.choisi { stroke: var(--text-main); stroke-width: var(--v-contour-anneau, 0.022); }
 .v-siege.sec:focus-visible, .v-siege.sec.choisi { stroke-width: var(--v-contour-anneau-fort, 0.036); }
 @media (hover: hover) { .v-siege.survol { filter: brightness(1.12); } }
-.v-siege-zone { fill: transparent; pointer-events: all; cursor: pointer; }
+/* pointer-events: fill (et non all) : avec all, Chromium cible mal les cercles SVG transparents */
+.v-siege-zone { fill: transparent; pointer-events: fill; cursor: pointer; }
 @keyframes v-siege-pop { from { opacity: 0; transform: scale(0.25); } to { opacity: 1; transform: scale(1); } }
 .vote-arc-info { display: flex; align-items: center; justify-content: center; min-height: 2.5em; margin: 0; padding: 0 2px; font-size: 0.63rem; font-weight: 600; line-height: 1.25; color: var(--text-main); text-align: center; }
 .vote-arc-info strong { font-weight: 800; }
