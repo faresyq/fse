@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Politique de confidentialité — FSE | Fédération Socialiste et Écologiste</title>
+    <meta name="description" content="Politique de confidentialité du site de la Fédération Socialiste et Écologiste (FSE) : données publiques et privées des comptes, qui y accède, hébergement en Union européenne, suppression du compte.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fse.my.to/confidentialite/">
+    <link rel="canonical" href="https://fse.my.to/confidentialite/">
+    <meta property="og:title" content="Politique de confidentialité — FSE | Fédération Socialiste et Écologiste">
+    <meta property="og:description" content="Données publiques et privées des comptes, qui y accède, hébergement en Union européenne, suppression du compte.">
+    <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:site_name" content="FSE">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="theme-color" content="#E3001B">
+    <!-- Icônes : favicon et icône pour mobile -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- Anti-FOUC -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body data-page="confidentialite">
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <img src="/logo-fse-160.webp" alt="Logo FSE" class="logo-img" width="44" height="44" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+        <span>FSE</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        <a href="/#parti">Parti</a>
+        <a href="/#bureau">Bureau</a>
+        <a href="/#assemblee">Assemblée &amp; SEC</a>
+        <a href="/#textes">Textes</a>
+        <a href="/agenda">Agenda</a>
+        <a href="/#manifeste">Manifeste</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#membres">Membres</a>
+        <a href="/#presse">Presse</a>
+
+        <div class="mobile-theme-picker">
+            <span class="mtp-label">Thème</span>
+            <div class="mtp-buttons">
+                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
+                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
+                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
+                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
+            </div>
+        </div>
+
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
+    </div>
+
+    <div class="nav-right-actions">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="14" rx="2"/>
+                <path d="m9 13 2 2 4-4"/>
+            </svg>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Discord
+        </a>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<header class="agenda-header">
+    <div class="hero-content reveal">
+        <h1>Politique de confidentialité</h1>
+        <p>Comptes du site : données publiques et privées, qui y accède, hébergement en Union européenne et suppression du compte.</p>
+    </div>
+</header>
+
+<section style="padding-top:22px;">
+    <div class="legal-page reveal">
+
+        <div class="legal-bloc">
+            <h2>En bref</h2>
+            <p>Le site <strong>fse.my.to</strong> propose un compte personnel pour figurer dans « Nos membres » et, selon son rôle, publier des annonces du groupe. Les comptes sont gérés avec <strong>Supabase</strong> (base de données, connexion et fonctions serveur) et la connexion peut se faire avec <strong>Discord</strong>.</p>
+            <p>Le responsable du traitement est <strong>Farès</strong>, éditeur du site (voir les <a href="/mentions-legales/">mentions légales</a>). Contact : le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</p>
+            <p>Aucun cookie publicitaire et aucun outil de mesure d’audience. Seules les préférences d’affichage (thème, animations, musique d’hiver) restent dans le stockage local du navigateur ; elles ne sont jamais envoyées.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Données publiques</h2>
+            <p>Ces données sont visibles par tous les visiteurs, sur l’accueil du site et dans sa partie publique :</p>
+            <ul>
+                <li><strong>Nom affiché</strong> et <strong>bio</strong> (choisis par la personne) ;</li>
+                <li><strong>Rôle sur le site</strong> : membre, bureau, député ou modérateur ;</li>
+                <li><strong>Fiche « Nos membres »</strong> reliée au compte (par exemple « Clem »), s’il y en a une ;</li>
+                <li><strong>Date de création du compte</strong> (« Membre depuis le … ») ;</li>
+                <li><strong>Annonces publiées</strong> : nom de l’auteur, rôle, titre, texte et date.</li>
+            </ul>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Données privées</h2>
+            <p>Ces données ne sont jamais affichées sur l’accueil. Elles sont visibles seulement par la personne concernée et par le modérateur du site :</p>
+            <ul>
+                <li><strong>Adresse e-mail</strong> : celle saisie à l’inscription ou transmise par Discord lors de la connexion. Elle sert à se connecter et à retrouver un compte.</li>
+                <li><strong>Mot de passe</strong> : conservé chiffré (haché) par Supabase. Personne ne peut le lire, pas même le modérateur. 8 caractères minimum.</li>
+                <li><strong>Compte Discord</strong> : nom d’utilisateur, identifiant et rôles lus dans le serveur Discord de l’Hémicycle à la connexion. L’identifiant Discord sert à relier la fiche « Nos membres » ; les rôles Discord donnent le rôle sur le site.</li>
+                <li><strong>Journal de modération</strong> : trace des actions du modérateur (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte ou d’une annonce). Les mots de passe n’y figurent jamais.</li>
+            </ul>
+            <p>Les jetons de connexion (session) sont gardés dans le navigateur de la personne pour la maintenir connectée. Lors d’une connexion Discord, un jeton Discord temporaire est utilisé pour lire les rôles ; il n’est pas conservé sur le serveur du site.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Qui peut y accéder</h2>
+            <ul>
+                <li><strong>Tout visiteur</strong> : seulement les données publiques.</li>
+                <li><strong>La personne connectée</strong> : ses propres données, dont son adresse e-mail, dans « Mon compte ».</li>
+                <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail, les profils, les rôles, les informations Discord et le journal de modération. Il en a besoin pour attribuer un rôle, relier une fiche, réinitialiser un mot de passe ou supprimer un compte ou une annonce.</li>
+                <li><strong>Prestataires techniques</strong> : Supabase (base de données, connexion, fonctions serveur) et Discord (connexion et rôles). Aucun autre destinataire, aucune revente.</li>
+            </ul>
+            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; seul un membre du bureau, un député ou le modérateur peut publier une annonce ; une annonce peut être supprimée par son auteur ou par le modérateur ; les rôles et les fiches ne changent que par les fonctions serveur, après vérification du rôle de modérateur ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Hébergement</h2>
+            <ul>
+                <li><strong>Comptes, base de données, connexion et fonctions serveur</strong> : Supabase, projet hébergé dans l’Union européenne, en Irlande (région eu-west-1).</li>
+                <li><strong>Pages du site</strong> : GitHub Pages (GitHub, Inc., États-Unis), comme indiqué dans les <a href="/mentions-legales/">mentions légales</a>.</li>
+                <li><strong>Connexion Discord</strong> : Discord Inc. (États-Unis). Les autorisations demandées servent uniquement à confirmer l’identité Discord et à lire les rôles du serveur de l’Hémicycle.</li>
+            </ul>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Durée de conservation</h2>
+            <ul>
+                <li>Les données du compte sont conservées tant que le compte existe.</li>
+                <li>À la suppression du compte : le profil, la bio, le rôle et le lien Discord sont effacés tout de suite.</li>
+                <li>Les annonces publiées restent visibles sur l’accueil sous la mention « Compte supprimé ». La personne peut les supprimer elle-même avant de supprimer son compte ; le modérateur peut aussi les supprimer.</li>
+                <li>Le journal de modération garde une trace de la suppression (nom, rôle, fiche), sans adresse e-mail ni mot de passe.</li>
+            </ul>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Supprimer son compte</h2>
+            <ul>
+                <li><strong>Soi-même</strong> : dans « <a href="/compte/">Mon compte</a> », bloc « Mot de passe », bouton « Supprimer mon compte ».</li>
+            </ul>
+            <p>Il faut entrer son mot de passe puis confirmer. La suppression est immédiate et définitive. Un compte créé avec Discord doit d’abord définir un mot de passe, dans le même bloc. Le seul modérateur du site ne peut pas supprimer son compte : le site doit garder au moins un modérateur.</p>
+            <p>Autre moyen : demander au modérateur via le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a> ; il peut supprimer le compte.</p>
+        </div>
+
+        <div class="legal-bloc">
+            <h2>Vos droits</h2>
+            <p>Conformément au règlement général sur la protection des données (RGPD), vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition.</p>
+            <ul>
+                <li><strong>Accès et rectification</strong> : ton nom et ta bio se modifient dans « Mon compte » ; tes autres données sont visibles dans « Mon compte » (e-mail, Discord, rôles).</li>
+                <li><strong>Effacement</strong> : voir « Supprimer son compte » ci-dessus.</li>
+                <li><strong>Autres demandes</strong> : contacte l’éditeur via le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</li>
+                <li><strong>Réclamation</strong> : tu peux saisir la CNIL, <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">www.cnil.fr/fr/plaintes</a>.</li>
+            </ul>
+        </div>
+
+        <p class="legal-maj">Dernière mise à jour : 22 décembre 2026.</p>
+    </div>
+
+    <div class="reveal" style="text-align:center;margin-top:26px;">
+        <a class="agenda-plus" href="/">← Retour à l’accueil</a>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="/logo-fse-160.webp" alt="Logo FSE" width="35" height="35" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+            <div>
+                <span>FSE</span>
+                <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="/#parti">Parti</a>
+            <a href="/#bureau">Bureau</a>
+            <a href="/#assemblee">Assemblée</a>
+            <a href="/#textes">Textes</a>
+            <a href="/agenda">Agenda</a>
+            <a href="/#manifeste">Manifeste</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/#membres">Membres</a>
+            <a href="/#presse">Presse</a>
+            <a href="/votes">Votes</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
+        </div>
+    </div>
+    <div class="footer-officiels">
+        <span class="footer-officiels-titre">Sites officiels de L’Hémicycle</span>
+        <div class="footer-officiels-liens" role="group" aria-label="Sites officiels de L’Hémicycle">
+            <a href="https://hemicycle.org" target="_blank" rel="noopener noreferrer">Portail</a>
+            <a href="https://assemblee.hemicycle.org" target="_blank" rel="noopener noreferrer">Assemblée</a>
+            <a href="https://parti.hemicycle.org" target="_blank" rel="noopener noreferrer">Parti</a>
+            <a href="https://politica.hemicycle.org" target="_blank" rel="noopener noreferrer">Politica</a>
+            <a href="https://presse.hemicycle.org" target="_blank" rel="noopener noreferrer">Presse</a>
+            <a href="https://legicycle.hemicycle.org" target="_blank" rel="noopener noreferrer">Légicycle</a>
+            <a href="https://test.hemicycle.org" target="_blank" rel="noopener noreferrer">Test politique</a>
+            <a href="https://recrutements.hemicycle.org" target="_blank" rel="noopener noreferrer">Recrutements</a>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés. · <a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/" aria-current="page">Politique de confidentialité</a>.</div>
+</footer>
+
+<audio id="winter-music" loop preload="none">
+    <source src="/musique-hiver.webm" type="audio/webm; codecs=opus">
+</audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
+
+<script src="/hiver.js"></script>
+<script src="/animations.js"></script>
+<script src="/page-commune.js"></script>
+</body>
+</html>
