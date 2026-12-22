@@ -87,6 +87,7 @@
             secTete.append(chevron);
         }
         blocSec.append(secTete);
+        const corpsSec = el('div', 'vote-sec-corps');
         if (Array.isArray(sec.votes) && sec.votes.length) {
             const chips = el('div', 'vote-chips');
             sec.votes.forEach(v => {
@@ -97,9 +98,17 @@
                 }
                 chips.append(chip);
             });
-            blocSec.append(chips);
+            corpsSec.append(chips);
         } else {
-            blocSec.append(el('p', 'vote-sec-aucun', 'Aucun député SEC n’a pris part à ce scrutin.'));
+            corpsSec.append(el('p', 'vote-sec-aucun', 'Aucun député SEC n’a pris part à ce scrutin.'));
+        }
+        blocSec.append(corpsSec);
+        if (!avecDetail) {
+            // Accueil : ouverture / fermeture animée au clic (ou au clavier) sur l'en-tête
+            secTete.addEventListener('click', e => {
+                e.preventDefault();
+                basculerSec(blocSec, !blocSec.open);
+            });
         }
         carte.append(blocSec);
 
@@ -131,6 +140,54 @@
     function message(conteneur, texte) {
         conteneur.textContent = '';
         conteneur.append(el('p', 'votes-vide', texte));
+    }
+
+    // Ouvre ou ferme le bloc « Vote du groupe SEC » en douceur : la hauteur et l'opacité
+    // du détail sont animées (au lieu du saut brut), puis le détail ouvert est amené
+    // à l'écran par un petit défilement doux s'il dépasse en bas de la fenêtre.
+    function basculerSec(details, ouvrir) {
+        const corps = details.querySelector('.vote-sec-corps');
+        if (!corps) return;
+        const reduit = document.documentElement.classList.contains('motion-reduced') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduit || typeof corps.animate !== 'function' || details._anim) {
+            if (!details._anim) details.open = ouvrir;
+            return;
+        }
+        details._anim = true;
+        corps.style.overflow = 'hidden';
+        let anim;
+        if (ouvrir) {
+            details.open = true;
+            const h = corps.scrollHeight;
+            anim = corps.animate(
+                [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }],
+                { duration: 300, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
+            );
+            anim.onfinish = () => {
+                corps.style.overflow = '';
+                details._anim = false;
+                const r = details.getBoundingClientRect();
+                const debord = r.bottom - (window.innerHeight - 16);
+                if (debord > 4 && r.top > 60) {
+                    window.scrollBy({ top: Math.min(debord, r.top - 60), behavior: 'smooth' });
+                }
+            };
+        } else {
+            const h = corps.offsetHeight;
+            anim = corps.animate(
+                [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+                { duration: 220, easing: 'ease' }
+            );
+            anim.onfinish = () => {
+                details.open = false;
+                corps.style.overflow = '';
+                details._anim = false;
+            };
+        }
+        anim.oncancel = () => {
+            corps.style.overflow = '';
+            details._anim = false;
+        };
     }
 
     // Composition officielle du groupe SEC (groupe.json) : sert au bloc « Participation ».
