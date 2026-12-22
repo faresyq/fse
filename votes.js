@@ -40,6 +40,48 @@
         return barre;
     }
 
+    // Géométrie de l'arc : modèle de L'Hémicycle.
+    // Rangées concentriques de 0,4 à 1 ; chaque rangée couvre 180°, du bord gauche (π) au bord droit (0) :
+    // les rangées sont symétriques et leurs deux bouts sont alignés sur la même ligne horizontale.
+    // Le nombre de rangées et le rayon des ronds découlent du nombre de sièges, sans chevauchement.
+    function placerSieges(N) {
+        const RAYON_INTERIEUR = 0.4;
+        const FACTEUR_ROND = 0.8; // 0,9 chez L'Hémicycle : 0,8 laisse un peu plus d'air entre les ronds
+        // Estimation du nombre de sièges qui tiennent dans nb rangées (formule de L'Hémicycle)
+        function capaciteArc(nb) {
+            return nb <= 1 ? 4 : (Math.PI * nb * (nb - 1) * (1 + RAYON_INTERIEUR)) / (2 * (1 - RAYON_INTERIEUR));
+        }
+        let rangees = 1;
+        while (capaciteArc(rangees) < N && rangees < 60) rangees++;
+        const rayons = rangees === 1 ? [1] : Array.from({ length: rangees }, (_, j) => RAYON_INTERIEUR + ((1 - RAYON_INTERIEUR) * j) / (rangees - 1));
+        // Sièges par rangée : proportionnels au rayon, méthode du plus fort reste
+        const somme = rayons.reduce((a, b) => a + b, 0);
+        const exacts = rayons.map(rad => (N * rad) / somme);
+        const parRangee = exacts.map(x => Math.max(1, Math.floor(x)));
+        const reste = N - parRangee.reduce((a, b) => a + b, 0);
+        const ordreReste = exacts.map((x, j) => ({ j, frac: x - Math.floor(x) }))
+            .sort((a, b) => (b.frac - a.frac) || (b.j - a.j));
+        for (let k = 0; k < reste; k++) parRangee[ordreReste[k % ordreReste.length].j]++;
+        const emplacements = [];
+        let pas = rangees > 1 ? (1 - RAYON_INTERIEUR) / (rangees - 1) : Infinity;
+        rayons.forEach((rad, j) => {
+            const nb = parRangee[j];
+            if (nb > 1) pas = Math.min(pas, (rad * Math.PI) / (nb - 1)); // écart le long de l'arc
+            for (let k = 0; k < nb; k++) {
+                const angle = nb === 1 ? Math.PI / 2 : Math.PI - (Math.PI * k) / (nb - 1);
+                emplacements.push({ angle, j, x: rad * Math.cos(angle), y: -rad * Math.sin(angle) });
+            }
+        });
+        const rayon = Math.min(pas / 2, 0.5) * FACTEUR_ROND;
+        // De gauche à droite, puis de l'intérieur vers l'extérieur : chaque groupe forme une tranche continue de l'arc
+        emplacements.sort((a, b) => (b.angle - a.angle) || (a.j - b.j));
+        // Contours proportionnels au rayon du rond : mêmes proportions pour tout nombre de sièges
+        const contourAbsent = rayon * 0.33;
+        const contourAnneau = rayon * 0.37;
+        const marge = 1 + rayon + contourAnneau / 2; // demi-largeur du dessin, demi-anneau compris
+        return { emplacements, rayon, contourAbsent, contourAnneau, marge, hauteur: 1 + 2 * rayon + contourAnneau };
+    }
+
     // Hémicycle d'un scrutin : un siège par député, dans l'arc de l'Assemblée.
     // Couleur du siège = vote (vert pour, rouge contre, gris abstention, cerne clair = n'a pas voté).
     // Les sièges du groupe SEC sont entourés d'un anneau pour repérer notre groupe.
@@ -67,45 +109,14 @@
         const N = sieges.length;
         if (N < 4) return null;
 
-        // Géométrie : modèle de l'arc de L'Hémicycle.
-        // Rangées concentriques de 0,4 à 1 ; chaque rangée couvre 180°, du bord gauche (π) au bord droit (0) :
-        // les rangées sont symétriques et leurs deux bouts sont alignés sur la même ligne horizontale.
-        // Le nombre de rangées et le rayon des ronds découlent du nombre de sièges, sans chevauchement.
-        const RAYON_INTERIEUR = 0.4;
-        const FACTEUR_ROND = 0.8; // 0,9 chez L'Hémicycle : 0,8 laisse un peu plus d'air entre les ronds
-        function capaciteArc(nb) {
-            return nb <= 1 ? 4 : (Math.PI * nb * (nb - 1) * (1 + RAYON_INTERIEUR)) / (2 * (1 - RAYON_INTERIEUR));
-        }
-        let rangees = 1;
-        while (capaciteArc(rangees) < N && rangees < 60) rangees++;
-        const rayons = rangees === 1 ? [1] : Array.from({ length: rangees }, (_, j) => RAYON_INTERIEUR + ((1 - RAYON_INTERIEUR) * j) / (rangees - 1));
-        // Sièges par rangée : proportionnels au rayon, méthode du plus fort reste
-        const somme = rayons.reduce((a, b) => a + b, 0);
-        const exacts = rayons.map(rad => (N * rad) / somme);
-        const parRangee = exacts.map(x => Math.max(1, Math.floor(x)));
-        let reste = N - parRangee.reduce((a, b) => a + b, 0);
-        const ordreReste = exacts.map((x, j) => ({ j, frac: x - Math.floor(x) }))
-            .sort((a, b) => (b.frac - a.frac) || (b.j - a.j));
-        for (let k = 0; reste > 0; k++, reste--) parRangee[ordreReste[k % ordreReste.length].j]++;
-        const emplacements = [];
-        let pas = rangees > 1 ? (1 - RAYON_INTERIEUR) / (rangees - 1) : Infinity;
-        rayons.forEach((rad, j) => {
-            const nb = parRangee[j];
-            if (nb > 1) pas = Math.min(pas, (rad * Math.PI) / (nb - 1)); // écart le long de l'arc
-            for (let k = 0; k < nb; k++) {
-                const angle = nb === 1 ? Math.PI / 2 : Math.PI - (Math.PI * k) / (nb - 1);
-                emplacements.push({ angle, j, x: rad * Math.cos(angle), y: -rad * Math.sin(angle) });
-            }
-        });
-        if (!Number.isFinite(pas)) pas = 0.5;
-        const rayon = Math.min(pas / 2, 0.5) * FACTEUR_ROND;
-        // De gauche à droite, puis de l'intérieur vers l'extérieur : chaque groupe forme une tranche continue de l'arc
-        emplacements.sort((a, b) => (b.angle - a.angle) || (a.j - b.j));
+        const geo = placerSieges(N);
+        const { emplacements, rayon, marge } = geo;
 
         const NS = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(NS, 'svg');
-        const marge = 1 + rayon; // demi-largeur du dessin
-        svg.setAttribute('viewBox', `${-marge} ${-marge} ${2 * marge} ${marge + rayon}`);
+        svg.setAttribute('viewBox', `${(-marge).toFixed(4)} ${(-marge).toFixed(4)} ${(2 * marge).toFixed(4)} ${geo.hauteur.toFixed(4)}`);
+        svg.style.setProperty('--v-contour-absent', geo.contourAbsent.toFixed(4));
+        svg.style.setProperty('--v-contour-anneau', geo.contourAnneau.toFixed(4));
         svg.setAttribute('role', 'img');
         const r = scrutin.resultat || {};
         const sansVote = Math.max(0, N - ((r.pour || 0) + (r.contre || 0) + (r.abstentions || 0)));
