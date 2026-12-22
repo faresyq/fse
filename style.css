@@ -1249,7 +1249,7 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .footer-officiels-liens a:focus-visible { outline: 2px solid #F8FAFC; outline-offset: 3px; border-radius: 4px; }
 
 /* ===== VOTES : hémicycle des sièges (un siège par député, coloré selon son vote) ===== */
-.vote-corps { display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 10px 16px; align-items: center; }
+.vote-corps { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 10px 16px; align-items: center; }
 .vote-resultats { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .vote-arc { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .vote-arc svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -1257,7 +1257,7 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .v-siege.pour { fill: var(--vote-pour); }
 .v-siege.contre { fill: var(--vote-contre); }
 .v-siege.abstention { fill: var(--vote-abstention); }
-.v-siege.absent { fill: var(--bg-alt); stroke: var(--border-color); stroke-width: 1.2; }
+.v-siege.absent { fill: var(--bg-alt); stroke: var(--border-color); stroke-width: 2; }
 .v-siege.sec { stroke: var(--text-main); stroke-width: 1.7; }
 .v-siege:hover { opacity: 0.78; }
 @keyframes v-siege-pop { from { opacity: 0; transform: scale(0.25); } to { opacity: 1; transform: scale(1); } }
@@ -1273,5 +1273,5 @@ html.motion-reduced .v-siege { animation: none; }
 @media (prefers-reduced-motion: reduce) { .v-siege { animation: none; } }
 @media (max-width: 600px) {
     .vote-corps { grid-template-columns: 1fr; gap: 8px; }
-    .vote-arc { width: 100%; max-width: 225px; margin: 2px auto 0; }
+    .vote-arc { width: 100%; max-width: 250px; margin: 2px auto 0; }
 }
