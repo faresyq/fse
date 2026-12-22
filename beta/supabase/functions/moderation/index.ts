@@ -1,13 +1,16 @@
-// Edge Function « moderation » — actions réservées aux modérateurs du site.
+// Edge Function « moderation » — gestion des comptes du site.
 //
 // Le site ne peut pas modifier les rôles, les fiches des autres comptes, ni supprimer un compte
 // (la sécurité par ligne de la base l'interdit). Ces actions passent par cette fonction,
 // qui vérifie que la personne connectée est bien modératrice avant d'agir.
+// Seule exception : « supprimer_moi » — chaque membre connecté peut supprimer SON PROPRE compte,
+// avec son mot de passe.
 //
-// Entrée (POST JSON, avec le jeton de session du modérateur) :
-//   { action: 'maj', userId, role?, fiche?, bio? }   → modifie le rôle (ou « auto »), la fiche et la bio d'un compte
-//   { action: 'supprimer', userId }                  → supprime un compte (profil, rôle, annonces détachées)
+// Entrée (POST JSON, avec le jeton de session) :
+//   { action: 'maj', userId, role?, fiche?, bio? }   → modifie le rôle (ou « auto »), la fiche et la bio d'un compte (modérateur)
+//   { action: 'supprimer', userId }                  → supprime un compte (profil, rôle, annonces détachées) (modérateur)
 //   { action: 'mot_de_passe', userId }               → donne un mot de passe temporaire au compte (renvoyé au modérateur)
+//   { action: 'supprimer_moi', motDePasse }          → supprime son propre compte (tout compte connecté, mot de passe vérifié)
 // Sortie : { ok: true } ou { erreur: "<code>", message } (et { ok: true, motDePasse } pour 'mot_de_passe')
 // Chaque action est notée dans le journal de modération (table journal_moderation), jamais avec un mot de passe.
 
@@ -51,11 +54,6 @@ export default {
     if (!userId) return erreur(401, 'connexion_requise', 'Connexion requise.');
     const admin = ctx.supabaseAdmin;
 
-    // 1) La personne connectée doit être modératrice.
-    const { data: moi, error: errMoi } = await admin.from('roles_site').select('role').eq('user_id', userId).maybeSingle();
-    if (errMoi) { console.error('moderation : vérification impossible :', errMoi.message); return erreur(500, 'serveur', 'Vérification impossible.'); }
-    if (!moi || moi.role !== 'moderateur') return erreur(403, 'interdit', 'Réservé au modérateur.');
-
     let corps: Record<string, unknown>;
     try {
       const lu = await req.json();
@@ -64,6 +62,72 @@ export default {
     } catch {
       return erreur(400, 'donnees_invalides', 'Données invalides.');
     }
+
+    // ----- Supprimer son propre compte (tout membre connecté, avec son mot de passe) -----
+    // Utilisé par le bouton « Supprimer mon compte » du bloc « Mot de passe » (page /compte/).
+    if (corps.action === 'supprimer_moi') {
+      const motDePasse = typeof corps.motDePasse === 'string' ? corps.motDePasse : '';
+      if (!motDePasse || motDePasse.length > 200) return erreur(400, 'mot_de_passe_requis', 'Entre ton mot de passe pour confirmer.');
+      const { data: authData, error: errUser } = await admin.auth.admin.getUserById(userId);
+      const utilisateur = authData?.user;
+      if (errUser || !utilisateur || !utilisateur.email) {
+        console.error('moderation : compte introuvable (supprimer_moi) :', errUser?.message || '');
+        return erreur(404, 'compte_introuvable', 'Compte introuvable.');
+      }
+      // On vérifie le mot de passe auprès du service de connexion (Supabase Auth), comme à la connexion.
+      let statutAuth = 0;
+      try {
+        const rep = await fetch((Deno.env.get('SUPABASE_URL') || '') + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: utilisateur.email, password: motDePasse }),
+          signal: AbortSignal.timeout(8000),
+        });
+        statutAuth = rep.status;
+      } catch (e) {
+        console.warn('moderation : vérification du mot de passe impossible :', e instanceof Error ? e.message : e);
+        return erreur(502, 'serveur', 'Vérification impossible. Réessaie dans un instant.');
+      }
+      if (statutAuth === 429) return erreur(429, 'trop_de_tentatives', 'Trop de tentatives. Réessaie dans quelques minutes.');
+      if (statutAuth !== 200) return erreur(403, 'mot_de_passe_incorrect', 'Mot de passe incorrect.');
+
+      const [resMonRole, resMonProfil] = await Promise.all([
+        admin.from('roles_site').select('role').eq('user_id', userId).maybeSingle(),
+        admin.from('profils').select('nom, fiche').eq('id', userId).maybeSingle(),
+      ]);
+      if (resMonRole.error) { console.error('moderation : lecture impossible :', resMonRole.error.message); return erreur(500, 'serveur', 'Vérification impossible.'); }
+      const monRole = resMonRole.data?.role ?? 'membre';
+      // Le dernier modérateur ne peut pas partir : sinon plus personne ne gère le site.
+      if (monRole === 'moderateur') {
+        const { count } = await admin.from('roles_site').select('user_id', { count: 'exact', head: true }).eq('role', 'moderateur');
+        if ((count ?? 0) <= 1) return erreur(400, 'dernier_moderateur', 'Tu es le seul modérateur : le site a besoin d’au moins un modérateur.');
+      }
+      const { error: errJournal } = await admin.from('journal_moderation').insert({
+        moderateur_id: userId,
+        action: 'compte_supprime',
+        cible: userId,
+        details: { nom: resMonProfil.data?.nom ?? '', role: monRole, fiche: resMonProfil.data?.fiche ?? null, par: 'soi-meme' },
+      });
+      if (errJournal) console.error('moderation : journal impossible :', errJournal.message);
+      const { error: errSuppr } = await admin.auth.admin.deleteUser(userId);
+      if (errSuppr) {
+        // Compte de connexion déjà absent : on efface les lignes restantes.
+        const [a, b] = await Promise.all([
+          admin.from('profils').delete().eq('id', userId),
+          admin.from('roles_site').delete().eq('user_id', userId),
+        ]);
+        if (a.error || b.error) {
+          console.error('moderation : suppression impossible :', errSuppr.message);
+          return erreur(500, 'suppression_impossible', 'Suppression impossible.');
+        }
+      }
+      return json({ ok: true });
+    }
+
+    // 1) Pour toutes les autres actions, la personne connectée doit être modératrice.
+    const { data: moi, error: errMoi } = await admin.from('roles_site').select('role').eq('user_id', userId).maybeSingle();
+    if (errMoi) { console.error('moderation : vérification impossible :', errMoi.message); return erreur(500, 'serveur', 'Vérification impossible.'); }
+    if (!moi || moi.role !== 'moderateur') return erreur(403, 'interdit', 'Réservé au modérateur.');
     // ----- Lister les comptes (page Modération) -----
     if (corps.action === 'liste') {
       const [resProfils, resRoles, resFiches] = await Promise.all([
