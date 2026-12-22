@@ -144,6 +144,7 @@
                 <div class="mini-stat"><strong>7/9</strong><span>Limites dépassées</span></div>
                 <div class="mini-stat"><strong>60%</strong><span>Patrimoine hérité</span></div>
                 <div class="mini-stat"><strong>7</strong><span>Députés SEC</span></div>
+                <div class="mini-stat"><strong id="parti-adherents">615</strong><span>Adhérents</span></div>
                 <div class="mini-stat"><strong>100%</strong><span>Rupture</span></div>
             </div>
         </div>
@@ -155,6 +156,14 @@
                 <span class="sec-badge">Directeur FSE : TryptoBuball</span>
             </div>
         </div>
+    </div>
+    <div class="parti-liens reveal">
+        <a class="parti-lien" id="parti-page" href="https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste" target="_blank" rel="noopener noreferrer">
+            Page officielle du parti <span class="parti-fleche" aria-hidden="true">↗</span>
+        </a>
+        <a class="parti-lien" id="parti-statuts" href="https://parti.hemicycle.org/api/v1/public/partis/federation-socialiste-et-ecologiste/statuts.pdf" target="_blank" rel="noopener noreferrer">
+            Nos statuts (PDF) <span class="parti-fleche" aria-hidden="true">↗</span>
+        </a>
     </div>
 </section>
 
@@ -301,6 +310,7 @@
         <h2 class="section-title">Prochains <span>rendez-vous</span></h2>
         <p class="section-subtitle">Les séances et les temps forts de la FSE et du groupe SEC.</p>
     </div>
+    <div class="direct-bandeau" id="direct-bandeau" hidden></div>
     <div class="agenda-liste reveal" id="agenda-apercu"></div>
     <div class="reveal" style="text-align:center;margin-top:18px;">
         <a class="agenda-plus" href="agenda">Voir tout l’agenda →</a>
@@ -1241,5 +1251,6 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 </script>
 <script src="agenda.js"></script>
 <script src="votes.js"></script>
+<script src="parti.js"></script>
 </body>
 </html>

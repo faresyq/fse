@@ -117,6 +117,40 @@
         }
     }
 
+    // ===== BANDEAU « SÉANCE EN DIRECT » =====
+    // Affiché seulement si une séance est ouverte à l'Assemblée (données de direct.json,
+    // mises à jour par scripts/maj-hemicycle.mjs). Sinon, l'agenda reste normal.
+    const bandeau = document.getElementById('direct-bandeau');
+    if (bandeau) {
+        fetch('/direct.json')
+            .then(rep => { if (!rep.ok) throw new Error('HTTP ' + rep.status); return rep.json(); })
+            .then(donnees => {
+                const seances = (Array.isArray(donnees.seances) ? donnees.seances : [])
+                    .filter(s => s && s.titre && /^https:\/\//.test(s.url || ''));
+                if (!seances.length) return;
+                bandeau.textContent = '';
+                seances.forEach(s => {
+                    const ligne = el('div', 'direct-ligne');
+                    const texte = el('div', 'direct-texte');
+                    const badge = el('span', 'direct-badge');
+                    const point = el('span', 'direct-point');
+                    point.setAttribute('aria-hidden', 'true');
+                    badge.append(point, document.createTextNode('En direct'));
+                    texte.append(badge, el('strong', 'direct-titre', s.titre));
+                    texte.append(el('span', 'direct-aide', 'La séance est ouverte : suivez les débats et les votes.'));
+                    const lien = el('a', 'direct-lien', 'Suivre la séance');
+                    lien.href = s.url;
+                    lien.target = '_blank';
+                    lien.rel = 'noopener noreferrer';
+                    lien.append(el('span', 'sr-only', ' (nouvelle fenêtre)'));
+                    ligne.append(texte, lien);
+                    bandeau.append(ligne);
+                });
+                bandeau.hidden = false;
+            })
+            .catch(() => { /* pas de bandeau : l'agenda reste normal */ });
+    }
+
     // Page Agenda : tous les événements, à venir puis passés
     const liste = document.getElementById('agenda-liste');
     if (liste) {
