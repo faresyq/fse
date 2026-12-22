@@ -130,46 +130,55 @@
         const sansVote = Math.max(0, N - ((r.pour || 0) + (r.contre || 0) + (r.abstentions || 0)));
         svg.setAttribute('aria-label', `Hémicycle : ${r.pour || 0} pour, ${r.contre || 0} contre, ${r.abstentions || 0} abstentions, ${sansVote} sièges sans vote. Flèches : parcourir les sièges.`);
 
-        // Chaque siège : un rond coloré, atteignable au clavier (tabindex mobile : un seul siège dans l'ordre de tabulation).
-        const cercles = [];
-        emplacements.forEach((pos, i) => {
-            const s = sieges[i];
-            const c = document.createElementNS(NS, 'circle');
-            c.setAttribute('cx', pos.x.toFixed(4));
-            c.setAttribute('cy', pos.y.toFixed(4));
-            c.setAttribute('r', rayon.toFixed(4));
-            c.setAttribute('class', 'v-siege ' + s.vote + (s.sigle === 'SEC' ? ' sec' : ''));
-            c.style.setProperty('--d', String(i));
-            c.setAttribute('role', 'img');
-            c.setAttribute('aria-label', s.nom ? `${s.nom} (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}` : `Siège ${s.sigle} : n’a pas pris part au vote`);
-            c.setAttribute('tabindex', i === 0 ? '0' : '-1');
-            svg.append(c);
-            cercles.push(c);
-        });
+        // Texte d'un siège : nom (groupe) : vote, ou siège sans nom.
+        function libelleSiege(s) {
+            return s.nom ? `${s.nom} (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}` : `Siège ${s.sigle} : n’a pas pris part au vote`;
+        }
+        // Affectation des sièges aux places : de gauche à droite (angle), puis de l'intérieur vers l'extérieur,
+        // pour que chaque groupe forme une tranche continue de l'arc.
+        // Les ronds sont ensuite créés dans l'ordre visuel (x croissant, puis y) : les flèches du clavier
+        // suivent ainsi l'écran, et l'animation se déroule de gauche à droite.
+        const siegesArc = emplacements
+            .map((pos, i) => ({ pos, s: sieges[i] }))
+            .sort((a, b) => (a.pos.x - b.pos.x) || (a.pos.y - b.pos.y))
+            .map(({ pos, s }, i) => {
+                // Un rond coloré par siège, atteignable au clavier (un seul siège dans l'ordre de tabulation).
+                const cercle = document.createElementNS(NS, 'circle');
+                cercle.setAttribute('cx', pos.x.toFixed(4));
+                cercle.setAttribute('cy', pos.y.toFixed(4));
+                cercle.setAttribute('r', rayon.toFixed(4));
+                cercle.setAttribute('class', 'v-siege ' + s.vote + (s.sigle === 'SEC' ? ' sec' : ''));
+                cercle.style.setProperty('--d', String(i));
+                cercle.setAttribute('role', 'img');
+                cercle.setAttribute('aria-label', libelleSiege(s));
+                cercle.setAttribute('tabindex', i === 0 ? '0' : '-1');
+                svg.append(cercle);
+                return { s, pos, cercle, zone: null };
+            });
         // Zones tactiles invisibles, posées par-dessus les ronds : rayon = moitié de l'écart minimal entre
         // deux sièges, pour viser facilement au doigt sans jamais recouvrir le siège voisin.
         const rTouche = geo.ecartMin / 2;
-        const zones = emplacements.map(pos => {
+        siegesArc.forEach(item => {
             const z = document.createElementNS(NS, 'circle');
-            z.setAttribute('cx', pos.x.toFixed(4));
-            z.setAttribute('cy', pos.y.toFixed(4));
+            z.setAttribute('cx', item.pos.x.toFixed(4));
+            z.setAttribute('cy', item.pos.y.toFixed(4));
             z.setAttribute('r', rTouche.toFixed(4));
             z.setAttribute('class', 'v-siege-zone');
             z.setAttribute('aria-hidden', 'true');
             svg.append(z);
-            return z;
+            item.zone = z;
         });
 
-        // Ligne d'info sous l'arc : siège survolé à la souris ou au doigt, sinon siège épinglé (clic, toucher, Entrée).
+        // Ligne d'info sous l'arc : siège survolé à la souris, qui a le focus, ou épinglé (clic, toucher, Entrée).
         const info = el('p', 'vote-arc-info');
         info.setAttribute('aria-hidden', 'true');
         const CONSIGNE = 'Touchez ou survolez un siège';
         let choisi = null; // siège épinglé
         let apercu = null; // siège survolé à la souris ou qui a le focus
         function maj() {
-            cercles.forEach((c, i) => {
-                c.classList.toggle('choisi', choisi === i);
-                c.classList.toggle('survol', apercu === i);
+            siegesArc.forEach(({ cercle }, i) => {
+                cercle.classList.toggle('choisi', choisi === i);
+                cercle.classList.toggle('survol', apercu === i);
             });
             const i = apercu !== null ? apercu : choisi;
             info.textContent = '';
@@ -179,11 +188,12 @@
                 return;
             }
             info.classList.remove('vide');
-            const s = sieges[i];
+            const s = siegesArc[i].s;
             if (s.nom) {
-                info.append(el('strong', '', s.nom), document.createTextNode(` (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}`));
+                // Espace insécable après le nom : « Nom (SIGLE) : Vote » reste lisible et groupé
+                info.append(el('strong', '', s.nom), document.createTextNode(`\u00A0(${s.sigle}) : ${LIBELLE[s.vote] || s.vote}`));
             } else {
-                info.textContent = `Siège ${s.sigle} : n’a pas pris part au vote`;
+                info.textContent = libelleSiege(s);
             }
         }
         function montrerApercu(i) { if (apercu !== i) { apercu = i; maj(); } }
@@ -192,30 +202,29 @@
             choisi = choisi === i ? null : i;
             if (!garderFocus) {
                 apercu = null;
-                if (document.activeElement === cercles[i]) cercles[i].blur();
+                const c = siegesArc[i].cercle;
+                if (document.activeElement === c) c.blur();
             }
             maj();
         }
-        zones.forEach((z, i) => {
-            z.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') montrerApercu(i); });
-            z.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') retirerApercu(i); });
-            z.addEventListener('click', () => basculerChoix(i, false));
-        });
-        cercles.forEach((c, i) => {
-            c.addEventListener('focus', () => {
-                cercles.forEach((autre, j) => autre.setAttribute('tabindex', j === i ? '0' : '-1'));
+        siegesArc.forEach(({ zone, cercle }, i) => {
+            zone.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') montrerApercu(i); });
+            zone.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') retirerApercu(i); });
+            zone.addEventListener('click', () => basculerChoix(i, false));
+            cercle.addEventListener('focus', () => {
+                siegesArc.forEach((autre, j) => autre.cercle.setAttribute('tabindex', j === i ? '0' : '-1'));
                 montrerApercu(i);
             });
-            c.addEventListener('blur', () => retirerApercu(i));
-            c.addEventListener('keydown', e => {
+            cercle.addEventListener('blur', () => retirerApercu(i));
+            cercle.addEventListener('keydown', e => {
                 let cible = null;
                 if (e.key === 'ArrowRight' || e.key === 'ArrowDown') cible = (i + 1) % N;
                 else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') cible = (i - 1 + N) % N;
                 else if (e.key === 'Home') cible = 0;
                 else if (e.key === 'End') cible = N - 1;
                 else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerChoix(i, true); return; }
-                else if (e.key === 'Escape') { choisi = null; apercu = null; c.blur(); maj(); return; }
-                if (cible !== null) { e.preventDefault(); cercles[cible].focus(); }
+                else if (e.key === 'Escape') { choisi = null; apercu = null; maj(); return; } // le focus reste sur le siège
+                if (cible !== null) { e.preventDefault(); siegesArc[cible].cercle.focus(); }
             });
         });
 
