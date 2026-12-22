@@ -793,29 +793,8 @@ function drawCharacter(c) {
     snowCtx.restore();
 }
 
-// Cartes de la section Parti (« Qui sommes-nous ? », Groupe SEC, classement) :
-// la neige et les yétis passent derrière pour que les textes et les chiffres restent lisibles.
-let zonesNeige = null;
-
 function drawSnow() {
     snowCtx.clearRect(0, 0, W, H);
-
-    if (!zonesNeige) zonesNeige = document.querySelectorAll('#parti .about-card, #parti .partis-bloc');
-    let masque = false;
-    const rects = [];
-    for (const z of zonesNeige) {
-        const r = z.getBoundingClientRect();
-        if (r.width && r.height && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W) rects.push(r);
-    }
-    if (rects.length) {
-        // evenodd : on garde tout l'écran sauf l'intérieur des cartes
-        snowCtx.save();
-        snowCtx.beginPath();
-        snowCtx.rect(0, 0, W, H);
-        for (const r of rects) snowCtx.rect(r.left, r.top, r.width, r.height);
-        snowCtx.clip('evenodd');
-        masque = true;
-    }
 
     snowCtx.fillStyle = '#ffffff';
     for (const f of flakes) {
@@ -839,8 +818,6 @@ function drawSnow() {
 
     drawYetis();
     drawChunks();
-
-    if (masque) snowCtx.restore();
 }
 
 function loopSnow(time) {
