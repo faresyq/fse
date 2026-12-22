@@ -73,11 +73,19 @@
         if (infos.length) carte.append(el('p', 'vote-infos', infos.join(' · ')));
 
         // Vote du groupe SEC
+        // Accueil (aperçu) : le détail du groupe SEC est replié et s'ouvre au clic.
+        // Page /votes/ : le détail est visible d'emblée.
         const sec = scrutin.sec || { pour: 0, contre: 0, abstention: 0, votes: [] };
-        const blocSec = el('div', 'vote-sec');
-        const secTete = el('div', 'vote-sec-tete');
+        const blocSec = el(avecDetail ? 'div' : 'details', 'vote-sec');
+        const secTete = el(avecDetail ? 'div' : 'summary', 'vote-sec-tete');
         secTete.append(el('span', 'vote-sec-titre', 'Vote du groupe SEC'));
         secTete.append(el('span', 'vote-sec-resume', `Pour ${sec.pour} · Contre ${sec.contre} · Abstention ${sec.abstention}`));
+        if (!avecDetail) {
+            const chevron = el('span', 'vote-sec-chevron');
+            chevron.setAttribute('aria-hidden', 'true');
+            chevron.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+            secTete.append(chevron);
+        }
         blocSec.append(secTete);
         if (Array.isArray(sec.votes) && sec.votes.length) {
             const chips = el('div', 'vote-chips');
