@@ -52,17 +52,28 @@ function decrire(poll, bill, groupesBruts) {
     const secGroupe = groupes.find(g => String(g.acronym).toUpperCase() === 'SEC');
     const idSec = secGroupe ? secGroupe.id : null;
 
-    // Comptes par groupe (pour, contre, abstention)
+    // Comptes par groupe (pour, contre, abstention) + sièges des députés qui n'ont pas pris part au vote
     const comptes = new Map();
-    for (const g of groupes) comptes.set(g.id, { id: g.id, sigle: g.acronym, nom: g.name, pour: 0, contre: 0, abstention: 0 });
-    const inconnus = { id: null, sigle: 'NI', nom: 'Non inscrits', pour: 0, contre: 0, abstention: 0 };
+    for (const g of groupes) comptes.set(g.id, { id: g.id, sigle: g.acronym, nom: g.name, pour: 0, contre: 0, abstention: 0, absents: 0 });
+    const inconnus = { id: null, sigle: 'NI', nom: 'Non inscrits', pour: 0, contre: 0, abstention: 0, absents: 0 };
     const sec = { pour: 0, contre: 0, abstention: 0, votes: [] };
 
+    // Hémicycle : nombre de sièges par groupe, votants compris (nonVoting = n'ont pas voté)
+    if (Array.isArray(r.byGroup)) {
+        for (const bg of r.byGroup) {
+            const ligne = comptes.get(bg.parliamentaryGroupId) || (bg.parliamentaryGroupId == null ? inconnus : null);
+            if (ligne) ligne.absents = Math.max(0, Number(bg.nonVoting) || 0);
+        }
+    }
+
+    const ordre = { pour: 0, contre: 1, abstention: 2 };
+    const bulletins = [];
     for (const b of ballots) {
         const cle = b.value === 'yes' ? 'pour' : b.value === 'no' ? 'contre' : b.value === 'abstain' ? 'abstention' : null;
         if (!cle) continue;
         const ligne = comptes.get(b.parliamentaryGroupId) || inconnus;
         ligne[cle]++;
+        bulletins.push({ nom: propre(b.username), sigle: ligne.sigle, vote: cle });
         if (idSec && b.parliamentaryGroupId === idSec) {
             sec[cle]++;
             sec.votes.push({
@@ -74,8 +85,12 @@ function decrire(poll, bill, groupesBruts) {
         }
     }
     // Ordre des votes du SEC : pour, contre, abstention, puis ordre alphabétique
-    const ordre = { pour: 0, contre: 1, abstention: 2 };
     sec.votes.sort((a, b) => (ordre[a.vote] - ordre[b.vote]) || a.nom.localeCompare(b.nom, 'fr'));
+    // Bulletins de toute l'Assemblée, triés (groupe, vote, nom) pour un JSON stable d'un jour à l'autre
+    const ordreGroupe = new Map([...comptes.values()].map((g, i) => [g.sigle, i]));
+    bulletins.sort((a, b) => ((ordreGroupe.get(a.sigle) ?? 99) - (ordreGroupe.get(b.sigle) ?? 99))
+        || (ordre[a.vote] - ordre[b.vote])
+        || String(a.nom).localeCompare(String(b.nom), 'fr'));
 
     // Titre lisible
     const numero = bill ? bill.officialNumber : null;
@@ -92,7 +107,7 @@ function decrire(poll, bill, groupesBruts) {
     }
 
     const listeGroupes = [...comptes.values()];
-    if (inconnus.pour + inconnus.contre + inconnus.abstention > 0) listeGroupes.push(inconnus);
+    if (inconnus.pour + inconnus.contre + inconnus.abstention + inconnus.absents > 0) listeGroupes.push(inconnus);
 
     return {
         id: poll.id,
@@ -115,6 +130,7 @@ function decrire(poll, bill, groupesBruts) {
             regle: propre(r.majorityLabel)
         },
         groupes: listeGroupes,
+        bulletins,
         sec
     };
 }
