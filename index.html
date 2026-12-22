@@ -132,6 +132,7 @@
             </div>
         </div>
 
+        <a href="/compte/" class="mobile-only mobile-compte" id="lienCompteMobile">Mon compte</a>
         <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
     </div>
 
@@ -150,6 +151,9 @@
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
+        <a href="/compte/" class="compte-nav" id="lienCompte" aria-label="Mon compte" title="Mon compte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </a>
         <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
             Discord
@@ -617,28 +621,37 @@
         <p class="section-subtitle">Cliquez sur un profil pour plus de détails.</p>
     </div>
     <div class="membres-grid reveal">
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1421101019537866762/d46e84b0c450143bd86380e5ff98c309.webp?size=256" alt="TryptoBuball" onerror="this.parentElement.textContent='TB'; this.parentElement.classList.add('avatar-init')"></div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
+        <div class="membre-mini" data-fiche="TryptoBuball" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1421101019537866762/d46e84b0c450143bd86380e5ff98c309.webp?size=256" alt="TryptoBuball" onerror="this.parentElement.textContent='TB'; this.parentElement.classList.add('avatar-init')"></div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.', this)"><div class="avatar president"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1383886410724933766/971b0254a6f728d6e2e993026d66e67a.webp?size=256" alt="Farmer" onerror="this.parentElement.textContent='FA'; this.parentElement.classList.add('avatar-init')"></div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
+        <div class="membre-mini" data-fiche="Farmer" role="button" tabindex="0" onclick="openModal('Farmer','Président du Groupe SEC','Coordonne les 7 députés du groupe SEC.', this)"><div class="avatar president"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1383886410724933766/971b0254a6f728d6e2e993026d66e67a.webp?size=256" alt="Farmer" onerror="this.parentElement.textContent='FA'; this.parentElement.classList.add('avatar-init')"></div><h4>Farmer</h4><div class="role-badge president">Prés. Groupe</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1170840004600266833/1a79ad86c08defd2fa8b6aff5f8eb2ff.webp?size=256" alt="Lay" onerror="this.parentElement.textContent='LA'; this.parentElement.classList.add('avatar-init')"></div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
+        <div class="membre-mini" data-fiche="Lay" role="button" tabindex="0" onclick="openModal('Lay','Premier Secrétaire Adjoint','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1170840004600266833/1a79ad86c08defd2fa8b6aff5f8eb2ff.webp?size=256" alt="Lay" onerror="this.parentElement.textContent='LA'; this.parentElement.classList.add('avatar-init')"></div><h4>Lay</h4><div class="role-badge bureau">1er Sec. Adjoint</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations extérieures','Porte-parole du parti, s’occupe des relations avec les autres groupes de l’Hémicycle.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1566579627848245269/ad84d043ec2b9160119abb6ecbff9d9f.webp?size=256" alt="Clem" onerror="this.parentElement.textContent='CL'; this.parentElement.classList.add('avatar-init')"></div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
+        <div class="membre-mini" data-fiche="Clem" role="button" tabindex="0" onclick="openModal('Clem','Secrétaire aux relations extérieures','Porte-parole du parti, s’occupe des relations avec les autres groupes de l’Hémicycle.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1566579627848245269/ad84d043ec2b9160119abb6ecbff9d9f.webp?size=256" alt="Clem" onerror="this.parentElement.textContent='CL'; this.parentElement.classList.add('avatar-init')"></div><h4>Clem</h4><div class="role-badge bureau">Rel. ext.</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256" alt="Tom C." onerror="this.parentElement.textContent='TC'; this.parentElement.classList.add('avatar-init')"></div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
+        <div class="membre-mini" data-fiche="Tom C." role="button" tabindex="0" onclick="openModal('Tom C.','Secrétaire Général','Membre du Bureau de la FSE.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256" alt="Tom C." onerror="this.parentElement.textContent='TC'; this.parentElement.classList.add('avatar-init')"></div><h4>Tom C.</h4><div class="role-badge bureau">Sec. Général</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1317895820414029895/a9d6b928208b756366610a19e406f3ad.webp?size=256" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
+        <div class="membre-mini" data-fiche="Farès" role="button" tabindex="0" onclick="openModal('Farès','Secrétaire du Renouveau','Membre du Bureau et député SEC.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1317895820414029895/a9d6b928208b756366610a19e406f3ad.webp?size=256" alt="Farès" onerror="this.parentElement.textContent='FE'; this.parentElement.classList.add('avatar-init')"></div><h4>Farès</h4><div class="role-badge bureau">Renouveau</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/327414679213441037/fd630e7f36ad15c644091de3f840e957.webp?size=256" alt="Manfoo" onerror="this.parentElement.textContent='MF'; this.parentElement.classList.add('avatar-init')"></div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" data-fiche="Manfoo" role="button" tabindex="0" onclick="openModal('Manfoo','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/327414679213441037/fd630e7f36ad15c644091de3f840e957.webp?size=256" alt="Manfoo" onerror="this.parentElement.textContent='MF'; this.parentElement.classList.add('avatar-init')"></div><h4>Manfoo</h4><div class="role-badge">Député</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/851878644799373332/1b68a1f28633fb882235747592cac60b.webp?size=256" alt="nyxy.doll" onerror="this.parentElement.textContent='ND'; this.parentElement.classList.add('avatar-init')"></div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" data-fiche="nyxy.doll" role="button" tabindex="0" onclick="openModal('nyxy.doll','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/851878644799373332/1b68a1f28633fb882235747592cac60b.webp?size=256" alt="nyxy.doll" onerror="this.parentElement.textContent='ND'; this.parentElement.classList.add('avatar-init')"></div><h4>nyxy.doll</h4><div class="role-badge">Député</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1167876821208006748/73d22794fba115ddb7841ed168920350.webp?size=256" alt="TheRealSpaghetti824" onerror="this.parentElement.textContent='TS'; this.parentElement.classList.add('avatar-init')"></div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" data-fiche="TheRealSpaghetti824" role="button" tabindex="0" onclick="openModal('TheRealSpaghetti824','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1167876821208006748/73d22794fba115ddb7841ed168920350.webp?size=256" alt="TheRealSpaghetti824" onerror="this.parentElement.textContent='TS'; this.parentElement.classList.add('avatar-init')"></div><h4>TheRealSpaghetti824</h4><div class="role-badge">Député</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1017167151905378415/7a8d27ea2a15a95e09683350a2fc1138.webp?size=256" alt="Ur lover R.zd X0" onerror="this.parentElement.textContent='UL'; this.parentElement.classList.add('avatar-init')"></div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" data-fiche="Ur lover R.zd X0" role="button" tabindex="0" onclick="openModal('Ur lover R.zd X0','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1017167151905378415/7a8d27ea2a15a95e09683350a2fc1138.webp?size=256" alt="Ur lover R.zd X0" onerror="this.parentElement.textContent='UL'; this.parentElement.classList.add('avatar-init')"></div><h4>Ur lover R.zd X0</h4><div class="role-badge">Député</div></div>
 
-        <div class="membre-mini" role="button" tabindex="0" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1470175498045886586/c412e394a5abbe2220f312bad693cd81.webp?size=256" alt="Xaltoy" onerror="this.parentElement.textContent='XT'; this.parentElement.classList.add('avatar-init')"></div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
+        <div class="membre-mini" data-fiche="Xaltoy" role="button" tabindex="0" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1470175498045886586/c412e394a5abbe2220f312bad693cd81.webp?size=256" alt="Xaltoy" onerror="this.parentElement.textContent='XT'; this.parentElement.classList.add('avatar-init')"></div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
     </div>
+</section>
+
+<section id="annonces" style="padding-top:16px;" hidden>
+    <div class="section-header">
+        <span class="section-kicker">Groupe SEC</span>
+        <h2 class="section-title">Annonces <span>du groupe</span></h2>
+        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés et les modérateurs.</p>
+    </div>
+    <div class="annonces-liste" id="annonces-liste"></div>
 </section>
 
 <section id="presse" style="padding-top:16px;">
@@ -1319,5 +1332,9 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 <script src="agenda.js"></script>
 <script src="votes.js"></script>
 <script src="parti.js"></script>
+<script src="/supabase.min.js"></script>
+<script src="/config-supabase.js"></script>
+<script src="/comptes-commun.js"></script>
+<script src="/comptes.js"></script>
 </body>
 </html>
