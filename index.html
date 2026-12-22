@@ -47,6 +47,48 @@
     }
     </script>
 
+    <!-- Dates de l'agenda pour les moteurs de recherche -->
+    <script type="application/ld+json">
+    [
+        {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            "name": "Séance plénière : proposition de loi N°2026-46",
+            "startDate": "2026-12-27",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+            "description": "Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.",
+            "location": { "@type": "VirtualLocation", "url": "https://assemblee.hemicycle.org/seances/2026-12-27" },
+            "url": "https://assemblee.hemicycle.org/seances/2026-12-27",
+            "organizer": { "@type": "Organization", "name": "Fédération Socialiste et Écologiste", "url": "https://fse.my.to/" }
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            "name": "Élections directoriales du parti",
+            "startDate": "2027-01-03",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+            "description": "Les membres de la FSE élisent leur direction.",
+            "location": { "@type": "VirtualLocation", "url": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste" },
+            "url": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
+            "organizer": { "@type": "Organization", "name": "Fédération Socialiste et Écologiste", "url": "https://fse.my.to/" }
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            "name": "Élections législatives",
+            "startDate": "2027-01-31",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+            "description": "Prochaines élections législatives de L’Hémicycle : renouvellement de l’Assemblée.",
+            "location": { "@type": "VirtualLocation", "url": "https://assemblee.hemicycle.org/legislatives" },
+            "url": "https://assemblee.hemicycle.org/legislatives",
+            "organizer": { "@type": "Organization", "name": "Fédération Socialiste et Écologiste", "url": "https://fse.my.to/" }
+        }
+    ]
+    </script>
+
     <!-- Anti-FOUC -->
     <script>
         (function () {
@@ -144,7 +186,7 @@
                 <div class="mini-stat"><strong>7/9</strong><span>Limites dépassées</span></div>
                 <div class="mini-stat"><strong>60%</strong><span>Patrimoine hérité</span></div>
                 <div class="mini-stat"><strong>7</strong><span>Députés SEC</span></div>
-                <div class="mini-stat"><strong id="parti-adherents">615</strong><span>Adhérents</span></div>
+                <div class="mini-stat"><strong id="parti-adherents">615</strong><span>Adhérents <b class="rang-badge" id="parti-rang">5e/8</b></span></div>
                 <div class="mini-stat"><strong>100%</strong><span>Rupture</span></div>
             </div>
         </div>
@@ -155,11 +197,20 @@
                 <span class="sec-badge">Président : Farmer</span>
                 <span class="sec-badge">Directeur FSE : TryptoBuball</span>
             </div>
+            <div class="groupe-membres" id="groupe-membres" hidden></div>
         </div>
+    </div>
+    <div class="partis-bloc reveal" id="partis-bloc" hidden>
+        <h3 class="partis-titre">Les partis à L’Hémicycle</h3>
+        <p class="partis-sous" id="partis-sous">Classement par nombre d’adhérents.</p>
+        <ol class="partis-liste" id="partis-liste"></ol>
     </div>
     <div class="parti-liens reveal">
         <a class="parti-lien" id="parti-page" href="https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste" target="_blank" rel="noopener noreferrer">
             Page officielle du parti <span class="parti-fleche" aria-hidden="true">↗</span>
+        </a>
+        <a class="parti-lien" id="groupe-page" href="https://assemblee.hemicycle.org/groupes/7e1ade3e-55a9-4893-ba28-2599127e94c3" target="_blank" rel="noopener noreferrer">
+            Notre groupe à l’Assemblée <span class="parti-fleche" aria-hidden="true">↗</span>
         </a>
         <a class="parti-lien" id="parti-statuts" href="https://parti.hemicycle.org/api/v1/public/partis/federation-socialiste-et-ecologiste/statuts.pdf" target="_blank" rel="noopener noreferrer">
             Nos statuts (PDF) <span class="parti-fleche" aria-hidden="true">↗</span>
@@ -237,7 +288,7 @@
         <div class="panel">
             <div class="sec-header">
                 <h3>Groupe Socialistes, Écologistes et Communalistes</h3>
-                <span class="sec-badge">7 députés</span>
+                <span class="sec-badge" id="groupe-nb">7 députés</span>
 		<span class="sec-badge presence">Présence : 6/7</span>
             </div>
             <div class="sec-hemicycle sec-arc">
@@ -277,7 +328,7 @@
             </div>
             <div class="sec-leaders">
                 <div>Directeur FSE : <span>TryptoBuball</span></div>
-                <div>Président Groupe : <span>Farmer</span></div>
+                <div>Président Groupe : <span id="groupe-president">Farmer</span></div>
             </div>
         </div>
     </div>
@@ -666,6 +717,19 @@
             <a href="votes/">Votes</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
+    </div>
+    <div class="footer-officiels">
+        <span class="footer-officiels-titre">Sites officiels de L’Hémicycle</span>
+        <nav class="footer-officiels-liens" aria-label="Sites officiels de L’Hémicycle">
+            <a href="https://hemicycle.org" target="_blank" rel="noopener noreferrer">Portail</a>
+            <a href="https://assemblee.hemicycle.org" target="_blank" rel="noopener noreferrer">Assemblée</a>
+            <a href="https://parti.hemicycle.org" target="_blank" rel="noopener noreferrer">Parti</a>
+            <a href="https://politica.hemicycle.org" target="_blank" rel="noopener noreferrer">Politica</a>
+            <a href="https://presse.hemicycle.org" target="_blank" rel="noopener noreferrer">Presse</a>
+            <a href="https://legicycle.hemicycle.org" target="_blank" rel="noopener noreferrer">Légicycle</a>
+            <a href="https://test.hemicycle.org" target="_blank" rel="noopener noreferrer">Test politique</a>
+            <a href="https://recrutements.hemicycle.org" target="_blank" rel="noopener noreferrer">Recrutements</a>
+        </nav>
     </div>
     <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés. · <a href="/mentions-legales/">Mentions légales</a>.</div>
 </footer>

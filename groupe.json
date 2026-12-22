@@ -1,0 +1,46 @@
+{
+  "source": "https://assemblee.hemicycle.org/groupes/7e1ade3e-55a9-4893-ba28-2599127e94c3",
+  "nom": "Socialistes, Écologistes et Communalistes",
+  "sigle": "SEC",
+  "nb": 7,
+  "president": "Farmer",
+  "page": "https://assemblee.hemicycle.org/groupes/7e1ade3e-55a9-4893-ba28-2599127e94c3",
+  "membres": [
+    {
+      "nom": "Farmer",
+      "url": "https://assemblee.hemicycle.org/deputes/55",
+      "president": true
+    },
+    {
+      "nom": "Farès",
+      "url": "https://assemblee.hemicycle.org/deputes/117",
+      "president": false
+    },
+    {
+      "nom": "Manfoo",
+      "url": "https://assemblee.hemicycle.org/deputes/222",
+      "president": false
+    },
+    {
+      "nom": "nyxy.doll",
+      "url": "https://assemblee.hemicycle.org/deputes/133",
+      "president": false
+    },
+    {
+      "nom": "TheRealSpaghetti824",
+      "url": "https://assemblee.hemicycle.org/deputes/123",
+      "president": false
+    },
+    {
+      "nom": "Ur lover R.zd ✗0",
+      "url": "https://assemblee.hemicycle.org/deputes/80",
+      "president": false
+    },
+    {
+      "nom": "Xaltoy",
+      "url": "https://assemblee.hemicycle.org/deputes/168",
+      "president": false
+    }
+  ],
+  "genere": "2026-12-22T15:15:10.709Z"
+}
