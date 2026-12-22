@@ -1,6 +1,7 @@
-// ===== MET À JOUR parti.json ET direct.json DEPUIS LES API PUBLIQUES DE L'HÉMICYCLE =====
+// ===== MET À JOUR parti.json, groupe.json ET direct.json DEPUIS LES API PUBLIQUES DE L'HÉMICYCLE =====
 // Usage : node scripts/maj-hemicycle.mjs
-// - parti.json  : chiffres et liens officiels du parti (site Parti).
+// - parti.json  : chiffres et liens officiels du parti, classement des partis par adhérents (site Parti).
+// - groupe.json : composition officielle du groupe SEC à l'Assemblée (membres, président, lien).
 // - direct.json : séances ouvertes en direct à l'Assemblée (bandeau « En direct » de l'agenda).
 // Un fichier n'est réécrit que si son contenu a changé (évite les commits inutiles de l'action GitHub).
 import { writeFile, readFile } from 'node:fs/promises';
@@ -11,6 +12,8 @@ const SLUG = 'federation-socialiste-et-ecologiste';
 const PAGE_PARTI = `https://parti.hemicycle.org/partis/${SLUG}`;
 const API_PARTI = `https://parti.hemicycle.org/api/v1/public/partis/${SLUG}`;
 const STATUTS = `https://parti.hemicycle.org/api/v1/public/partis/${SLUG}/statuts.pdf`;
+const API_PARTIS = 'https://parti.hemicycle.org/api/v1/public/partis';
+const API_GROUPES = 'https://assemblee.hemicycle.org/api/v1/groups';
 const API_DIRECT = 'https://assemblee.hemicycle.org/api/v1/sittings/public/live';
 const ASSEMBLEE = 'https://assemblee.hemicycle.org';
 
@@ -44,13 +47,28 @@ async function enregistrer(nom, donnees) {
     console.log(`${nom} écrit.`);
 }
 
-// Chiffres du parti : adhérents, députés, page officielle et statuts
+// Chiffres du parti : adhérents, députés, page officielle, statuts et classement des partis
 async function majParti() {
     const rep = await api(API_PARTI);
     const p = rep.data || rep;
     const pdf = p.statutesPdf || p.statutsPdf || {};
     const adherents = Number.isFinite(p.memberCount) ? p.memberCount : null;
     const deputes = Array.isArray(p.deputies) ? p.deputies.length : null;
+
+    // Classement des partis par nombre d'adhérents (du plus grand au plus petit)
+    const liste = await api(API_PARTIS);
+    const bruts = Array.isArray(liste) ? liste : (Array.isArray(liste.data) ? liste.data : []);
+    const classement = bruts
+        .filter(x => x && Number.isFinite(x.memberCount))
+        .map(x => ({
+            sigle: propre(x.acronym),
+            nom: propre(x.name),
+            adherents: x.memberCount,
+            couleur: propre(x.color) || null,
+            nous: x.slug === SLUG
+        }))
+        .sort((a, b) => (b.adherents - a.adherents) || a.sigle.localeCompare(b.sigle));
+
     await enregistrer('parti.json', {
         source: PAGE_PARTI,
         nom: propre(p.name),
@@ -62,7 +80,34 @@ async function majParti() {
             nom: propre(pdf.name) || 'Statuts',
             octets: Number.isFinite(pdf.size) ? pdf.size : null,
             url: STATUTS
-        }
+        },
+        classement
+    });
+}
+
+// Composition officielle du groupe SEC à l'Assemblée : membres, président, lien de la page du groupe
+async function majGroupe() {
+    const rep = await api(API_GROUPES);
+    const liste = Array.isArray(rep) ? rep : (Array.isArray(rep.data) ? rep.data : []);
+    const g = liste.find(x => String((x && x.acronym) || '').toUpperCase() === 'SEC');
+    if (!g || !g.publicUuid) throw new Error('groupe SEC introuvable');
+    const idPresident = g.leader ? g.leader.id : null;
+    const membres = (Array.isArray(g.members) ? g.members : [])
+        .filter(m => m && m.id !== undefined && propre(m.username))
+        .map(m => ({
+            nom: propre(m.username),
+            url: `${ASSEMBLEE}/deputes/${m.id}`,
+            president: idPresident !== null && m.id === idPresident
+        }))
+        .sort((a, b) => (Number(b.president) - Number(a.president)) || a.nom.localeCompare(b.nom, 'fr'));
+    await enregistrer('groupe.json', {
+        source: `${ASSEMBLEE}/groupes/${g.publicUuid}`,
+        nom: propre(g.name),
+        sigle: propre(g.acronym),
+        nb: Number.isFinite(g.memberCount) ? g.memberCount : membres.length,
+        president: propre(g.leader && g.leader.username),
+        page: `${ASSEMBLEE}/groupes/${g.publicUuid}`,
+        membres
     });
 }
 
@@ -85,8 +130,9 @@ async function majDirect() {
 async function main() {
     let echecs = 0;
     try { await majParti(); } catch (e) { echecs++; console.error('Parti : échec —', e.message); }
+    try { await majGroupe(); } catch (e) { echecs++; console.error('Groupe SEC : échec —', e.message); }
     try { await majDirect(); } catch (e) { echecs++; console.error('Séance en direct : échec —', e.message); }
-    if (echecs === 2) {
+    if (echecs === 3) {
         console.error('Aucune donnée récupérée : les fichiers ne sont pas modifiés.');
         process.exit(1);
     }

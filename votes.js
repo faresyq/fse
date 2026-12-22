@@ -207,6 +207,52 @@
 
                 const blocs = [...liste.querySelectorAll('.vote-seance-bloc')];
 
+                // ----- Participation des députés SEC (page /votes/ seulement) -----
+                // Pour chaque député : nombre de scrutins où il a voté (procuration comprise) sur le total.
+                const blocPart = document.getElementById('votes-participation');
+                if (blocPart) {
+                    const total = scrutins.length;
+                    const comptes = new Map();
+                    scrutins.forEach(s => {
+                        const vus = new Set();
+                        const votes = (s.sec && Array.isArray(s.sec.votes)) ? s.sec.votes : [];
+                        votes.forEach(v => {
+                            if (!v || !v.nom || vus.has(v.nom)) return;
+                            vus.add(v.nom);
+                            comptes.set(v.nom, (comptes.get(v.nom) || 0) + 1);
+                        });
+                    });
+                    if (total && comptes.size) {
+                        const lignes = [...comptes.entries()].sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'fr'));
+                        blocPart.textContent = '';
+                        const resume = el('summary', 'participation-entete');
+                        resume.append(el('span', 'participation-titre', 'Participation des députés SEC'), el('span', 'participation-sous', `${total} scrutins · ${lignes.length} députés`));
+                        const chevron = el('span', 'participation-chevron');
+                        chevron.setAttribute('aria-hidden', 'true');
+                        chevron.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+                        resume.append(chevron);
+                        blocPart.append(resume);
+                        const contenu = el('div', 'participation-contenu');
+                        const ul = el('ul', 'participation-liste');
+                        lignes.forEach(([nom, n]) => {
+                            const li = el('li', 'participation-ligne');
+                            li.append(el('span', 'part-nom', nom));
+                            const barre = el('span', 'part-barre');
+                            const rempli = el('span', 'part-rempli');
+                            rempli.style.width = Math.round((n / total) * 100) + '%';
+                            barre.append(rempli);
+                            li.append(barre);
+                            const nb = el('span', 'part-nb');
+                            nb.append(el('strong', '', `${n}/${total}`), document.createTextNode(` · ${Math.round((n / total) * 100)} %`));
+                            li.append(nb);
+                            ul.append(li);
+                        });
+                        contenu.append(ul, el('p', 'participation-note', 'Un vote par procuration compte comme une participation. Source : scrutins publics de L’Hémicycle.'));
+                        blocPart.append(contenu);
+                        blocPart.hidden = false;
+                    }
+                }
+
                 // Une seule séance ouverte à la fois
                 blocs.forEach(bloc => {
                     bloc.addEventListener('toggle', () => {

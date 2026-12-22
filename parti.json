@@ -10,5 +10,63 @@
     "octets": 190094,
     "url": "https://parti.hemicycle.org/api/v1/public/partis/federation-socialiste-et-ecologiste/statuts.pdf"
   },
-  "genere": "2026-12-22T14:31:14.736Z"
+  "classement": [
+    {
+      "sigle": "IND",
+      "nom": "Indépendants",
+      "adherents": 1007,
+      "couleur": "#ffce08",
+      "nous": false
+    },
+    {
+      "sigle": "IN",
+      "nom": "Identité Nationale",
+      "adherents": 956,
+      "couleur": "#161556",
+      "nous": false
+    },
+    {
+      "sigle": "FC",
+      "nom": "Le Front Communard",
+      "adherents": 788,
+      "couleur": "#b4061a",
+      "nous": false
+    },
+    {
+      "sigle": "FR",
+      "nom": "Forces Républicaines",
+      "adherents": 621,
+      "couleur": "#021a70",
+      "nous": false
+    },
+    {
+      "sigle": "FSE",
+      "nom": "Fédération Socialiste et Ecologiste",
+      "adherents": 615,
+      "couleur": "#ff3549",
+      "nous": true
+    },
+    {
+      "sigle": "LRH",
+      "nom": "La République Humaniste",
+      "adherents": 485,
+      "couleur": "#00a1fe",
+      "nous": false
+    },
+    {
+      "sigle": "RD",
+      "nom": "Renouveau Démocrates",
+      "adherents": 318,
+      "couleur": "#ff6400",
+      "nous": false
+    },
+    {
+      "sigle": "UM",
+      "nom": "Union Monarchiste",
+      "adherents": 201,
+      "couleur": "#380363",
+      "nous": false
+    }
+  ],
+  "genere": "2026-12-22T15:15:10.090Z"
 }

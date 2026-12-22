@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Page introuvable — FSE | Fédération Socialiste et Écologiste</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Page introuvable sur le site de la Fédération Socialiste et Écologiste (FSE).">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Page introuvable — FSE | Fédération Socialiste et Écologiste">
+    <meta property="og:description" content="Cette page n’existe pas ou a été déplacée.">
+    <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:site_name" content="FSE">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="theme-color" content="#E3001B">
+    <!-- Icônes : favicon et icône pour mobile -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- Données structurées pour les moteurs de recherche -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Fédération Socialiste et Écologiste",
+        "alternateName": "FSE",
+        "url": "https://fse.my.to/",
+        "logo": "https://fse.my.to/apple-touch-icon.png",
+        "description": "Fédération Socialiste et Écologiste (FSE) et groupe Socialistes, Écologistes et Communalistes (SEC) à l’Hémicycle : un projet socialiste, écologique et universel.",
+        "sameAs": ["https://discord.gg/Z5XBs6MRvn"]
+    }
+    </script>
+
+    <!-- Anti-FOUC -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body data-page="404">
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <img src="/logo-fse-160.webp" alt="Logo FSE" class="logo-img" width="44" height="44" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+        <span>FSE</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        <a href="/#parti">Parti</a>
+        <a href="/#bureau">Bureau</a>
+        <a href="/#assemblee">Assemblée &amp; SEC</a>
+        <a href="/#textes">Textes</a>
+        <a href="/agenda">Agenda</a>
+        <a href="/#manifeste">Manifeste</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#membres">Membres</a>
+        <a href="/#presse">Presse</a>
+
+        <div class="mobile-theme-picker">
+            <span class="mtp-label">Thème</span>
+            <div class="mtp-buttons">
+                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
+                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
+                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
+                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
+            </div>
+        </div>
+
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
+    </div>
+
+    <div class="nav-right-actions">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="14" rx="2"/>
+                <path d="m9 13 2 2 4-4"/>
+            </svg>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            Discord
+        </a>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<header class="agenda-header">
+    <div class="hero-content reveal">
+        <h1>Page introuvable</h1>
+        <p>Cette page n’existe pas ou a été déplacée.</p>
+    </div>
+</header>
+
+<section style="padding-top:22px;">
+    <div class="page-404 reveal">
+        <p class="page-404-code" aria-hidden="true">404</p>
+        <p class="page-404-texte">Pas de panique : la séance continue ailleurs.</p>
+        <div class="page-404-liens">
+            <a class="page-404-btn" href="/">Retour à l’accueil</a>
+            <a class="page-404-btn secondaire" href="/votes/">Voir les votes</a>
+            <a class="page-404-btn secondaire" href="/agenda/">Voir l’agenda</a>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="/logo-fse-160.webp" alt="Logo FSE" width="35" height="35" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+            <div>
+                <span>FSE</span>
+                <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="/#parti">Parti</a>
+            <a href="/#bureau">Bureau</a>
+            <a href="/#assemblee">Assemblée</a>
+            <a href="/#textes">Textes</a>
+            <a href="/agenda">Agenda</a>
+            <a href="/#manifeste">Manifeste</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/#membres">Membres</a>
+            <a href="/#presse">Presse</a>
+            <a href="/votes">Votes</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
+        </div>
+    </div>
+    <div class="footer-officiels">
+        <span class="footer-officiels-titre">Sites officiels de L’Hémicycle</span>
+        <nav class="footer-officiels-liens" aria-label="Sites officiels de L’Hémicycle">
+            <a href="https://hemicycle.org" target="_blank" rel="noopener noreferrer">Portail</a>
+            <a href="https://assemblee.hemicycle.org" target="_blank" rel="noopener noreferrer">Assemblée</a>
+            <a href="https://parti.hemicycle.org" target="_blank" rel="noopener noreferrer">Parti</a>
+            <a href="https://politica.hemicycle.org" target="_blank" rel="noopener noreferrer">Politica</a>
+            <a href="https://presse.hemicycle.org" target="_blank" rel="noopener noreferrer">Presse</a>
+            <a href="https://legicycle.hemicycle.org" target="_blank" rel="noopener noreferrer">Légicycle</a>
+            <a href="https://test.hemicycle.org" target="_blank" rel="noopener noreferrer">Test politique</a>
+            <a href="https://recrutements.hemicycle.org" target="_blank" rel="noopener noreferrer">Recrutements</a>
+        </nav>
+    </div>
+    <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés. · <a href="/mentions-legales/">Mentions légales</a>.</div>
+</footer>
+
+<audio id="winter-music" loop preload="none">
+    <source src="/musique-hiver.webm" type="audio/webm; codecs=opus">
+</audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
+
+<script src="/hiver.js"></script>
+<script src="/animations.js"></script>
+<script src="/page-commune.js"></script>
+</body>
+</html>
