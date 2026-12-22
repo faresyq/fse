@@ -1247,3 +1247,31 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .footer-officiels-liens a { color: #CBD5E1; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: var(--transition); }
 .footer-officiels-liens a:hover { color: #F8FAFC; text-decoration: underline; }
 .footer-officiels-liens a:focus-visible { outline: 2px solid #F8FAFC; outline-offset: 3px; border-radius: 4px; }
+
+/* ===== VOTES : hémicycle des sièges (un siège par député, coloré selon son vote) ===== */
+.vote-corps { display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 10px 16px; align-items: center; }
+.vote-resultats { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.vote-arc { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.vote-arc svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v-siege { fill: var(--vote-abstention); transform-box: fill-box; transform-origin: center; animation: v-siege-pop 0.34s cubic-bezier(0.25, 0.8, 0.25, 1) both; animation-delay: calc(var(--d, 0) * 7ms); transition: opacity 0.15s ease; }
+.v-siege.pour { fill: var(--vote-pour); }
+.v-siege.contre { fill: var(--vote-contre); }
+.v-siege.abstention { fill: var(--vote-abstention); }
+.v-siege.absent { fill: var(--bg-alt); stroke: var(--border-color); stroke-width: 1.2; }
+.v-siege.sec { stroke: var(--text-main); stroke-width: 1.7; }
+.v-siege:hover { opacity: 0.78; }
+@keyframes v-siege-pop { from { opacity: 0; transform: scale(0.25); } to { opacity: 1; transform: scale(1); } }
+.vote-arc-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font-size: 0.63rem; font-weight: 600; line-height: 1.3; color: var(--text-muted); }
+.vote-arc-legende span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.vote-arc-legende i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.vote-arc-legende i.pour { background: var(--vote-pour); }
+.vote-arc-legende i.contre { background: var(--vote-contre); }
+.vote-arc-legende i.abstention { background: var(--vote-abstention); }
+.vote-arc-legende i.absent { background: var(--bg-alt); border: 1px solid var(--border-color); }
+.vote-arc-legende i.sec { background: transparent; border: 2px solid var(--text-main); }
+html.motion-reduced .v-siege { animation: none; }
+@media (prefers-reduced-motion: reduce) { .v-siege { animation: none; } }
+@media (max-width: 600px) {
+    .vote-corps { grid-template-columns: 1fr; gap: 8px; }
+    .vote-arc { width: 100%; max-width: 225px; margin: 2px auto 0; }
+}

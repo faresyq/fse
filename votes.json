@@ -1,6 +1,6 @@
 {
   "source": "https://assemblee.hemicycle.org",
-  "genere": "2026-12-21T22:00:23.357Z",
+  "genere": "2026-12-22T16:41:47.029Z",
   "groupes": [
     {
       "id": 20,
@@ -83,7 +83,8 @@
           "nom": "International Communard",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 18,
@@ -91,7 +92,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 19,
@@ -99,7 +101,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 1,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 14,
@@ -107,7 +110,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 15,
@@ -115,7 +119,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 8,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 0
         },
         {
           "id": 17,
@@ -123,7 +128,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 16,
@@ -131,7 +137,135 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -202,7 +336,8 @@
           "nom": "International Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 18,
@@ -210,7 +345,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 19,
@@ -218,7 +354,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 1,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 14,
@@ -226,7 +363,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 15,
@@ -234,7 +372,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 7,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 0
         },
         {
           "id": 17,
@@ -242,7 +381,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 16,
@@ -250,7 +390,155 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -321,7 +609,8 @@
           "nom": "International Communard",
           "pour": 0,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 18,
@@ -329,7 +618,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 19,
@@ -337,7 +627,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 0,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 14,
@@ -345,7 +636,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 0,
           "contre": 4,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 1
         },
         {
           "id": 15,
@@ -353,7 +645,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 0,
           "contre": 8,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 0
         },
         {
           "id": 17,
@@ -361,7 +654,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 16,
@@ -369,7 +663,170 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "abstention"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -446,7 +903,8 @@
           "nom": "International Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 18,
@@ -454,7 +912,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 19,
@@ -462,7 +921,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 1,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 14,
@@ -470,7 +930,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 15,
@@ -478,7 +939,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 6,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 0
         },
         {
           "id": 17,
@@ -486,7 +948,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 16,
@@ -494,7 +957,170 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -565,7 +1191,8 @@
           "nom": "International Communard",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 18,
@@ -573,7 +1200,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 0,
           "contre": 4,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 1
         },
         {
           "id": 19,
@@ -581,7 +1209,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 1,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
         },
         {
           "id": 14,
@@ -589,7 +1218,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 6,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 15,
@@ -597,7 +1227,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 1,
           "contre": 6,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 0
         },
         {
           "id": 17,
@@ -605,7 +1236,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 6,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 16,
@@ -613,7 +1245,195 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 2,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 2
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "2h35",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "snaw",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -690,7 +1510,8 @@
           "nom": "International Communard",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 18,
@@ -698,7 +1519,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 19,
@@ -706,7 +1528,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 1,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 14,
@@ -714,7 +1537,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 6,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 15,
@@ -722,7 +1546,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 0,
           "contre": 8,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 0
         },
         {
           "id": 17,
@@ -730,7 +1555,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 6,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 16,
@@ -738,7 +1564,200 @@
           "nom": "Union pour la Monarchie",
           "pour": 3,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 2
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "2h35",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "snaw",
+          "sigle": "UM",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -815,7 +1834,8 @@
           "nom": "International Communard",
           "pour": 1,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 6
         },
         {
           "id": 18,
@@ -823,7 +1843,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 5,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 1
         },
         {
           "id": 19,
@@ -831,7 +1852,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 2,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 14,
@@ -839,7 +1861,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 15,
@@ -847,7 +1870,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 0,
           "contre": 5,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 0
         },
         {
           "id": 17,
@@ -855,7 +1879,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 7,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 16,
@@ -863,7 +1888,190 @@
           "nom": "Union pour la Monarchie",
           "pour": 3,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 2
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "2h35",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "snaw",
+          "sigle": "UM",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -940,7 +2148,8 @@
           "nom": "International Communard",
           "pour": 3,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 18,
@@ -948,7 +2157,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 5,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 19,
@@ -956,7 +2166,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 1,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
         },
         {
           "id": 14,
@@ -964,7 +2175,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 15,
@@ -972,7 +2184,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 3,
           "contre": 3,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 1
         },
         {
           "id": 17,
@@ -980,7 +2193,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 16,
@@ -988,7 +2202,190 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "2h35",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "snaw",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -1065,7 +2462,8 @@
           "nom": "International Communard",
           "pour": 0,
           "contre": 2,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 5
         },
         {
           "id": 18,
@@ -1073,7 +2471,8 @@
           "nom": "Socialistes, Écologistes et Communalistes",
           "pour": 0,
           "contre": 6,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 19,
@@ -1081,7 +2480,8 @@
           "nom": "Démocrates et Humanistes",
           "pour": 0,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 14,
@@ -1089,7 +2489,8 @@
           "nom": "Libéraux et apparentés",
           "pour": 1,
           "contre": 2,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 1
         },
         {
           "id": 15,
@@ -1097,7 +2498,8 @@
           "nom": "Rassemblement Pour la Puissance Française",
           "pour": 4,
           "contre": 0,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 2
         },
         {
           "id": 17,
@@ -1105,7 +2507,8 @@
           "nom": "Identité, République & Liberté",
           "pour": 0,
           "contre": 7,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 16,
@@ -1113,7 +2516,180 @@
           "nom": "Union pour la Monarchie",
           "pour": 0,
           "contre": 2,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 2
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ornicard",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Alternativ3",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "timaiiiiiiiiiiiii",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "abstention"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Noxen",
+          "sigle": "LA",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tomoko ☨",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Hogarth",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UM",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1190,7 +2766,8 @@
           "nom": "Front Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1198,7 +2775,8 @@
           "nom": "Nouvelle Ère",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1206,7 +2784,8 @@
           "nom": "Coalition Humaniste",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 8,
@@ -1214,7 +2793,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 2,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": null,
@@ -1222,7 +2802,125 @@
           "nom": "Non inscrits",
           "pour": 1,
           "contre": 3,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Clem",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ziak",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1262,7 +2960,8 @@
           "nom": "Front Communard",
           "pour": 1,
           "contre": 2,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1270,7 +2969,8 @@
           "nom": "Nouvelle Ère",
           "pour": 0,
           "contre": 2,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1278,7 +2978,8 @@
           "nom": "Coalition Humaniste",
           "pour": 4,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 8,
@@ -1286,7 +2987,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 4,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 5
         },
         {
           "id": null,
@@ -1294,7 +2996,125 @@
           "nom": "Non inscrits",
           "pour": 3,
           "contre": 0,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Clem",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ziak",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "NI",
+          "vote": "abstention"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1334,7 +3154,8 @@
           "nom": "Front Communard",
           "pour": 0,
           "contre": 2,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 7
         },
         {
           "id": 10,
@@ -1342,7 +3163,8 @@
           "nom": "Nouvelle Ère",
           "pour": 1,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1350,7 +3172,8 @@
           "nom": "Coalition Humaniste",
           "pour": 1,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 8,
@@ -1358,7 +3181,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 2,
           "contre": 1,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 5
         },
         {
           "id": null,
@@ -1366,7 +3190,115 @@
           "nom": "Non inscrits",
           "pour": 4,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Clem",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ziak",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1406,7 +3338,8 @@
           "nom": "Front Communard",
           "pour": 2,
           "contre": 0,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1414,7 +3347,8 @@
           "nom": "Nouvelle Ère",
           "pour": 1,
           "contre": 1,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 8
         },
         {
           "id": 11,
@@ -1422,7 +3356,8 @@
           "nom": "Coalition Humaniste",
           "pour": 1,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 8,
@@ -1430,7 +3365,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 2,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": null,
@@ -1438,7 +3374,120 @@
           "nom": "Non inscrits",
           "pour": 0,
           "contre": 4,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "@₹𝑬𝒏𝒛𝒐₹",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Clem",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ziak",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1478,7 +3527,8 @@
           "nom": "Front Communard",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1486,7 +3536,8 @@
           "nom": "Nouvelle Ère",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 8
         },
         {
           "id": 11,
@@ -1494,7 +3545,8 @@
           "nom": "Coalition Humaniste",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 8,
@@ -1502,7 +3554,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 3,
           "contre": 1,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 5
         },
         {
           "id": null,
@@ -1510,7 +3563,125 @@
           "nom": "Non inscrits",
           "pour": 1,
           "contre": 3,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "@₹𝑬𝒏𝒛𝒐₹",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Clem",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ziak",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1550,7 +3721,8 @@
           "nom": "Front Communard",
           "pour": 1,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 8
         },
         {
           "id": 10,
@@ -1558,7 +3730,8 @@
           "nom": "Nouvelle Ère",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1566,7 +3739,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 8,
@@ -1574,7 +3748,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": null,
@@ -1582,7 +3757,110 @@
           "nom": "Non inscrits",
           "pour": 1,
           "contre": 3,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Clem",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ziak",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "NI",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "NI",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1622,7 +3900,8 @@
           "nom": "Front Communard",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 10,
@@ -1630,7 +3909,8 @@
           "nom": "Nouvelle Ère",
           "pour": 0,
           "contre": 0,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1638,7 +3918,8 @@
           "nom": "Coalition Humaniste",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 9,
@@ -1646,7 +3927,8 @@
           "nom": "Union pour la France Libre",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 8,
@@ -1654,7 +3936,134 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 6,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "@₹𝑬𝒏𝒛𝒐₹",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "pour"
         }
       ],
       "sec": {
@@ -1694,7 +4103,8 @@
           "nom": "Front Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1702,7 +4112,8 @@
           "nom": "Nouvelle Ère",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1710,7 +4121,8 @@
           "nom": "Coalition Humaniste",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 9,
@@ -1718,7 +4130,8 @@
           "nom": "Union pour la France Libre",
           "pour": 0,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 8,
@@ -1726,7 +4139,114 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "@₹𝑬𝒏𝒛𝒐₹",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -1766,7 +4286,8 @@
           "nom": "Front Communard",
           "pour": 2,
           "contre": 0,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1774,7 +4295,8 @@
           "nom": "Nouvelle Ère",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 9
         },
         {
           "id": 11,
@@ -1782,7 +4304,8 @@
           "nom": "Coalition Humaniste",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
         },
         {
           "id": 9,
@@ -1790,7 +4313,8 @@
           "nom": "Union pour la France Libre",
           "pour": 1,
           "contre": 1,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 1
         },
         {
           "id": 8,
@@ -1798,7 +4322,124 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Napolitain",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "pour"
         }
       ],
       "sec": {
@@ -1838,7 +4479,8 @@
           "nom": "Front Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1846,7 +4488,8 @@
           "nom": "Nouvelle Ère",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -1854,7 +4497,8 @@
           "nom": "Coalition Humaniste",
           "pour": 2,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -1862,7 +4506,8 @@
           "nom": "Union pour la France Libre",
           "pour": 3,
           "contre": 1,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 8,
@@ -1870,7 +4515,104 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 0,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -1910,7 +4652,8 @@
           "nom": "Front Communard",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 10,
@@ -1918,7 +4661,8 @@
           "nom": "Nouvelle Ère",
           "pour": 0,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -1926,7 +4670,8 @@
           "nom": "Coalition Humaniste",
           "pour": 0,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -1934,7 +4679,8 @@
           "nom": "Union pour la France Libre",
           "pour": 1,
           "contre": 3,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 1
         },
         {
           "id": 8,
@@ -1942,7 +4688,124 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 5,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -1982,7 +4845,8 @@
           "nom": "Front Communard",
           "pour": 0,
           "contre": 1,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 6
         },
         {
           "id": 10,
@@ -1990,7 +4854,8 @@
           "nom": "Nouvelle Ère",
           "pour": 0,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 10
         },
         {
           "id": 11,
@@ -1998,7 +4863,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -2006,7 +4872,8 @@
           "nom": "Union pour la France Libre",
           "pour": 1,
           "contre": 0,
-          "abstention": 4
+          "abstention": 4,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2014,7 +4881,119 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 1,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -2054,7 +5033,8 @@
           "nom": "Front Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -2062,7 +5042,8 @@
           "nom": "Nouvelle Ère",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -2070,7 +5051,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -2078,7 +5060,8 @@
           "nom": "Union pour la France Libre",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2086,7 +5069,114 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 3,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 5
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -2126,7 +5216,8 @@
           "nom": "Front Communard",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 7
         },
         {
           "id": 10,
@@ -2134,7 +5225,8 @@
           "nom": "Nouvelle Ère",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -2142,7 +5234,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -2150,7 +5243,8 @@
           "nom": "Union pour la France Libre",
           "pour": 5,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2158,7 +5252,114 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 2,
           "contre": 1,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -2198,7 +5399,8 @@
           "nom": "Front Communard",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 7
         },
         {
           "id": 10,
@@ -2206,7 +5408,8 @@
           "nom": "Nouvelle Ère",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -2214,7 +5417,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -2222,7 +5426,8 @@
           "nom": "Union pour la France Libre",
           "pour": 3,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2230,7 +5435,109 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 2,
           "contre": 0,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 5
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -2270,7 +5577,8 @@
           "nom": "Front Communard",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -2278,7 +5586,8 @@
           "nom": "Nouvelle Ère",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -2286,7 +5595,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 9,
@@ -2294,7 +5604,8 @@
           "nom": "Union pour la France Libre",
           "pour": 3,
           "contre": 0,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2302,7 +5613,114 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 1,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "UCP",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -2342,7 +5760,8 @@
           "nom": "Front Communard",
           "pour": 2,
           "contre": 1,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 6
         },
         {
           "id": 10,
@@ -2350,7 +5769,8 @@
           "nom": "Nouvelle Ère",
           "pour": 2,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 10
         },
         {
           "id": 11,
@@ -2358,7 +5778,8 @@
           "nom": "Coalition Humaniste",
           "pour": 2,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 5
         },
         {
           "id": 9,
@@ -2366,7 +5787,8 @@
           "nom": "Union pour la France Libre",
           "pour": 3,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 8,
@@ -2374,7 +5796,8 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 1,
           "contre": 4,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": null,
@@ -2382,7 +5805,100 @@
           "nom": "Non inscrits",
           "pour": 0,
           "contre": 0,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 2
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tacosmos",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Razde ✗0",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chen",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ethan_act",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "NI",
+          "vote": "abstention"
         }
       ],
       "sec": {
@@ -2422,7 +5938,8 @@
           "nom": "Front Communard",
           "pour": 1,
           "contre": 3,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
         },
         {
           "id": 10,
@@ -2430,7 +5947,8 @@
           "nom": "Nouvelle Ère",
           "pour": 0,
           "contre": 3,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 7
         },
         {
           "id": 11,
@@ -2438,7 +5956,8 @@
           "nom": "Coalition Humaniste",
           "pour": 0,
           "contre": 4,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 3
         },
         {
           "id": 9,
@@ -2446,7 +5965,8 @@
           "nom": "Union pour la France Libre",
           "pour": 0,
           "contre": 2,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2454,7 +5974,134 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 6
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Japjap",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Fate",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Vio",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Fidel",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "jules.rvl10",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "pour"
         }
       ],
       "sec": {
@@ -2494,7 +6141,8 @@
           "nom": "Front Communard",
           "pour": 3,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
         },
         {
           "id": 10,
@@ -2502,7 +6150,8 @@
           "nom": "Nouvelle Ère",
           "pour": 3,
           "contre": 2,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 6
         },
         {
           "id": 11,
@@ -2510,7 +6159,8 @@
           "nom": "Coalition Humaniste",
           "pour": 3,
           "contre": 2,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 3
         },
         {
           "id": 9,
@@ -2518,7 +6168,8 @@
           "nom": "Union pour la France Libre",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 1
         },
         {
           "id": 8,
@@ -2526,7 +6177,149 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 0,
           "contre": 5,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Chipsie",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Japjap",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "ComradeDodo",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vio",
+          "sigle": "NE",
+          "vote": "contre"
+        },
+        {
+          "nom": "Napolitain",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Euler",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Fidel",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "jules.rvl10",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "UCP",
+          "vote": "contre"
         }
       ],
       "sec": {
@@ -2566,7 +6359,8 @@
           "nom": "Front Communard",
           "pour": 1,
           "contre": 1,
-          "abstention": 2
+          "abstention": 2,
+          "absents": 6
         },
         {
           "id": 10,
@@ -2574,7 +6368,8 @@
           "nom": "Nouvelle Ère",
           "pour": 1,
           "contre": 0,
-          "abstention": 3
+          "abstention": 3,
+          "absents": 8
         },
         {
           "id": 11,
@@ -2582,7 +6377,8 @@
           "nom": "Coalition Humaniste",
           "pour": 2,
           "contre": 3,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 2
         },
         {
           "id": 9,
@@ -2590,7 +6386,8 @@
           "nom": "Union pour la France Libre",
           "pour": 4,
           "contre": 0,
-          "abstention": 0
+          "abstention": 0,
+          "absents": 2
         },
         {
           "id": 8,
@@ -2598,7 +6395,129 @@
           "nom": "Union de la Couronne et de la Patrie",
           "pour": 1,
           "contre": 2,
-          "abstention": 1
+          "abstention": 1,
+          "absents": 6
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Julien_k",
+          "sigle": "FC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Nexus",
+          "sigle": "FC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Creisylle",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "FC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "TryptoBuball",
+          "sigle": "NE",
+          "vote": "pour"
+        },
+        {
+          "nom": "ComradeDodo",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Japjap",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Kira",
+          "sigle": "NE",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Leaw_",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "CH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Azrh",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "CH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Raphaelitain",
+          "sigle": "CH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tristan",
+          "sigle": "UFL",
+          "vote": "pour"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UCP",
+          "vote": "pour"
+        },
+        {
+          "nom": "jules.rvl10",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "UCP",
+          "vote": "contre"
+        },
+        {
+          "nom": "Fidel",
+          "sigle": "UCP",
+          "vote": "abstention"
         }
       ],
       "sec": {

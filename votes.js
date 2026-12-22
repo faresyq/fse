@@ -40,6 +40,93 @@
         return barre;
     }
 
+    // Hémicycle d'un scrutin : un siège par député, dans l'arc de l'Assemblée.
+    // Couleur du siège = vote (vert pour, rouge contre, gris abstention, cerne clair = n'a pas voté).
+    // Les sièges du groupe SEC sont entourés d'un anneau pour repérer notre groupe.
+    function creerHemicycle(scrutin) {
+        const bulletins = Array.isArray(scrutin.bulletins) ? scrutin.bulletins : [];
+        const groupes = Array.isArray(scrutin.groupes) ? scrutin.groupes : [];
+        if (!bulletins.length || !groupes.length) return null;
+
+        const ORDRE = { pour: 0, contre: 1, abstention: 2 };
+        const LIBELLE = { pour: 'Pour', contre: 'Contre', abstention: 'Abstention' };
+        // Sièges groupe par groupe (ordre de l'Assemblée) : votants triés (pour, contre, abstention, nom),
+        // puis les sièges des députés qui n'ont pas pris part au vote.
+        const sieges = [];
+        const connus = new Set();
+        groupes.forEach(g => {
+            connus.add(g.sigle);
+            bulletins.filter(b => b.sigle === g.sigle)
+                .sort((a, b) => (ORDRE[a.vote] - ORDRE[b.vote]) || String(a.nom).localeCompare(String(b.nom), 'fr'))
+                .forEach(v => sieges.push({ nom: v.nom, sigle: g.sigle, vote: v.vote }));
+            const absents = Math.max(0, Number(g.absents) || 0);
+            for (let i = 0; i < absents; i++) sieges.push({ nom: '', sigle: g.sigle, vote: 'absent' });
+        });
+        bulletins.filter(b => !connus.has(b.sigle)).forEach(v => sieges.push({ nom: v.nom, sigle: v.sigle || 'NI', vote: v.vote }));
+
+        const N = sieges.length;
+        if (N < 4) return null;
+
+        // Géométrie : rangées concentriques en demi-cercle, sièges répartis de gauche à droite
+        const L = 320, H = 172, cx = L / 2, cy = H - 8;
+        const Rmax = 138, Rmin = 0.6;
+        const rangees = N <= 14 ? 2 : N <= 24 ? 3 : N <= 40 ? 4 : N <= 60 ? 5 : 6;
+        const rayons = Array.from({ length: rangees }, (_, j) => Rmax * (Rmin + (1 - Rmin) * (j / (rangees - 1))));
+        const somme = rayons.reduce((a, b) => a + b, 0);
+        const parts = rayons.map(rad => (N * rad) / somme);
+        const parRangee = parts.map(p => Math.floor(p));
+        const reste = N - parRangee.reduce((a, b) => a + b, 0);
+        parts.map((p, j) => ({ j, frac: p - Math.floor(p) }))
+            .sort((a, b) => (b.frac - a.frac) || (b.j - a.j))
+            .slice(0, reste)
+            .forEach(x => { parRangee[x.j]++; });
+        const emplacements = [];
+        parRangee.forEach((nb, j) => {
+            const rad = rayons[j];
+            for (let k = 0; k < nb; k++) {
+                const theta = ((k + 0.5) * Math.PI) / nb; // 0 = gauche, π = droite
+                emplacements.push({ theta, j, x: cx - rad * Math.cos(theta), y: cy - rad * Math.sin(theta) });
+            }
+        });
+        // De gauche à droite, puis de l'intérieur vers l'extérieur : chaque groupe forme une tranche de l'arc
+        emplacements.sort((a, b) => (a.theta - b.theta) || (a.j - b.j));
+        const ecart = rangees > 1 ? (Rmax * (1 - Rmin)) / (rangees - 1) : Rmax;
+        const rayon = Math.min(7, Math.max(4.6, ecart * 0.4));
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${L} ${H}`);
+        svg.setAttribute('role', 'img');
+        const r = scrutin.resultat || {};
+        const sansVote = Math.max(0, N - ((r.pour || 0) + (r.contre || 0) + (r.abstentions || 0)));
+        svg.setAttribute('aria-label', `Hémicycle : ${r.pour || 0} pour, ${r.contre || 0} contre, ${r.abstentions || 0} abstentions, ${sansVote} sièges sans vote`);
+        emplacements.forEach((pos, i) => {
+            const s = sieges[i];
+            const c = document.createElementNS(NS, 'circle');
+            c.setAttribute('cx', pos.x.toFixed(1));
+            c.setAttribute('cy', pos.y.toFixed(1));
+            c.setAttribute('r', rayon.toFixed(2));
+            c.setAttribute('class', 'v-siege ' + s.vote + (s.sigle === 'SEC' ? ' sec' : ''));
+            c.style.setProperty('--d', String(i));
+            const titre = document.createElementNS(NS, 'title');
+            titre.textContent = s.nom ? `${s.nom} (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}` : `Siège ${s.sigle} : n’a pas pris part au vote`;
+            c.append(titre);
+            svg.append(c);
+        });
+
+        const arc = el('div', 'vote-arc');
+        arc.append(svg);
+        const legende = el('div', 'vote-arc-legende');
+        legende.setAttribute('aria-hidden', 'true');
+        [['pour', 'Pour'], ['contre', 'Contre'], ['abstention', 'Abst.'], ['absent', 'Absent'], ['sec', 'SEC']].forEach(([classe, texte]) => {
+            const item = el('span');
+            item.append(el('i', classe), document.createTextNode(texte));
+            legende.append(item);
+        });
+        arc.append(legende);
+        return arc;
+    }
+
     function creerCarte(scrutin, couleurs, avecDetail) {
         const r = scrutin.resultat || {};
         const carte = el('article', 'vote-card');
@@ -55,22 +142,28 @@
         carte.append(el('h3', 'vote-titre', scrutin.titre));
         if (scrutin.objet) carte.append(el('p', 'vote-objet', scrutin.objet));
 
-        // Barre et nombres
-        carte.append(creerBarre(r, 'vote-barre'));
+        // Résultats : barre et nombres à gauche, hémicycle des sièges à droite
+        const corps = el('div', 'vote-corps');
+        const resultats = el('div', 'vote-resultats');
+        resultats.append(creerBarre(r, 'vote-barre'));
         const nombres = el('div', 'vote-nombres');
         [['p', 'Pour', r.pour], ['c', 'Contre', r.contre], ['a', 'Abstention', r.abstentions]].forEach(([cls, label, val]) => {
             const nb = el('span', 'vote-nb');
             nb.append(el('i', cls), document.createTextNode(label + ' '), el('strong', '', String(val ?? 0)));
             nombres.append(nb);
         });
-        carte.append(nombres);
+        resultats.append(nombres);
 
         const infos = [];
         if (r.exprimes !== undefined) infos.push('Exprimés : ' + r.exprimes);
         if (r.requis !== undefined) infos.push('Voix requises : ' + r.requis);
         if (r.votants !== undefined) infos.push('Votants : ' + r.votants + (r.inscrits ? '/' + r.inscrits : ''));
         if (r.regle) infos.push(r.regle);
-        if (infos.length) carte.append(el('p', 'vote-infos', infos.join(' · ')));
+        if (infos.length) resultats.append(el('p', 'vote-infos', infos.join(' · ')));
+        corps.append(resultats);
+        const arc = creerHemicycle(scrutin);
+        if (arc) corps.append(arc);
+        carte.append(corps);
 
         // Vote du groupe SEC
         // Accueil (aperçu) : le détail du groupe SEC est replié et s'ouvre au clic.
