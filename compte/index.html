@@ -213,6 +213,16 @@
                 <p class="compte-erreur" id="erreur-mdp" role="alert" hidden></p>
                 <p class="compte-succes" id="succes-mdp" role="status" hidden></p>
                 <button class="compte-btn primaire" type="submit" id="btn-mdp">Enregistrer le mot de passe</button>
+
+                <div class="compte-suppression" id="bloc-supprimer-compte">
+                    <h3>Supprimer mon compte</h3>
+                    <p class="compte-aide">Ton compte, ta bio, tes annonces et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
+                    <label>Ton mot de passe pour confirmer
+                        <input type="password" name="motDePasseSuppression" id="sup-mdp" autocomplete="current-password" maxlength="100" required>
+                    </label>
+                    <p class="compte-erreur" id="erreur-suppression" role="alert" hidden></p>
+                    <button type="button" class="compte-btn danger" id="btn-supprimer-compte">Supprimer mon compte</button>
+                </div>
             </form>
         </div>
 

@@ -1401,6 +1401,9 @@ html.motion-reduced .v-siege { animation: none; }
 #form-mot-de-passe { grid-column: 1 / -1; }
 .mdp-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; align-items: start; }
 #form-mot-de-passe .compte-btn { align-self: flex-start; }
+.compte-suppression { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+.compte-suppression h3 { color: color-mix(in srgb, var(--rouge-fse) 78%, var(--text-main)); }
+.compte-suppression .compte-btn.danger { align-self: flex-start; padding: 9px 20px; font-size: 0.9rem; }
 .compte-droits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
 .compte-droits li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.9rem; line-height: 1.4; color: var(--text-main); }
 .compte-droits li::before { content: '✓'; flex: 0 0 auto; font-weight: 900; color: var(--vert-eco); }

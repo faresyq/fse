@@ -7,7 +7,7 @@
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
     const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces } = window.FSEComptes;
     const DROITS = {
-        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe'],
+        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe', 'Supprimer ton compte toi-même (avec ton mot de passe)'],
         bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces'],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces'],
         moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', 'Gérer les comptes : rôles, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
@@ -35,7 +35,8 @@
         fiche_prise: ['Ta fiche « Nos membres » est déjà reliée à un autre compte du site. Demande au modérateur de la détacher, puis reconnecte-toi avec Discord.', 'erreur'],
         liaison_desactivee: ['La liaison de compte Discord n’est pas activée sur le site. Préviens le modérateur du site.', 'erreur'],
         ok: ['Connexion Discord réussie. Ton rôle et ta fiche sont à jour.', 'succes'],
-        lie: ['Ton compte Discord est relié. Ton rôle et ta fiche sont à jour.', 'succes']
+        lie: ['Ton compte Discord est relié. Ton rôle et ta fiche sont à jour.', 'succes'],
+        supprime: ['Ton compte a été supprimé. À bientôt !', 'succes']
     };
     const $ = (id) => document.getElementById(id);
 
@@ -443,6 +444,7 @@
                     ETAT.comptesMod = [];
                     $('form-profil').reset();
                     $('form-mot-de-passe').reset();
+                    masquer($('erreur-suppression'));
                     afficherVue('auth');
                     appliquerDiscord();
                     return;
@@ -595,6 +597,7 @@
         $('form-mot-de-passe').reset();
         masquer($('erreur-mdp'));
         masquer($('succes-mdp'));
+        masquer($('erreur-suppression'));
         masquer($('message-discord'));
         afficherVue('auth');
         appliquerDiscord();
@@ -672,6 +675,58 @@
             minuteurMdp = afficherSucces(zoneSucces, 'Mot de passe enregistré.' + (email
                 ? ' Tu peux maintenant te connecter avec ' + email + ' et ce mot de passe.'
                 : ' Tu peux maintenant te connecter avec ton e-mail et ce mot de passe.'), minuteurMdp);
+        });
+    });
+
+    // ===== Événements : supprimer son propre compte (membre, avec confirmation et mot de passe) =====
+    // Entrée dans le champ « mot de passe pour confirmer » = clic sur « Supprimer mon compte »
+    // (et non l'envoi du formulaire « Mot de passe » qui l'entoure).
+    $('sup-mdp').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            $('btn-supprimer-compte').click();
+        }
+    });
+    $('btn-supprimer-compte').addEventListener('click', async () => {
+        const zoneErreur = $('erreur-suppression');
+        masquer(zoneErreur);
+        if (!ETAT.compte) return;
+        const mdp = $('sup-mdp').value;
+        if (!mdp) return afficherErreur(zoneErreur, 'Entre ton mot de passe pour confirmer la suppression.');
+        if (!window.confirm('Supprimer définitivement ton compte « ' + ETAT.compte.nom + ' » ? Cette action est irréversible.')) return;
+        await avecBouton($('btn-supprimer-compte'), 'Suppression…', async () => {
+            const r = await appelFonction('moderation', { action: 'supprimer_moi', motDePasse: mdp });
+            if (!r.ok) {
+                const code = (r.donnees && r.donnees.erreur) || '';
+                if (code === 'mot_de_passe_incorrect') return afficherErreur(zoneErreur, 'Mot de passe incorrect. Vérifie-le et réessaie.');
+                if (code === 'mot_de_passe_requis') return afficherErreur(zoneErreur, 'Entre ton mot de passe pour confirmer la suppression.');
+                if (code === 'dernier_moderateur') return afficherErreur(zoneErreur, 'Tu es le seul modérateur : le site a besoin d’au moins un modérateur.');
+                const etat = await rafraichirDonnees();
+                if (etat !== 'connecte') {
+                    afficherVue('auth');
+                    return afficherErreur($('erreur-connexion'), 'Ta session a expiré. Reconnecte-toi.');
+                }
+                return afficherErreur(zoneErreur, erreurFonction(r, 'Suppression impossible.'));
+            }
+            // Compte supprimé : on déconnecte le navigateur et on revient à l'écran de connexion.
+            const c = sb();
+            if (c) { try { await c.auth.signOut(); } catch (e) {} }
+            try {
+                sessionStorage.removeItem(CLE_JETON);
+                sessionStorage.removeItem(CLE_LIAISON);
+            } catch (e) {}
+            ETAT.compte = null;
+            ETAT.annonces = [];
+            ETAT.comptesMod = [];
+            $('form-profil').reset();
+            $('form-mot-de-passe').reset();
+            masquer(zoneErreur);
+            masquer($('erreur-mdp'));
+            masquer($('succes-mdp'));
+            afficherVue('auth');
+            appliquerDiscord();
+            messageDiscord('supprime');
+            app.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     });
 
