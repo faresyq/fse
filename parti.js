@@ -11,6 +11,55 @@
     const nombre = n => new Intl.NumberFormat('fr-FR').format(n);
     const estUrl = u => /^https:\/\//.test(u || '');
 
+    // ----- Couleurs des partis adaptées au thème -----
+    // Les couleurs officielles des partis ne sont pas toutes lisibles sur les 4 thèmes
+    // (jaune sur fond clair, bleu nuit sur fond sombre…). On garde la teinte du parti
+    // et on ajuste la luminosité selon le thème actif (clair ou sombre).
+    const TEINTES = [];
+    const estSombre = () => ['dark', 'winter', 'election'].includes(document.documentElement.getAttribute('data-theme') || '');
+
+    function hexVersHsl(hex) {
+        const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');
+        if (!m) return null;
+        let h = m[1];
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const r = parseInt(h.slice(0, 2), 16) / 255;
+        const v = parseInt(h.slice(2, 4), 16) / 255;
+        const b = parseInt(h.slice(4, 6), 16) / 255;
+        const max = Math.max(r, v, b), min = Math.min(r, v, b);
+        const l = (max + min) / 2;
+        let teinte = 0, sat = 0;
+        const d = max - min;
+        if (d > 0) {
+            sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max === r) teinte = ((v - b) / d) + (v < b ? 6 : 0);
+            else if (max === v) teinte = ((b - r) / d) + 2;
+            else teinte = ((r - v) / d) + 4;
+            teinte *= 60;
+        }
+        return { h: teinte, s: sat * 100, l: l * 100 };
+    }
+
+    function couleurLisible(hex) {
+        const hsl = hexVersHsl(hex);
+        if (!hsl) return null;
+        const sombre = estSombre();
+        // Thème clair : couleur assez foncée sur le fond clair ; thème sombre : couleur assez claire
+        const l = Math.min(sombre ? 70 : 46, Math.max(sombre ? 60 : 34, hsl.l));
+        const s = Math.min(90, Math.max(52, hsl.s));
+        return `hsl(${Math.round(hsl.h)} ${Math.round(s)}% ${Math.round(l)}%)`;
+    }
+
+    function appliquerTeintes() {
+        TEINTES.forEach(t => {
+            const c = couleurLisible(t.hex);
+            if (c) t.el.style.background = c;
+        });
+    }
+
+    // Les thèmes changent l'attribut data-theme sur <html> : on recalcule les couleurs
+    new MutationObserver(appliquerTeintes).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
     // ----- parti.json : adhérents, rang, liens officiels, classement -----
     const nb = document.getElementById('parti-adherents');
     const rang = document.getElementById('parti-rang');
@@ -48,8 +97,14 @@
                         const li = el('li', 'parti-rangee' + (p.nous ? ' nous' : ''));
                         li.append(el('span', 'parti-rang', String(i + 1)));
                         const pastille = el('span', 'parti-pastille');
-                        const couleur = /^#[0-9a-f]{3,8}$/i.test(p.couleur || '') ? p.couleur : '';
-                        if (couleur) pastille.style.background = couleur;
+                        const couleur = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(p.couleur || '') ? p.couleur : '';
+                        if (p.nous) {
+                            // Notre parti prend la couleur d'accent du thème actif
+                            pastille.style.background = 'var(--rouge-fse)';
+                        } else if (couleur) {
+                            pastille.style.background = couleur;
+                            TEINTES.push({ el: pastille, hex: couleur });
+                        }
                         li.append(pastille);
                         const nom = el('span', 'parti-nom');
                         nom.append(el('strong', '', p.sigle), el('span', 'parti-nom-long', p.nom || ''));
@@ -58,12 +113,18 @@
                         const barre = el('span', 'parti-barre');
                         const rempli = el('span', 'parti-rempli');
                         rempli.style.width = Math.max(2, Math.round((p.adherents / max) * 100)) + '%';
-                        if (couleur) rempli.style.background = couleur;
+                        if (p.nous) {
+                            rempli.style.background = 'var(--rouge-fse)';
+                        } else if (couleur) {
+                            rempli.style.background = couleur;
+                            TEINTES.push({ el: rempli, hex: couleur });
+                        }
                         barre.append(rempli);
                         li.append(barre);
                         li.append(el('span', 'parti-nb', nombre(p.adherents)));
                         listeClassement.append(li);
                     });
+                    appliquerTeintes();
                     blocClassement.hidden = false;
                 }
             })

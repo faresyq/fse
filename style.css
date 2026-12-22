@@ -1164,15 +1164,15 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .parti-rangee.nous { color: var(--text-main); font-weight: 700; }
 .parti-rang { flex: 0 0 16px; text-align: right; font-size: 0.76rem; font-weight: 800; color: var(--text-muted); }
 .parti-rangee.nous .parti-rang { color: var(--rouge-fse); }
-.parti-pastille { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--border-color); }
+.parti-pastille { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--border-color); transition: background 0.3s ease; }
 .parti-nom { flex: 0 0 215px; min-width: 0; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; }
 .parti-nom strong { color: var(--text-main); font-weight: 800; flex: 0 0 auto; }
 .parti-rangee.nous .parti-nom strong { color: var(--rouge-fse); }
 .parti-nom-long { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .parti-nous { flex: 0 0 auto; font-style: normal; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--rouge-fse); background: rgba(227, 0, 27, 0.12); padding: 1px 7px; border-radius: 999px; }
 .parti-barre { flex: 1 1 auto; height: 9px; min-width: 36px; border-radius: 6px; background: var(--bg-alt); overflow: hidden; }
-.parti-rempli { display: block; height: 100%; border-radius: 6px; background: var(--text-muted); opacity: 0.5; }
-.parti-rangee.nous .parti-rempli { opacity: 1; }
+.parti-rempli { display: block; height: 100%; border-radius: 6px; background: var(--text-muted); transition: background 0.3s ease; }
+.parti-rangee.nous .parti-rempli { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
 .parti-nb { flex: 0 0 44px; text-align: right; font-weight: 800; font-size: 0.82rem; color: var(--text-main); }
 @media (max-width: 700px) {
     .partis-bloc { padding: 14px 15px; }
