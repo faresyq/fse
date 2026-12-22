@@ -63,23 +63,30 @@
             .sort((a, b) => (b.frac - a.frac) || (b.j - a.j));
         for (let k = 0; k < reste; k++) parRangee[ordreReste[k % ordreReste.length].j]++;
         const emplacements = [];
-        let pas = rangees > 1 ? (1 - RAYON_INTERIEUR) / (rangees - 1) : Infinity;
         rayons.forEach((rad, j) => {
             const nb = parRangee[j];
-            if (nb > 1) pas = Math.min(pas, (rad * Math.PI) / (nb - 1)); // écart le long de l'arc
             for (let k = 0; k < nb; k++) {
                 const angle = nb === 1 ? Math.PI / 2 : Math.PI - (Math.PI * k) / (nb - 1);
                 emplacements.push({ angle, j, x: rad * Math.cos(angle), y: -rad * Math.sin(angle) });
             }
         });
-        const rayon = Math.min(pas / 2, 0.5) * FACTEUR_ROND;
+        // Écart minimal réel entre deux sièges (distance entre centres) : règle le rayon des ronds et des zones tactiles
+        let ecartMin = Infinity;
+        for (let a = 0; a < emplacements.length; a++) {
+            for (let b = a + 1; b < emplacements.length; b++) {
+                const d = Math.hypot(emplacements[a].x - emplacements[b].x, emplacements[a].y - emplacements[b].y);
+                if (d < ecartMin) ecartMin = d;
+            }
+        }
+        const rayon = Math.min(ecartMin / 2, 0.5) * FACTEUR_ROND;
         // De gauche à droite, puis de l'intérieur vers l'extérieur : chaque groupe forme une tranche continue de l'arc
         emplacements.sort((a, b) => (b.angle - a.angle) || (a.j - b.j));
         // Contours proportionnels au rayon du rond : mêmes proportions pour tout nombre de sièges
         const contourAbsent = rayon * 0.33;
         const contourAnneau = rayon * 0.37;
-        const marge = 1 + rayon + contourAnneau / 2; // demi-largeur du dessin, demi-anneau compris
-        return { emplacements, rayon, contourAbsent, contourAnneau, marge, hauteur: 1 + 2 * rayon + contourAnneau };
+        const contourAnneauFort = rayon * 0.48; // anneau épaissi du siège choisi ou parcouru au clavier
+        const marge = 1 + rayon + contourAnneauFort / 2; // demi-largeur du dessin, demi-anneau compris
+        return { emplacements, rayon, ecartMin, contourAbsent, contourAnneau, contourAnneauFort, marge, hauteur: 1 + 2 * rayon + contourAnneauFort };
     }
 
     // Hémicycle d'un scrutin : un siège par député, dans l'arc de l'Assemblée.
@@ -117,10 +124,14 @@
         svg.setAttribute('viewBox', `${(-marge).toFixed(4)} ${(-marge).toFixed(4)} ${(2 * marge).toFixed(4)} ${geo.hauteur.toFixed(4)}`);
         svg.style.setProperty('--v-contour-absent', geo.contourAbsent.toFixed(4));
         svg.style.setProperty('--v-contour-anneau', geo.contourAnneau.toFixed(4));
-        svg.setAttribute('role', 'img');
+        svg.style.setProperty('--v-contour-anneau-fort', geo.contourAnneauFort.toFixed(4));
+        svg.setAttribute('role', 'group');
         const r = scrutin.resultat || {};
         const sansVote = Math.max(0, N - ((r.pour || 0) + (r.contre || 0) + (r.abstentions || 0)));
-        svg.setAttribute('aria-label', `Hémicycle : ${r.pour || 0} pour, ${r.contre || 0} contre, ${r.abstentions || 0} abstentions, ${sansVote} sièges sans vote`);
+        svg.setAttribute('aria-label', `Hémicycle : ${r.pour || 0} pour, ${r.contre || 0} contre, ${r.abstentions || 0} abstentions, ${sansVote} sièges sans vote. Flèches : parcourir les sièges.`);
+
+        // Chaque siège : un rond coloré, atteignable au clavier (tabindex mobile : un seul siège dans l'ordre de tabulation).
+        const cercles = [];
         emplacements.forEach((pos, i) => {
             const s = sieges[i];
             const c = document.createElementNS(NS, 'circle');
@@ -129,14 +140,86 @@
             c.setAttribute('r', rayon.toFixed(4));
             c.setAttribute('class', 'v-siege ' + s.vote + (s.sigle === 'SEC' ? ' sec' : ''));
             c.style.setProperty('--d', String(i));
-            const titre = document.createElementNS(NS, 'title');
-            titre.textContent = s.nom ? `${s.nom} (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}` : `Siège ${s.sigle} : n’a pas pris part au vote`;
-            c.append(titre);
+            c.setAttribute('role', 'img');
+            c.setAttribute('aria-label', s.nom ? `${s.nom} (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}` : `Siège ${s.sigle} : n’a pas pris part au vote`);
+            c.setAttribute('tabindex', i === 0 ? '0' : '-1');
             svg.append(c);
+            cercles.push(c);
+        });
+        // Zones tactiles invisibles, posées par-dessus les ronds : rayon = moitié de l'écart minimal entre
+        // deux sièges, pour viser facilement au doigt sans jamais recouvrir le siège voisin.
+        const rTouche = geo.ecartMin / 2;
+        const zones = emplacements.map(pos => {
+            const z = document.createElementNS(NS, 'circle');
+            z.setAttribute('cx', pos.x.toFixed(4));
+            z.setAttribute('cy', pos.y.toFixed(4));
+            z.setAttribute('r', rTouche.toFixed(4));
+            z.setAttribute('class', 'v-siege-zone');
+            z.setAttribute('aria-hidden', 'true');
+            svg.append(z);
+            return z;
+        });
+
+        // Ligne d'info sous l'arc : siège survolé à la souris ou au doigt, sinon siège épinglé (clic, toucher, Entrée).
+        const info = el('p', 'vote-arc-info');
+        info.setAttribute('aria-hidden', 'true');
+        const CONSIGNE = 'Touchez ou survolez un siège';
+        let choisi = null; // siège épinglé
+        let apercu = null; // siège survolé à la souris ou qui a le focus
+        function maj() {
+            cercles.forEach((c, i) => {
+                c.classList.toggle('choisi', choisi === i);
+                c.classList.toggle('survol', apercu === i);
+            });
+            const i = apercu !== null ? apercu : choisi;
+            info.textContent = '';
+            if (i === null) {
+                info.classList.add('vide');
+                info.textContent = CONSIGNE;
+                return;
+            }
+            info.classList.remove('vide');
+            const s = sieges[i];
+            if (s.nom) {
+                info.append(el('strong', '', s.nom), document.createTextNode(` (${s.sigle}) : ${LIBELLE[s.vote] || s.vote}`));
+            } else {
+                info.textContent = `Siège ${s.sigle} : n’a pas pris part au vote`;
+            }
+        }
+        function montrerApercu(i) { if (apercu !== i) { apercu = i; maj(); } }
+        function retirerApercu(i) { if (apercu === i) { apercu = null; maj(); } }
+        function basculerChoix(i, garderFocus) {
+            choisi = choisi === i ? null : i;
+            if (!garderFocus) {
+                apercu = null;
+                if (document.activeElement === cercles[i]) cercles[i].blur();
+            }
+            maj();
+        }
+        zones.forEach((z, i) => {
+            z.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') montrerApercu(i); });
+            z.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') retirerApercu(i); });
+            z.addEventListener('click', () => basculerChoix(i, false));
+        });
+        cercles.forEach((c, i) => {
+            c.addEventListener('focus', () => {
+                cercles.forEach((autre, j) => autre.setAttribute('tabindex', j === i ? '0' : '-1'));
+                montrerApercu(i);
+            });
+            c.addEventListener('blur', () => retirerApercu(i));
+            c.addEventListener('keydown', e => {
+                let cible = null;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') cible = (i + 1) % N;
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') cible = (i - 1 + N) % N;
+                else if (e.key === 'Home') cible = 0;
+                else if (e.key === 'End') cible = N - 1;
+                else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerChoix(i, true); return; }
+                else if (e.key === 'Escape') { choisi = null; apercu = null; c.blur(); maj(); return; }
+                if (cible !== null) { e.preventDefault(); cercles[cible].focus(); }
+            });
         });
 
         const arc = el('div', 'vote-arc');
-        arc.append(svg);
         const legende = el('div', 'vote-arc-legende');
         legende.setAttribute('aria-hidden', 'true');
         [['pour', 'Pour'], ['contre', 'Contre'], ['abstention', 'Abst.'], ['absent', 'Absent'], ['sec', 'SEC']].forEach(([classe, texte]) => {
@@ -144,7 +227,8 @@
             item.append(el('i', classe), document.createTextNode(texte));
             legende.append(item);
         });
-        arc.append(legende);
+        maj();
+        arc.append(svg, info, legende);
         return arc;
     }
 
