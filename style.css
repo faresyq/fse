@@ -948,7 +948,7 @@ header.agenda-header p { margin-bottom: 0; }
 .evt-body h3 { font-size: 1.08rem; line-height: 1.3; margin-bottom: 4px; color: var(--text-main); }
 .evt-body p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
 .evt-lieu { margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
-.evt-body .evt-lien { margin-top: 8px; }
+.evt-body .evt-lien { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .evt-body .evt-lien a { color: var(--rouge-fse); font-weight: 700; text-decoration: none; }
 .evt-body .evt-lien a:hover { text-decoration: underline; }
 .agenda-plus {
