@@ -44,7 +44,7 @@
     // Le Front Communard (#b4061a) est rouge comme la FSE (#ff3549) : on le fonce pour les distinguer,
     // mais on le garde assez clair sur les thèmes sombres pour qu'il reste visible.
     const RETOUCHES = {
-        '#b4061a': { clair: { l: 27, s: 80 }, sombre: { l: 46, s: 72 } }
+        '#b4061a': { clair: { l: 27, s: 80 }, sombre: { l: 44, s: 66 } }
     };
 
     function couleurLisible(hex) {
