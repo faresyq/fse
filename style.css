@@ -227,7 +227,7 @@ section { padding: 30px 5%; max-width: 1360px; margin: 0 auto; }
 .section-subtitle { color: var(--text-muted); font-size: 1rem; max-width: 715px; margin: 0 auto; }
 
 /* OVERVIEW */
-.overview-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; align-items: start; }
+.overview-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; align-items: stretch; }
 .about-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 21px 23px; box-shadow: var(--ombre-douce); }
 .about-card h2 { font-size: 1.32rem; margin-bottom: 7px; }
 .about-card p { font-size: 0.98rem; color: var(--text-muted); margin-bottom: 7px; line-height: 1.55; }
@@ -1117,19 +1117,24 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 }
 
 /* ===== PARTI : chiffres officiels et liens (parti.json) ===== */
-/* Les 5 chiffres clés forment une rangée de cartes sous « Qui sommes-nous ? » et « Le Groupe SEC » */
-.overview-grid > .stats-row { grid-column: 1 / -1; }
-.stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 0; }
+/* Colonne de gauche : la carte « Qui sommes-nous ? » et, juste dessous, les 5 chiffres clés.
+   Les tuiles s'étirent pour que la colonne ait la même hauteur que la carte du Groupe SEC. */
+.overview-gauche { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 0; }
+.stats-row .mini-stat { grid-column: span 2; }
+.stats-row .mini-stat:nth-child(4), .stats-row .mini-stat:nth-child(5) { grid-column: span 3; }
 .mini-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 10px; text-align: center; box-shadow: var(--ombre-douce); }
 .mini-stat strong { font-size: 1.5rem; color: var(--rouge-fse); font-weight: 900; line-height: 1.1; }
 .mini-stat span { font-size: 0.8rem; line-height: 1.3; color: var(--text-muted); font-weight: 600; text-wrap: balance; }
 @media (min-width: 1101px) {
+    .overview-gauche .stats-row { flex: 1 1 auto; }
     .mini-stat span { display: flex; align-items: center; justify-content: center; gap: 5px; }
 }
-@media (max-width: 1100px) {
-    /* En 2 colonnes, le 5e chiffre passe sur toute la largeur */
+@media (max-width: 600px) {
+    /* Mobile : 2 colonnes, le 5e chiffre passe sur toute la largeur */
     .stats-row { grid-template-columns: repeat(2, 1fr); }
-    .stats-row .mini-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .stats-row .mini-stat, .stats-row .mini-stat:nth-child(4) { grid-column: auto; }
+    .stats-row .mini-stat:nth-child(5) { grid-column: 1 / -1; }
 }
 .parti-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
 .parti-lien { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--ombre-douce); color: var(--text-main); font-size: 0.87rem; font-weight: 700; text-decoration: none; transition: var(--transition); }
