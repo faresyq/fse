@@ -40,13 +40,26 @@
         return { h: teinte, s: sat * 100, l: l * 100 };
     }
 
+    // Retouches par parti (clé = couleur officielle en minuscules).
+    // Le Front Communard (#b4061a) est rouge comme la FSE (#ff3549) : on le fonce pour les distinguer,
+    // mais on le garde assez clair sur les thèmes sombres pour qu'il reste visible.
+    const RETOUCHES = {
+        '#b4061a': { clair: { l: 27, s: 80 }, sombre: { l: 46, s: 72 } }
+    };
+
     function couleurLisible(hex) {
         const hsl = hexVersHsl(hex);
         if (!hsl) return null;
         const sombre = estSombre();
         // Thème clair : couleur assez foncée sur le fond clair ; thème sombre : couleur assez claire
-        const l = Math.min(sombre ? 70 : 46, Math.max(sombre ? 60 : 34, hsl.l));
-        const s = Math.min(90, Math.max(52, hsl.s));
+        let l = Math.min(sombre ? 70 : 46, Math.max(sombre ? 60 : 34, hsl.l));
+        let s = Math.min(90, Math.max(52, hsl.s));
+        const retouche = RETOUCHES[(hex || '').toLowerCase()];
+        if (retouche) {
+            const r = sombre ? retouche.sombre : retouche.clair;
+            l = r.l;
+            s = r.s;
+        }
         return `hsl(${Math.round(hsl.h)} ${Math.round(s)}% ${Math.round(l)}%)`;
     }
 
