@@ -62,6 +62,7 @@ window.FSEComptes = (function () {
             lien.target = '_blank';
             lien.rel = 'noopener noreferrer';
             lien.textContent = url;
+            lien.append(el('span', 'sr-only', ' (nouvelle fenêtre)'));
             conteneur.append(lien);
             debut = trouve.index + fin;
             motif.lastIndex = debut;

@@ -9,18 +9,18 @@
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
-        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe et y réagir', 'Supprimer ton compte toi-même'],
-        bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
-        depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces'],
-        president: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
-        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, permissions, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
+        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe et y réagir', 'Voter aux sondages internes quand un sondage autorise ton rôle', 'Supprimer ton compte toi-même'],
+        bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
+        depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces'],
+        president: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
+        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces, archiver ou supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, permissions, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
     };
     // Droits affichés en plus quand le modérateur a coché une permission qui n'est pas déjà donnée par le rôle.
     const DROITS_PERMISSION = {
         agenda: GERER_AGENDA,
         sondages: SONDAGES,
-        annonces: 'Publier des annonces du groupe et les épingler',
-        moderation: 'Gérer les comptes : rôles, permissions, fiches et bios ; modérer les annonces'
+        annonces: 'Publier des annonces du groupe, les épingler et archiver les tiennes',
+        moderation: 'Gérer les comptes : rôles, permissions, fiches et bios ; archiver et supprimer les annonces'
     };
 
     // Connexion Discord : fournisseur OIDC personnalisé « custom:discord » configuré dans Supabase
@@ -476,6 +476,7 @@
             zone.hidden = true;
             $('bloc-moderation').insertBefore(zone, $('moderation-comptes'));
         }
+        clearTimeout(minuteurMod);
         zone.classList.toggle('est-erreur', !!estErreur);
         if (estErreur) {
             zone.textContent = texte;
@@ -987,7 +988,15 @@
         });
     });
 
-    // ===== Événements : publier une annonce (bureau, député, président du groupe SEC ou modérateur) =====
+    // ===== Événements : publier une annonce (bureau, député, président du groupe SEC, modérateur ou permission « annonces ») =====
+    // Le bouton dit « Enregistrer le brouillon » quand la case brouillon est cochée.
+    function majLibelleAnnonce() {
+        const caseBrouillon = $('annonce-brouillon');
+        const bouton = $('btn-annonce');
+        if (caseBrouillon && bouton) bouton.textContent = caseBrouillon.checked ? 'Enregistrer le brouillon' : 'Publier l’annonce';
+    }
+    $('annonce-brouillon').addEventListener('change', majLibelleAnnonce);
+
     $('form-annonce').addEventListener('submit', async e => {
         e.preventDefault();
         const zoneErreur = $('erreur-annonce');
@@ -1012,6 +1021,7 @@
                 return afficherErreur(zoneErreur, 'Publication impossible.');
             }
             $('form-annonce').reset();
+            majLibelleAnnonce();
             const etat = await rafraichirDonnees();
             if (etat === 'connecte') remplirTableauDeBord();
             minuteurAnnonce = afficherSucces(zoneSucces, brouillon

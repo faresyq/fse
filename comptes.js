@@ -255,7 +255,9 @@
             let message;
             if (filtre) message = 'Aucune annonce ne correspond à ta recherche.';
             else if (montrerArchives) message = 'Aucune annonce archivée.';
-            else message = 'Aucune annonce pour le moment. Publie la première avec « Publier une annonce ».';
+            else if (peutPublier()) message = 'Aucune annonce pour le moment. Publie la première avec « Publier une annonce ».';
+            else if (archives.length) message = 'Aucune annonce pour le moment. Les anciennes annonces sont dans les archives.';
+            else message = 'Aucune annonce pour le moment.';
             zone.append(el('p', 'compte-vide annonces-vide', message));
             return;
         }
@@ -338,6 +340,13 @@
     function brancherAnnonceAccueil() {
         const form = document.getElementById('panneau-accueil-annonce');
         if (!form) return;
+        const champBrouillon = document.getElementById('accueil-annonce-brouillon');
+        const boutonPublier = document.getElementById('btn-accueil-publier');
+        // Le bouton dit « Enregistrer le brouillon » quand la case brouillon est cochée.
+        function majLibelleBrouillon() {
+            if (champBrouillon && boutonPublier) boutonPublier.textContent = champBrouillon.checked ? 'Enregistrer le brouillon' : 'Publier l’annonce';
+        }
+        if (champBrouillon) champBrouillon.addEventListener('change', majLibelleBrouillon);
         form.addEventListener('submit', async e => {
             e.preventDefault();
             if (!monCompte || !peutPublier()) return;
@@ -347,9 +356,8 @@
             const texte = document.getElementById('accueil-annonce-texte').value.trim();
             if (titre.length < 3 || titre.length > 80) return montrerErreur(zoneErreur, 'Le titre doit faire entre 3 et 80 caractères.');
             if (texte.length < 3 || texte.length > 600) return montrerErreur(zoneErreur, 'Le texte doit faire entre 3 et 600 caractères.');
-            const champBrouillon = document.getElementById('accueil-annonce-brouillon');
             const brouillon = !!(champBrouillon && champBrouillon.checked);
-            const bouton = document.getElementById('btn-accueil-publier');
+            const bouton = boutonPublier || document.getElementById('btn-accueil-publier');
             bouton.disabled = true;
             const c = sb();
             const { error } = c ? await c.from('annonces').insert({ auteur_id: monCompte.id, titre, texte, brouillon }) : { error: true };
@@ -359,6 +367,7 @@
                 return montrerErreur(zoneErreur, refus ? 'Ton rôle ne permet pas de publier une annonce.' : 'Publication impossible. Réessaie dans un instant.');
             }
             form.reset();
+            majLibelleBrouillon();
             form.hidden = true;
             document.getElementById('btn-accueil-annonce').setAttribute('aria-expanded', 'false');
             try {
@@ -373,7 +382,7 @@
         });
     }
 
-    // ----- Sondages internes (bureau, président du groupe SEC, modérateur) -----
+    // ----- Sondages internes (bureau, président du groupe SEC, modérateur, permission « sondages ») -----
     const SONDAGE_MIN_OPTIONS = 2;
     const SONDAGE_MAX_OPTIONS = 10;
     let sondages = [];
