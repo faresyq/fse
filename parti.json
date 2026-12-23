@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1004,
+      "adherents": 1003,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-23T00:15:09.184Z"
+  "genere": "2026-12-23T11:53:20.633Z"
 }
