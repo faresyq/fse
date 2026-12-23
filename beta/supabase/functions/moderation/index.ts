@@ -4,7 +4,7 @@
 // (la sécurité par ligne de la base l'interdit). Ces actions passent par cette fonction,
 // qui vérifie que la personne connectée est bien modératrice avant d'agir.
 // Seule exception : « supprimer_moi » — chaque membre connecté peut supprimer SON PROPRE compte,
-// avec son mot de passe.
+// avec son mot de passe (compte avec adresse e-mail ; un compte créé avec Discord n'a pas d'e-mail).
 //
 // Entrée (POST JSON, avec le jeton de session) :
 //   { action: 'maj', userId, role?, fiche?, bio? }   → modifie le rôle (ou « auto »), la fiche et la bio d'un compte (modérateur)
@@ -70,9 +70,13 @@ export default {
       if (!motDePasse || motDePasse.length > 200) return erreur(400, 'mot_de_passe_requis', 'Entre ton mot de passe pour confirmer.');
       const { data: authData, error: errUser } = await admin.auth.admin.getUserById(userId);
       const utilisateur = authData?.user;
-      if (errUser || !utilisateur || !utilisateur.email) {
+      if (errUser || !utilisateur) {
         console.error('moderation : compte introuvable (supprimer_moi) :', errUser?.message || '');
         return erreur(404, 'compte_introuvable', 'Compte introuvable.');
+      }
+      // Sans adresse e-mail (compte créé avec Discord), le mot de passe ne peut pas être vérifié par la connexion.
+      if (!utilisateur.email) {
+        return erreur(400, 'sans_email', 'Ton compte n’a pas d’adresse e-mail : demande au modérateur de le supprimer.');
       }
       // On vérifie le mot de passe auprès du service de connexion (Supabase Auth), comme à la connexion.
       let statutAuth = 0;
@@ -303,6 +307,15 @@ export default {
     // Le modérateur reçoit un mot de passe temporaire et le transmet à la personne (avec son e-mail).
     // Le mot de passe lui-même n'est jamais noté dans le journal.
     if (corps.action === 'mot_de_passe') {
+      // Sans adresse e-mail (compte créé avec Discord), aucun mot de passe ne permet de se connecter.
+      const { data: cibleAuth, error: errCibleAuth } = await admin.auth.admin.getUserById(cibleId);
+      if (errCibleAuth || !cibleAuth?.user) {
+        console.error('moderation : compte de connexion introuvable (mot_de_passe) :', errCibleAuth?.message || '');
+        return erreur(404, 'introuvable', 'Compte introuvable.');
+      }
+      if (!cibleAuth.user.email) {
+        return erreur(400, 'sans_email', 'Ce compte n’a pas d’adresse e-mail : le mot de passe ne permet pas de se connecter.');
+      }
       const motDePasse = motDePasseTemporaire();
       const { error: errMdp } = await admin.auth.admin.updateUserById(cibleId, { password: motDePasse });
       if (errMdp) {

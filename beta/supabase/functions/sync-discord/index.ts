@@ -3,6 +3,8 @@
 //
 // Appelée par le site juste après une connexion Discord (ou une liaison de compte),
 // avec le jeton Discord de la session (provider_token).
+// Le site utilise le fournisseur OIDC personnalisé Supabase « custom:discord » (droits openid,
+// identify et guilds.members.read seulement, sans adresse e-mail). Le fournisseur intégré « discord » reste accepté.
 // Entrée (POST JSON) : { providerToken: "<jeton Discord>" }
 // Sortie : { ok: true, role, fiche, ... } ou { erreur: "<code>", message }
 //
@@ -162,7 +164,7 @@ function nomParDefaut(utilisateur: { email?: string | null; user_metadata?: Reco
   const meta = utilisateur.user_metadata || {};
   const texte = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const prefixeEmail = String(utilisateur.email || '').split('@')[0].trim();
-  let nom = texte(meta.nom) || texte(meta.full_name) || texte(meta.name) || texte(prefixeEmail) || 'Membre';
+  let nom = texte(meta.nom) || texte(meta.full_name) || texte(meta.name) || texte(meta.preferred_username) || prefixeEmail || 'Membre';
   nom = nom.slice(0, 30);
   if (nom.length < 2) nom = 'Membre';
   return nom;
@@ -214,7 +216,8 @@ export default {
       console.error('sync-discord : compte introuvable :', errUser?.message || '');
       return erreur(404, 'compte_introuvable', 'Compte introuvable.');
     }
-    const identite = (utilisateur.identities || []).find((i) => i.provider === 'discord');
+    // Identité Discord : fournisseur personnalisé « custom:discord » (connexion actuelle) ou « discord » (ancienne connexion).
+    const identite = (utilisateur.identities || []).find((i) => i.provider === 'custom:discord' || i.provider === 'discord');
     if (!identite) return erreur(400, 'pas_discord', 'Ce compte n’est pas relié à Discord.');
     // L'identifiant Discord du membre est dans l'identité (champ « id » ou « identity_data.provider_id » selon la version).
     const donneesIdentite = (identite.identity_data || {}) as Record<string, unknown>;

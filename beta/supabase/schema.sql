@@ -3,6 +3,12 @@
 -- À exécuter dans Supabase : menu de gauche « SQL Editor » → « New query » →
 -- coller tout ce fichier → bouton « Run ».
 -- Le script peut être relancé sans danger (il ne recrée pas ce qui existe déjà).
+--
+-- Connexion Discord : le site utilise le fournisseur OIDC personnalisé de Supabase Auth
+-- « custom:discord » (émetteur https://discord.com, droits « openid », « identify » et
+-- « guilds.members.read » seulement, sans droit « email », email_optional activé),
+-- créé avec POST /auth/v1/admin/custom-providers.
+-- Chaque compte Discord est donc créé sans adresse e-mail.
 -- ============================================================================
 
 -- 1) Les fiches officielles « Nos membres » et leur identifiant Discord.
@@ -139,6 +145,7 @@ begin
         nullif(trim(new.raw_user_meta_data ->> 'nom'), ''),
         nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
         nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+        nullif(trim(new.raw_user_meta_data ->> 'preferred_username'), ''),
         nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
         'Membre'
     );
