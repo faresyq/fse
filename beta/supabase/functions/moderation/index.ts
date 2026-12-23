@@ -9,7 +9,9 @@
 //     car la connexion Discord ne transmet que le profil et les rôles) ajoute la sienne depuis « Mon compte ».
 //
 // Entrée (POST JSON, avec le jeton de session) :
-//   { action: 'maj', userId, role?, fiche?, bio? }   → modifie le rôle (ou « auto »), la fiche et la bio d'un compte (modérateur)
+//   { action: 'maj', userId, role?, permissions?, fiche?, bio? } → modifie le rôle (ou « auto »), les permissions,
+//                                                        la fiche et la bio d'un compte (modérateur)
+//     permissions : liste parmi ['agenda', 'sondages', 'annonces', 'moderation'], en plus des droits du rôle.
 //   { action: 'supprimer', userId }                  → supprime un compte (profil, rôle, annonces détachées) (modérateur)
 //   { action: 'mot_de_passe', userId }               → donne un mot de passe temporaire au compte (renvoyé au modérateur)
 //   { action: 'supprimer_moi', motDePasse }          → supprime son propre compte (tout compte connecté, mot de passe vérifié)
@@ -20,6 +22,7 @@
 import { withSupabase } from 'npm:@supabase/server@1';
 
 const ROLES = ['membre', 'bureau', 'depute', 'president', 'moderateur'];
+const PERMISSIONS = ['agenda', 'sondages', 'annonces', 'moderation'];
 const CARACTERES_INTERDITS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 const texte = (v: unknown): string => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim() : '');
 
@@ -47,8 +50,12 @@ function motDePasseTemporaire(): string {
   return `${brut.slice(0, 4)}-${brut.slice(4, 8)}-${brut.slice(8, 12)}`;
 }
 
-type LigneRole = { role: string; role_manuel: boolean; role_discord: string | null; discord_id: string | null };
+type LigneRole = { role: string; permissions: string[] | null; role_manuel: boolean; role_discord: string | null; discord_id: string | null };
 type LigneProfil = { nom: string; bio: string; fiche: string | null };
+
+// Un compte peut modérer avec le rôle « moderateur » ou avec la permission « moderation ».
+const aPouvoirModeration = (role: unknown, permissions: unknown): boolean =>
+  role === 'moderateur' || (Array.isArray(permissions) && permissions.includes('moderation'));
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -56,6 +63,16 @@ export default {
     const userId = ctx.userClaims?.id;
     if (!userId) return erreur(401, 'connexion_requise', 'Connexion requise.');
     const admin = ctx.supabaseAdmin;
+
+    // Comptes qui peuvent modérer : rôle « moderateur » ou permission « moderation ».
+    // Avec « sauf », on ne compte que les autres comptes (pour la règle du dernier modérateur).
+    const nbModerateurs = async (sauf?: string): Promise<number> => {
+      let req = admin.from('roles_site').select('user_id', { count: 'exact', head: true })
+        .or('role.eq.moderateur,permissions.cs.{moderation}');
+      if (sauf) req = req.neq('user_id', sauf);
+      const { count } = await req;
+      return count ?? 0;
+    };
 
     let corps: Record<string, unknown>;
     try {
@@ -99,15 +116,15 @@ export default {
       if (statutAuth !== 200) return erreur(403, 'mot_de_passe_incorrect', 'Mot de passe incorrect.');
 
       const [resMonRole, resMonProfil] = await Promise.all([
-        admin.from('roles_site').select('role').eq('user_id', userId).maybeSingle(),
+        admin.from('roles_site').select('role, permissions').eq('user_id', userId).maybeSingle(),
         admin.from('profils').select('nom, fiche').eq('id', userId).maybeSingle(),
       ]);
       if (resMonRole.error) { console.error('moderation : lecture impossible :', resMonRole.error.message); return erreur(500, 'serveur', 'Vérification impossible.'); }
       const monRole = resMonRole.data?.role ?? 'membre';
-      // Le dernier modérateur ne peut pas partir : sinon plus personne ne gère le site.
-      if (monRole === 'moderateur') {
-        const { count } = await admin.from('roles_site').select('user_id', { count: 'exact', head: true }).eq('role', 'moderateur');
-        if ((count ?? 0) <= 1) return erreur(400, 'dernier_moderateur', 'Tu es le seul modérateur : le site a besoin d’au moins un modérateur.');
+      const mesPermissions = Array.isArray(resMonRole.data?.permissions) ? resMonRole.data.permissions : [];
+      // Le dernier compte qui peut modérer ne peut pas partir : sinon plus personne ne gère le site.
+      if (aPouvoirModeration(monRole, mesPermissions) && (await nbModerateurs(userId)) === 0) {
+        return erreur(400, 'dernier_moderateur', 'Tu es le seul modérateur : le site a besoin d’au moins un modérateur.');
       }
       const { error: errJournal } = await admin.from('journal_moderation').insert({
         moderateur_id: userId,
@@ -188,14 +205,14 @@ export default {
     }
 
     // 1) Pour toutes les autres actions, la personne connectée doit être modératrice.
-    const { data: moi, error: errMoi } = await admin.from('roles_site').select('role').eq('user_id', userId).maybeSingle();
+    const { data: moi, error: errMoi } = await admin.from('roles_site').select('role, permissions').eq('user_id', userId).maybeSingle();
     if (errMoi) { console.error('moderation : vérification impossible :', errMoi.message); return erreur(500, 'serveur', 'Vérification impossible.'); }
-    if (!moi || moi.role !== 'moderateur') return erreur(403, 'interdit', 'Réservé au modérateur.');
+    if (!moi || !aPouvoirModeration(moi.role, moi.permissions)) return erreur(403, 'interdit', 'Réservé au modérateur.');
     // ----- Lister les comptes (page Modération) -----
     if (corps.action === 'liste') {
       const [resProfils, resRoles, resFiches] = await Promise.all([
         admin.from('profils').select('id, nom, bio, fiche, cree_le'),
-        admin.from('roles_site').select('user_id, role, role_manuel, role_discord, discord_nom, discord_roles, discord_roles_lus'),
+        admin.from('roles_site').select('user_id, role, permissions, role_manuel, role_discord, discord_nom, discord_roles, discord_roles_lus'),
         admin.from('fiches_officielles').select('fiche').order('fiche'),
       ]);
       if (resProfils.error || resRoles.error || resFiches.error) {
@@ -222,6 +239,7 @@ export default {
           creeLe: p.cree_le,
           email: emails.get(p.id) ?? '',
           role: r?.role ?? 'membre',
+          permissions: Array.isArray(r?.permissions) ? r.permissions : [],
           roleManuel: !!r?.role_manuel,
           roleDiscord: r?.role_discord ?? null,
           discordNom: r?.discord_nom ?? null,
@@ -236,7 +254,7 @@ export default {
     if (!estUuid(cibleId)) return erreur(400, 'donnees_invalides', 'Compte inconnu.');
 
     const [resRole, resProfil] = await Promise.all([
-      admin.from('roles_site').select('role, role_manuel, role_discord, discord_id').eq('user_id', cibleId).maybeSingle(),
+      admin.from('roles_site').select('role, permissions, role_manuel, role_discord, discord_id').eq('user_id', cibleId).maybeSingle(),
       admin.from('profils').select('nom, bio, fiche').eq('id', cibleId).maybeSingle(),
     ]);
     if (resRole.error || resProfil.error) { console.error('moderation : lecture impossible :', resRole.error?.message || resProfil.error?.message); return erreur(500, 'serveur', 'Lecture du compte impossible.'); }
@@ -244,25 +262,21 @@ export default {
     const profilCible = (resProfil.data as LigneProfil | null) ?? null;
     if (!roleCible || !profilCible) return erreur(404, 'introuvable', 'Compte introuvable.');
 
-    const nbModerateurs = async (): Promise<number> => {
-      const { count } = await admin.from('roles_site').select('user_id', { count: 'exact', head: true }).eq('role', 'moderateur');
-      return count ?? 0;
-    };
-
-    // ----- Modifier un compte : rôle, fiche, bio -----
+    // ----- Modifier un compte : rôle, permissions, fiche, bio -----
     if (corps.action === 'maj') {
-      // On valide rôle, fiche et bio avant toute modification : pas de changement partiel en cas d'erreur.
+      // On valide rôle, permissions, fiche et bio avant toute modification : pas de changement partiel en cas d'erreur.
       const champsRole: Record<string, unknown> = {};
       const champsProfil: Record<string, unknown> = {};
       const details: Record<string, Record<string, unknown>> = {};
+      const permsCible = Array.isArray(roleCible.permissions) ? roleCible.permissions : [];
+      let roleFinal = roleCible.role;
+      let permsFinales = permsCible;
 
       if (corps.role !== undefined) {
         if (corps.role === 'auto') {
           // Le rôle suit de nouveau Discord (ou « membre » si le compte n'a jamais utilisé Discord).
           const roleAuto = roleCible.role_discord || 'membre';
-          if (roleCible.role === 'moderateur' && roleAuto !== 'moderateur' && (await nbModerateurs()) <= 1) {
-            return erreur(400, 'dernier_moderateur', 'Il doit rester au moins un modérateur.');
-          }
+          roleFinal = roleAuto;
           champsRole.role = roleAuto;
           champsRole.role_manuel = false;
           details.role = { avant: roleCible.role, apres: roleAuto };
@@ -270,9 +284,7 @@ export default {
           if (typeof corps.role !== 'string' || !ROLES.includes(corps.role)) {
             return erreur(400, 'role_inconnu', 'Rôle inconnu.');
           }
-          if (roleCible.role === 'moderateur' && corps.role !== 'moderateur' && (await nbModerateurs()) <= 1) {
-            return erreur(400, 'dernier_moderateur', 'Il doit rester au moins un modérateur.');
-          }
+          roleFinal = corps.role;
           // Un rôle changé à la main ne suit plus Discord, tant qu'on ne remet pas « automatique ».
           if (corps.role !== roleCible.role) {
             champsRole.role = corps.role;
@@ -280,6 +292,24 @@ export default {
             details.role = { avant: roleCible.role, apres: corps.role };
           }
         }
+      }
+
+      if (corps.permissions !== undefined) {
+        if (!Array.isArray(corps.permissions) || corps.permissions.some((p) => typeof p !== 'string' || !PERMISSIONS.includes(p))) {
+          return erreur(400, 'permission_inconnue', 'Permission inconnue.');
+        }
+        const demandees = new Set(corps.permissions as string[]);
+        const propres = PERMISSIONS.filter((p) => demandees.has(p));
+        permsFinales = propres;
+        if (propres.length !== permsCible.length || propres.some((p) => !permsCible.includes(p))) {
+          champsRole.permissions = propres;
+          details.permissions = { avant: permsCible, apres: propres };
+        }
+      }
+
+      // Le dernier compte qui peut modérer (rôle « moderateur » ou permission « moderation ») doit rester.
+      if (aPouvoirModeration(roleCible.role, permsCible) && !aPouvoirModeration(roleFinal, permsFinales) && (await nbModerateurs(cibleId)) === 0) {
+        return erreur(400, 'dernier_moderateur', 'Il doit rester au moins un modérateur.');
       }
 
       if (corps.fiche !== undefined) {
@@ -335,14 +365,14 @@ export default {
 
     // ----- Supprimer un compte -----
     if (corps.action === 'supprimer') {
-      if (roleCible.role === 'moderateur' && (await nbModerateurs()) <= 1) {
+      if (aPouvoirModeration(roleCible.role, roleCible.permissions) && (await nbModerateurs(cibleId)) === 0) {
         return erreur(400, 'dernier_moderateur', 'Il doit rester au moins un modérateur.');
       }
       const { error: errJournal } = await admin.from('journal_moderation').insert({
         moderateur_id: userId,
         action: 'compte_supprime',
         cible: cibleId,
-        details: { nom: profilCible.nom, role: roleCible.role, fiche: profilCible.fiche },
+        details: { nom: profilCible.nom, role: roleCible.role, permissions: roleCible.permissions ?? [], fiche: profilCible.fiche },
       });
       if (errJournal) console.error('moderation : journal impossible :', errJournal.message);
 

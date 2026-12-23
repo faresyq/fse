@@ -168,6 +168,8 @@
         <input type="text" id="accueil-annonce-titre" maxlength="80" placeholder="Ex. : Communiqué du bureau">
         <label for="accueil-annonce-texte">Texte</label>
         <textarea id="accueil-annonce-texte" maxlength="600" rows="4" placeholder="Écris ici le texte de l’annonce."></textarea>
+        <span class="accueil-panneau-aide">Les adresses qui commencent par http:// ou https:// deviennent des liens cliquables.</span>
+        <label class="accueil-case" for="accueil-annonce-brouillon"><input type="checkbox" id="accueil-annonce-brouillon"> Enregistrer comme brouillon (visible par toi seulement)</label>
         <p class="compte-erreur" id="erreur-accueil-annonce" role="alert" hidden></p>
         <div class="accueil-panneau-actions">
             <button type="submit" class="compte-btn primaire" id="btn-accueil-publier">Publier l’annonce</button>
@@ -177,7 +179,7 @@
 
     <form class="accueil-panneau" id="panneau-accueil-sondage" novalidate hidden>
         <h3>Créer un sondage interne</h3>
-        <p class="accueil-panneau-aide">Visible seulement par le bureau, le président du groupe SEC et le modérateur. Une voix par personne, modifiable tant que le sondage est ouvert.</p>
+        <p class="accueil-panneau-aide">Choisis qui peut voir le sondage et voter. Le bureau, le président du groupe SEC et le modérateur peuvent toujours le gérer. Une voix par personne, modifiable tant que le sondage est ouvert.</p>
         <label for="accueil-sondage-question">Question</label>
         <input type="text" id="accueil-sondage-question" maxlength="200" placeholder="Ex. : Faut-il soutenir ce texte ?">
         <span class="accueil-panneau-label">Options rapides (tu peux tout modifier ensuite)</span>
@@ -190,6 +192,17 @@
         <span class="accueil-panneau-label">Options (texte libre : Pour, Contre, Abstention, un prénom…)</span>
         <div id="accueil-sondage-options"></div>
         <button type="button" class="compte-btn discret" id="accueil-sondage-ajouter">+ Ajouter une option</button>
+        <span class="accueil-panneau-label">Qui peut voir le sondage et voter ?</span>
+        <div class="sondage-roles" id="accueil-sondage-roles">
+            <label class="accueil-case"><input type="checkbox" value="membre"> Membre</label>
+            <label class="accueil-case"><input type="checkbox" value="bureau" checked> Bureau</label>
+            <label class="accueil-case"><input type="checkbox" value="depute"> Député</label>
+            <label class="accueil-case"><input type="checkbox" value="president" checked> Président du groupe SEC</label>
+            <label class="accueil-case"><input type="checkbox" value="moderateur" checked> Modérateur</label>
+        </div>
+        <label for="accueil-sondage-cloture">Clôture automatique (facultatif)</label>
+        <input type="datetime-local" id="accueil-sondage-cloture">
+        <label class="accueil-case" for="accueil-sondage-resultats"><input type="checkbox" id="accueil-sondage-resultats" checked> Afficher les résultats avant la clôture</label>
         <p class="compte-erreur" id="erreur-accueil-sondage" role="alert" hidden></p>
         <div class="accueil-panneau-actions">
             <button type="submit" class="compte-btn primaire" id="btn-accueil-sondage-lancer">Lancer le sondage</button>
@@ -203,17 +216,21 @@
     <div class="section-header">
         <span class="section-kicker">Groupe SEC</span>
         <h2 class="section-title">Annonces <span>du groupe</span></h2>
-        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés, le président du groupe SEC et les modérateurs. Les annonces épinglées restent en haut de la liste.</p>
+        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés, le président du groupe SEC, les modérateurs et les comptes autorisés. Les annonces épinglées restent en haut de la liste ; les plus anciennes peuvent être rangées dans les archives.</p>
+    </div>
+    <div class="annonces-outils" id="annonces-outils" hidden>
+        <input type="search" id="annonces-recherche" placeholder="Rechercher une annonce (titre ou texte)" aria-label="Rechercher une annonce" maxlength="80" autocomplete="off">
+        <button type="button" class="compte-btn discret" id="annonces-archives-btn" aria-pressed="false" hidden>Afficher les archives</button>
     </div>
     <div class="annonces-liste" id="annonces-liste"></div>
 </section>
 
-<!-- Sondages internes : visibles seulement par le bureau, le président du groupe SEC et le modérateur (remplis par comptes.js) -->
+<!-- Sondages internes : visibles par les rôles choisis pour chaque sondage et par ceux qui gèrent les sondages (remplis par comptes.js) -->
 <section id="sondages" style="padding-top:22px;" hidden>
     <div class="section-header">
         <span class="section-kicker">Vie interne</span>
         <h2 class="section-title">Sondages <span>internes</span></h2>
-        <p class="section-subtitle">Réservés au bureau (dont le directeur du parti), au président du groupe SEC et au modérateur. Chaque personne a une voix, modifiable tant que le sondage est ouvert. Les résultats sont agrégés, sans les noms des votants.</p>
+        <p class="section-subtitle">Chaque sondage indique les rôles autorisés à voter. Chaque personne a une voix, modifiable tant que le sondage est ouvert. Selon le choix du lanceur, les résultats sont affichés avant la clôture ou seulement à la clôture, en nombre de voix, sans les noms des votants.</p>
     </div>
     <p class="compte-succes" id="message-sondage" role="status" hidden></p>
     <div id="sondages-liste" class="sondages-liste"></div>
