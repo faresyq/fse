@@ -470,6 +470,7 @@ create policy "annonce modifier la sienne" on public.annonces
     with check (auteur_id = (select auth.uid()) and (select prive.peut_publier()));
 
 -- Épingle et archive : fonctions serveur (ces colonnes ne sont pas modifiables directement par l'API).
+-- Épingle : une annonce publiée (jamais un brouillon), par les comptes qui peuvent publier.
 create or replace function public.epingler_annonce(p_annonce uuid, p_epingle boolean)
 returns void
 language plpgsql security definer set search_path = ''
@@ -478,7 +479,7 @@ begin
     if not prive.peut_publier() then
         raise exception 'Action réservée aux comptes qui peuvent publier une annonce.' using errcode = '42501';
     end if;
-    update public.annonces set epingle = coalesce(p_epingle, false) where id = p_annonce;
+    update public.annonces set epingle = coalesce(p_epingle, false) where id = p_annonce and not brouillon;
     if not found then
         raise exception 'Annonce introuvable.' using errcode = 'P0002';
     end if;
@@ -496,7 +497,7 @@ begin
     if not found then
         raise exception 'Annonce introuvable.' using errcode = 'P0002';
     end if;
-    if not (prive.est_moderateur() or (v_auteur = auth.uid() and prive.peut_publier())) then
+    if not (prive.est_moderateur() or coalesce(v_auteur = auth.uid() and prive.peut_publier(), false)) then
         raise exception 'Action réservée à l’auteur de l’annonce ou au modérateur.' using errcode = '42501';
     end if;
     update public.annonces set archivee = coalesce(p_archivee, false) where id = p_annonce;

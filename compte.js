@@ -670,10 +670,11 @@
                 const carte = carteAnnonce(a, true);
                 const actions = el('div', 'annonce-actions');
                 if (!a.brouillon) {
-                    actions.append(
-                        boutonEpinglerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.epingle ? 'Annonce désépinglée.' : 'Annonce épinglée.'); }),
-                        boutonArchiverAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.archivee ? 'Annonce désarchivée.' : 'Annonce archivée.'); })
-                    );
+                    // Épingle : ceux qui peuvent publier ; archive : l'auteur ou un modérateur (la fonction serveur applique la même règle).
+                    if (peutPublierAnnonces(ETAT.compte)) {
+                        actions.append(boutonEpinglerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.epingle ? 'Annonce désépinglée.' : 'Annonce épinglée.'); }));
+                    }
+                    actions.append(boutonArchiverAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.archivee ? 'Annonce désarchivée.' : 'Annonce archivée.'); }));
                 }
                 actions.append(boutonSupprimerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod('Annonce supprimée.'); }));
                 carte.append(actions);

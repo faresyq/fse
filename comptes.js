@@ -284,7 +284,7 @@
 
             const actions = el('div', 'annonce-actions');
             if (peutPublier()) actions.append(boutonEpingler(a));
-            const peutArchiver = monCompte && (monCompte.id === a.auteurId || estModerateur(monCompte));
+            const peutArchiver = monCompte && ((monCompte.id === a.auteurId && peutPublier()) || estModerateur(monCompte));
             if (peutArchiver) actions.append(boutonArchiver(a));
             const peutSupprimer = monCompte && (monCompte.id === a.auteurId || estModerateur(monCompte));
             if (peutSupprimer) {
@@ -503,7 +503,10 @@
             haut.append(el('span', 'sondage-option-libelle', o.texte));
             if (s.resultatsVisibles) {
                 const pourcent = s.total > 0 ? Math.round((o.voix / s.total) * 100) : 0;
-                haut.append(el('span', 'sondage-option-nb', o.voix + ' voix · ' + pourcent + ' %'));
+                const droite = el('span', 'sondage-option-droite');
+                droite.append(el('span', 'sondage-option-nb', o.voix + ' voix · ' + pourcent + ' %'));
+                if (choisie) droite.append(el('span', 'sondage-option-monvote', '✓ Ton vote'));
+                haut.append(droite);
                 const barre = el('span', 'sondage-option-barre');
                 const rempli = el('span', 'sondage-option-rempli');
                 rempli.style.width = pourcent + '%';

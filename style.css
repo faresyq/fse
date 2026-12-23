@@ -1498,6 +1498,8 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .accueil-panneau label.accueil-case, .compte-carte label.compte-case, .accueil-case { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; line-height: 1.35; color: var(--text-main); cursor: pointer; }
 .accueil-panneau label.accueil-case input, .compte-carte label.compte-case input, .mod-perms-case input { flex: 0 0 auto; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--rouge-fse); cursor: pointer; }
 .sondage-roles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.sondage-roles-fieldset { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sondage-roles-fieldset legend { margin: 4px 0 0; padding: 0; }
 .sondage-meta { margin: 0; font-size: 0.8rem; font-weight: 600; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
 .sondage-finet { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
 .sondage-option-monvote { font-size: 0.78rem; font-weight: 800; color: var(--rouge-fse); white-space: nowrap; }
@@ -1592,6 +1594,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .sondage-option:disabled { cursor: default; opacity: 1; }
 .sondage-option.choisie { border-color: var(--rouge-fse); background: color-mix(in srgb, var(--rouge-fse) 7%, var(--bg-card)); }
 .sondage-option-haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.sondage-option-droite { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 8px; }
 .sondage-option-libelle { font-size: 0.9rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .sondage-option-nb { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sondage-option-barre { display: block; height: 7px; border-radius: 6px; background: color-mix(in srgb, var(--border-color) 55%, transparent); overflow: hidden; }

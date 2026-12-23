@@ -169,7 +169,7 @@
         <label for="accueil-annonce-texte">Texte</label>
         <textarea id="accueil-annonce-texte" maxlength="600" rows="4" placeholder="Écris ici le texte de l’annonce."></textarea>
         <span class="accueil-panneau-aide">Les adresses qui commencent par http:// ou https:// deviennent des liens cliquables.</span>
-        <label class="accueil-case" for="accueil-annonce-brouillon"><input type="checkbox" id="accueil-annonce-brouillon"> Enregistrer comme brouillon (visible par toi seulement)</label>
+        <label class="accueil-case" for="accueil-annonce-brouillon"><input type="checkbox" id="accueil-annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
         <p class="compte-erreur" id="erreur-accueil-annonce" role="alert" hidden></p>
         <div class="accueil-panneau-actions">
             <button type="submit" class="compte-btn primaire" id="btn-accueil-publier">Publier l’annonce</button>
@@ -192,14 +192,16 @@
         <span class="accueil-panneau-label">Options (texte libre : Pour, Contre, Abstention, un prénom…)</span>
         <div id="accueil-sondage-options"></div>
         <button type="button" class="compte-btn discret" id="accueil-sondage-ajouter">+ Ajouter une option</button>
-        <span class="accueil-panneau-label">Qui peut voir le sondage et voter ?</span>
-        <div class="sondage-roles" id="accueil-sondage-roles">
-            <label class="accueil-case"><input type="checkbox" value="membre"> Membre</label>
-            <label class="accueil-case"><input type="checkbox" value="bureau" checked> Bureau</label>
-            <label class="accueil-case"><input type="checkbox" value="depute"> Député</label>
-            <label class="accueil-case"><input type="checkbox" value="president" checked> Président du groupe SEC</label>
-            <label class="accueil-case"><input type="checkbox" value="moderateur" checked> Modérateur</label>
-        </div>
+        <fieldset class="sondage-roles-fieldset">
+            <legend class="accueil-panneau-label">Qui peut voir le sondage et voter ?</legend>
+            <div class="sondage-roles" id="accueil-sondage-roles">
+                <label class="accueil-case"><input type="checkbox" value="membre"> Membre</label>
+                <label class="accueil-case"><input type="checkbox" value="bureau" checked> Bureau</label>
+                <label class="accueil-case"><input type="checkbox" value="depute"> Député</label>
+                <label class="accueil-case"><input type="checkbox" value="president" checked> Président du groupe SEC</label>
+                <label class="accueil-case"><input type="checkbox" value="moderateur" checked> Modérateur</label>
+            </div>
+        </fieldset>
         <label for="accueil-sondage-cloture">Clôture automatique (facultatif)</label>
         <input type="datetime-local" id="accueil-sondage-cloture">
         <label class="accueil-case" for="accueil-sondage-resultats"><input type="checkbox" id="accueil-sondage-resultats" checked> Afficher les résultats avant la clôture</label>
