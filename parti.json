@@ -28,7 +28,7 @@
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 789,
+      "adherents": 791,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -49,7 +49,7 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 486,
+      "adherents": 487,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-22T23:37:31.630Z"
+  "genere": "2026-12-23T00:15:09.184Z"
 }
