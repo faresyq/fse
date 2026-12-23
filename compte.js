@@ -5,12 +5,13 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces, FICHE_PRESIDENT_GROUPE } = window.FSEComptes;
+    const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const DROITS = {
         membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe', 'Supprimer ton compte toi-même'],
-        bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces'],
+        bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces', GERER_AGENDA],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces'],
-        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', 'Gérer les comptes : rôles, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
+        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', GERER_AGENDA, 'Gérer les comptes : rôles, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
     };
 
     // Connexion Discord : fournisseur OIDC personnalisé « custom:discord » configuré dans Supabase
@@ -239,11 +240,15 @@
             }
         }
 
-        // Droits du rôle
+        // Droits du rôle (le président du groupe SEC, fiche « Farmer », peut aussi gérer l’agenda)
         $('role-titre').textContent = role;
         const liste = $('liste-droits');
         liste.textContent = '';
-        (DROITS[c.role] || DROITS.membre).forEach(d => liste.append(el('li', '', d)));
+        const droits = [...(DROITS[c.role] || DROITS.membre)];
+        if (c.fiche === FICHE_PRESIDENT_GROUPE && !['bureau', 'moderateur'].includes(c.role)) {
+            droits.push(GERER_AGENDA + ' (président du groupe SEC)');
+        }
+        droits.forEach(d => liste.append(el('li', '', d)));
 
         // Blocs réservés aux rôles
         const peutPublier = ['bureau', 'depute', 'moderateur'].includes(c.role);

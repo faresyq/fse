@@ -99,6 +99,31 @@ window.FSEComptes = (function () {
         });
     }
 
+    // Agenda : dates publiées, de la plus ancienne à la plus récente. Renvoie null si le service est indisponible.
+    async function chargerEvenements() {
+        const c = sb();
+        if (!c) return null;
+        const { data, error } = await c.from('evenements').select('id, date, titre, lieu, description, liens').order('date', { ascending: true });
+        if (error || !Array.isArray(data)) return null;
+        return data.map(e => ({
+            id: e.id,
+            date: e.date,
+            titre: e.titre,
+            lieu: e.lieu || '',
+            description: e.description || '',
+            liens: (Array.isArray(e.liens) ? e.liens : []).filter(l => l && typeof l.href === 'string')
+        }));
+    }
+
+    // ===== Permissions =====
+    // Agenda : les membres du bureau, le modérateur et le président du groupe SEC (fiche « Farmer »)
+    // peuvent ajouter, modifier et supprimer une date. La base de données applique la même règle.
+    const FICHE_PRESIDENT_GROUPE = 'Farmer';
+    function peutGererAgenda(compte) {
+        if (!compte) return false;
+        return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
+    }
+
     // ===== Mon compte =====
     // etat : 'indisponible' (pas de configuration / bibliothèque), 'anonyme' (pas connecté) ou 'connecte'.
     async function chargerMoi() {
@@ -138,5 +163,5 @@ window.FSEComptes = (function () {
         };
     }
 
-    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerMoi };
+    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerEvenements, chargerMoi, FICHE_PRESIDENT_GROUPE, peutGererAgenda };
 })();

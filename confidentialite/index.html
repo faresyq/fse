@@ -113,7 +113,7 @@
 
         <div class="legal-bloc">
             <h2>En bref</h2>
-            <p>Le site <strong>fse.my.to</strong> propose un compte personnel pour figurer dans « Nos membres » et, selon son rôle, publier des annonces du groupe. Les comptes sont gérés avec <strong>Supabase</strong> (base de données, connexion et fonctions serveur) et la connexion peut se faire avec <strong>Discord</strong>. La connexion Discord ne demande pas l’adresse e-mail à Discord : elle demande seulement le profil et les rôles du serveur. L’adresse e-mail du compte est saisie par la personne dans « Mon compte ».</p>
+            <p>Le site <strong>fse.my.to</strong> propose un compte personnel pour figurer dans « Nos membres » et, selon son rôle, publier des annonces du groupe ou gérer l’agenda. Les comptes sont gérés avec <strong>Supabase</strong> (base de données, connexion et fonctions serveur) et la connexion peut se faire avec <strong>Discord</strong>. La connexion Discord ne demande pas l’adresse e-mail à Discord : elle demande seulement le profil et les rôles du serveur. L’adresse e-mail du compte est saisie par la personne dans « Mon compte ».</p>
             <p>Le responsable du traitement est <strong>Farès</strong>, éditeur du site (voir les <a href="/mentions-legales/">mentions légales</a>). Contact : le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</p>
             <p>Aucun cookie publicitaire et aucun outil de mesure d’audience. Seules les préférences d’affichage (thème, animations, musique d’hiver) restent dans le stockage local du navigateur ; elles ne sont jamais envoyées.</p>
         </div>
@@ -126,7 +126,8 @@
                 <li><strong>Rôle sur le site</strong> : membre, bureau, député ou modérateur ;</li>
                 <li><strong>Fiche « Nos membres »</strong> reliée au compte (par exemple « Clem »), s’il y en a une ;</li>
                 <li><strong>Date de création du compte</strong> (« Membre depuis le … ») ;</li>
-                <li><strong>Annonces publiées</strong> : nom de l’auteur, rôle, titre, texte et date.</li>
+                <li><strong>Annonces publiées</strong> : nom de l’auteur, rôle, titre, texte et date ;</li>
+                <li><strong>Agenda</strong> : date, titre, description, lieu et liens des événements publiés.</li>
             </ul>
         </div>
 
@@ -150,7 +151,7 @@
                 <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail, les profils, les rôles, les informations Discord et le journal de modération. Il en a besoin pour attribuer un rôle, relier une fiche, réinitialiser un mot de passe ou supprimer un compte ou une annonce.</li>
                 <li><strong>Prestataires techniques</strong> : Supabase (base de données, connexion, fonctions serveur) et Discord (connexion et rôles). Aucun autre destinataire, aucune revente.</li>
             </ul>
-            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; seul un membre du bureau, un député ou le modérateur peut publier une annonce ; une annonce peut être supprimée par son auteur ou par le modérateur ; les rôles et les fiches ne changent que par les fonctions serveur, après vérification du rôle de modérateur ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
+            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; seul un membre du bureau, un député ou le modérateur peut publier une annonce ; une annonce peut être supprimée par son auteur ou par le modérateur ; l’agenda ne peut être modifié que par les membres du bureau, le modérateur ou le président du groupe SEC (fiche « Farmer ») ; les rôles et les fiches ne changent que par les fonctions serveur, après vérification du rôle de modérateur ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
         </div>
 
         <div class="legal-bloc">

@@ -166,11 +166,50 @@
 
 <section style="padding-top:22px;">
     <div class="direct-bandeau" id="direct-bandeau" hidden></div>
+    <!-- Outils d'édition : affichés seulement aux comptes autorisés (bureau, modérateur, président du groupe SEC) -->
+    <div class="agenda-outils" id="agenda-outils" hidden>
+        <p class="agenda-message" id="agenda-message" role="status" hidden></p>
+        <button type="button" class="agenda-plus agenda-ajouter" id="agenda-ajouter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Ajouter une date
+        </button>
+    </div>
     <div class="agenda-liste reveal" id="agenda-liste"></div>
     <div class="reveal" style="text-align:center;margin-top:26px;">
         <a class="agenda-plus" href="/">← Retour à l’accueil</a>
     </div>
 </section>
+
+<!-- Fenêtre « Ajouter une date » / « Modifier la date » (remplie par agenda.js) -->
+<dialog class="evt-dialog" id="evt-dialog" aria-labelledby="evt-dialog-titre">
+    <form id="evt-form" novalidate>
+        <h2 id="evt-dialog-titre">Ajouter une date</h2>
+        <div class="evt-champs">
+            <label class="evt-champ-large">Titre
+                <input type="text" id="evt-titre" name="titre" maxlength="120" autocomplete="off" required>
+            </label>
+            <label>Date
+                <input type="date" id="evt-date" name="date" required>
+            </label>
+            <label>Lieu (facultatif)
+                <input type="text" id="evt-lieu" name="lieu" maxlength="120" placeholder="Ex. : L’Hémicycle (Discord)" autocomplete="off">
+            </label>
+            <label class="evt-champ-large">Description (facultative)
+                <textarea id="evt-description" name="description" rows="3" maxlength="600"></textarea>
+            </label>
+        </div>
+        <fieldset class="evt-liens-bloc">
+            <legend>Liens (facultatifs)</legend>
+            <div id="evt-liens"></div>
+            <button type="button" class="compte-btn discret evt-lien-ajouter" id="evt-ajouter-lien">+ Ajouter un lien</button>
+        </fieldset>
+        <p class="compte-erreur" id="evt-erreur" role="alert" hidden></p>
+        <div class="evt-dialog-actions">
+            <button type="button" class="compte-btn discret" id="evt-annuler">Annuler</button>
+            <button type="submit" class="agenda-plus agenda-enregistrer" id="evt-enregistrer">Enregistrer</button>
+        </div>
+    </form>
+</dialog>
 
 <footer>
     <div class="footer-content">
@@ -224,6 +263,9 @@
 <script src="/hiver.js"></script>
 <script src="/animations.js"></script>
 <script src="/page-commune.js"></script>
+<script src="/supabase.min.js"></script>
+<script src="/config-supabase.js"></script>
+<script src="/comptes-commun.js"></script>
 <script src="/agenda.js"></script>
 </body>
 </html>

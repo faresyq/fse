@@ -1,10 +1,13 @@
 // ===== AGENDA : données et affichage (aperçu sur l'accueil + page Agenda) =====
-// Pour ajouter un événement : copier un bloc { ... } ci-dessous, le coller au bon endroit, puis changer les valeurs.
-// date : AAAA-MM-JJ · lieu, lien (un seul) ou liens (plusieurs) sont facultatifs.
+// Les dates sont stockées sur Supabase (table « evenements », voir comptes-commun.js).
+// Si le service n'est pas configuré ou ne répond pas, l'agenda de secours ci-dessous est affiché.
+// Sur la page /agenda/, les membres du bureau, le modérateur et le président du groupe SEC
+// peuvent ajouter une date (bouton +), la modifier (crayon) et la supprimer (corbeille).
+// date : AAAA-MM-JJ · lieu, description et liens sont facultatifs.
 // Un href qui commence par http ouvre une nouvelle fenêtre (target="_blank").
 // Le statut « à venir » ou « passé » est calculé tout seul à partir de la date.
 (function () {
-    const EVENEMENTS = [
+    const EVENEMENTS_DEPART = [
         {
             date: '2026-12-27',
             titre: 'Séance plénière : proposition de loi N°2026-46',
@@ -38,11 +41,28 @@
     const lienAccueil = href => (href.startsWith('#') && !surAccueil) ? '/' + href : href;
 
     const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    // Liens acceptés : adresse http(s), chemin du site (/page) ou ancre (#section).
+    const LIEN_VALIDE = /^(https?:\/\/[^\s]+|\/[^\s]*|#[^\s]+)$/i;
+    const ICONES = {
+        crayon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        corbeille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
+    };
+
+    // État de la page : dates affichées et droit d'édition (compte connecté autorisé).
+    const ETAT = { evenements: [], peutEditer: false };
+    let minuteurMessage = null;
 
     // Date locale à minuit pour comparer deux jours sans l'heure
     function jour(iso) {
         const [a, m, j] = iso.split('-').map(Number);
         return new Date(a, m - 1, j);
+    }
+
+    function dateValide(iso) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+        const [a, m, j] = iso.split('-').map(Number);
+        const d = new Date(a, m - 1, j);
+        return d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === j;
     }
 
     function aujourdHui() {
@@ -70,7 +90,14 @@
         return e;
     }
 
-    function creerCarte(evt) {
+    // Icône SVG (constante du script) pour les boutons modifier / supprimer.
+    function icone(nom) {
+        const modele = document.createElement('span');
+        modele.innerHTML = ICONES[nom] || '';
+        return modele.firstElementChild || modele;
+    }
+
+    function creerCarte(evt, actions) {
         const passe = joursRestants(evt.date) < 0;
         const d = jour(evt.date);
         const carte = el('article', 'evt-card' + (passe ? ' passe' : ''));
@@ -80,20 +107,25 @@
         carte.append(date);
 
         const corps = el('div', 'evt-body');
-        corps.append(el('span', 'evt-quand', etiquette(evt.date)));
+        const tete = el('div', 'evt-tete');
+        tete.append(el('span', 'evt-quand', etiquette(evt.date)));
+        if (actions) tete.append(actions);
+        corps.append(tete);
         corps.append(el('h3', '', evt.titre));
         if (evt.description) corps.append(el('p', '', evt.description));
         if (evt.lieu) corps.append(el('div', 'evt-lieu', '📍 ' + evt.lieu));
-        const liens = evt.liens || (evt.lien ? [evt.lien] : []);
+        const liens = (Array.isArray(evt.liens) ? evt.liens : (evt.lien ? [evt.lien] : []))
+            .filter(l => l && typeof l.href === 'string' && LIEN_VALIDE.test(l.href));
         if (liens.length > 0) {
             const p = el('p', 'evt-lien');
             liens.forEach(l => {
                 const externe = /^https?:/i.test(l.href);
-                const a = el('a', '', l.texte + (externe ? ' ↗' : ' →'));
+                const a = el('a', '', (l.texte || l.href) + (externe ? ' ↗' : ' →'));
                 a.href = externe ? l.href : lienAccueil(l.href);
                 if (externe) {
                     a.target = '_blank';
                     a.rel = 'noopener noreferrer';
+                    a.append(el('span', 'sr-only', ' (nouvelle fenêtre)'));
                 }
                 p.append(a);
             });
@@ -103,18 +135,260 @@
         return carte;
     }
 
-    const tries = [...EVENEMENTS].sort((a, b) => a.date.localeCompare(b.date));
-    const aVenir = tries.filter(e => joursRestants(e.date) >= 0);
-    const passes = tries.filter(e => joursRestants(e.date) < 0).reverse();
+    // ===== DROITS : boutons crayon (modifier) et corbeille (supprimer) sur les cartes =====
+    function boutonAction(nom, etiquetteAction, action) {
+        const b = el('button', 'evt-action evt-action-' + nom);
+        b.type = 'button';
+        b.setAttribute('aria-label', etiquetteAction);
+        b.title = etiquetteAction;
+        b.append(icone(nom));
+        b.addEventListener('click', action);
+        return b;
+    }
 
-    // Aperçu sur la page d'accueil : les 2 prochains rendez-vous
-    const apercu = document.getElementById('agenda-apercu');
-    if (apercu) {
-        if (aVenir.length === 0) {
-            apercu.append(el('p', 'agenda-vide', 'Aucune date prévue pour le moment.'));
-        } else {
-            aVenir.slice(0, 2).forEach(evt => apercu.append(creerCarte(evt)));
+    function actionsCarte(evt) {
+        const actions = el('div', 'evt-actions');
+        actions.append(
+            boutonAction('crayon', 'Modifier cette date', () => ouvrirFormulaire(evt)),
+            boutonAction('corbeille', 'Supprimer cette date', () => supprimerEvenement(evt))
+        );
+        return actions;
+    }
+
+    // ===== AFFICHAGE =====
+    function afficher() {
+        const tries = [...ETAT.evenements].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const aVenir = tries.filter(e => joursRestants(e.date) >= 0);
+        const passes = tries.filter(e => joursRestants(e.date) < 0).reverse();
+        const actions = evt => (ETAT.peutEditer ? actionsCarte(evt) : null);
+
+        // Aperçu sur la page d'accueil : les 2 prochains rendez-vous (lecture seule)
+        const apercu = document.getElementById('agenda-apercu');
+        if (apercu) {
+            apercu.textContent = '';
+            if (aVenir.length === 0) {
+                apercu.append(el('p', 'agenda-vide', 'Aucune date prévue pour le moment.'));
+            } else {
+                aVenir.slice(0, 2).forEach(evt => apercu.append(creerCarte(evt)));
+            }
         }
+
+        // Page Agenda : tous les événements, à venir puis passés
+        const liste = document.getElementById('agenda-liste');
+        if (liste) {
+            liste.textContent = '';
+            if (aVenir.length === 0) {
+                liste.append(el('p', 'agenda-vide', 'Aucune date prévue pour le moment.'));
+            } else {
+                aVenir.forEach(evt => liste.append(creerCarte(evt, actions(evt))));
+            }
+            if (passes.length > 0) {
+                const bloc = el('div', 'agenda-groupe');
+                bloc.append(el('h2', 'agenda-groupe-titre', 'Événements passés'));
+                passes.forEach(evt => bloc.append(creerCarte(evt, actions(evt))));
+                liste.append(bloc);
+            }
+        }
+
+        // Bouton « Ajouter une date » : seulement pour les comptes autorisés.
+        const outils = document.getElementById('agenda-outils');
+        if (outils) outils.hidden = !ETAT.peutEditer;
+    }
+
+    function message(texte, estErreur) {
+        const zone = document.getElementById('agenda-message');
+        if (!zone) return;
+        clearTimeout(minuteurMessage);
+        zone.textContent = texte;
+        zone.classList.toggle('est-erreur', !!estErreur);
+        zone.hidden = false;
+        if (!estErreur) minuteurMessage = setTimeout(() => { zone.hidden = true; }, 5000);
+    }
+
+    function messageErreur(erreur, defaut) {
+        const code = (erreur && erreur.code) || '';
+        const texte = (erreur && erreur.message) || '';
+        if (code === '42501' || /row-level security|permission denied/i.test(texte)) {
+            return 'Action réservée aux membres du bureau, au modérateur et au président du groupe SEC.';
+        }
+        return defaut;
+    }
+
+    // ===== ENREGISTREMENT (Supabase) =====
+    async function recharger() {
+        const fc = window.FSEComptes;
+        if (!fc || typeof fc.chargerEvenements !== 'function') return;
+        const lues = await fc.chargerEvenements();
+        if (lues !== null) {
+            ETAT.evenements = lues;
+            afficher();
+        }
+    }
+
+    async function supprimerEvenement(evt) {
+        if (!ETAT.peutEditer) return;
+        if (!window.confirm('Supprimer la date « ' + evt.titre + ' » ?')) return;
+        const c = window.FSEComptes && window.FSEComptes.sb();
+        if (!c) return message('Suppression impossible.', true);
+        const { data, error } = await c.from('evenements').delete().eq('id', evt.id).select('id');
+        if (error) return message(messageErreur(error, 'Suppression impossible. Réessaie dans un instant.'), true);
+        if (!Array.isArray(data) || data.length === 0) {
+            return message('Suppression impossible : cette date n’existe plus ou ton compte n’a pas les droits nécessaires.', true);
+        }
+        await recharger();
+        message('Date supprimée.');
+    }
+
+    // ===== FORMULAIRE (fenêtre « Ajouter une date » / « Modifier la date ») =====
+    function ajouterLigneLien(lien) {
+        const zone = document.getElementById('evt-liens');
+        if (!zone) return;
+        const ligne = el('div', 'evt-lien-ligne');
+
+        const texteLien = el('input', 'evt-lien-texte');
+        texteLien.type = 'text';
+        texteLien.maxLength = 80;
+        texteLien.placeholder = 'Texte du lien (facultatif)';
+        texteLien.setAttribute('aria-label', 'Texte du lien');
+        texteLien.value = (lien && lien.texte) || '';
+
+        const urlLien = el('input', 'evt-lien-url');
+        urlLien.type = 'text';
+        urlLien.maxLength = 500;
+        urlLien.placeholder = 'https://… ou /page ou #ancre';
+        urlLien.setAttribute('aria-label', 'Adresse du lien');
+        urlLien.value = (lien && lien.href) || '';
+
+        const retirer = el('button', 'evt-lien-retirer', '×');
+        retirer.type = 'button';
+        retirer.title = 'Retirer ce lien';
+        retirer.setAttribute('aria-label', 'Retirer ce lien');
+        retirer.addEventListener('click', () => {
+            ligne.remove();
+            if (!zone.querySelector('.evt-lien-ligne')) ajouterLigneLien();
+        });
+
+        ligne.append(texteLien, urlLien, retirer);
+        zone.append(ligne);
+    }
+
+    function masquerErreurFormulaire() {
+        const zone = document.getElementById('evt-erreur');
+        if (zone) {
+            zone.hidden = true;
+            zone.textContent = '';
+        }
+    }
+
+    function erreurFormulaire(texte) {
+        const zone = document.getElementById('evt-erreur');
+        if (!zone) return;
+        zone.textContent = texte;
+        zone.hidden = false;
+        zone.scrollIntoView({ block: 'nearest' });
+    }
+
+    function lireFormulaire() {
+        const valeur = id => {
+            const champ = document.getElementById(id);
+            return champ ? champ.value : '';
+        };
+        const titre = valeur('evt-titre').replace(/\s+/g, ' ').trim();
+        const date = valeur('evt-date').trim();
+        const lieu = valeur('evt-lieu').replace(/\s+/g, ' ').trim();
+        const description = valeur('evt-description').replace(/\r\n/g, '\n').trim();
+        if (titre.length < 3 || titre.length > 120) return { erreur: 'Le titre doit faire entre 3 et 120 caractères.' };
+        if (!dateValide(date)) return { erreur: 'Choisis une date.' };
+        if (lieu.length > 120) return { erreur: 'Le lieu ne doit pas dépasser 120 caractères.' };
+        if (description.length > 600) return { erreur: 'La description ne doit pas dépasser 600 caractères.' };
+
+        const liens = [];
+        let erreurLien = '';
+        document.querySelectorAll('#evt-liens .evt-lien-ligne').forEach(ligne => {
+            const texteLien = ligne.querySelector('.evt-lien-texte').value.replace(/\s+/g, ' ').trim();
+            const href = ligne.querySelector('.evt-lien-url').value.trim();
+            if (!texteLien && !href) return;
+            if (!href) { erreurLien = erreurLien || 'Renseigne l’adresse du lien.'; return; }
+            if (!LIEN_VALIDE.test(href)) { erreurLien = erreurLien || 'Un lien doit commencer par https://, http://, / ou #.'; return; }
+            if (texteLien.length > 80) { erreurLien = erreurLien || 'Le texte d’un lien ne doit pas dépasser 80 caractères.'; return; }
+            liens.push({ texte: texteLien, href });
+        });
+        if (erreurLien) return { erreur: erreurLien };
+        if (liens.length > 8) return { erreur: '8 liens au maximum par date.' };
+        return { valeurs: { titre, date, lieu: lieu || null, description, liens } };
+    }
+
+    // evt = null pour une nouvelle date, sinon la date à modifier.
+    function ouvrirFormulaire(evt) {
+        const dialogue = document.getElementById('evt-dialog');
+        if (!dialogue || !ETAT.peutEditer) return;
+        const edition = !!evt;
+        document.getElementById('evt-dialog-titre').textContent = edition ? 'Modifier la date' : 'Ajouter une date';
+        document.getElementById('evt-titre').value = edition ? evt.titre : '';
+        document.getElementById('evt-date').value = edition ? evt.date : '';
+        document.getElementById('evt-lieu').value = edition && evt.lieu ? evt.lieu : '';
+        document.getElementById('evt-description').value = edition && evt.description ? evt.description : '';
+        masquerErreurFormulaire();
+
+        const zoneLiens = document.getElementById('evt-liens');
+        zoneLiens.textContent = '';
+        const liens = edition && Array.isArray(evt.liens) ? evt.liens : [];
+        if (liens.length === 0) ajouterLigneLien();
+        else liens.forEach(l => ajouterLigneLien(l));
+
+        dialogue.dataset.id = edition ? evt.id : '';
+        dialogue.showModal();
+        dialogue.scrollTop = 0;
+        document.getElementById('evt-titre').focus();
+    }
+
+    function brancherFormulaire() {
+        const dialogue = document.getElementById('evt-dialog');
+        const formulaire = document.getElementById('evt-form');
+        if (!dialogue || !formulaire) return;
+
+        document.getElementById('agenda-ajouter').addEventListener('click', () => ouvrirFormulaire(null));
+        document.getElementById('evt-annuler').addEventListener('click', () => dialogue.close());
+        document.getElementById('evt-ajouter-lien').addEventListener('click', () => ajouterLigneLien());
+        // Clic sur le fond sombre autour de la fenêtre : fermer.
+        dialogue.addEventListener('click', e => { if (e.target === dialogue) dialogue.close(); });
+
+        formulaire.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!ETAT.peutEditer) return;
+            masquerErreurFormulaire();
+            const lu = lireFormulaire();
+            if (lu.erreur) return erreurFormulaire(lu.erreur);
+            const c = window.FSEComptes && window.FSEComptes.sb();
+            if (!c) return erreurFormulaire('Le service de l’agenda n’est pas disponible pour le moment.');
+
+            const bouton = document.getElementById('evt-enregistrer');
+            const texteBouton = bouton.textContent;
+            const id = dialogue.dataset.id || '';
+            bouton.disabled = true;
+            bouton.textContent = 'Enregistrement…';
+
+            let erreur = null;
+            let droits = false;
+            if (id) {
+                const { data, error } = await c.from('evenements')
+                    .update({ ...lu.valeurs, maj_le: new Date().toISOString() })
+                    .eq('id', id).select('id');
+                erreur = error;
+                if (!error && (!Array.isArray(data) || data.length === 0)) droits = true;
+            } else {
+                const { error } = await c.from('evenements').insert(lu.valeurs);
+                erreur = error;
+            }
+            bouton.disabled = false;
+            bouton.textContent = texteBouton;
+
+            if (erreur) return erreurFormulaire(messageErreur(erreur, 'Enregistrement impossible. Réessaie dans un instant.'));
+            if (droits) return erreurFormulaire('Enregistrement impossible : cette date n’existe plus ou ton compte n’a pas les droits nécessaires.');
+            dialogue.close();
+            await recharger();
+            message(id ? 'Date modifiée.' : 'Date ajoutée.');
+        });
     }
 
     // ===== BANDEAU « SÉANCE EN DIRECT » =====
@@ -151,19 +425,33 @@
             .catch(() => { /* pas de bandeau : l'agenda reste normal */ });
     }
 
-    // Page Agenda : tous les événements, à venir puis passés
-    const liste = document.getElementById('agenda-liste');
-    if (liste) {
-        if (aVenir.length === 0) {
-            liste.append(el('p', 'agenda-vide', 'Aucune date prévue pour le moment.'));
+    // ===== DÉMARRAGE : lire les dates sur Supabase, puis les droits du compte connecté =====
+    async function demarrer() {
+        const fc = window.FSEComptes;
+        let lues = null;
+        if (fc && typeof fc.chargerEvenements === 'function') {
+            try {
+                lues = await fc.chargerEvenements();
+            } catch (e) {
+                lues = null;
+            }
+        }
+        if (lues === null) {
+            // Service indisponible : agendas de secours, en lecture seule.
+            ETAT.evenements = EVENEMENTS_DEPART;
+            ETAT.peutEditer = false;
         } else {
-            aVenir.forEach(evt => liste.append(creerCarte(evt)));
+            ETAT.evenements = lues;
+            try {
+                const r = await fc.chargerMoi();
+                ETAT.peutEditer = r.etat === 'connecte' && fc.peutGererAgenda(r.compte);
+            } catch (e) {
+                ETAT.peutEditer = false;
+            }
         }
-        if (passes.length > 0) {
-            const bloc = el('div', 'agenda-groupe');
-            bloc.append(el('h2', 'agenda-groupe-titre', 'Événements passés'));
-            passes.forEach(evt => bloc.append(creerCarte(evt)));
-            liste.append(bloc);
-        }
+        afficher();
     }
+
+    brancherFormulaire();
+    demarrer();
 })();
