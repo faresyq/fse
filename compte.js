@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -994,46 +994,34 @@
     });
 
     // ===== Événements : publier une annonce (bureau, député, président du groupe SEC, modérateur ou permission « annonces ») =====
-    // Le bouton dit « Enregistrer le brouillon » quand la case brouillon est cochée.
-    function majLibelleAnnonce() {
-        const caseBrouillon = $('annonce-brouillon');
-        const bouton = $('btn-annonce');
-        if (caseBrouillon && bouton) bouton.textContent = caseBrouillon.checked ? 'Enregistrer le brouillon' : 'Publier l’annonce';
-    }
-    $('annonce-brouillon').addEventListener('change', majLibelleAnnonce);
-
-    $('form-annonce').addEventListener('submit', async e => {
-        e.preventDefault();
-        const zoneErreur = $('erreur-annonce');
-        const zoneSucces = $('succes-annonce');
-        masquer(zoneErreur);
-        masquer(zoneSucces);
-        const titre = $('annonce-titre').value.trim();
-        const texte = $('annonce-texte').value.trim();
-        if (titre.length < 3 || titre.length > 80) return afficherErreur(zoneErreur, 'Le titre doit faire entre 3 et 80 caractères.');
-        if (texte.length < 3 || texte.length > 600) return afficherErreur(zoneErreur, 'Le texte doit faire entre 3 et 600 caractères.');
-        const brouillon = !!($('annonce-brouillon') && $('annonce-brouillon').checked);
-        await avecBouton($('btn-annonce'), brouillon ? 'Enregistrement…' : 'Publication…', async () => {
-            const c = sb();
-            if (!c || !ETAT.compte) return afficherErreur(zoneErreur, 'Publication impossible.');
-            const { error } = await c.from('annonces').insert({ auteur_id: ETAT.compte.id, titre, texte, brouillon });
-            if (error) {
-                if (error.code === '42501' || /row-level security/i.test(error.message || '')) {
-                    return afficherErreur(zoneErreur, 'Ton rôle ne permet pas de publier une annonce.');
-                }
-                const etat = await rafraichirDonnees();
-                if (etat !== 'connecte') { afficherVue('auth'); return; }
-                return afficherErreur(zoneErreur, 'Publication impossible.');
-            }
-            $('form-annonce').reset();
+    // Même formulaire que sur l'accueil : la logique commune est dans brancherFormulaireAnnonce (comptes-commun.js).
+    brancherFormulaireAnnonce({
+        ids: {
+            form: 'form-annonce',
+            titre: 'annonce-titre',
+            texte: 'annonce-texte',
+            brouillon: 'annonce-brouillon',
+            bouton: 'btn-annonce',
+            erreur: 'erreur-annonce',
+            succes: 'succes-annonce'
+        },
+        compte: () => ETAT.compte,
+        pendant: { brouillon: 'Enregistrement…', publie: 'Publication…' },
+        messages: {
+            impossible: 'Publication impossible.',
+            brouillon: 'Brouillon enregistré. Publie-le depuis « Mes annonces » quand tu es prêt.',
+            publie: 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».'
+        },
+        echec: async () => {
+            const etat = await rafraichirDonnees();
+            if (etat !== 'connecte') { afficherVue('auth'); return; }
+            afficherErreur($('erreur-annonce'), 'Publication impossible.');
+        },
+        succes: async ({ message }) => {
             const etat = await rafraichirDonnees();
             if (etat === 'connecte') remplirTableauDeBord();
-            minuteurAnnonce = afficherSucces(zoneSucces, brouillon
-                ? 'Brouillon enregistré. Publie-le depuis « Mes annonces » quand tu es prêt.'
-                : 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».', minuteurAnnonce);
-        });
-        // Après le finally d'avecBouton (qui remet le texte d'avant l'envoi) : le libellé suit la case décochée.
-        majLibelleAnnonce();
+            minuteurAnnonce = afficherSucces($('succes-annonce'), message, minuteurAnnonce);
+        }
     });
 
     // ===== Démarrage =====

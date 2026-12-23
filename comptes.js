@@ -6,7 +6,7 @@
     if (!grille || !window.FSEComptes) return;
 
     // Aides partagées avec la page /compte/ (comptes-commun.js).
-    const { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce } = window.FSEComptes;
     let monCompte = null;
 
     // ----- Fenêtre de profil (on réutilise la modale existante #memberModal) -----
@@ -339,46 +339,33 @@
 
     function brancherAnnonceAccueil() {
         const form = document.getElementById('panneau-accueil-annonce');
-        if (!form) return;
-        const champBrouillon = document.getElementById('accueil-annonce-brouillon');
-        const boutonPublier = document.getElementById('btn-accueil-publier');
-        // Le bouton dit « Enregistrer le brouillon » quand la case brouillon est cochée.
-        function majLibelleBrouillon() {
-            if (champBrouillon && boutonPublier) boutonPublier.textContent = champBrouillon.checked ? 'Enregistrer le brouillon' : 'Publier l’annonce';
-        }
-        if (champBrouillon) champBrouillon.addEventListener('change', majLibelleBrouillon);
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            if (!monCompte || !peutPublier()) return;
-            const zoneErreur = document.getElementById('erreur-accueil-annonce');
-            cacher(zoneErreur);
-            const titre = document.getElementById('accueil-annonce-titre').value.trim();
-            const texte = document.getElementById('accueil-annonce-texte').value.trim();
-            if (titre.length < 3 || titre.length > 80) return montrerErreur(zoneErreur, 'Le titre doit faire entre 3 et 80 caractères.');
-            if (texte.length < 3 || texte.length > 600) return montrerErreur(zoneErreur, 'Le texte doit faire entre 3 et 600 caractères.');
-            const brouillon = !!(champBrouillon && champBrouillon.checked);
-            const bouton = boutonPublier || document.getElementById('btn-accueil-publier');
-            bouton.disabled = true;
-            const c = sb();
-            const { error } = c ? await c.from('annonces').insert({ auteur_id: monCompte.id, titre, texte, brouillon }) : { error: true };
-            bouton.disabled = false;
-            if (error) {
-                const refus = error.code === '42501' || /row-level security|permission denied/i.test(error.message || '');
-                return montrerErreur(zoneErreur, refus ? 'Ton rôle ne permet pas de publier une annonce.' : 'Publication impossible. Réessaie dans un instant.');
+        brancherFormulaireAnnonce({
+            ids: {
+                form: 'panneau-accueil-annonce',
+                titre: 'accueil-annonce-titre',
+                texte: 'accueil-annonce-texte',
+                brouillon: 'accueil-annonce-brouillon',
+                bouton: 'btn-accueil-publier',
+                erreur: 'erreur-accueil-annonce'
+            },
+            autorise: () => !!(monCompte && peutPublier()),
+            compte: () => monCompte,
+            messages: {
+                impossible: 'Publication impossible. Réessaie dans un instant.',
+                brouillon: 'Brouillon enregistré. Retrouve-le dans « Mon compte » pour le modifier ou le publier.',
+                publie: 'Annonce publiée. Elle apparaît dans « Annonces du groupe ».'
+            },
+            succes: async ({ message }) => {
+                form.hidden = true;
+                document.getElementById('btn-accueil-annonce').setAttribute('aria-expanded', 'false');
+                try {
+                    const [relues, reactions] = await Promise.all([chargerAnnonces(), chargerReactions()]);
+                    if (Array.isArray(relues)) annoncesListe = relues;
+                    if (reactions) etatReactions = reactions;
+                    if (Array.isArray(relues)) afficherAnnonces();
+                } catch (err) {}
+                messageAccueil(message);
             }
-            form.reset();
-            majLibelleBrouillon();
-            form.hidden = true;
-            document.getElementById('btn-accueil-annonce').setAttribute('aria-expanded', 'false');
-            try {
-                const [relues, reactions] = await Promise.all([chargerAnnonces(), chargerReactions()]);
-                if (Array.isArray(relues)) annoncesListe = relues;
-                if (reactions) etatReactions = reactions;
-                if (Array.isArray(relues)) afficherAnnonces();
-            } catch (err) {}
-            messageAccueil(brouillon
-                ? 'Brouillon enregistré. Retrouve-le dans « Mon compte » pour le modifier ou le publier.'
-                : 'Annonce publiée. Elle apparaît dans « Annonces du groupe ».');
         });
     }
 
