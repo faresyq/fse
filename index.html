@@ -47,47 +47,8 @@
     }
     </script>
 
-    <!-- Dates de l'agenda pour les moteurs de recherche -->
-    <script type="application/ld+json">
-    [
-        {
-            "@context": "https://schema.org",
-            "@type": "Event",
-            "name": "Séance plénière : proposition de loi N°2026-46",
-            "startDate": "2026-12-27",
-            "eventStatus": "https://schema.org/EventScheduled",
-            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
-            "description": "Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.",
-            "location": { "@type": "VirtualLocation", "url": "https://assemblee.hemicycle.org/seances/2026-12-27" },
-            "url": "https://assemblee.hemicycle.org/seances/2026-12-27",
-            "organizer": { "@type": "Organization", "name": "Fédération Socialiste et Écologiste", "url": "https://fse.my.to/" }
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "Event",
-            "name": "Élections directoriales du parti",
-            "startDate": "2027-01-03",
-            "eventStatus": "https://schema.org/EventScheduled",
-            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
-            "description": "Les membres de la FSE élisent leur direction.",
-            "location": { "@type": "VirtualLocation", "url": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste" },
-            "url": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
-            "organizer": { "@type": "Organization", "name": "Fédération Socialiste et Écologiste", "url": "https://fse.my.to/" }
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "Event",
-            "name": "Élections législatives",
-            "startDate": "2027-01-31",
-            "eventStatus": "https://schema.org/EventScheduled",
-            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
-            "description": "Prochaines élections législatives de L’Hémicycle : renouvellement de l’Assemblée.",
-            "location": { "@type": "VirtualLocation", "url": "https://assemblee.hemicycle.org/legislatives" },
-            "url": "https://assemblee.hemicycle.org/legislatives",
-            "organizer": { "@type": "Organization", "name": "Fédération Socialiste et Écologiste", "url": "https://fse.my.to/" }
-        }
-    ]
-    </script>
+    <!-- Dates de l'agenda pour les moteurs de recherche : remplies par agenda.js avec les dates affichées -->
+    <script type="application/ld+json" id="agenda-jsonld">[]</script>
 
     <!-- Anti-FOUC -->
     <script>
