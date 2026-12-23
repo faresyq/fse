@@ -1397,7 +1397,21 @@ html.motion-reduced .v-siege { animation: none; }
 .annonce-date { margin-left: auto; font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
 .annonce-card h3 { margin: 0; font-size: 1.04rem; font-weight: 800; line-height: 1.3; color: var(--text-main); overflow-wrap: anywhere; }
 .annonce-texte { margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--text-muted); white-space: pre-line; overflow-wrap: anywhere; }
-.annonce-suppr { align-self: flex-start; margin-top: 2px; }
+.annonce-card.epinglee { border-color: color-mix(in srgb, var(--rouge-fse) 45%, var(--border-color)); border-left-color: var(--rouge-fse); background: linear-gradient(135deg, color-mix(in srgb, var(--rouge-fse) 5%, var(--bg-card)), var(--bg-card)); }
+.annonce-epingle-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 20px; background: color-mix(in srgb, var(--rouge-fse) 12%, var(--bg-card)); color: color-mix(in srgb, var(--rouge-fse) 85%, var(--text-main)); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+.annonce-reactions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.reaction-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-alt); font: inherit; font-size: 0.82rem; font-weight: 700; line-height: 1.2; color: var(--text-muted); transition: var(--transition); }
+button.reaction-chip { cursor: pointer; }
+button.reaction-chip:hover { border-color: var(--rouge-fse); color: var(--text-main); transform: translateY(-1px); }
+button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+.reaction-chip.active { background: color-mix(in srgb, var(--rouge-fse) 12%, var(--bg-card)); border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.reaction-chip.passive { cursor: default; }
+.reaction-emoji { font-size: 0.95rem; line-height: 1; }
+.reaction-nb { min-width: 10px; text-align: center; font-variant-numeric: tabular-nums; }
+.annonce-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.annonce-actions:empty { display: none; }
+.annonce-suppr { margin-top: 0; }
+.annonce-pin.actif { border-color: var(--rouge-fse); color: var(--rouge-fse); background: color-mix(in srgb, var(--rouge-fse) 8%, var(--bg-card)); }
 
 /* Page /compte/ : structure */
 #compte-app [hidden] { display: none !important; }
@@ -1463,6 +1477,40 @@ html.motion-reduced .v-siege { animation: none; }
 /* Page /compte/ : listes d'annonces (les miennes + modération) */
 #mes-annonces, #moderation-annonces { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
 .mod-sous-titre { margin-top: 8px !important; padding-top: 14px; border-top: 1px solid var(--border-color); }
+
+/* Page /compte/ : sondages internes */
+#form-sondage { display: flex; flex-direction: column; gap: 10px; }
+#form-sondage[hidden] { display: none; }
+#sondage-options { display: flex; flex-direction: column; gap: 8px; }
+.sondage-option-ligne { display: flex; align-items: center; gap: 8px; }
+.sondage-option-ligne .sondage-option-champ { flex: 1 1 auto; min-width: 0; }
+.sondage-option-retirer { flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-alt); color: var(--text-muted); font-size: 1.1rem; font-weight: 800; line-height: 1; cursor: pointer; transition: var(--transition); }
+.sondage-option-retirer:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.sondage-option-retirer[hidden] { display: none; }
+#sondage-ajouter-option, #btn-sondage { align-self: flex-start; }
+#sondage-ajouter-option[hidden] { display: none; }
+#sondages-liste { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.sondage-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }
+.sondage-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sondage-question { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 0.98rem; font-weight: 800; line-height: 1.35; color: var(--text-main); overflow-wrap: anywhere; }
+.sondage-etat { flex: 0 0 auto; padding: 2px 9px; border-radius: 20px; background: color-mix(in srgb, var(--vert-eco) 14%, var(--bg-card)); color: color-mix(in srgb, var(--vert-eco) 70%, var(--text-main)); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+.sondage-etat.est-clos { background: color-mix(in srgb, var(--rouge-fse) 12%, var(--bg-card)); color: color-mix(in srgb, var(--rouge-fse) 80%, var(--text-main)); }
+.sondage-options { display: flex; flex-direction: column; gap: 7px; }
+.sondage-option { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 9px 12px; text-align: left; font: inherit; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; transition: var(--transition); }
+.sondage-option:hover:not(:disabled) { border-color: var(--rouge-fse); }
+.sondage-option:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+.sondage-option:disabled { cursor: default; opacity: 1; }
+.sondage-option.choisie { border-color: var(--rouge-fse); background: color-mix(in srgb, var(--rouge-fse) 7%, var(--bg-card)); }
+.sondage-option-haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.sondage-option-libelle { font-size: 0.9rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.sondage-option-nb { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sondage-option-barre { display: block; height: 7px; border-radius: 6px; background: color-mix(in srgb, var(--border-color) 55%, transparent); overflow: hidden; }
+.sondage-option-rempli { display: block; height: 100%; border-radius: 6px; background: var(--rouge-fse); transition: width 0.25s ease; }
+.sondage-option.choisie .sondage-option-nb { color: var(--rouge-fse); }
+.sondage-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+.sondage-total { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.sondage-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sondage-actions .compte-btn { padding: 5px 12px; font-size: 0.8rem; }
 
 /* Page /compte/ : modération des comptes */
 .mod-compte { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 12px 14px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }

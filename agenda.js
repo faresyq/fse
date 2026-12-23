@@ -155,12 +155,43 @@
         return actions;
     }
 
+    // ===== DONNÉES STRUCTURÉES (moteurs de recherche) =====
+    // Le bloc JSON-LD de la page (id « agenda-jsonld ») reprend les dates à venir chargées
+    // (base de données ou agenda de secours) : il suit les ajouts, modifications et suppressions.
+    function majDonneesStructurees(aVenir) {
+        const script = document.getElementById('agenda-jsonld');
+        if (!script) return;
+        const liste = aVenir.map(evt => {
+            const evenement = {
+                '@context': 'https://schema.org',
+                '@type': 'Event',
+                name: evt.titre,
+                startDate: evt.date,
+                eventStatus: 'https://schema.org/EventScheduled',
+                eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+                organizer: { '@type': 'Organization', name: 'Fédération Socialiste et Écologiste', url: 'https://fse.my.to/' }
+            };
+            if (evt.description) evenement.description = evt.description;
+            const liens = Array.isArray(evt.liens) ? evt.liens : [];
+            const lienExterne = liens.find(l => l && typeof l.href === 'string' && /^https?:\/\//i.test(l.href));
+            if (lienExterne) {
+                evenement.location = { '@type': 'VirtualLocation', url: lienExterne.href };
+                evenement.url = lienExterne.href;
+            } else if (evt.lieu) {
+                evenement.location = { '@type': 'Place', name: evt.lieu };
+            }
+            return evenement;
+        });
+        script.textContent = JSON.stringify(liste, null, 2);
+    }
+
     // ===== AFFICHAGE =====
     function afficher() {
         const tries = [...ETAT.evenements].sort((a, b) => String(a.date).localeCompare(String(b.date)));
         const aVenir = tries.filter(e => joursRestants(e.date) >= 0);
         const passes = tries.filter(e => joursRestants(e.date) < 0).reverse();
         const actions = evt => (ETAT.peutEditer ? actionsCarte(evt) : null);
+        majDonneesStructurees(aVenir);
 
         // Aperçu sur la page d'accueil : les 2 prochains rendez-vous (lecture seule)
         const apercu = document.getElementById('agenda-apercu');

@@ -75,12 +75,13 @@ window.FSEComptes = (function () {
         return data.map(versPublic);
     }
 
-    // Annonces du groupe, de la plus récente à la plus ancienne, avec le nom et le rôle de l'auteur.
+    // Annonces du groupe : les épinglées d'abord, puis de la plus récente à la plus ancienne,
+    // avec le nom et le rôle de l'auteur.
     async function chargerAnnonces() {
         const c = sb();
         if (!c) return null;
         const [rA, rP] = await Promise.all([
-            c.from('annonces').select('id, titre, texte, auteur_id, cree_le').order('cree_le', { ascending: false }),
+            c.from('annonces').select('id, titre, texte, auteur_id, cree_le, epingle').order('epingle', { ascending: false }).order('cree_le', { ascending: false }),
             c.from('profils_publics').select('id, nom, role')
         ]);
         if (rA.error || rP.error || !Array.isArray(rA.data)) return null;
@@ -92,9 +93,73 @@ window.FSEComptes = (function () {
                 titre: a.titre,
                 texte: a.texte,
                 creeLe: a.cree_le,
+                epingle: !!a.epingle,
                 auteurId: a.auteur_id,
                 auteurNom: auteur ? auteur.nom : 'Compte supprimé',
                 auteurRole: auteur ? (auteur.role || 'membre') : 'membre'
+            };
+        });
+    }
+
+    // Réactions aux annonces : compteurs publics (compte[annonceId][reaction] = nombre) et,
+    // si une personne est connectée, sa propre réaction (miennes[annonceId] = reaction).
+    async function chargerReactions() {
+        const c = sb();
+        if (!c) return null;
+        let connecte = false;
+        try {
+            const s = await c.auth.getSession();
+            connecte = !!(s && s.data && s.data.session && s.data.session.user);
+        } catch (e) { connecte = false; }
+        const [rCompte, rMoi] = await Promise.all([
+            c.from('annonces_reactions').select('annonce_id, reaction, nb'),
+            connecte ? c.from('reactions_annonces').select('annonce_id, reaction') : Promise.resolve({ data: [], error: null })
+        ]);
+        if (rCompte.error || rMoi.error || !Array.isArray(rCompte.data)) return null;
+        const compte = {};
+        rCompte.data.forEach(r => {
+            if (!compte[r.annonce_id]) compte[r.annonce_id] = {};
+            compte[r.annonce_id][r.reaction] = Number(r.nb) || 0;
+        });
+        const miennes = {};
+        (rMoi.data || []).forEach(r => { miennes[r.annonce_id] = r.reaction; });
+        return { compte, miennes };
+    }
+
+    // Sondages internes : questions, options, nombre de voix et son propre vote.
+    // Réservé aux comptes autorisés (voir peutParticiperSondages) ; renvoie null si la lecture échoue.
+    async function chargerSondages() {
+        const c = sb();
+        if (!c) return null;
+        const [rS, rO, rR, rV] = await Promise.all([
+            c.from('sondages').select('id, question, clos, cree_le').order('cree_le', { ascending: false }),
+            c.from('sondage_options').select('id, sondage_id, texte, ordre').order('ordre', { ascending: true }),
+            c.from('sondages_resultats').select('sondage_id, option_id, nb_votes'),
+            c.from('sondage_votes').select('sondage_id, option_id')
+        ]);
+        if (rS.error || rO.error || rR.error || rV.error || !Array.isArray(rS.data)) return null;
+        const optionsParSondage = new Map();
+        (rO.data || []).forEach(o => {
+            if (!optionsParSondage.has(o.sondage_id)) optionsParSondage.set(o.sondage_id, []);
+            optionsParSondage.get(o.sondage_id).push(o);
+        });
+        const voixParOption = new Map();
+        (rR.data || []).forEach(r => { voixParOption.set(r.option_id, Number(r.nb_votes) || 0); });
+        const monVote = new Map();
+        (rV.data || []).forEach(v => { monVote.set(v.sondage_id, v.option_id); });
+        return rS.data.map(s => {
+            const options = (optionsParSondage.get(s.id) || [])
+                .slice()
+                .sort((a, b) => Number(a.ordre) - Number(b.ordre))
+                .map(o => ({ id: o.id, texte: o.texte, voix: voixParOption.get(o.id) || 0 }));
+            return {
+                id: s.id,
+                question: s.question,
+                clos: !!s.clos,
+                creeLe: s.cree_le,
+                options,
+                total: options.reduce((n, o) => n + o.voix, 0),
+                monChoix: monVote.get(s.id) || null
             };
         });
     }
@@ -120,6 +185,13 @@ window.FSEComptes = (function () {
     // peuvent ajouter, modifier et supprimer une date. La base de données applique la même règle.
     const FICHE_PRESIDENT_GROUPE = 'Farmer';
     function peutGererAgenda(compte) {
+        if (!compte) return false;
+        return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
+    }
+
+    // Sondages internes : le bureau (dont le directeur du parti), le modérateur et le président
+    // du groupe SEC (fiche « Farmer ») peuvent les voir, les lancer et voter. La base applique la même règle.
+    function peutParticiperSondages(compte) {
         if (!compte) return false;
         return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
     }
@@ -163,5 +235,5 @@ window.FSEComptes = (function () {
         };
     }
 
-    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerEvenements, chargerMoi, FICHE_PRESIDENT_GROUPE, peutGererAgenda };
+    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, FICHE_PRESIDENT_GROUPE, peutGererAgenda, peutParticiperSondages };
 })();

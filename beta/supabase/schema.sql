@@ -72,14 +72,19 @@ alter table public.roles_site drop constraint if exists roles_site_role_discord_
 alter table public.roles_site add constraint roles_site_role_discord_check
     check (role_discord in ('membre', 'bureau', 'depute', 'moderateur'));
 
--- 4) Annonces du groupe (publiées par les membres du bureau, les députés et les modérateurs).
+-- 4) Annonces du groupe (publiées par les membres du bureau, les députés et les modérateurs ;
+--    épinglables par eux pour rester en haut de la liste).
 create table if not exists public.annonces (
     id        uuid primary key default gen_random_uuid(),
     auteur_id uuid references auth.users(id) on delete set null,
     titre     text not null check (char_length(titre) between 3 and 80),
     texte     text not null check (char_length(texte) between 3 and 600),
+    epingle   boolean not null default false,
     cree_le   timestamptz not null default now()
 );
+
+-- Ajout de la colonne « epingle » pour les bases déjà créées.
+alter table public.annonces add column if not exists epingle boolean not null default false;
 
 -- Mêmes limites que le formulaire d'annonce, côté base.
 alter table public.annonces drop constraint if exists annonces_titre_longueur;
@@ -148,6 +153,44 @@ from (values
 ) as v(id, date, titre, lieu, description, liens)
 where not exists (select 1 from public.evenements);
 
+-- 7) Réactions aux annonces : une réaction par compte et par annonce.
+--    Les compteurs sont publics (vue annonces_reactions) ; chaque compte ne voit et ne gère que la sienne.
+create table if not exists public.reactions_annonces (
+    annonce_id uuid not null references public.annonces(id) on delete cascade,
+    user_id    uuid not null references auth.users(id) on delete cascade,
+    reaction   text not null check (reaction in ('ok', 'bravo', 'soutien', 'question')),
+    cree_le    timestamptz not null default now(),
+    primary key (annonce_id, user_id)
+);
+
+-- 8) Sondages internes : réservés au bureau, au directeur du parti (membre du bureau),
+--    au président du groupe SEC (fiche « Farmer ») et au modérateur — voir prive.peut_participer_sondages().
+create table if not exists public.sondages (
+    id       uuid primary key default gen_random_uuid(),
+    question text not null check (char_length(question) between 5 and 200),
+    clos     boolean not null default false,
+    cree_par uuid references auth.users(id) on delete set null,
+    cree_le  timestamptz not null default now()
+);
+
+create table if not exists public.sondage_options (
+    id         uuid primary key default gen_random_uuid(),
+    sondage_id uuid not null references public.sondages(id) on delete cascade,
+    texte      text not null check (char_length(texte) between 1 and 120),
+    ordre      smallint not null default 0,
+    unique (id, sondage_id)
+);
+
+-- Un vote par compte et par sondage ; l'option doit appartenir au sondage (clé étrangère composée).
+create table if not exists public.sondage_votes (
+    sondage_id uuid not null,
+    option_id  uuid not null,
+    user_id    uuid not null references auth.users(id) on delete cascade,
+    cree_le    timestamptz not null default now(),
+    primary key (sondage_id, user_id),
+    foreign key (option_id, sondage_id) references public.sondage_options (id, sondage_id) on delete cascade
+);
+
 -- ============================================================================
 -- Fonctions internes (schéma « prive », jamais exposé à l'API du site)
 -- ============================================================================
@@ -191,14 +234,29 @@ as $$
         );
 $$;
 
+-- Membres du bureau, modérateur et président du groupe SEC (fiche « Farmer ») :
+-- les seuls comptes qui peuvent voir, lancer et voter aux sondages internes.
+create or replace function prive.peut_participer_sondages()
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+    select prive.mon_role() in ('bureau', 'moderateur')
+        or exists (
+            select 1 from public.profils p
+            where p.id = auth.uid() and p.fiche = 'Farmer'
+        );
+$$;
+
 revoke all on function prive.mon_role() from public, anon;
 revoke all on function prive.est_moderateur() from public, anon;
 revoke all on function prive.peut_publier() from public, anon;
 revoke all on function prive.peut_gerer_agenda() from public, anon;
+revoke all on function prive.peut_participer_sondages() from public, anon;
 grant execute on function prive.mon_role() to authenticated, service_role;
 grant execute on function prive.est_moderateur() to authenticated, service_role;
 grant execute on function prive.peut_publier() to authenticated, service_role;
 grant execute on function prive.peut_gerer_agenda() to authenticated, service_role;
+grant execute on function prive.peut_participer_sondages() to authenticated, service_role;
 
 -- À chaque nouveau compte (e-mail ou Discord), créer son profil et sa ligne de rôle.
 create or replace function prive.creer_compte()
@@ -243,6 +301,10 @@ alter table public.roles_site         enable row level security;
 alter table public.annonces           enable row level security;
 alter table public.journal_moderation enable row level security;
 alter table public.evenements         enable row level security;
+alter table public.reactions_annonces enable row level security;
+alter table public.sondages          enable row level security;
+alter table public.sondage_options   enable row level security;
+alter table public.sondage_votes     enable row level security;
 
 -- Par défaut, on retire tous les droits aux visiteurs et aux comptes connectés.
 -- Ensuite, on rend seulement ce qui est utile. Le service_role (côté serveur) garde tout.
@@ -252,10 +314,13 @@ revoke all on public.roles_site         from anon, authenticated;
 revoke all on public.annonces           from anon, authenticated;
 revoke all on public.journal_moderation from anon, authenticated;
 revoke all on public.evenements        from anon, authenticated;
+revoke all on public.reactions_annonces from anon, authenticated;
+revoke all on public.sondages          from anon, authenticated;
+revoke all on public.sondage_options   from anon, authenticated;
+revoke all on public.sondage_votes     from anon, authenticated;
 
 -- Les Edge Functions (clé secrète, rôle service_role) gardent tous les droits sur les tables.
-grant all on public.fiches_officielles, public.profils, public.roles_site, public.annonces, public.journal_moderation, public.evenements to service_role;
-grant select on public.profils_publics to service_role;
+grant all on public.fiches_officielles, public.profils, public.roles_site, public.annonces, public.journal_moderation, public.evenements, public.reactions_annonces, public.sondages, public.sondage_options, public.sondage_votes to service_role;
 
 -- Fiches officielles : lecture publique seulement.
 grant select on public.fiches_officielles to anon, authenticated;
@@ -283,7 +348,7 @@ create policy "roles voir le sien ou tout (moderateur)" on public.roles_site
     using (user_id = (select auth.uid()) or (select prive.est_moderateur()));
 
 -- Annonces : lecture publique ; publication par un membre du bureau, un député ou un modérateur ;
--- suppression par l'auteur ou par un modérateur. Aucune modification.
+-- suppression par l'auteur ou par un modérateur ; épingle par ceux qui peuvent publier (seule la colonne epingle est modifiable).
 grant select on public.annonces to anon, authenticated;
 grant insert, delete on public.annonces to authenticated;
 drop policy if exists "annonces lecture publique" on public.annonces;
@@ -298,6 +363,13 @@ drop policy if exists "annonce supprimer (auteur ou moderateur)" on public.annon
 create policy "annonce supprimer (auteur ou moderateur)" on public.annonces
     for delete to authenticated
     using (auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
+-- Épingle : le bureau, les députés et le modérateur peuvent épingler une annonce ; seule la colonne epingle est modifiable.
+grant update (epingle) on public.annonces to authenticated;
+drop policy if exists "annonce epingler (bureau, depute ou moderateur)" on public.annonces;
+create policy "annonce epingler (bureau, depute ou moderateur)" on public.annonces
+    for update to authenticated
+    using ((select prive.peut_publier()))
+    with check ((select prive.peut_publier()));
 
 -- Journal de modération : visible par le modérateur seulement. Aucune écriture directe.
 grant select on public.journal_moderation to authenticated;
@@ -325,9 +397,73 @@ drop policy if exists "evenement supprimer (bureau, moderateur, president du gro
 create policy "evenement supprimer (bureau, moderateur, president du groupe)" on public.evenements
     for delete to authenticated using ((select prive.peut_gerer_agenda()));
 
+-- Réactions aux annonces : chaque compte connecté gère la sienne ; les compteurs publics sont dans la vue annonces_reactions.
+grant select on public.reactions_annonces to authenticated;
+grant insert, update, delete on public.reactions_annonces to authenticated;
+drop policy if exists "reaction voir la sienne" on public.reactions_annonces;
+create policy "reaction voir la sienne" on public.reactions_annonces
+    for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "reaction ajouter la sienne" on public.reactions_annonces;
+create policy "reaction ajouter la sienne" on public.reactions_annonces
+    for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "reaction modifier la sienne" on public.reactions_annonces;
+create policy "reaction modifier la sienne" on public.reactions_annonces
+    for update to authenticated
+    using (user_id = (select auth.uid()))
+    with check (user_id = (select auth.uid()));
+drop policy if exists "reaction supprimer la sienne" on public.reactions_annonces;
+create policy "reaction supprimer la sienne" on public.reactions_annonces
+    for delete to authenticated using (user_id = (select auth.uid()));
+
+-- Sondages internes : visibles et gérables par le bureau, le modérateur et le président du groupe SEC
+-- (même règle que prive.peut_participer_sondages()).
+grant select, insert, delete on public.sondages to authenticated;
+grant update (question, clos) on public.sondages to authenticated;
+drop policy if exists "sondages voir (direction)" on public.sondages;
+create policy "sondages voir (direction)" on public.sondages
+    for select to authenticated using ((select prive.peut_participer_sondages()));
+drop policy if exists "sondage lancer (direction)" on public.sondages;
+create policy "sondage lancer (direction)" on public.sondages
+    for insert to authenticated
+    with check (cree_par = (select auth.uid()) and (select prive.peut_participer_sondages()));
+drop policy if exists "sondage modifier (direction)" on public.sondages;
+create policy "sondage modifier (direction)" on public.sondages
+    for update to authenticated
+    using ((select prive.peut_participer_sondages()))
+    with check ((select prive.peut_participer_sondages()));
+drop policy if exists "sondage supprimer (direction)" on public.sondages;
+create policy "sondage supprimer (direction)" on public.sondages
+    for delete to authenticated using ((select prive.peut_participer_sondages()));
+
+grant select, insert on public.sondage_options to authenticated;
+drop policy if exists "options de sondage voir (direction)" on public.sondage_options;
+create policy "options de sondage voir (direction)" on public.sondage_options
+    for select to authenticated using ((select prive.peut_participer_sondages()));
+drop policy if exists "options de sondage ajouter (direction)" on public.sondage_options;
+create policy "options de sondage ajouter (direction)" on public.sondage_options
+    for insert to authenticated with check ((select prive.peut_participer_sondages()));
+
+-- Votes : chacun ne voit que le sien ; un seul vote par sondage ; voter ou changer son vote seulement si le sondage est ouvert.
+grant select, insert, update on public.sondage_votes to authenticated;
+drop policy if exists "vote voir le sien (direction)" on public.sondage_votes;
+create policy "vote voir le sien (direction)" on public.sondage_votes
+    for select to authenticated
+    using (user_id = (select auth.uid()) and (select prive.peut_participer_sondages()));
+drop policy if exists "vote ajouter le sien (direction, sondage ouvert)" on public.sondage_votes;
+create policy "vote ajouter le sien (direction, sondage ouvert)" on public.sondage_votes
+    for insert to authenticated
+    with check (user_id = (select auth.uid()) and (select prive.peut_participer_sondages())
+        and exists (select 1 from public.sondages s where s.id = sondage_id and not s.clos));
+drop policy if exists "vote modifier le sien (direction, sondage ouvert)" on public.sondage_votes;
+create policy "vote modifier le sien (direction, sondage ouvert)" on public.sondage_votes
+    for update to authenticated
+    using (user_id = (select auth.uid()) and (select prive.peut_participer_sondages())
+        and exists (select 1 from public.sondages s where s.id = sondage_id and not s.clos))
+    with check (user_id = (select auth.uid()) and (select prive.peut_participer_sondages())
+        and exists (select 1 from public.sondages s where s.id = sondage_id and not s.clos));
+
 -- ============================================================================
--- Vue publique des profils : ce que voit l'accueil (profil + rôle du site).
--- Elle n'expose ni le lien Discord ni les autres infos privées.
+-- Vues publiques (accueil) : profils, réactions aux annonces, résultats des sondages.
 -- ============================================================================
 create or replace view public.profils_publics
 with (security_barrier = true) as
@@ -337,3 +473,27 @@ left join public.roles_site r on r.user_id = p.id;
 
 revoke all on public.profils_publics from anon, authenticated;
 grant select on public.profils_publics to anon, authenticated;
+
+-- Réactions : nombre de réactions par annonce et par type, sans les auteurs.
+create or replace view public.annonces_reactions
+with (security_barrier = true) as
+select annonce_id, reaction, count(*)::int as nb
+from public.reactions_annonces
+group by annonce_id, reaction;
+
+revoke all on public.annonces_reactions from anon, authenticated;
+grant select on public.annonces_reactions to anon, authenticated;
+
+-- Sondages : nombre de voix par option, lisible seulement par ceux qui peuvent voter.
+create or replace view public.sondages_resultats
+with (security_barrier = true) as
+select v.sondage_id, v.option_id, count(*)::int as nb_votes
+from public.sondage_votes v
+where prive.peut_participer_sondages()
+group by v.sondage_id, v.option_id;
+
+revoke all on public.sondages_resultats from anon, authenticated;
+grant select on public.sondages_resultats to authenticated;
+
+-- Les Edge Functions (clé secrète) peuvent lire les vues.
+grant select on public.profils_publics, public.annonces_reactions, public.sondages_resultats to service_role;
