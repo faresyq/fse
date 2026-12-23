@@ -143,7 +143,7 @@
 
         <div class="legal-bloc">
             <h2>Données privées</h2>
-            <p>Ces données ne sont jamais affichées sur l’accueil. Elles sont visibles seulement par la personne concernée et par le modérateur du site :</p>
+            <p>Ces données ne sont jamais affichées sur l’accueil. Elles sont visibles seulement par la personne concernée, par le modérateur du site et, pour les sondages internes, par les rôles autorisés (détail ci-dessous) :</p>
             <ul>
                 <li><strong>Adresse e-mail</strong> : celle saisie à l’inscription, ou ajoutée dans « Mon compte » après une connexion Discord. Elle sert à se connecter et à retrouver un compte.</li>
                 <li><strong>Mot de passe</strong> : conservé chiffré (haché) par Supabase. Personne ne peut le lire, pas même le modérateur. 8 caractères minimum.</li>
@@ -151,7 +151,7 @@
                 <li><strong>Permissions en plus du rôle</strong> : agenda, sondages, annonces ou modération, cochées par le modérateur pour un compte. Elles sont visibles par la personne concernée et par le modérateur.</li>
                 <li><strong>Réaction aux annonces</strong> : le type de réaction choisi sur une annonce (un seul par annonce, modifiable) est lié au compte. Seule la personne concernée voit sa propre réaction ; les autres, connectés ou non, ne voient que les compteurs par type.</li>
                 <li><strong>Sondages internes</strong> : question, options, rôles autorisés à voter, date de clôture éventuelle et votes. Chaque sondage est visible et votable par les rôles choisis par la personne qui le lance, ainsi que par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages »). Chaque compte a un seul vote par sondage, modifiable tant que le sondage est ouvert. Les résultats sont affichés en nombre de voix par option, sans la liste des votants, avant la clôture si le lanceur l’a choisi, sinon une fois le sondage clôturé ; seule la personne concernée voit son propre vote.</li>
-                <li><strong>Journal de modération</strong> : trace des actions du modérateur (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte ou d’une annonce). Les mots de passe n’y figurent jamais.</li>
+                <li><strong>Journal de modération</strong> : trace des actions du modérateur sur les comptes (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte). Les mots de passe n’y figurent jamais.</li>
             </ul>
             <p>Les jetons de connexion (session) sont gardés dans le navigateur de la personne pour la maintenir connectée. Lors d’une connexion Discord, un jeton Discord temporaire est utilisé pour lire les rôles ; il n’est pas conservé sur le serveur du site.</p>
         </div>

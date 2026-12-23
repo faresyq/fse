@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, peutPublierAnnonces } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -254,23 +254,22 @@
         const liste = $('liste-droits');
         liste.textContent = '';
         const droits = [...(DROITS[c.role] || DROITS.membre)];
-        const dejaParRole = {
-            agenda: ['bureau', 'president', 'moderateur'].includes(c.role),
-            sondages: ['bureau', 'president', 'moderateur'].includes(c.role),
-            annonces: ['bureau', 'depute', 'president', 'moderateur'].includes(c.role),
-            moderation: c.role === 'moderateur'
-        };
+        // On n'ajoute un droit que s'il n'est pas déjà donné par le rôle (même règle que aPermission).
+        const roleSeul = { role: c.role, permissions: [] };
         PERMISSIONS.forEach(p => {
-            if ((c.permissions || []).includes(p.cle) && !dejaParRole[p.cle]) droits.push(DROITS_PERMISSION[p.cle]);
+            if ((c.permissions || []).includes(p.cle) && !aPermission(roleSeul, p.cle)) droits.push(DROITS_PERMISSION[p.cle]);
         });
         droits.forEach(d => liste.append(el('li', '', d)));
 
         // Blocs réservés aux rôles et permissions
         const peutPublier = peutPublierAnnonces(c);
         const modere = estModerateur(c);
+        const aMesAnnonces = ETAT.annonces.some(a => a.auteurId === c.id);
         $('bloc-redaction').hidden = !peutPublier;
+        // « Mes annonces » reste visible pour un auteur qui a perdu le droit de publier : il peut supprimer les siennes.
+        $('bloc-mes-annonces').hidden = !(peutPublier || aMesAnnonces);
         $('bloc-moderation').hidden = !modere;
-        if (peutPublier) rendreMesAnnonces();
+        if (peutPublier || aMesAnnonces) rendreMesAnnonces();
         if (modere) rendreModeration();
     }
 
@@ -437,6 +436,7 @@
         const zone = $('mes-annonces');
         if (!zone || !ETAT.compte) return;
         zone.textContent = '';
+        const peutPublier = peutPublierAnnonces(ETAT.compte);
         const miennes = ETAT.annonces.filter(a => a.auteurId === ETAT.compte.id);
         if (!miennes.length) {
             zone.append(el('p', 'compte-vide', 'Tu n’as encore publié aucune annonce.'));
@@ -445,16 +445,21 @@
         miennes.forEach(a => {
             const carte = carteAnnonce(a, false);
             const actions = el('div', 'annonce-actions');
-            if (a.brouillon) {
-                actions.append(boutonPublierAnnonce(a, rafraichirEtRemplir));
-            } else {
-                actions.append(boutonEpinglerAnnonce(a, rafraichirEtRemplir));
-                actions.append(boutonArchiverAnnonce(a, rafraichirEtRemplir));
+            // Publier, épingler, archiver et modifier demandent le droit de publier (même règle côté base).
+            // Supprimer ses propres annonces reste possible à tout auteur.
+            if (peutPublier) {
+                if (a.brouillon) {
+                    actions.append(boutonPublierAnnonce(a, rafraichirEtRemplir));
+                } else {
+                    actions.append(boutonEpinglerAnnonce(a, rafraichirEtRemplir));
+                    actions.append(boutonArchiverAnnonce(a, rafraichirEtRemplir));
+                }
+                const btnEditer = el('button', 'compte-btn discret annonce-editer', 'Modifier');
+                btnEditer.type = 'button';
+                btnEditer.addEventListener('click', () => activerEditionAnnonce(carte, a, rafraichirEtRemplir));
+                actions.append(btnEditer);
             }
-            const btnEditer = el('button', 'compte-btn discret annonce-editer', 'Modifier');
-            btnEditer.type = 'button';
-            btnEditer.addEventListener('click', () => activerEditionAnnonce(carte, a, rafraichirEtRemplir));
-            actions.append(btnEditer, boutonSupprimerAnnonce(a, rafraichirEtRemplir));
+            actions.append(boutonSupprimerAnnonce(a, rafraichirEtRemplir));
             carte.append(actions);
             zone.append(carte);
         });
@@ -1021,13 +1026,14 @@
                 return afficherErreur(zoneErreur, 'Publication impossible.');
             }
             $('form-annonce').reset();
-            majLibelleAnnonce();
             const etat = await rafraichirDonnees();
             if (etat === 'connecte') remplirTableauDeBord();
             minuteurAnnonce = afficherSucces(zoneSucces, brouillon
                 ? 'Brouillon enregistré. Publie-le depuis « Mes annonces » quand tu es prêt.'
                 : 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».', minuteurAnnonce);
         });
+        // Après le finally d'avecBouton (qui remet le texte d'avant l'envoi) : le libellé suit la case décochée.
+        majLibelleAnnonce();
     });
 
     // ===== Démarrage =====

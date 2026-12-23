@@ -180,7 +180,7 @@ window.FSEComptes = (function () {
         const c = sb();
         if (!c) return null;
         const [rS, rO, rR, rV] = await Promise.all([
-            c.from('sondages').select('id, question, clos, cloture_le, roles_vote, resultats_avant_cloture, cree_par, cree_le').order('cree_le', { ascending: false }),
+            c.from('sondages').select('id, question, clos, cloture_le, roles_vote, resultats_avant_cloture').order('cree_le', { ascending: false }),
             c.from('sondage_options').select('id, sondage_id, texte, ordre').order('ordre', { ascending: true }),
             c.from('sondages_resultats').select('sondage_id, option_id, nb_votes'),
             c.from('sondage_votes').select('sondage_id, option_id')
@@ -207,14 +207,10 @@ window.FSEComptes = (function () {
                 id: s.id,
                 question: s.question,
                 clos,
-                closManuel: !!s.clos,
                 clotureLe: s.cloture_le || null,
                 cloturePassee,
                 rolesVote: Array.isArray(s.roles_vote) ? s.roles_vote : [],
-                resultatsAvantCloture: !!s.resultats_avant_cloture,
                 resultatsVisibles,
-                creePar: s.cree_par || null,
-                creeLe: s.cree_le,
                 options,
                 total: resultatsVisibles ? options.reduce((n, o) => n + o.voix, 0) : 0,
                 monChoix: monVote.get(s.id) || null
