@@ -8,7 +8,8 @@
 -- « custom:discord » (émetteur https://discord.com, droits « openid », « identify » et
 -- « guilds.members.read » seulement, sans droit « email », email_optional activé),
 -- créé avec POST /auth/v1/admin/custom-providers.
--- Chaque compte Discord est donc créé sans adresse e-mail.
+-- Un compte créé avec Discord n'a donc pas d'adresse e-mail au départ : la personne ajoute
+-- la sienne dans « Mon compte » (Edge Function moderation, action « ajouter_email »).
 -- ============================================================================
 
 -- 1) Les fiches officielles « Nos membres » et leur identifiant Discord.

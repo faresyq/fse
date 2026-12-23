@@ -7,7 +7,7 @@
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
     const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces } = window.FSEComptes;
     const DROITS = {
-        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe', 'Supprimer ton compte toi-même (compte avec e-mail) ou via le modérateur'],
+        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe', 'Supprimer ton compte toi-même'],
         bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces'],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Supprimer tes propres annonces'],
         moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', 'Gérer les comptes : rôles, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
@@ -17,6 +17,8 @@
     // (émetteur https://discord.com). Il ne demande à Discord que l'identité et les rôles du serveur
     // de l'Hémicycle (openid, identify, guilds.members.read), jamais l'adresse e-mail
     // (le fournisseur Discord intégré de Supabase ajoute toujours « email »).
+    // L'adresse e-mail du compte est saisie par la personne dans « Mon compte » (carte « Adresse e-mail »)
+    // après une première connexion Discord.
     const FOURNISSEUR_DISCORD = 'custom:discord';
     // Mémorisés dans l'onglet : retour d'une liaison Discord, jeton Discord déjà synchronisé.
     const CLE_LIAISON = 'fse_discord_liaison';
@@ -218,9 +220,12 @@
         // Bloc « Mot de passe » : e-mail à utiliser pour se connecter.
         const mdpEmail = $('mdp-email');
         if (mdpEmail) mdpEmail.textContent = c.email || 'ton adresse e-mail';
-        // Compte sans adresse e-mail (créé avec Discord) : pas de mot de passe ni de suppression soi-même.
-        // Le mot de passe ne servirait à rien (la connexion par mot de passe demande une adresse e-mail).
+        // Compte sans adresse e-mail (créé avec Discord, adresse pas encore ajoutée) : la carte
+        // « Adresse e-mail » demande l'adresse ; en attendant, pas de mot de passe ni de suppression soi-même
+        // (la connexion par mot de passe demande une adresse e-mail).
         const aEmail = !!c.email;
+        $('form-email').hidden = aEmail;
+        if (aEmail) masquer($('erreur-email'));
         if ($('form-mot-de-passe')) {
             const champsMdp = $('form-mot-de-passe').querySelector('.mdp-champs');
             if (champsMdp) champsMdp.hidden = !aEmail;
@@ -409,7 +414,7 @@
             const actions = el('div', 'mod-actions');
             const btnMdp = el('button', 'compte-btn discret mod-btn-mdp', 'Réinitialiser le mot de passe');
             btnMdp.type = 'button';
-            // Sans adresse e-mail, un mot de passe ne permet pas de se connecter : bouton inutile.
+            // Sans adresse e-mail (compte Discord qui n'a pas encore ajouté la sienne), un mot de passe ne permet pas de se connecter : bouton inutile.
             if (!c.email) btnMdp.hidden = true;
             const btnEnregistrer = el('button', 'compte-btn primaire', 'Enregistrer');
             btnEnregistrer.type = 'button';
@@ -462,7 +467,9 @@
                     ETAT.annonces = [];
                     ETAT.comptesMod = [];
                     $('form-profil').reset();
+                    $('form-email').reset();
                     $('form-mot-de-passe').reset();
+                    masquer($('erreur-email'));
                     masquer($('erreur-suppression'));
                     afficherVue('auth');
                     appliquerDiscord();
@@ -613,7 +620,9 @@
         ETAT.annonces = [];
         ETAT.comptesMod = [];
         $('form-profil').reset();
+        $('form-email').reset();
         $('form-mot-de-passe').reset();
+        masquer($('erreur-email'));
         masquer($('erreur-mdp'));
         masquer($('succes-mdp'));
         masquer($('erreur-suppression'));
@@ -697,6 +706,47 @@
         });
     });
 
+    // ===== Événements : ajouter une adresse e-mail (compte créé avec Discord, sans adresse) =====
+    // Discord ne transmet pas l'adresse e-mail : la personne la saisit ici. La fonction serveur
+    // « moderation » (action « ajouter_email ») l'enregistre, confirmée, comme à l'inscription.
+    $('form-email').addEventListener('submit', async e => {
+        e.preventDefault();
+        const zoneErreur = $('erreur-email');
+        masquer(zoneErreur);
+        const email = $('email-nouvelle').value.trim();
+        if (!email) return afficherErreur(zoneErreur, 'Renseigne une adresse e-mail.');
+        await avecBouton($('btn-email'), 'Enregistrement…', async () => {
+            const r = await appelFonction('moderation', { action: 'ajouter_email', email });
+            if (!r.ok) {
+                const code = (r.donnees && r.donnees.erreur) || '';
+                if (code === 'email_invalide') return afficherErreur(zoneErreur, 'Adresse e-mail invalide.');
+                if (code === 'email_pris') return afficherErreur(zoneErreur, 'Un compte existe déjà avec cet e-mail.');
+                if (code === 'email_deja_present') {
+                    // Adresse déjà enregistrée (autre onglet…) : on met juste l'affichage à jour.
+                    const etat = await rafraichirDonnees();
+                    if (etat === 'connecte') remplirTableauDeBord();
+                    return;
+                }
+                const etat = await rafraichirDonnees();
+                if (etat !== 'connecte') {
+                    afficherVue('auth');
+                    return afficherErreur($('erreur-connexion'), 'Ta session a expiré. Reconnecte-toi.');
+                }
+                return afficherErreur(zoneErreur, erreurFonction(r, 'Enregistrement impossible.'));
+            }
+            $('form-email').reset();
+            // La session garde l'ancien profil en mémoire : on la recharge pour afficher l'adresse e-mail.
+            const c = sb();
+            if (c) { try { await c.auth.refreshSession(); } catch (err) {} }
+            const etat = await rafraichirDonnees();
+            if (etat === 'connecte') {
+                if (!ETAT.compte.email && r.donnees && r.donnees.email) ETAT.compte.email = r.donnees.email;
+                remplirTableauDeBord();
+                minuteurMdp = afficherSucces($('succes-mdp'), 'Adresse e-mail enregistrée. Tu peux maintenant définir un mot de passe.', minuteurMdp);
+            }
+        });
+    });
+
     // ===== Événements : supprimer son propre compte (membre, avec confirmation et mot de passe) =====
     // Entrée dans le champ « mot de passe pour confirmer » = clic sur « Supprimer mon compte »
     // (et non l'envoi du formulaire « Mot de passe » qui l'entoure).
@@ -719,7 +769,7 @@
                 const code = (r.donnees && r.donnees.erreur) || '';
                 if (code === 'mot_de_passe_incorrect') return afficherErreur(zoneErreur, 'Mot de passe incorrect. Vérifie-le et réessaie.');
                 if (code === 'mot_de_passe_requis') return afficherErreur(zoneErreur, 'Entre ton mot de passe pour confirmer la suppression.');
-                if (code === 'sans_email') return afficherErreur(zoneErreur, 'Ton compte n’a pas d’adresse e-mail : demande au modérateur de le supprimer.');
+                if (code === 'sans_email') return afficherErreur(zoneErreur, 'Ton compte n’a pas encore d’adresse e-mail : ajoute-la dans « Mon compte » avant de supprimer ton compte.');
                 if (code === 'dernier_moderateur') return afficherErreur(zoneErreur, 'Tu es le seul modérateur : le site a besoin d’au moins un modérateur.');
                 const etat = await rafraichirDonnees();
                 if (etat !== 'connecte') {
@@ -739,7 +789,9 @@
             ETAT.annonces = [];
             ETAT.comptesMod = [];
             $('form-profil').reset();
+            $('form-email').reset();
             $('form-mot-de-passe').reset();
+            masquer($('erreur-email'));
             masquer(zoneErreur);
             masquer($('erreur-mdp'));
             masquer($('succes-mdp'));

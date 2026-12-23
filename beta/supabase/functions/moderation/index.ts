@@ -3,16 +3,19 @@
 // Le site ne peut pas modifier les rôles, les fiches des autres comptes, ni supprimer un compte
 // (la sécurité par ligne de la base l'interdit). Ces actions passent par cette fonction,
 // qui vérifie que la personne connectée est bien modératrice avant d'agir.
-// Seule exception : « supprimer_moi » — chaque membre connecté peut supprimer SON PROPRE compte,
-// avec son mot de passe (compte avec adresse e-mail ; un compte créé avec Discord n'a pas d'e-mail).
+// Deux exceptions, sans vérification du rôle de modérateur :
+//   - « supprimer_moi » : chaque membre connecté peut supprimer SON PROPRE compte, avec son mot de passe ;
+//   - « ajouter_email » : une personne dont le compte a été créé avec Discord (donc sans adresse e-mail,
+//     car la connexion Discord ne transmet que le profil et les rôles) ajoute la sienne depuis « Mon compte ».
 //
 // Entrée (POST JSON, avec le jeton de session) :
 //   { action: 'maj', userId, role?, fiche?, bio? }   → modifie le rôle (ou « auto »), la fiche et la bio d'un compte (modérateur)
 //   { action: 'supprimer', userId }                  → supprime un compte (profil, rôle, annonces détachées) (modérateur)
 //   { action: 'mot_de_passe', userId }               → donne un mot de passe temporaire au compte (renvoyé au modérateur)
 //   { action: 'supprimer_moi', motDePasse }          → supprime son propre compte (tout compte connecté, mot de passe vérifié)
+//   { action: 'ajouter_email', email }               → ajoute une adresse e-mail à un compte qui n'en a pas (tout compte connecté)
 // Sortie : { ok: true } ou { erreur: "<code>", message } (et { ok: true, motDePasse } pour 'mot_de_passe')
-// Chaque action est notée dans le journal de modération (table journal_moderation), jamais avec un mot de passe.
+// Les actions de modération sont notées dans le journal de modération (table journal_moderation), jamais avec un mot de passe.
 
 import { withSupabase } from 'npm:@supabase/server@1';
 
@@ -74,9 +77,9 @@ export default {
         console.error('moderation : compte introuvable (supprimer_moi) :', errUser?.message || '');
         return erreur(404, 'compte_introuvable', 'Compte introuvable.');
       }
-      // Sans adresse e-mail (compte créé avec Discord), le mot de passe ne peut pas être vérifié par la connexion.
+      // Sans adresse e-mail (compte créé avec Discord qui n'en a pas encore ajouté), le mot de passe ne peut pas être vérifié par la connexion.
       if (!utilisateur.email) {
-        return erreur(400, 'sans_email', 'Ton compte n’a pas d’adresse e-mail : demande au modérateur de le supprimer.');
+        return erreur(400, 'sans_email', 'Ton compte n’a pas encore d’adresse e-mail : ajoute-la dans « Mon compte » avant de supprimer ton compte.');
       }
       // On vérifie le mot de passe auprès du service de connexion (Supabase Auth), comme à la connexion.
       let statutAuth = 0;
@@ -126,6 +129,62 @@ export default {
         }
       }
       return json({ ok: true });
+    }
+
+    // ----- Ajouter une adresse e-mail à un compte créé avec Discord -----
+    // La connexion Discord ne transmet pas l'adresse e-mail : la personne la saisit dans « Mon compte ».
+    // Enregistrée confirmée (comme à l'inscription), elle permet ensuite la connexion par mot de passe,
+    // la suppression du compte soi-même et la réinitialisation par le modérateur.
+    if (corps.action === 'ajouter_email') {
+      const email = typeof corps.email === 'string' ? corps.email.trim() : '';
+      if (!email || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return erreur(400, 'email_invalide', 'Adresse e-mail invalide.');
+      }
+      const { data: authData, error: errUser } = await admin.auth.admin.getUserById(userId);
+      const utilisateur = authData?.user;
+      if (errUser || !utilisateur) {
+        console.error('moderation : compte introuvable (ajouter_email) :', errUser?.message || '');
+        return erreur(404, 'compte_introuvable', 'Compte introuvable.');
+      }
+      // Seulement pour un compte qui n'a pas encore d'adresse e-mail (un compte créé avec Discord).
+      if (utilisateur.email) return erreur(409, 'email_deja_present', 'Ton compte a déjà une adresse e-mail.');
+      // Un e-mail ne peut servir qu'à un seul compte. Supabase renvoie une erreur 500 générique
+      // en cas de doublon : on vérifie donc la liste des comptes avant, puis de nouveau après l'échec.
+      const emailUtilise = async (): Promise<boolean> => {
+        const cherche = email.toLowerCase();
+        for (let page = 1; page <= 100; page++) {
+          const { data: pageUsers, error: errUsers } = await admin.auth.admin.listUsers({ page, perPage: 500 });
+          if (errUsers) throw new Error(errUsers.message || 'lecture des comptes impossible');
+          const users = pageUsers?.users ?? [];
+          if (users.some((u) => (u.email || '').toLowerCase() === cherche)) return true;
+          if (users.length < 500) break;
+        }
+        return false;
+      };
+      try {
+        if (await emailUtilise()) return erreur(409, 'email_pris', 'Un compte existe déjà avec cet e-mail.');
+      } catch (e) {
+        console.error('moderation : lecture des comptes impossible (ajouter_email) :', e instanceof Error ? e.message : e);
+        return erreur(500, 'serveur', 'Enregistrement impossible.');
+      }
+      const { error: errEmail } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+      if (errEmail) {
+        const code = (errEmail as { code?: string }).code || '';
+        const message = errEmail.message || '';
+        if (code === '23505' || code === 'email_exists' || /duplicate key|already been registered|already exists/i.test(message)) {
+          return erreur(409, 'email_pris', 'Un compte existe déjà avec cet e-mail.');
+        }
+        if (code === 'email_address_invalid' || /invalid email|unable to validate email/i.test(message)) {
+          return erreur(400, 'email_invalide', 'Adresse e-mail invalide.');
+        }
+        // Course entre deux ajouts simultanés : l'e-mail vient peut-être d'être pris par un autre compte.
+        try {
+          if (await emailUtilise()) return erreur(409, 'email_pris', 'Un compte existe déjà avec cet e-mail.');
+        } catch { /* on garde l'erreur générique ci-dessous */ }
+        console.error('moderation : ajout de l’adresse e-mail impossible :', code, message);
+        return erreur(500, 'serveur', 'Enregistrement impossible.');
+      }
+      return json({ ok: true, email });
     }
 
     // 1) Pour toutes les autres actions, la personne connectée doit être modératrice.
@@ -307,14 +366,14 @@ export default {
     // Le modérateur reçoit un mot de passe temporaire et le transmet à la personne (avec son e-mail).
     // Le mot de passe lui-même n'est jamais noté dans le journal.
     if (corps.action === 'mot_de_passe') {
-      // Sans adresse e-mail (compte créé avec Discord), aucun mot de passe ne permet de se connecter.
+      // Sans adresse e-mail (compte créé avec Discord qui n'en a pas encore ajouté), aucun mot de passe ne permet de se connecter.
       const { data: cibleAuth, error: errCibleAuth } = await admin.auth.admin.getUserById(cibleId);
       if (errCibleAuth || !cibleAuth?.user) {
         console.error('moderation : compte de connexion introuvable (mot_de_passe) :', errCibleAuth?.message || '');
         return erreur(404, 'introuvable', 'Compte introuvable.');
       }
       if (!cibleAuth.user.email) {
-        return erreur(400, 'sans_email', 'Ce compte n’a pas d’adresse e-mail : le mot de passe ne permet pas de se connecter.');
+        return erreur(400, 'sans_email', 'Ce compte n’a pas encore d’adresse e-mail : la personne doit d’abord l’ajouter dans « Mon compte ».');
       }
       const motDePasse = motDePasseTemporaire();
       const { error: errMdp } = await admin.auth.admin.updateUserById(cibleId, { password: motDePasse });

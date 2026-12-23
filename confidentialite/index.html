@@ -113,7 +113,7 @@
 
         <div class="legal-bloc">
             <h2>En bref</h2>
-            <p>Le site <strong>fse.my.to</strong> propose un compte personnel pour figurer dans « Nos membres » et, selon son rôle, publier des annonces du groupe. Les comptes sont gérés avec <strong>Supabase</strong> (base de données, connexion et fonctions serveur) et la connexion peut se faire avec <strong>Discord</strong>. La connexion Discord ne demande pas l’adresse e-mail à Discord.</p>
+            <p>Le site <strong>fse.my.to</strong> propose un compte personnel pour figurer dans « Nos membres » et, selon son rôle, publier des annonces du groupe. Les comptes sont gérés avec <strong>Supabase</strong> (base de données, connexion et fonctions serveur) et la connexion peut se faire avec <strong>Discord</strong>. La connexion Discord ne demande pas l’adresse e-mail à Discord : elle demande seulement le profil et les rôles du serveur. L’adresse e-mail du compte est saisie par la personne dans « Mon compte ».</p>
             <p>Le responsable du traitement est <strong>Farès</strong>, éditeur du site (voir les <a href="/mentions-legales/">mentions légales</a>). Contact : le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</p>
             <p>Aucun cookie publicitaire et aucun outil de mesure d’audience. Seules les préférences d’affichage (thème, animations, musique d’hiver) restent dans le stockage local du navigateur ; elles ne sont jamais envoyées.</p>
         </div>
@@ -134,7 +134,7 @@
             <h2>Données privées</h2>
             <p>Ces données ne sont jamais affichées sur l’accueil. Elles sont visibles seulement par la personne concernée et par le modérateur du site :</p>
             <ul>
-                <li><strong>Adresse e-mail</strong> : seulement celle saisie à l’inscription. Un compte créé avec Discord n’a pas d’adresse e-mail. Elle sert à se connecter et à retrouver un compte.</li>
+                <li><strong>Adresse e-mail</strong> : celle saisie à l’inscription, ou ajoutée dans « Mon compte » après une connexion Discord. Elle sert à se connecter et à retrouver un compte.</li>
                 <li><strong>Mot de passe</strong> : conservé chiffré (haché) par Supabase. Personne ne peut le lire, pas même le modérateur. 8 caractères minimum.</li>
                 <li><strong>Compte Discord</strong> : nom d’utilisateur, identifiant et rôles lus dans le serveur Discord de l’Hémicycle à la connexion. L’identifiant Discord sert à relier la fiche « Nos membres » ; les rôles Discord donnent le rôle sur le site.</li>
                 <li><strong>Journal de modération</strong> : trace des actions du modérateur (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte ou d’une annonce). Les mots de passe n’y figurent jamais.</li>
@@ -146,8 +146,8 @@
             <h2>Qui peut y accéder</h2>
             <ul>
                 <li><strong>Tout visiteur</strong> : seulement les données publiques.</li>
-                <li><strong>La personne connectée</strong> : ses propres données, dont son adresse e-mail (si elle en a une), dans « Mon compte ».</li>
-                <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail (s’il y en a une), les profils, les rôles, les informations Discord et le journal de modération. Il en a besoin pour attribuer un rôle, relier une fiche, réinitialiser un mot de passe ou supprimer un compte ou une annonce.</li>
+                <li><strong>La personne connectée</strong> : ses propres données, dont son adresse e-mail, dans « Mon compte ».</li>
+                <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail, les profils, les rôles, les informations Discord et le journal de modération. Il en a besoin pour attribuer un rôle, relier une fiche, réinitialiser un mot de passe ou supprimer un compte ou une annonce.</li>
                 <li><strong>Prestataires techniques</strong> : Supabase (base de données, connexion, fonctions serveur) et Discord (connexion et rôles). Aucun autre destinataire, aucune revente.</li>
             </ul>
             <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; seul un membre du bureau, un député ou le modérateur peut publier une annonce ; une annonce peut être supprimée par son auteur ou par le modérateur ; les rôles et les fiches ne changent que par les fonctions serveur, après vérification du rôle de modérateur ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
@@ -176,7 +176,7 @@
             <h2>Supprimer son compte</h2>
             <ul>
                 <li><strong>Compte avec adresse e-mail</strong> : soi-même, dans « <a href="/compte/">Mon compte</a> », bloc « Mot de passe », bouton « Supprimer mon compte ».</li>
-                <li><strong>Compte créé avec Discord (sans adresse e-mail)</strong> : demander la suppression au modérateur via le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</li>
+                <li><strong>Compte créé avec Discord, sans adresse e-mail</strong> : ajouter d’abord une adresse e-mail dans « Mon compte », carte « Adresse e-mail », puis définir un mot de passe. En attendant, la suppression peut être demandée au modérateur via le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</li>
             </ul>
             <p>Pour supprimer son compte soi-même, il faut entrer son mot de passe puis confirmer. La suppression est immédiate et définitive. S’il n’y a pas encore de mot de passe, il faut d’abord en définir un, dans le même bloc. Le seul modérateur du site ne peut pas supprimer son compte : le site doit garder au moins un modérateur.</p>
         </div>
@@ -185,7 +185,7 @@
             <h2>Vos droits</h2>
             <p>Conformément au règlement général sur la protection des données (RGPD), vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition.</p>
             <ul>
-                <li><strong>Accès et rectification</strong> : ton nom et ta bio se modifient dans « Mon compte » ; tes autres données sont visibles dans « Mon compte » (e-mail si tu en as un, Discord, rôles).</li>
+                <li><strong>Accès et rectification</strong> : ton nom et ta bio se modifient dans « Mon compte » ; tes autres données sont visibles dans « Mon compte » (e-mail, Discord, rôles).</li>
                 <li><strong>Effacement</strong> : voir « Supprimer son compte » ci-dessus.</li>
                 <li><strong>Autres demandes</strong> : contacte l’éditeur via le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</li>
                 <li><strong>Réclamation</strong> : tu peux saisir la CNIL, <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">www.cnil.fr/fr/plaintes</a>.</li>
