@@ -79,7 +79,7 @@
         return carte;
     }
 
-    // ----- Annonces du groupe (section #annonces sur l'accueil) -----
+    // ----- Annonces (section #annonces sur l'accueil) -----
     // Réactions : une par compte et par annonce. Les compteurs sont publics, pas les auteurs.
     const REACTIONS = [
         { cle: 'ok', emoji: '✅', libelle: 'D’accord' },
@@ -347,7 +347,7 @@
             messages: {
                 impossible: 'Publication impossible. Réessaie dans un instant.',
                 brouillon: 'Brouillon enregistré. Retrouve-le dans « Mon compte » pour le modifier ou le publier.',
-                publie: 'Annonce publiée. Elle apparaît dans « Annonces du groupe ».'
+                publie: 'Annonce publiée. Elle apparaît dans « Annonces ».'
             },
             succes: async ({ message }) => {
                 form.hidden = true;
@@ -363,7 +363,7 @@
         });
     }
 
-    // ----- Sondages internes (bureau, président du groupe SEC, modérateur, permission « sondages ») -----
+    // ----- Sondages (bureau, président du groupe SEC, modérateur, permission « sondages ») -----
     const SONDAGE_MIN_OPTIONS = 2;
     const SONDAGE_MAX_OPTIONS = 10;
     let sondages = [];
@@ -756,7 +756,7 @@
             if (lienMobile) lienMobile.textContent = 'Mon compte · ' + monCompte.nom;
         }
 
-        // Sondages internes : chargés pour tout compte connecté. La base ne renvoie que ceux visibles
+        // Sondages : chargés pour tout compte connecté. La base ne renvoie que ceux visibles
         // par son rôle (roles_vote), ou tous s'il peut gérer les sondages.
         if (monCompte) {
             try {

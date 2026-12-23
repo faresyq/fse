@@ -1010,7 +1010,7 @@
         messages: {
             impossible: 'Publication impossible.',
             brouillon: 'Brouillon enregistré. Publie-le depuis « Mes annonces » quand tu es prêt.',
-            publie: 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».'
+            publie: 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces ».'
         },
         echec: async () => {
             const etat = await rafraichirDonnees();

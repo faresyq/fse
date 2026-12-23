@@ -118,7 +118,7 @@ window.FSEComptes = (function () {
         return data.map(versPublic);
     }
 
-    // Annonces du groupe : les épinglées d'abord, puis de la plus récente à la plus ancienne,
+    // Annonces : les épinglées d'abord, puis de la plus récente à la plus ancienne,
     // avec le nom et le rôle de l'auteur. Les brouillons des autres et des archives restent cachés par la base
     // (un compte ne reçoit que les annonces publiées, ses propres brouillons, et tout s'il est modérateur).
     async function chargerAnnonces() {
@@ -172,7 +172,7 @@ window.FSEComptes = (function () {
         return { compte, miennes };
     }
 
-    // Sondages internes : questions, options, nombre de voix et son propre vote.
+    // Sondages : questions, options, nombre de voix et son propre vote.
     // La base ne renvoie que les sondages visibles par le rôle du compte (roles_vote) ou gérables par lui.
     // Les voix ne sont comptées que si les résultats sont visibles (montrés avant la clôture, ou sondage clôturé).
     // Renvoie null si la lecture échoue.
@@ -263,7 +263,7 @@ window.FSEComptes = (function () {
     // Agenda : bureau, président du groupe SEC, modérateurs, permission « agenda ».
     function peutGererAgenda(compte) { return aPermission(compte, 'agenda'); }
 
-    // Sondages internes (créer, gérer, voir tous les sondages) : bureau, président du groupe SEC,
+    // Sondages (créer, gérer, voir tous les sondages) : bureau, président du groupe SEC,
     // modérateurs, permission « sondages ». Les autres rôles votent seulement aux sondages qui les autorisent.
     function peutParticiperSondages(compte) { return aPermission(compte, 'sondages'); }
 
