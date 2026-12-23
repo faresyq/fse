@@ -1423,7 +1423,7 @@ html.motion-reduced .v-siege { animation: none; }
 .modal-compte-lien { display: inline-flex; align-items: center; padding: 7px 16px; border-radius: 20px; background: var(--rouge-fse); color: #fff; font-weight: 800; font-size: 0.84rem; text-decoration: none; transition: var(--transition); }
 .modal-compte-lien:hover { background: var(--rouge-fonce); }
 
-/* Annonces du groupe (accueil) */
+/* Annonces (accueil) */
 #annonces-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; align-items: start; }
 .annonce-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--rouge-fse); border-radius: 14px; box-shadow: var(--ombre-douce); transition: var(--transition); }
 .annonce-card:hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); }
@@ -1571,7 +1571,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 #mes-annonces, #moderation-annonces { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
 .mod-sous-titre { margin-top: 8px !important; padding-top: 14px; border-top: 1px solid var(--border-color); }
 
-/* Sondages internes (accueil) */
+/* Sondages (accueil) */
 #sondages, #annonces { scroll-margin-top: 84px; }
 #accueil-sondage-options { display: flex; flex-direction: column; gap: 8px; }
 .sondage-option-ligne { display: flex; align-items: center; gap: 8px; }

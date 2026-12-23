@@ -118,7 +118,7 @@ window.FSEComptes = (function () {
         return data.map(versPublic);
     }
 
-    // Annonces du groupe : les épinglées d'abord, puis de la plus récente à la plus ancienne,
+    // Annonces : les épinglées d'abord, puis de la plus récente à la plus ancienne,
     // avec le nom et le rôle de l'auteur. Les brouillons des autres et des archives restent cachés par la base
     // (un compte ne reçoit que les annonces publiées, ses propres brouillons, et tout s'il est modérateur).
     async function chargerAnnonces() {
@@ -172,7 +172,7 @@ window.FSEComptes = (function () {
         return { compte, miennes };
     }
 
-    // Sondages internes : questions, options, nombre de voix et son propre vote.
+    // Sondages : questions, options, nombre de voix et son propre vote.
     // La base ne renvoie que les sondages visibles par le rôle du compte (roles_vote) ou gérables par lui.
     // Les voix ne sont comptées que si les résultats sont visibles (montrés avant la clôture, ou sondage clôturé).
     // Renvoie null si la lecture échoue.
@@ -263,12 +263,96 @@ window.FSEComptes = (function () {
     // Agenda : bureau, président du groupe SEC, modérateurs, permission « agenda ».
     function peutGererAgenda(compte) { return aPermission(compte, 'agenda'); }
 
-    // Sondages internes (créer, gérer, voir tous les sondages) : bureau, président du groupe SEC,
+    // Sondages (créer, gérer, voir tous les sondages) : bureau, président du groupe SEC,
     // modérateurs, permission « sondages ». Les autres rôles votent seulement aux sondages qui les autorisent.
     function peutParticiperSondages(compte) { return aPermission(compte, 'sondages'); }
 
     // Annonces (publier, épingler) : bureau, députés, président du groupe SEC, modérateurs, permission « annonces ».
     function peutPublierAnnonces(compte) { return aPermission(compte, 'annonces'); }
+
+    // ===== Formulaire « publier une annonce » =====
+    // Un seul exemplaire de la logique, partagé par l'accueil (comptes.js) et /compte/ (compte.js) :
+    // libellé du bouton pour les brouillons, contrôles du titre et du texte, envoi dans la table « annonces »,
+    // message de refus quand le rôle ne permet pas de publier. Chaque page garde ses éléments, ses messages et sa mise à jour.
+    // options :
+    //   ids      : { form, titre, texte, brouillon, bouton, erreur, succes } (succes facultatif)
+    //   compte   : () => compte connecté ou null (sert d'auteur_id)
+    //   autorise : () => booléen ; si faux, le clic ne fait rien (facultatif)
+    //   pendant  : { brouillon, publie } texte du bouton pendant l'envoi (facultatif ; sinon le bouton est seulement désactivé)
+    //   echec    : async (erreur) => void ; envoi refusé pour une autre raison qu'un droit (facultatif ; par défaut, messages.impossible)
+    //   succes   : async ({ brouillon, message }) => void ; envoi réussi (le formulaire est déjà vidé)
+    //   messages : { impossible, brouillon, publie }
+    function brancherFormulaireAnnonce(options) {
+        const form = document.getElementById(options.ids.form);
+        if (!form) return;
+        const champTitre = document.getElementById(options.ids.titre);
+        const champTexte = document.getElementById(options.ids.texte);
+        const caseBrouillon = document.getElementById(options.ids.brouillon);
+        const bouton = document.getElementById(options.ids.bouton);
+        const zoneErreur = document.getElementById(options.ids.erreur);
+        const zoneSucces = options.ids.succes ? document.getElementById(options.ids.succes) : null;
+
+        function viderZone(zone) {
+            if (!zone) return;
+            zone.hidden = true;
+            zone.textContent = '';
+        }
+        function afficherErreur(texte) {
+            if (!zoneErreur) return;
+            zoneErreur.textContent = texte;
+            zoneErreur.hidden = false;
+        }
+
+        // Le bouton dit « Enregistrer le brouillon » quand la case brouillon est cochée.
+        function majLibelle() {
+            if (caseBrouillon && bouton) bouton.textContent = caseBrouillon.checked ? 'Enregistrer le brouillon' : 'Publier l’annonce';
+        }
+        if (caseBrouillon) caseBrouillon.addEventListener('change', majLibelle);
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (options.autorise && !options.autorise()) return;
+            viderZone(zoneErreur);
+            viderZone(zoneSucces);
+            const titre = champTitre.value.trim();
+            const texte = champTexte.value.trim();
+            if (titre.length < 3 || titre.length > 80) return afficherErreur('Le titre doit faire entre 3 et 80 caractères.');
+            if (texte.length < 3 || texte.length > 600) return afficherErreur('Le texte doit faire entre 3 et 600 caractères.');
+            const brouillon = !!(caseBrouillon && caseBrouillon.checked);
+            const compte = options.compte ? options.compte() : null;
+            const c = compte ? sb() : null;
+
+            // Pendant l'envoi : bouton désactivé, et texte « Enregistrement… » / « Publication… » s'il est fourni.
+            const texteAvant = bouton ? bouton.textContent : '';
+            if (bouton) bouton.disabled = true;
+            if (bouton && options.pendant) bouton.textContent = brouillon ? options.pendant.brouillon : options.pendant.publie;
+            try {
+                if (!c) return afficherErreur(options.messages.impossible);
+                let resultat;
+                try {
+                    resultat = await c.from('annonces').insert({ auteur_id: compte.id, titre, texte, brouillon });
+                } catch (err) {
+                    resultat = { error: err || true };
+                }
+                const erreur = resultat && resultat.error;
+                if (erreur) {
+                    const refus = erreur.code === '42501' || /row-level security|permission denied/i.test(erreur.message || '');
+                    if (refus) return afficherErreur('Ton rôle ne permet pas de publier une annonce.');
+                    if (options.echec) return await options.echec(erreur);
+                    return afficherErreur(options.messages.impossible);
+                }
+                form.reset();
+                await options.succes({ brouillon, message: brouillon ? options.messages.brouillon : options.messages.publie });
+            } finally {
+                if (bouton) {
+                    bouton.textContent = texteAvant;
+                    bouton.disabled = false;
+                }
+                // Après la remise du texte d'avant l'envoi : le libellé suit la case (décochée après reset()).
+                majLibelle();
+            }
+        });
+    }
 
     // ===== Mon compte =====
     // etat : 'indisponible' (pas de configuration / bibliothèque), 'anonyme' (pas connecté) ou 'connecte'.
@@ -310,5 +394,5 @@ window.FSEComptes = (function () {
         };
     }
 
-    return { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces };
+    return { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce };
 })();
