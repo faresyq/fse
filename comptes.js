@@ -226,25 +226,21 @@
         const publiees = annoncesListe.filter(a => !a.brouillon);
         const archives = publiees.filter(a => a.archivee);
         const principales = publiees.filter(a => !a.archivee);
-        // La section reste visible pour ceux qui peuvent publier, même sans annonce (message + accès au formulaire).
-        if (!publiees.length && !peutPublier()) {
+        // La section ne s'affiche que s'il y a au moins une annonce publiée (active ou archivée).
+        zone.textContent = '';
+        if (!publiees.length) {
             section.hidden = true;
             return;
         }
         section.hidden = false;
         if (!archives.length) montrerArchives = false;
         const outils = document.getElementById('annonces-outils');
-        if (outils) outils.hidden = publiees.length === 0;
+        if (outils) outils.hidden = false;
         const btnArchives = document.getElementById('annonces-archives-btn');
         if (btnArchives) {
             btnArchives.hidden = archives.length === 0;
             btnArchives.textContent = montrerArchives ? 'Masquer les archives (' + archives.length + ')' : 'Afficher les archives (' + archives.length + ')';
             btnArchives.setAttribute('aria-pressed', String(montrerArchives));
-        }
-        zone.textContent = '';
-        if (!publiees.length) {
-            zone.append(el('p', 'compte-vide annonces-vide', 'Aucune annonce pour le moment. Publie la première avec « Publier une annonce ».'));
-            return;
         }
         const base = montrerArchives ? archives : principales;
         const filtre = normaliserTexte(filtreAnnonces).trim();
@@ -252,12 +248,10 @@
             ? base.filter(a => normaliserTexte(a.titre + ' ' + a.texte).includes(filtre))
             : base;
         if (!visibles.length) {
-            let message;
-            if (filtre) message = 'Aucune annonce ne correspond à ta recherche.';
-            else if (montrerArchives) message = 'Aucune annonce archivée.';
-            else if (peutPublier()) message = 'Aucune annonce pour le moment. Publie la première avec « Publier une annonce ».';
-            else if (archives.length) message = 'Aucune annonce pour le moment. Les anciennes annonces sont dans les archives.';
-            else message = 'Aucune annonce pour le moment.';
+            // Liste sans résultat : soit la recherche ne trouve rien, soit toutes les annonces sont archivées.
+            const message = filtre
+                ? 'Aucune annonce ne correspond à ta recherche.'
+                : 'Aucune annonce pour le moment. Les anciennes annonces sont dans les archives.';
             zone.append(el('p', 'compte-vide annonces-vide', message));
             return;
         }
@@ -456,17 +450,14 @@
             zone.append(el('p', 'compte-vide', 'Lecture des sondages impossible pour le moment. Recharge la page ou reconnecte-toi.'));
             return;
         }
-        // Un compte qui ne gère pas les sondages ne voit la section que si un sondage autorise son rôle.
-        if (!peutGerer && !sondages.length) {
+        // La section ne s'affiche que s'il y a au moins un sondage à montrer (la base ne renvoie que ceux visibles par le rôle).
+        if (!sondages.length) {
             section.hidden = true;
+            zone.textContent = '';
             return;
         }
         section.hidden = false;
         zone.textContent = '';
-        if (!sondages.length) {
-            zone.append(el('p', 'compte-vide', 'Aucun sondage pour le moment. Utilise « Créer un sondage » ci-dessus pour lancer le premier.'));
-            return;
-        }
         sondages.forEach(s => zone.append(carteSondage(s)));
     }
 
@@ -590,7 +581,10 @@
             return messageSondage(erreurSondage(r.error, 'Suppression impossible. Réessaie dans un instant.'), true);
         }
         await rechargerSondages();
-        messageSondage('Sondage supprimé.');
+        // Après la suppression du dernier sondage, la section est cachée : le message s'affiche dans le bandeau visible de l'accueil.
+        const section = document.getElementById('sondages');
+        if (section && section.hidden) messageAccueil('Sondage supprimé.');
+        else messageSondage('Sondage supprimé.');
     }
 
     function brancherSondageAccueil() {

@@ -213,12 +213,11 @@
     </form>
 </div>
 
-<!-- Annonces du groupe : affichées en haut de l'accueil dès qu'il y a une annonce (ou pour ceux qui peuvent en publier) -->
+<!-- Annonces du groupe : affichées en haut de l'accueil seulement s'il y a au moins une annonce publiée (ou archivée) -->
 <section id="annonces" style="padding-top:22px;" hidden>
     <div class="section-header">
         <span class="section-kicker">Groupe SEC</span>
         <h2 class="section-title">Annonces <span>du groupe</span></h2>
-        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés, le président du groupe SEC, les modérateurs et les comptes autorisés. Les annonces épinglées restent en haut de la liste ; les plus anciennes peuvent être rangées dans les archives.</p>
     </div>
     <div class="annonces-outils" id="annonces-outils" hidden>
         <input type="search" id="annonces-recherche" placeholder="Rechercher une annonce (titre ou texte)" aria-label="Rechercher une annonce" maxlength="80" autocomplete="off">
@@ -227,12 +226,11 @@
     <div class="annonces-liste" id="annonces-liste"></div>
 </section>
 
-<!-- Sondages internes : visibles par les rôles choisis pour chaque sondage et par ceux qui gèrent les sondages (remplis par comptes.js) -->
+<!-- Sondages internes : affichés seulement s'il y a au moins un sondage visible par le compte (remplis par comptes.js) -->
 <section id="sondages" style="padding-top:22px;" hidden>
     <div class="section-header">
         <span class="section-kicker">Vie interne</span>
         <h2 class="section-title">Sondages <span>internes</span></h2>
-        <p class="section-subtitle">Chaque sondage indique les rôles autorisés à voter. Chaque personne a une voix, modifiable tant que le sondage est ouvert. Selon le choix du lanceur, les résultats sont affichés avant la clôture ou seulement à la clôture, en nombre de voix, sans les noms des votants.</p>
     </div>
     <p class="compte-succes" id="message-sondage" role="status" hidden></p>
     <div id="sondages-liste" class="sondages-liste"></div>
