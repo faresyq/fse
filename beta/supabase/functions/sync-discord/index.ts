@@ -1,5 +1,6 @@
 // Edge Function « sync-discord » — relie le compte du site à l'identité Discord
-// et met à jour le rôle du site (membre, bureau, député, modérateur).
+// et met à jour le rôle du site (membre, bureau, député, modérateur). Le rôle « president »
+// (président du groupe SEC) est choisi à la main par le modérateur : Discord ne le change pas.
 //
 // Appelée par le site juste après une connexion Discord (ou une liaison de compte),
 // avec le jeton Discord de la session (provider_token).
@@ -58,8 +59,11 @@ const DEPUTES_GROUPE = new Set([
   'Farmer', 'Farès', 'Manfoo', 'nyxy.doll', 'TheRealSpaghetti824', 'Ur lover R.zd X0', 'Ur lover R.zd ✗0', 'Xaltoy',
 ].map(nomNormalise));
 
-const ROLES = ['membre', 'bureau', 'depute', 'moderateur'];
+// Rôles du site acceptés dans roles_site.role : « president » ne vient jamais de Discord,
+// il est choisi à la main par le modérateur (role_manuel = true) et gardé tel quel ici.
+const ROLES = ['membre', 'bureau', 'depute', 'president', 'moderateur'];
 type Role = 'membre' | 'bureau' | 'depute' | 'moderateur';
+type RoleSite = Role | 'president';
 
 // Rôles Discord connus : identifiant Discord → rôle du site (facultatif) et libellé affiché (facultatif).
 // Discord ne transmet que des identifiants de rôles (jamais leurs noms) : les libellés viennent de FSE_DISCORD_ROLES_LIBELLES.
@@ -172,7 +176,7 @@ function nomParDefaut(utilisateur: { email?: string | null; user_metadata?: Reco
 
 type Profil = { nom: string; fiche: string | null };
 type LigneRole = {
-  role: Role;
+  role: RoleSite;
   role_manuel: boolean;
   role_discord: Role | null;
   discord_id: string | null;
@@ -296,7 +300,7 @@ export default {
 
     // Le rôle suit Discord, sauf si un modérateur a fixé le rôle à la main.
     // Le dernier modérateur du site reste modérateur (et son rôle est alors figé pour ne pas bloquer la modération).
-    let nouveauRole: Role = roleActuel.role;
+    let nouveauRole: RoleSite = roleActuel.role;
     let roleManuel = !!roleActuel.role_manuel;
     if (!roleManuel) {
       const dernierModerateur = roleActuel.role === 'moderateur';

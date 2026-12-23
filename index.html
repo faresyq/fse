@@ -113,13 +113,19 @@
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <a href="/compte/" class="compte-nav" id="lienCompte" aria-label="Mon compte" title="Mon compte">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="compte-nav-texte">Mon compte</span>
         </a>
-        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
-            Discord
+            <span class="btn-discord-texte">Discord</span>
         </a>
     </div>
+
+    <a href="/compte/" class="compte-nav compte-nav-barre" id="lienCompteBarre" aria-label="Mon compte" title="Mon compte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span class="compte-nav-texte">Mon compte</span>
+    </a>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -142,14 +148,94 @@
     </div>
 </header>
 
-<!-- Annonces du groupe : affichées en haut de l'accueil dès qu'il y a une annonce (remplies par comptes.js) -->
+<!-- Actions rapides : visibles seulement pour les comptes qui peuvent publier une annonce ou lancer un sondage (remplies par comptes.js) -->
+<div class="accueil-actions" id="accueil-actions" hidden>
+    <div class="accueil-actions-barre">
+        <div class="accueil-actions-texte">
+            <strong>Actions rapides</strong>
+            <span id="accueil-actions-aide">Publie une annonce ou lance un sondage sans quitter l’accueil.</span>
+        </div>
+        <div class="accueil-actions-boutons">
+            <button type="button" class="compte-btn primaire" id="btn-accueil-annonce" aria-expanded="false" aria-controls="panneau-accueil-annonce" hidden>➕ Publier une annonce</button>
+            <button type="button" class="compte-btn primaire" id="btn-accueil-sondage" aria-expanded="false" aria-controls="panneau-accueil-sondage" hidden>📊 Créer un sondage</button>
+        </div>
+    </div>
+    <p class="compte-succes" id="message-accueil" role="status" hidden></p>
+
+    <form class="accueil-panneau" id="panneau-accueil-annonce" novalidate hidden>
+        <h3>Publier une annonce</h3>
+        <label for="accueil-annonce-titre">Titre</label>
+        <input type="text" id="accueil-annonce-titre" maxlength="80" placeholder="Ex. : Communiqué du bureau">
+        <label for="accueil-annonce-texte">Texte</label>
+        <textarea id="accueil-annonce-texte" maxlength="600" rows="4" placeholder="Écris ici le texte de l’annonce."></textarea>
+        <span class="accueil-panneau-aide">Les adresses qui commencent par http:// ou https:// deviennent des liens cliquables.</span>
+        <label class="accueil-case" for="accueil-annonce-brouillon"><input type="checkbox" id="accueil-annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
+        <p class="compte-erreur" id="erreur-accueil-annonce" role="alert" hidden></p>
+        <div class="accueil-panneau-actions">
+            <button type="submit" class="compte-btn primaire" id="btn-accueil-publier">Publier l’annonce</button>
+            <button type="button" class="compte-btn discret" id="btn-accueil-annonce-annuler">Annuler</button>
+        </div>
+    </form>
+
+    <form class="accueil-panneau" id="panneau-accueil-sondage" novalidate hidden>
+        <h3>Créer un sondage interne</h3>
+        <p class="accueil-panneau-aide">Choisis qui peut voir le sondage et voter. Le bureau, le président du groupe SEC, le modérateur et les comptes avec la permission « sondages » peuvent toujours le gérer. Une voix par personne, modifiable tant que le sondage est ouvert.</p>
+        <label for="accueil-sondage-question">Question</label>
+        <input type="text" id="accueil-sondage-question" maxlength="200" placeholder="Ex. : Faut-il soutenir ce texte ?">
+        <span class="accueil-panneau-label">Options rapides (tu peux modifier chaque option avant de lancer le sondage)</span>
+        <div class="sondage-modeles" id="accueil-sondage-modeles">
+            <button type="button" class="sondage-modele" data-options="Pour|Contre">Pour / Contre</button>
+            <button type="button" class="sondage-modele" data-options="Pour|Contre|Abstention">Pour / Contre / Abstention</button>
+            <button type="button" class="sondage-modele" data-options="Oui|Non|Abstention">Oui / Non / Abstention</button>
+            <button type="button" class="sondage-modele" data-options="Oui|Non">Oui / Non</button>
+        </div>
+        <span class="accueil-panneau-label">Options (texte libre : Pour, Contre, Abstention, un prénom…)</span>
+        <div id="accueil-sondage-options"></div>
+        <button type="button" class="compte-btn discret" id="accueil-sondage-ajouter">+ Ajouter une option</button>
+        <fieldset class="sondage-roles-fieldset">
+            <legend class="accueil-panneau-label">Qui peut voir le sondage et voter ?</legend>
+            <div class="sondage-roles" id="accueil-sondage-roles">
+                <label class="accueil-case"><input type="checkbox" value="membre"> Membre</label>
+                <label class="accueil-case"><input type="checkbox" value="bureau" checked> Bureau</label>
+                <label class="accueil-case"><input type="checkbox" value="depute"> Député</label>
+                <label class="accueil-case"><input type="checkbox" value="president" checked> Président du groupe SEC</label>
+                <label class="accueil-case"><input type="checkbox" value="moderateur" checked> Modérateur</label>
+            </div>
+        </fieldset>
+        <label for="accueil-sondage-cloture">Clôture automatique (facultatif)</label>
+        <input type="datetime-local" id="accueil-sondage-cloture">
+        <label class="accueil-case" for="accueil-sondage-resultats"><input type="checkbox" id="accueil-sondage-resultats" checked> Afficher les résultats avant la clôture</label>
+        <p class="compte-erreur" id="erreur-accueil-sondage" role="alert" hidden></p>
+        <div class="accueil-panneau-actions">
+            <button type="submit" class="compte-btn primaire" id="btn-accueil-sondage-lancer">Lancer le sondage</button>
+            <button type="button" class="compte-btn discret" id="btn-accueil-sondage-annuler">Annuler</button>
+        </div>
+    </form>
+</div>
+
+<!-- Annonces du groupe : affichées en haut de l'accueil dès qu'il y a une annonce (ou pour ceux qui peuvent en publier) -->
 <section id="annonces" style="padding-top:22px;" hidden>
     <div class="section-header">
         <span class="section-kicker">Groupe SEC</span>
         <h2 class="section-title">Annonces <span>du groupe</span></h2>
-        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés et les modérateurs. Les annonces épinglées restent en haut de la liste.</p>
+        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés, le président du groupe SEC, les modérateurs et les comptes autorisés. Les annonces épinglées restent en haut de la liste ; les plus anciennes peuvent être rangées dans les archives.</p>
+    </div>
+    <div class="annonces-outils" id="annonces-outils" hidden>
+        <input type="search" id="annonces-recherche" placeholder="Rechercher une annonce (titre ou texte)" aria-label="Rechercher une annonce" maxlength="80" autocomplete="off">
+        <button type="button" class="compte-btn discret" id="annonces-archives-btn" aria-pressed="false" hidden>Afficher les archives</button>
     </div>
     <div class="annonces-liste" id="annonces-liste"></div>
+</section>
+
+<!-- Sondages internes : visibles par les rôles choisis pour chaque sondage et par ceux qui gèrent les sondages (remplis par comptes.js) -->
+<section id="sondages" style="padding-top:22px;" hidden>
+    <div class="section-header">
+        <span class="section-kicker">Vie interne</span>
+        <h2 class="section-title">Sondages <span>internes</span></h2>
+        <p class="section-subtitle">Chaque sondage indique les rôles autorisés à voter. Chaque personne a une voix, modifiable tant que le sondage est ouvert. Selon le choix du lanceur, les résultats sont affichés avant la clôture ou seulement à la clôture, en nombre de voix, sans les noms des votants.</p>
+    </div>
+    <p class="compte-succes" id="message-sondage" role="status" hidden></p>
+    <div id="sondages-liste" class="sondages-liste"></div>
 </section>
 
 <section id="parti">
@@ -693,6 +779,7 @@
             <a href="#membres">Membres</a>
             <a href="#presse">Presse</a>
             <a href="votes/">Votes</a>
+            <a href="/compte/">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
     </div>

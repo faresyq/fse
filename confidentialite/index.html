@@ -90,11 +90,20 @@
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
-        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+        <a href="/compte/" class="compte-nav" aria-label="Mon compte" title="Mon compte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="compte-nav-texte">Mon compte</span>
+        </a>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
-            Discord
+            <span class="btn-discord-texte">Discord</span>
         </a>
     </div>
+
+    <a href="/compte/" class="compte-nav compte-nav-barre" aria-label="Mon compte" title="Mon compte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span class="compte-nav-texte">Mon compte</span>
+    </a>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -123,10 +132,10 @@
             <p>Ces données sont visibles par tous les visiteurs, sur l’accueil du site et dans sa partie publique :</p>
             <ul>
                 <li><strong>Nom affiché</strong> et <strong>bio</strong> (choisis par la personne) ;</li>
-                <li><strong>Rôle sur le site</strong> : membre, bureau, député ou modérateur ;</li>
+                <li><strong>Rôle sur le site</strong> : membre, bureau, député, président du groupe SEC ou modérateur ;</li>
                 <li><strong>Fiche « Nos membres »</strong> reliée au compte (par exemple « Clem »), s’il y en a une ;</li>
                 <li><strong>Date de création du compte</strong> (« Membre depuis le … ») ;</li>
-                <li><strong>Annonces publiées</strong> : nom de l’auteur, rôle, titre, texte, date et épingle éventuelle ;</li>
+                <li><strong>Annonces publiées</strong> : nom de l’auteur, rôle, titre, texte, date, épingle éventuelle et archive éventuelle. Les brouillons ne sont pas publics ;</li>
                 <li><strong>Réactions aux annonces</strong> : nombre de réactions par annonce et par type (✅, 👏, ❤️, ❓), sans le nom des personnes qui réagissent ;</li>
                 <li><strong>Agenda</strong> : date, titre, description, lieu et liens des événements publiés.</li>
             </ul>
@@ -134,14 +143,15 @@
 
         <div class="legal-bloc">
             <h2>Données privées</h2>
-            <p>Ces données ne sont jamais affichées sur l’accueil. Elles sont visibles seulement par la personne concernée et par le modérateur du site :</p>
+            <p>Ces données ne sont jamais affichées sur l’accueil. Elles sont visibles seulement par la personne concernée, par le modérateur du site et, pour les sondages internes, par les rôles autorisés (détail ci-dessous) :</p>
             <ul>
                 <li><strong>Adresse e-mail</strong> : celle saisie à l’inscription, ou ajoutée dans « Mon compte » après une connexion Discord. Elle sert à se connecter et à retrouver un compte.</li>
                 <li><strong>Mot de passe</strong> : conservé chiffré (haché) par Supabase. Personne ne peut le lire, pas même le modérateur. 8 caractères minimum.</li>
                 <li><strong>Compte Discord</strong> : nom d’utilisateur, identifiant et rôles lus dans le serveur Discord de l’Hémicycle à la connexion. L’identifiant Discord sert à relier la fiche « Nos membres » ; les rôles Discord donnent le rôle sur le site.</li>
+                <li><strong>Permissions en plus du rôle</strong> : agenda, sondages, annonces ou modération, cochées par le modérateur pour un compte. Elles sont visibles par la personne concernée et par le modérateur.</li>
                 <li><strong>Réaction aux annonces</strong> : le type de réaction choisi sur une annonce (un seul par annonce, modifiable) est lié au compte. Seule la personne concernée voit sa propre réaction ; les autres, connectés ou non, ne voient que les compteurs par type.</li>
-                <li><strong>Sondages internes</strong> : question, options et votes, réservés au bureau (dont le directeur du parti), au président du groupe SEC (fiche « Farmer ») et au modérateur. Chaque compte a un seul vote par sondage, modifiable tant que le sondage est ouvert. Les résultats sont affichés en nombre de voix par option, sans la liste des votants ; seule la personne concernée voit son propre vote.</li>
-                <li><strong>Journal de modération</strong> : trace des actions du modérateur (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte ou d’une annonce). Les mots de passe n’y figurent jamais.</li>
+                <li><strong>Sondages internes</strong> : question, options, rôles autorisés à voter, date de clôture éventuelle et votes. Chaque sondage est visible et votable par les rôles choisis par la personne qui le lance, ainsi que par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages »). Chaque compte a un seul vote par sondage, modifiable tant que le sondage est ouvert. Les résultats sont affichés en nombre de voix par option, sans la liste des votants, avant la clôture si le lanceur l’a choisi, sinon une fois le sondage clôturé ; seule la personne concernée voit son propre vote.</li>
+                <li><strong>Journal de modération</strong> : trace des actions du modérateur sur les comptes (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte). Les mots de passe n’y figurent jamais.</li>
             </ul>
             <p>Les jetons de connexion (session) sont gardés dans le navigateur de la personne pour la maintenir connectée. Lors d’une connexion Discord, un jeton Discord temporaire est utilisé pour lire les rôles ; il n’est pas conservé sur le serveur du site.</p>
         </div>
@@ -151,11 +161,11 @@
             <ul>
                 <li><strong>Tout visiteur</strong> : seulement les données publiques.</li>
                 <li><strong>La personne connectée</strong> : ses propres données, dont son adresse e-mail, dans « Mon compte ».</li>
-                <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail, les profils, les rôles, les informations Discord et le journal de modération. Il en a besoin pour attribuer un rôle, relier une fiche, réinitialiser un mot de passe ou supprimer un compte ou une annonce.</li>
-                <li><strong>Les personnes autorisées aux sondages internes</strong> (bureau, dont le directeur du parti, président du groupe SEC, modérateur) : les questions, les options et le nombre de voix par option. Chacune ne voit que son propre vote.</li>
+                <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail, les profils, les rôles, les permissions, les informations Discord et le journal de modération. Il en a besoin pour attribuer un rôle ou une permission, relier une fiche, réinitialiser un mot de passe ou supprimer un compte ou une annonce. Un compte avec la permission « modération » a les mêmes accès.</li>
+                <li><strong>Les personnes autorisées aux sondages internes</strong> (bureau, dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages ») : tous les sondages, leurs options et le nombre de voix par option quand les résultats sont visibles. Les rôles choisis pour un sondage voient ce sondage, ses options et son propre vote ; le nombre de voix seulement quand les résultats sont visibles. Chacune ne voit que son propre vote.</li>
                 <li><strong>Prestataires techniques</strong> : Supabase (base de données, connexion, fonctions serveur) et Discord (connexion et rôles). Aucun autre destinataire, aucune revente.</li>
             </ul>
-            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; il peut aussi gérer sa propre réaction à une annonce (une seule par annonce et par compte), mais pas celle des autres ; seul un membre du bureau, un député ou le modérateur peut publier une annonce et l’épingler ; une annonce peut être supprimée par son auteur ou par le modérateur ; l’agenda ne peut être modifié que par les membres du bureau, le modérateur ou le président du groupe SEC (fiche « Farmer ») ; les sondages internes, leurs options et leurs résultats ne sont visibles et gérables que par les membres du bureau (dont le directeur du parti), le président du groupe SEC (fiche « Farmer ») et le modérateur ; chacun n’y gère que son propre vote, une seule fois par sondage, et seulement tant que le sondage est ouvert ; les rôles et les fiches ne changent que par les fonctions serveur, après vérification du rôle de modérateur ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
+            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; il peut aussi gérer sa propre réaction à une annonce (une seule par annonce et par compte), mais pas celle des autres ; seul un membre du bureau, un député, le président du groupe SEC, un modérateur ou un compte avec la permission « annonces » peut publier une annonce ; un brouillon n’est visible que par son auteur et les modérateurs ; l’auteur peut modifier le titre, le texte, le brouillon ou l’archive de son annonce ; l’épinglage (comptes autorisés à publier) et l’archivage (auteur de l’annonce ou modérateur) passent par des fonctions serveur ; une annonce peut être supprimée par son auteur ou par un modérateur ; l’agenda ne peut être modifié que par les membres du bureau, le président du groupe SEC, le modérateur ou un compte avec la permission « agenda » ; chaque sondage n’est visible et votable que par les rôles choisis et par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages ») ; les résultats ne sont lisibles que si le lanceur a choisi de les montrer avant la clôture, ou une fois le sondage clôturé (à la main ou à sa date de clôture) ; chacun n’y gère que son propre vote, une seule fois par sondage, et seulement tant que le sondage est ouvert ; les rôles, les permissions et les fiches ne changent que par les fonctions serveur, après vérification du droit de modération ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
         </div>
 
         <div class="legal-bloc">
@@ -184,7 +194,7 @@
                 <li><strong>Compte avec adresse e-mail</strong> : soi-même, dans « <a href="/compte/">Mon compte</a> », bloc « Mot de passe », bouton « Supprimer mon compte ».</li>
                 <li><strong>Compte créé avec Discord, sans adresse e-mail</strong> : ajouter d’abord une adresse e-mail dans « Mon compte », carte « Adresse e-mail », puis définir un mot de passe. En attendant, la suppression peut être demandée au modérateur via le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</li>
             </ul>
-            <p>Pour supprimer son compte soi-même, il faut entrer son mot de passe puis confirmer. La suppression est immédiate et définitive. S’il n’y a pas encore de mot de passe, il faut d’abord en définir un, dans le même bloc. Le seul modérateur du site ne peut pas supprimer son compte : le site doit garder au moins un modérateur.</p>
+            <p>Pour supprimer son compte soi-même, il faut entrer son mot de passe puis confirmer. La suppression est immédiate et définitive. S’il n’y a pas encore de mot de passe, il faut d’abord en définir un, dans le même bloc. Le dernier compte qui peut modérer le site (rôle modérateur ou permission « modération ») ne peut pas supprimer son compte : le site doit garder au moins un modérateur.</p>
         </div>
 
         <div class="legal-bloc">
@@ -226,6 +236,7 @@
             <a href="/#membres">Membres</a>
             <a href="/#presse">Presse</a>
             <a href="/votes">Votes</a>
+            <a href="/compte/">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
     </div>

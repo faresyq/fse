@@ -78,13 +78,19 @@
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <a href="/compte/" class="compte-nav actif" aria-label="Mon compte" title="Mon compte" aria-current="page">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="compte-nav-texte">Mon compte</span>
         </a>
-        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer">
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
-            Discord
+            <span class="btn-discord-texte">Discord</span>
         </a>
     </div>
+
+    <a href="/compte/" class="compte-nav compte-nav-barre actif" aria-label="Mon compte" title="Mon compte" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span class="compte-nav-texte">Mon compte</span>
+    </a>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -148,7 +154,7 @@
             <p class="compte-erreur" id="erreur-inscription" role="alert" hidden></p>
             <p class="compte-succes" id="succes-inscription" role="status" hidden></p>
             <button class="compte-btn primaire" type="submit" id="btn-inscription">Créer mon compte</button>
-            <p class="compte-note">Ton compte est actif tout de suite : pas d’e-mail de confirmation à attendre. Les rôles (bureau, député, modérateur) viennent des fiches « Nos membres » et de Discord. En créant un compte, tu acceptes le traitement de tes données décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
+            <p class="compte-note">Ton compte est actif tout de suite : pas d’e-mail de confirmation à attendre. Les rôles (bureau, député, modérateur) viennent des fiches « Nos membres » et de Discord ; le rôle de président du groupe SEC est donné par le modérateur. En créant un compte, tu acceptes le traitement de tes données décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
         </form>
     </div>
 
@@ -237,25 +243,9 @@
             </form>
         </div>
 
-        <div id="bloc-sondages" class="compte-carte compte-bloc" hidden>
-            <h3>Sondages internes</h3>
-            <p class="compte-aide">Réservés au bureau (dont le directeur du parti), au président du groupe SEC et au modérateur. Chaque personne a une voix, modifiable tant que le sondage est ouvert. Les résultats sont visibles par les mêmes personnes, sans les noms des votants.</p>
-            <form id="form-sondage" novalidate hidden>
-                <label>Question
-                    <input type="text" id="sondage-question" maxlength="200" minlength="5" placeholder="Ex. : Faut-il soutenir ce texte ?" required>
-                </label>
-                <div id="sondage-options"></div>
-                <button type="button" class="compte-btn discret" id="sondage-ajouter-option">+ Ajouter une option</button>
-                <p class="compte-erreur" id="erreur-sondage" role="alert" hidden></p>
-                <button class="compte-btn primaire" type="submit" id="btn-sondage">Lancer le sondage</button>
-            </form>
-            <p class="compte-succes" id="message-sondage" role="status" hidden></p>
-            <div id="sondages-liste"></div>
-        </div>
-
         <div id="bloc-redaction" class="compte-carte compte-bloc" hidden>
             <h3>Publier une annonce</h3>
-            <p class="compte-aide">Réservé au bureau, aux députés et aux modérateurs. Les annonces s’affichent sur l’accueil, dans « Annonces du groupe ».</p>
+            <p class="compte-aide">Réservé au bureau, aux députés, au président du groupe SEC, aux modérateurs et aux comptes avec la permission « annonces ». Publie une annonce, ou enregistre un brouillon pour la publier plus tard. Les adresses http(s) deviennent des liens cliquables.</p>
             <form id="form-annonce" novalidate>
                 <label>Titre
                     <input type="text" id="annonce-titre" maxlength="80" minlength="3" required>
@@ -263,16 +253,22 @@
                 <label>Texte
                     <textarea id="annonce-texte" rows="3" maxlength="600" minlength="3" required></textarea>
                 </label>
+                <label class="compte-case" for="annonce-brouillon"><input type="checkbox" id="annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
                 <p class="compte-erreur" id="erreur-annonce" role="alert" hidden></p>
                 <p class="compte-succes" id="succes-annonce" role="status" hidden></p>
                 <button class="compte-btn primaire" type="submit" id="btn-annonce">Publier l’annonce</button>
             </form>
+        </div>
+
+        <div id="bloc-mes-annonces" class="compte-carte compte-bloc" hidden>
+            <h3>Mes annonces</h3>
+            <p class="compte-aide">Tes annonces publiées et tes brouillons. Un brouillon n’est visible que par toi et les modérateurs.</p>
             <div id="mes-annonces"></div>
         </div>
 
         <div id="bloc-moderation" class="compte-carte compte-bloc" hidden>
             <h3>Modération</h3>
-            <p class="compte-aide">Tu as tous les pouvoirs : change le rôle d’un compte, relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, supprime un compte ou une annonce. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
+            <p class="compte-aide">Tu peux modérer le site : change le rôle d’un compte, coche-lui des droits en plus (agenda, sondages, annonces, modération), relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, archive ou supprime une annonce, supprime un compte. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
             <div id="moderation-comptes"></div>
             <h3 class="mod-sous-titre">Toutes les annonces</h3>
             <div id="moderation-annonces"></div>

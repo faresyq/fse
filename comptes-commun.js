@@ -4,7 +4,7 @@
 // permis par la sécurité par ligne de la base (RLS). La clé secrète reste côté serveur (Edge Functions).
 // Sans configuration ou sans la bibliothèque Supabase, sb() renvoie null et les scripts ne changent rien à la page.
 window.FSEComptes = (function () {
-    const LIBELLE_ROLE = { membre: 'Membre', bureau: 'Bureau', depute: 'Député', moderateur: 'Modérateur' };
+    const LIBELLE_ROLE = { membre: 'Membre', bureau: 'Bureau', depute: 'Député', president: 'Président du groupe SEC', moderateur: 'Modérateur' };
 
     function el(tag, cls, txt) {
         const e = document.createElement(tag);
@@ -24,8 +24,51 @@ window.FSEComptes = (function () {
         }
     }
 
+    function dateHeureFr(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        try {
+            return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+        } catch (e) {
+            return d.toLocaleString('fr-FR');
+        }
+    }
+
     function initiales(nom) {
         return String(nom || '').trim().split(/\s+/).map(m => m[0]).join('').slice(0, 2).toUpperCase() || '?';
+    }
+
+    // Remplit un élément avec un texte où les adresses http(s) deviennent des liens cliquables.
+    // Le reste du texte est inséré comme texte simple (jamais de HTML).
+    function remplirTexteAvecLiens(conteneur, texte) {
+        const brut = String(texte || '');
+        const motif = /https?:\/\/[^\s<>"'`]+/gi;
+        let debut = 0;
+        let trouve;
+        while ((trouve = motif.exec(brut)) !== null) {
+            let url = trouve[0];
+            // Retire la ponctuation de fin de phrase qui ne fait pas partie du lien.
+            let fin = url.length;
+            while (fin > 0 && /[.,;:!?]/.test(url[fin - 1])) fin--;
+            while (fin > 0 && url[fin - 1] === ')'
+                && (url.slice(0, fin).match(/\(/g) || []).length < (url.slice(0, fin).match(/\)/g) || []).length) fin--;
+            url = url.slice(0, fin);
+            if (!url) continue;
+            if (trouve.index > debut) conteneur.append(document.createTextNode(brut.slice(debut, trouve.index)));
+            const lien = document.createElement('a');
+            lien.className = 'annonce-lien';
+            lien.href = url;
+            lien.target = '_blank';
+            lien.rel = 'noopener noreferrer';
+            lien.textContent = url;
+            lien.append(el('span', 'sr-only', ' (nouvelle fenêtre)'));
+            conteneur.append(lien);
+            debut = trouve.index + fin;
+            motif.lastIndex = debut;
+            if (debut >= brut.length) break;
+        }
+        if (debut < brut.length) conteneur.append(document.createTextNode(brut.slice(debut)));
     }
 
     // ===== Client Supabase (un seul pour toute la page) =====
@@ -76,12 +119,13 @@ window.FSEComptes = (function () {
     }
 
     // Annonces du groupe : les épinglées d'abord, puis de la plus récente à la plus ancienne,
-    // avec le nom et le rôle de l'auteur.
+    // avec le nom et le rôle de l'auteur. Les brouillons des autres et des archives restent cachés par la base
+    // (un compte ne reçoit que les annonces publiées, ses propres brouillons, et tout s'il est modérateur).
     async function chargerAnnonces() {
         const c = sb();
         if (!c) return null;
         const [rA, rP] = await Promise.all([
-            c.from('annonces').select('id, titre, texte, auteur_id, cree_le, epingle').order('epingle', { ascending: false }).order('cree_le', { ascending: false }),
+            c.from('annonces').select('id, titre, texte, auteur_id, cree_le, epingle, brouillon, archivee').order('epingle', { ascending: false }).order('cree_le', { ascending: false }),
             c.from('profils_publics').select('id, nom, role')
         ]);
         if (rA.error || rP.error || !Array.isArray(rA.data)) return null;
@@ -94,6 +138,8 @@ window.FSEComptes = (function () {
                 texte: a.texte,
                 creeLe: a.cree_le,
                 epingle: !!a.epingle,
+                brouillon: !!a.brouillon,
+                archivee: !!a.archivee,
                 auteurId: a.auteur_id,
                 auteurNom: auteur ? auteur.nom : 'Compte supprimé',
                 auteurRole: auteur ? (auteur.role || 'membre') : 'membre'
@@ -127,12 +173,14 @@ window.FSEComptes = (function () {
     }
 
     // Sondages internes : questions, options, nombre de voix et son propre vote.
-    // Réservé aux comptes autorisés (voir peutParticiperSondages) ; renvoie null si la lecture échoue.
+    // La base ne renvoie que les sondages visibles par le rôle du compte (roles_vote) ou gérables par lui.
+    // Les voix ne sont comptées que si les résultats sont visibles (montrés avant la clôture, ou sondage clôturé).
+    // Renvoie null si la lecture échoue.
     async function chargerSondages() {
         const c = sb();
         if (!c) return null;
         const [rS, rO, rR, rV] = await Promise.all([
-            c.from('sondages').select('id, question, clos, cree_le').order('cree_le', { ascending: false }),
+            c.from('sondages').select('id, question, clos, cloture_le, roles_vote, resultats_avant_cloture').order('cree_le', { ascending: false }),
             c.from('sondage_options').select('id, sondage_id, texte, ordre').order('ordre', { ascending: true }),
             c.from('sondages_resultats').select('sondage_id, option_id, nb_votes'),
             c.from('sondage_votes').select('sondage_id, option_id')
@@ -148,17 +196,23 @@ window.FSEComptes = (function () {
         const monVote = new Map();
         (rV.data || []).forEach(v => { monVote.set(v.sondage_id, v.option_id); });
         return rS.data.map(s => {
+            const cloturePassee = !!(s.cloture_le && new Date(s.cloture_le).getTime() <= Date.now());
+            const clos = !!s.clos || cloturePassee;
+            const resultatsVisibles = !!s.resultats_avant_cloture || clos;
             const options = (optionsParSondage.get(s.id) || [])
                 .slice()
                 .sort((a, b) => Number(a.ordre) - Number(b.ordre))
-                .map(o => ({ id: o.id, texte: o.texte, voix: voixParOption.get(o.id) || 0 }));
+                .map(o => ({ id: o.id, texte: o.texte, voix: resultatsVisibles ? (voixParOption.get(o.id) || 0) : 0 }));
             return {
                 id: s.id,
                 question: s.question,
-                clos: !!s.clos,
-                creeLe: s.cree_le,
+                clos,
+                clotureLe: s.cloture_le || null,
+                cloturePassee,
+                rolesVote: Array.isArray(s.roles_vote) ? s.roles_vote : [],
+                resultatsVisibles,
                 options,
-                total: options.reduce((n, o) => n + o.voix, 0),
+                total: resultatsVisibles ? options.reduce((n, o) => n + o.voix, 0) : 0,
                 monChoix: monVote.get(s.id) || null
             };
         });
@@ -181,20 +235,40 @@ window.FSEComptes = (function () {
     }
 
     // ===== Permissions =====
-    // Agenda : les membres du bureau, le modérateur et le président du groupe SEC (fiche « Farmer »)
-    // peuvent ajouter, modifier et supprimer une date. La base de données applique la même règle.
-    const FICHE_PRESIDENT_GROUPE = 'Farmer';
-    function peutGererAgenda(compte) {
+    // Droits du rôle, plus les permissions cochées à la main par le modérateur (compte.permissions).
+    // La base de données applique exactement les mêmes règles.
+    const PERMISSIONS = [
+        { cle: 'agenda', libelle: 'Agenda (gérer les dates)' },
+        { cle: 'sondages', libelle: 'Sondages (créer et gérer les sondages)' },
+        { cle: 'annonces', libelle: 'Annonces (publier et épingler)' },
+        { cle: 'moderation', libelle: 'Modération (gérer les comptes et les annonces)' }
+    ];
+
+    // Peut modérer le site : rôle « moderateur » ou permission « moderation ».
+    function estModerateur(compte) {
         if (!compte) return false;
-        return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
+        return compte.role === 'moderateur' || (Array.isArray(compte.permissions) && compte.permissions.includes('moderation'));
     }
 
-    // Sondages internes : le bureau (dont le directeur du parti), le modérateur et le président
-    // du groupe SEC (fiche « Farmer ») peuvent les voir, les lancer et voter. La base applique la même règle.
-    function peutParticiperSondages(compte) {
+    // Un rôle donne déjà certains droits ; les permissions en ajoutent d'autres.
+    function aPermission(compte, perm) {
         if (!compte) return false;
-        return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
+        if (compte.role === 'moderateur') return true;
+        if (Array.isArray(compte.permissions) && compte.permissions.includes(perm)) return true;
+        if (perm === 'agenda' || perm === 'sondages') return compte.role === 'bureau' || compte.role === 'president';
+        if (perm === 'annonces') return compte.role === 'bureau' || compte.role === 'depute' || compte.role === 'president';
+        return false;
     }
+
+    // Agenda : bureau, président du groupe SEC, modérateurs, permission « agenda ».
+    function peutGererAgenda(compte) { return aPermission(compte, 'agenda'); }
+
+    // Sondages internes (créer, gérer, voir tous les sondages) : bureau, président du groupe SEC,
+    // modérateurs, permission « sondages ». Les autres rôles votent seulement aux sondages qui les autorisent.
+    function peutParticiperSondages(compte) { return aPermission(compte, 'sondages'); }
+
+    // Annonces (publier, épingler) : bureau, députés, président du groupe SEC, modérateurs, permission « annonces ».
+    function peutPublierAnnonces(compte) { return aPermission(compte, 'annonces'); }
 
     // ===== Mon compte =====
     // etat : 'indisponible' (pas de configuration / bibliothèque), 'anonyme' (pas connecté) ou 'connecte'.
@@ -211,7 +285,7 @@ window.FSEComptes = (function () {
         const uid = session.user.id;
         const [p, r] = await Promise.all([
             c.from('profils').select('id, nom, bio, fiche, cree_le').eq('id', uid).maybeSingle(),
-            c.from('roles_site').select('role, role_manuel, role_discord, discord_nom, discord_roles, discord_roles_lus').eq('user_id', uid).maybeSingle()
+            c.from('roles_site').select('role, permissions, role_manuel, role_discord, discord_nom, discord_roles, discord_roles_lus').eq('user_id', uid).maybeSingle()
         ]);
         if (p.error || !p.data) return { etat: 'anonyme', compte: null, session: null };
         const roleLigne = r.data || {};
@@ -225,6 +299,7 @@ window.FSEComptes = (function () {
                 fiche: p.data.fiche || null,
                 creeLe: p.data.cree_le,
                 role: roleLigne.role || 'membre',
+                permissions: Array.isArray(roleLigne.permissions) ? roleLigne.permissions : [],
                 roleManuel: !!roleLigne.role_manuel,
                 roleDiscord: roleLigne.role_discord || null,
                 email: session.user.email || '',
@@ -235,5 +310,5 @@ window.FSEComptes = (function () {
         };
     }
 
-    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, FICHE_PRESIDENT_GROUPE, peutGererAgenda, peutParticiperSondages };
+    return { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces };
 })();

@@ -1335,30 +1335,65 @@ html.motion-reduced .v-siege { animation: none; }
 }
 
 /* ===== COMPTES (bêta locale) : navigation, profils, annonces, page /compte/ ===== */
-/* Bouton « Mon compte » dans la barre de navigation */
-.compte-nav { position: relative; width: 42px; height: 42px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); border-radius: 50%; background: none; color: var(--text-main); text-decoration: none; transition: var(--transition); }
-.compte-nav svg { width: 20px; height: 20px; display: block; }
+/* Bouton « Mon compte » dans la barre de navigation (pastille icône + texte) */
+.compte-nav { position: relative; flex: 0 0 auto; height: 42px; padding: 0 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 2px solid var(--border-color); border-radius: 22px; background: none; color: var(--text-main); text-decoration: none; white-space: nowrap; transition: var(--transition); }
+.compte-nav svg { width: 20px; height: 20px; flex: 0 0 auto; display: block; }
+.compte-nav-texte { font-size: 0.92rem; font-weight: 800; line-height: 1; letter-spacing: 0.1px; }
 .compte-nav:hover, .compte-nav:focus-visible { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
 .compte-nav:focus-visible { outline: 2px solid var(--rouge-fse); outline-offset: 2px; }
 .compte-nav.actif { border-color: var(--rouge-fse); color: var(--rouge-fse); background: color-mix(in srgb, var(--rouge-fse) 9%, transparent); }
 .compte-nav.connecte { background: var(--vert-eco); border-color: var(--vert-eco); color: #fff; }
 .compte-nav.connecte:hover, .compte-nav.connecte:focus-visible { background: var(--vert-fonce); border-color: var(--vert-fonce); color: #fff; }
 .compte-nav.connecte::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #4ADE80; border: 2px solid var(--bg-card); }
+/* Sur mobile, le bouton « Mon compte » est directement dans la barre du haut, à côté du bouton Animations. */
+.compte-nav-barre { display: none; }
 
 @media (min-width: 1101px) and (max-width: 1439px) {
-    .compte-nav { width: 2.3rem; height: 2.3rem; }
-    .compte-nav svg { width: 1.05rem; height: 1.05rem; }
+    .compte-nav { height: 2.3rem; padding: 0 10px; gap: 5px; }
+    .compte-nav svg { width: 16px; height: 16px; }
+    .compte-nav-texte { font-size: 0.78rem; }
+}
+/* Fenêtres étroites : le mot « Discord » s'efface pour laisser la place au bouton « Mon compte ». */
+@media (min-width: 1101px) and (max-width: 1240px) {
+    .btn-discord-nav { padding: 0.5rem 0.62rem; gap: 0; }
+    .btn-discord-nav .btn-discord-texte { display: none; }
+}
+/* Très petites fenêtres d'ordinateur : on resserre un peu les liens pour que le bouton « Mon compte » tienne. */
+@media (min-width: 1101px) and (max-width: 1160px) {
+    .nav-logo { font-size: 1.12rem; gap: 0.35rem; }
+    .logo-img { height: 2.05rem; width: 2.05rem; }
+    .nav-links a { font-size: 0.76rem; padding: 0.34rem 0.3rem; }
+    .compte-nav { padding: 0 8px; gap: 4px; }
+    .compte-nav svg { width: 15px; height: 15px; }
+    .compte-nav-texte { font-size: 0.74rem; }
 }
 @media (max-width: 1100px) {
+    .compte-nav-barre { display: inline-flex; margin-left: auto; height: 40px; padding: 0 12px; gap: 6px; }
+    .compte-nav-barre svg { width: 18px; height: 18px; }
+    .compte-nav-barre .compte-nav-texte { font-size: 0.82rem; }
+    #motion-toggle.en-barre { margin-left: 0; margin-right: 6px; }
     .nav-links a.mobile-compte { background: var(--rouge-fse); color: #fff; padding: 10px 22px; border-radius: 30px; font-weight: 800; }
     .nav-links a.mobile-compte:hover, .nav-links a.mobile-compte:focus-visible { background: var(--rouge-fonce); color: #fff; }
 }
+/* Téléphones : logo et bouton « Mon compte » un peu plus compacts pour rester dans la barre du haut. */
+@media (max-width: 430px) {
+    .nav-logo { gap: 7px; font-size: 1.42rem; }
+    .logo-img { height: 40px; width: 40px; }
+    .compte-nav-barre { height: 38px; padding: 0 7px; gap: 4px; }
+    .compte-nav-barre svg { width: 15px; height: 15px; }
+    .compte-nav-barre .compte-nav-texte { font-size: 0.7rem; }
+}
+@media (max-width: 379px) {
+    .compte-nav-barre { padding: 0; width: 38px; gap: 0; }
+    .compte-nav-barre .compte-nav-texte { display: none; }
+}
 
-/* Badges de rôle (membre / député / modérateur) */
+/* Badges de rôle (membre / bureau / député / président du groupe SEC / modérateur) */
 .badge-compte { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 0.66rem; font-weight: 800; line-height: 1.5; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; border: 1px solid transparent; }
 .badge-compte.role-membre { background: var(--bg-alt); color: var(--text-muted); border-color: var(--border-color); }
 .badge-compte.role-bureau { background: color-mix(in srgb, #2563EB 12%, var(--bg-card)); color: color-mix(in srgb, #2563EB 78%, var(--text-main)); border-color: color-mix(in srgb, #2563EB 35%, var(--bg-card)); }
 .badge-compte.role-depute { background: color-mix(in srgb, var(--vert-eco) 14%, var(--bg-card)); color: color-mix(in srgb, var(--vert-eco) 72%, var(--text-main)); border-color: color-mix(in srgb, var(--vert-eco) 35%, var(--bg-card)); }
+.badge-compte.role-president { background: color-mix(in srgb, #D97706 14%, var(--bg-card)); color: color-mix(in srgb, #D97706 82%, var(--text-main)); border-color: color-mix(in srgb, #D97706 38%, var(--bg-card)); }
 .badge-compte.role-moderateur { background: color-mix(in srgb, var(--rouge-fse) 12%, var(--bg-card)); color: color-mix(in srgb, var(--rouge-fse) 82%, var(--text-main)); border-color: color-mix(in srgb, var(--rouge-fse) 35%, var(--bg-card)); }
 
 /* Accueil : fiche officielle reliée à un compte */
@@ -1410,8 +1445,65 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .reaction-nb { min-width: 10px; text-align: center; font-variant-numeric: tabular-nums; }
 .annonce-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
 .annonce-actions:empty { display: none; }
+.annonces-vide { grid-column: 1 / -1; }
+
+/* Accueil : barre d'actions rapides (publier une annonce, créer un sondage) */
+#accueil-actions[hidden], .accueil-panneau[hidden], .accueil-actions-boutons .compte-btn[hidden], .accueil-panneau .compte-erreur[hidden], .accueil-actions .compte-succes[hidden] { display: none; }
+.accueil-actions { max-width: 1360px; margin: 0 auto; padding: 22px 5% 0; display: flex; flex-direction: column; gap: 12px; }
+.accueil-actions-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid var(--rouge-fse); border-radius: 16px; box-shadow: var(--ombre-douce); }
+.accueil-actions-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.accueil-actions-texte strong { font-size: 1rem; font-weight: 800; color: var(--text-main); }
+.accueil-actions-texte span { font-size: 0.86rem; line-height: 1.4; color: var(--text-muted); }
+.accueil-actions-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.accueil-panneau { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--ombre-douce); }
+.accueil-panneau h3 { margin: 0 0 2px; font-size: 1.04rem; font-weight: 800; color: var(--text-main); }
+.accueil-panneau label, .accueil-panneau-label { font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
+.accueil-panneau-label { margin-top: 4px; }
+.accueil-panneau-aide { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--text-muted); }
+.accueil-panneau input[type="text"], .accueil-panneau textarea { width: 100%; padding: 9px 11px; font: inherit; font-size: 0.94rem; font-weight: 500; line-height: 1.45; color: var(--text-main); background: var(--bg-alt); border: 2px solid var(--border-color); border-radius: 10px; transition: var(--transition); }
+.accueil-panneau input::placeholder, .accueil-panneau textarea::placeholder { color: var(--text-muted); opacity: 0.75; }
+.accueil-panneau input:focus, .accueil-panneau textarea:focus { outline: none; border-color: var(--rouge-fse); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rouge-fse) 16%, transparent); }
+.accueil-panneau textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+.accueil-panneau-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.sondage-modeles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.sondage-modele { padding: 5px 11px; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-alt); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: var(--transition); }
+.sondage-modele:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.sondage-modele:focus-visible { outline: 2px solid var(--rouge-fse); outline-offset: 2px; }
 .annonce-suppr { margin-top: 0; }
 .annonce-pin.actif { border-color: var(--rouge-fse); color: var(--rouge-fse); background: color-mix(in srgb, var(--rouge-fse) 8%, var(--bg-card)); }
+
+/* Annonces : recherche, archives, brouillons, liens cliquables, édition */
+.annonces-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 14px 0 12px; }
+.annonces-outils[hidden], .annonces-outils .compte-btn[hidden], .annonce-actions .compte-btn[hidden], .sondage-actions .compte-btn[hidden] { display: none !important; }
+.annonces-outils input[type="search"] { flex: 1 1 220px; min-width: 0; max-width: 420px; padding: 9px 14px; font: inherit; font-size: 0.92rem; color: var(--text-main); background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 30px; transition: var(--transition); }
+.annonces-outils input[type="search"]::placeholder { color: var(--text-muted); opacity: 0.8; }
+.annonces-outils input[type="search"]:focus { outline: none; border-color: var(--rouge-fse); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rouge-fse) 16%, transparent); }
+.annonce-lien { color: color-mix(in srgb, var(--rouge-fse) 85%, var(--text-main)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.annonce-lien:hover { color: var(--rouge-fonce); }
+.annonce-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+.annonce-tag-brouillon { background: color-mix(in srgb, #64748B 16%, var(--bg-card)); color: color-mix(in srgb, #64748B 80%, var(--text-main)); border: 1px dashed color-mix(in srgb, #64748B 45%, var(--border-color)); }
+.annonce-tag-archive { background: color-mix(in srgb, #64748B 12%, var(--bg-card)); color: var(--text-muted); border: 1px solid var(--border-color); }
+.annonce-card.brouillon { border-left-color: #64748B; border-style: dashed; border-left-style: solid; }
+.annonce-card.archivee { border-left-color: #64748B; }
+.annonce-edition { display: flex; flex-direction: column; gap: 8px; }
+.annonce-edition label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
+.annonce-edition input, .annonce-edition textarea { width: 100%; padding: 9px 11px; font: inherit; font-size: 0.94rem; font-weight: 500; line-height: 1.45; color: var(--text-main); background: var(--bg-alt); border: 2px solid var(--border-color); border-radius: 10px; }
+.annonce-edition textarea { min-height: 84px; resize: vertical; }
+.annonce-edition input:focus, .annonce-edition textarea:focus { outline: none; border-color: var(--rouge-fse); background: var(--bg-card); }
+.annonce-edition-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Accueil : cases à cocher, rôles d'un sondage, clôture */
+.accueil-panneau input[type="datetime-local"] { width: 100%; padding: 9px 11px; font: inherit; font-size: 0.94rem; font-weight: 500; color: var(--text-main); background: var(--bg-alt); border: 2px solid var(--border-color); border-radius: 10px; }
+.accueil-panneau input[type="datetime-local"]:focus { outline: none; border-color: var(--rouge-fse); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rouge-fse) 16%, transparent); }
+.accueil-panneau label.accueil-case, .compte-carte label.compte-case, .accueil-case { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; line-height: 1.35; color: var(--text-main); cursor: pointer; }
+.accueil-panneau label.accueil-case input, .compte-carte label.compte-case input, .mod-perms-case input { flex: 0 0 auto; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--rouge-fse); cursor: pointer; }
+.sondage-roles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.sondage-roles-fieldset { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sondage-roles-fieldset legend { margin: 4px 0 0; padding: 0; }
+.sondage-meta { margin: 0; font-size: 0.8rem; font-weight: 600; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
+.sondage-finet { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.sondage-option-monvote { font-size: 0.78rem; font-weight: 800; color: var(--rouge-fse); white-space: nowrap; }
+.sondage-card.resultats-caches { background: var(--bg-card); }
 
 /* Page /compte/ : structure */
 #compte-app [hidden] { display: none !important; }
@@ -1453,6 +1545,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .compte-avatar { flex: 0 0 auto; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #64748B, #475569); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px; }
 .compte-avatar.role-bureau { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
 .compte-avatar.role-depute { background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); }
+.compte-avatar.role-president { background: linear-gradient(135deg, #F59E0B, #B45309); }
 .compte-avatar.role-moderateur { background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); }
 .compte-entete-texte { flex: 1 1 200px; min-width: 0; }
 .compte-entete-texte h2 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
@@ -1478,17 +1571,16 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 #mes-annonces, #moderation-annonces { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
 .mod-sous-titre { margin-top: 8px !important; padding-top: 14px; border-top: 1px solid var(--border-color); }
 
-/* Page /compte/ : sondages internes */
-#form-sondage { display: flex; flex-direction: column; gap: 10px; }
-#form-sondage[hidden] { display: none; }
-#sondage-options { display: flex; flex-direction: column; gap: 8px; }
+/* Sondages internes (accueil) */
+#sondages, #annonces { scroll-margin-top: 84px; }
+#accueil-sondage-options { display: flex; flex-direction: column; gap: 8px; }
 .sondage-option-ligne { display: flex; align-items: center; gap: 8px; }
 .sondage-option-ligne .sondage-option-champ { flex: 1 1 auto; min-width: 0; }
 .sondage-option-retirer { flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-alt); color: var(--text-muted); font-size: 1.1rem; font-weight: 800; line-height: 1; cursor: pointer; transition: var(--transition); }
 .sondage-option-retirer:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
 .sondage-option-retirer[hidden] { display: none; }
-#sondage-ajouter-option, #btn-sondage { align-self: flex-start; }
-#sondage-ajouter-option[hidden] { display: none; }
+#accueil-sondage-ajouter { align-self: flex-start; }
+#accueil-sondage-ajouter[hidden] { display: none; }
 #sondages-liste { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .sondage-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }
 .sondage-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -1502,6 +1594,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .sondage-option:disabled { cursor: default; opacity: 1; }
 .sondage-option.choisie { border-color: var(--rouge-fse); background: color-mix(in srgb, var(--rouge-fse) 7%, var(--bg-card)); }
 .sondage-option-haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.sondage-option-droite { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 8px; }
 .sondage-option-libelle { font-size: 0.9rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .sondage-option-nb { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sondage-option-barre { display: block; height: 7px; border-radius: 6px; background: color-mix(in srgb, var(--border-color) 55%, transparent); overflow: hidden; }
@@ -1522,6 +1615,12 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .mod-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .mod-champs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 700; color: var(--text-main); }
 .mod-champs .mod-bio-bloc { grid-column: 1 / -1; }
+/* Page /compte/ : permissions par module (modération) */
+.mod-perms { grid-column: 1 / -1; margin: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+.mod-perms legend { padding: 0 6px; font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+.mod-perms .compte-indice { margin: 0; }
+.mod-perms-cases { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.mod-perms label.mod-perms-case { flex-direction: row; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 600; color: var(--text-main); cursor: pointer; }
 .mod-champs input, .mod-champs select, .mod-champs textarea { background: var(--bg-card); }
 .mod-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 10px; }
 .mod-actions .mod-btn-mdp { margin-right: auto; }

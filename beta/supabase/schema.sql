@@ -48,13 +48,21 @@ alter table public.profils add constraint profils_nom_longueur check (char_lengt
 alter table public.profils drop constraint if exists profils_bio_longueur;
 alter table public.profils add constraint profils_bio_longueur check (char_length(bio) <= 400);
 
--- 3) Partie privée du compte : rôle sur le site, lien Discord, rôles Discord lus.
---    Rôles possibles : membre (membre lambda), bureau (Bureau de la FSE), depute (député SEC), moderateur (gère le site).
+-- 3) Partie privée du compte : rôle sur le site, permissions en plus, lien Discord, rôles Discord lus.
+--    Rôles possibles : membre (membre lambda), bureau (Bureau de la FSE), depute (député SEC),
+--    president (président du groupe SEC : droits d'un député, plus l'agenda et les sondages),
+--    moderateur (gère le site).
+--    Permissions possibles (colonne permissions, cochées à la main par le modérateur en plus du rôle) :
+--    agenda (gérer l'agenda), sondages (gérer les sondages), annonces (publier et épingler des annonces),
+--    moderation (pouvoirs du modérateur : comptes, journal, modération des annonces).
+--    role_discord ne contient que les rôles donnés par Discord (membre, bureau, depute, moderateur) :
+--    le rôle « president » et les permissions sont choisis à la main par le modérateur.
 --    Aucune écriture directe depuis le site : seuls les modérateurs (fonctions serveur)
 --    et les Edge Functions (clé secrète) modifient ces valeurs.
 create table if not exists public.roles_site (
     user_id           uuid primary key references auth.users(id) on delete cascade,
-    role              text not null default 'membre' check (role in ('membre', 'bureau', 'depute', 'moderateur')),
+    role              text not null default 'membre' check (role in ('membre', 'bureau', 'depute', 'president', 'moderateur')),
+    permissions       text[] not null default '{}' check (permissions <@ array['agenda', 'sondages', 'annonces', 'moderation']::text[]),
     role_manuel       boolean not null default false,
     role_discord      text check (role_discord in ('membre', 'bureau', 'depute', 'moderateur')),
     discord_id        text unique,
@@ -64,27 +72,38 @@ create table if not exists public.roles_site (
     maj_le            timestamptz not null default now()
 );
 
--- Met à jour la règle des rôles si la table existait déjà (ajout du rôle « bureau »).
+-- Met à jour la règle des rôles si la table existait déjà (ajout des rôles « bureau » et « president »).
 alter table public.roles_site drop constraint if exists roles_site_role_check;
 alter table public.roles_site add constraint roles_site_role_check
-    check (role in ('membre', 'bureau', 'depute', 'moderateur'));
+    check (role in ('membre', 'bureau', 'depute', 'president', 'moderateur'));
 alter table public.roles_site drop constraint if exists roles_site_role_discord_check;
 alter table public.roles_site add constraint roles_site_role_discord_check
     check (role_discord in ('membre', 'bureau', 'depute', 'moderateur'));
+-- Permissions accordées à la main par le modérateur, en plus des droits du rôle.
+alter table public.roles_site add column if not exists permissions text[] not null default '{}';
+alter table public.roles_site drop constraint if exists roles_site_permissions_check;
+alter table public.roles_site add constraint roles_site_permissions_check
+    check (permissions <@ array['agenda', 'sondages', 'annonces', 'moderation']::text[]);
 
--- 4) Annonces du groupe (publiées par les membres du bureau, les députés et les modérateurs ;
---    épinglables par eux pour rester en haut de la liste).
+-- 4) Annonces du groupe (publiées par les membres du bureau, les députés, le président du groupe SEC,
+--    les modérateurs et les comptes avec la permission « annonces » ; épinglables par eux pour rester en haut de la liste).
+--    brouillon = true : visible seulement par son auteur et les modérateurs.
+--    archivee = true : retirée de la liste principale de l'accueil, rangée dans les archives.
 create table if not exists public.annonces (
     id        uuid primary key default gen_random_uuid(),
     auteur_id uuid references auth.users(id) on delete set null,
     titre     text not null check (char_length(titre) between 3 and 80),
     texte     text not null check (char_length(texte) between 3 and 600),
     epingle   boolean not null default false,
+    brouillon boolean not null default false,
+    archivee  boolean not null default false,
     cree_le   timestamptz not null default now()
 );
 
--- Ajout de la colonne « epingle » pour les bases déjà créées.
+-- Ajout des colonnes pour les bases déjà créées.
 alter table public.annonces add column if not exists epingle boolean not null default false;
+alter table public.annonces add column if not exists brouillon boolean not null default false;
+alter table public.annonces add column if not exists archivee boolean not null default false;
 
 -- Mêmes limites que le formulaire d'annonce, côté base.
 alter table public.annonces drop constraint if exists annonces_titre_longueur;
@@ -104,7 +123,7 @@ create table if not exists public.journal_moderation (
 
 -- 6) Agenda : dates affichées sur l'accueil et la page /agenda/.
 --    Lecture publique ; ajout, modification et suppression réservés aux membres du bureau,
---    au modérateur et au président du groupe SEC (fiche « Farmer ») — voir prive.peut_gerer_agenda().
+--    au président du groupe SEC (rôle « president ») et au modérateur — voir prive.peut_gerer_agenda().
 create table if not exists public.evenements (
     id          uuid primary key default gen_random_uuid(),
     date        date not null,
@@ -163,15 +182,28 @@ create table if not exists public.reactions_annonces (
     primary key (annonce_id, user_id)
 );
 
--- 8) Sondages internes : réservés au bureau, au directeur du parti (membre du bureau),
---    au président du groupe SEC (fiche « Farmer ») et au modérateur — voir prive.peut_participer_sondages().
+-- 8) Sondages internes : créés et gérés par le bureau, le président du groupe SEC, le modérateur
+--    et les comptes avec la permission « sondages » — voir prive.peut_participer_sondages().
+--    roles_vote : rôles autorisés à voir le sondage et à voter.
+--    cloture_le : date de clôture automatique (facultative) ; clos : clôture à la main.
+--    resultats_avant_cloture = false : résultats visibles seulement une fois le sondage clôturé.
 create table if not exists public.sondages (
-    id       uuid primary key default gen_random_uuid(),
-    question text not null check (char_length(question) between 5 and 200),
-    clos     boolean not null default false,
-    cree_par uuid references auth.users(id) on delete set null,
-    cree_le  timestamptz not null default now()
+    id                      uuid primary key default gen_random_uuid(),
+    question                text not null check (char_length(question) between 5 and 200),
+    clos                    boolean not null default false,
+    cloture_le              timestamptz,
+    roles_vote              text[] not null default '{bureau,president,moderateur}',
+    resultats_avant_cloture boolean not null default true,
+    cree_par                uuid references auth.users(id) on delete set null,
+    cree_le                 timestamptz not null default now()
 );
+-- Ajout des colonnes pour les bases déjà créées.
+alter table public.sondages add column if not exists cloture_le timestamptz;
+alter table public.sondages add column if not exists roles_vote text[] not null default '{bureau,president,moderateur}';
+alter table public.sondages add column if not exists resultats_avant_cloture boolean not null default true;
+alter table public.sondages drop constraint if exists sondages_roles_vote_check;
+alter table public.sondages add constraint sondages_roles_vote_check
+    check (cardinality(roles_vote) >= 1 and roles_vote <@ array['membre', 'bureau', 'depute', 'president', 'moderateur']::text[]);
 
 create table if not exists public.sondage_options (
     id         uuid primary key default gen_random_uuid(),
@@ -206,57 +238,114 @@ as $$
     select coalesce((select r.role from public.roles_site r where r.user_id = auth.uid()), 'anonyme');
 $$;
 
+-- Permissions : droits du rôle + droits accordés à la main par le modérateur (colonne permissions).
+-- « moderation » donne les pouvoirs du modérateur (gestion des comptes, journal, modération des annonces).
+create or replace function prive.a_permission(perm text)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+    select case
+        when prive.mon_role() = 'moderateur' then true
+        when perm = 'agenda' then prive.mon_role() in ('bureau', 'president')
+        when perm = 'sondages' then prive.mon_role() in ('bureau', 'president')
+        when perm = 'annonces' then prive.mon_role() in ('bureau', 'depute', 'president')
+        else false
+    end
+    or perm = any (coalesce((select r.permissions from public.roles_site r where r.user_id = auth.uid()), '{}'::text[]));
+$$;
+
 create or replace function prive.est_moderateur()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() = 'moderateur';
+    select prive.a_permission('moderation');
 $$;
 
--- Membres du bureau, députés et modérateurs : les seuls comptes qui peuvent publier une annonce.
+-- Membres du bureau, députés, président du groupe SEC, modérateurs, et comptes avec la permission « annonces » :
+-- les seuls comptes qui peuvent publier une annonce.
 create or replace function prive.peut_publier()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() in ('bureau', 'depute', 'moderateur');
+    select prive.a_permission('annonces');
 $$;
 
--- Membres du bureau, modérateur et président du groupe SEC (fiche « Farmer ») :
+-- Membres du bureau, président du groupe SEC, modérateur, et comptes avec la permission « agenda » :
 -- les seuls comptes qui peuvent ajouter, modifier ou supprimer une date de l'agenda.
 create or replace function prive.peut_gerer_agenda()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() in ('bureau', 'moderateur')
-        or exists (
-            select 1 from public.profils p
-            where p.id = auth.uid() and p.fiche = 'Farmer'
-        );
+    select prive.a_permission('agenda');
 $$;
 
--- Membres du bureau, modérateur et président du groupe SEC (fiche « Farmer ») :
--- les seuls comptes qui peuvent voir, lancer et voter aux sondages internes.
+-- Membres du bureau, président du groupe SEC, modérateur, et comptes avec la permission « sondages » :
+-- les seuls comptes qui peuvent lancer, gérer et supprimer les sondages internes.
 create or replace function prive.peut_participer_sondages()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() in ('bureau', 'moderateur')
+    select prive.a_permission('sondages');
+$$;
+
+-- Sondages : un sondage est visible (et ouvert au vote) pour les comptes qui peuvent gérer les sondages
+-- et pour les rôles choisis dans roles_vote.
+create or replace function prive.peut_participer_sondage(p_sondage uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+    select prive.peut_participer_sondages()
         or exists (
-            select 1 from public.profils p
-            where p.id = auth.uid() and p.fiche = 'Farmer'
+            select 1 from public.sondages s
+            where s.id = p_sondage and prive.mon_role() = any (s.roles_vote)
         );
 $$;
 
+-- Sondage encore ouvert : ni clôturé à la main, ni arrivé à sa date de clôture automatique.
+create or replace function prive.sondage_ouvert(p_sondage uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+    select exists (
+        select 1 from public.sondages s
+        where s.id = p_sondage
+          and not s.clos
+          and (s.cloture_le is null or s.cloture_le > now())
+    );
+$$;
+
+-- Résultats visibles : le sondage doit être visible, et soit les résultats sont montrés avant la clôture,
+-- soit le sondage est clôturé (à la main ou par sa date de clôture).
+create or replace function prive.resultats_sondage_visibles(p_sondage uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+    select exists (
+        select 1 from public.sondages s
+        where s.id = p_sondage
+          and prive.peut_participer_sondage(s.id)
+          and (s.resultats_avant_cloture or s.clos or (s.cloture_le is not null and s.cloture_le <= now()))
+    );
+$$;
+
 revoke all on function prive.mon_role() from public, anon;
+revoke all on function prive.a_permission(text) from public, anon;
 revoke all on function prive.est_moderateur() from public, anon;
 revoke all on function prive.peut_publier() from public, anon;
 revoke all on function prive.peut_gerer_agenda() from public, anon;
 revoke all on function prive.peut_participer_sondages() from public, anon;
+revoke all on function prive.peut_participer_sondage(uuid) from public, anon;
+revoke all on function prive.sondage_ouvert(uuid) from public, anon;
+revoke all on function prive.resultats_sondage_visibles(uuid) from public, anon;
 grant execute on function prive.mon_role() to authenticated, service_role;
+grant execute on function prive.a_permission(text) to authenticated, service_role;
 grant execute on function prive.est_moderateur() to authenticated, service_role;
 grant execute on function prive.peut_publier() to authenticated, service_role;
 grant execute on function prive.peut_gerer_agenda() to authenticated, service_role;
 grant execute on function prive.peut_participer_sondages() to authenticated, service_role;
+grant execute on function prive.peut_participer_sondage(uuid) to authenticated, service_role;
+grant execute on function prive.sondage_ouvert(uuid) to authenticated, service_role;
+grant execute on function prive.resultats_sondage_visibles(uuid) to authenticated, service_role;
 
 -- À chaque nouveau compte (e-mail ou Discord), créer son profil et sa ligne de rôle.
 create or replace function prive.creer_compte()
@@ -347,13 +436,20 @@ create policy "roles voir le sien ou tout (moderateur)" on public.roles_site
     for select to authenticated
     using (user_id = (select auth.uid()) or (select prive.est_moderateur()));
 
--- Annonces : lecture publique ; publication par un membre du bureau, un député ou un modérateur ;
--- suppression par l'auteur ou par un modérateur ; épingle par ceux qui peuvent publier (seule la colonne epingle est modifiable).
+-- Annonces : lecture publique (les brouillons restent privés : auteur et modérateurs seulement) ;
+-- publication par un membre du bureau, un député, le président du groupe SEC, un modérateur ou un compte
+-- avec la permission « annonces » ; l'auteur modifie lui-même son titre, son texte, le brouillon ou l'archive ;
+-- épinglage et archivage par les fonctions serveur (epingler_annonce, archiver_annonce) ;
+-- suppression par l'auteur ou par un modérateur.
 grant select on public.annonces to anon, authenticated;
 grant insert, delete on public.annonces to authenticated;
 drop policy if exists "annonces lecture publique" on public.annonces;
 create policy "annonces lecture publique" on public.annonces
-    for select to anon, authenticated using (true);
+    for select to anon using (not brouillon);
+drop policy if exists "annonces voir (connecte)" on public.annonces;
+create policy "annonces voir (connecte)" on public.annonces
+    for select to authenticated
+    using (not brouillon or auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
 drop policy if exists "annonce publier (depute ou moderateur)" on public.annonces;
 drop policy if exists "annonce publier (bureau, depute ou moderateur)" on public.annonces;
 create policy "annonce publier (bureau, depute ou moderateur)" on public.annonces
@@ -363,13 +459,54 @@ drop policy if exists "annonce supprimer (auteur ou moderateur)" on public.annon
 create policy "annonce supprimer (auteur ou moderateur)" on public.annonces
     for delete to authenticated
     using (auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
--- Épingle : le bureau, les députés et le modérateur peuvent épingler une annonce ; seule la colonne epingle est modifiable.
-grant update (epingle) on public.annonces to authenticated;
+-- L'auteur modifie lui-même le texte, le titre, le brouillon ou l'archive de son annonce.
+revoke update on public.annonces from authenticated;
+grant update (titre, texte, brouillon, archivee) on public.annonces to authenticated;
 drop policy if exists "annonce epingler (bureau, depute ou moderateur)" on public.annonces;
-create policy "annonce epingler (bureau, depute ou moderateur)" on public.annonces
+drop policy if exists "annonce modifier la sienne" on public.annonces;
+create policy "annonce modifier la sienne" on public.annonces
     for update to authenticated
-    using ((select prive.peut_publier()))
-    with check ((select prive.peut_publier()));
+    using (auteur_id = (select auth.uid()) and (select prive.peut_publier()))
+    with check (auteur_id = (select auth.uid()) and (select prive.peut_publier()));
+
+-- Épingle et archive : fonctions serveur (ces colonnes ne sont pas modifiables directement par l'API).
+-- Épingle : une annonce publiée (jamais un brouillon), par les comptes qui peuvent publier.
+create or replace function public.epingler_annonce(p_annonce uuid, p_epingle boolean)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+begin
+    if not prive.peut_publier() then
+        raise exception 'Action réservée aux comptes qui peuvent publier une annonce.' using errcode = '42501';
+    end if;
+    update public.annonces set epingle = coalesce(p_epingle, false) where id = p_annonce and not brouillon;
+    if not found then
+        raise exception 'Annonce introuvable.' using errcode = 'P0002';
+    end if;
+end;
+$$;
+
+create or replace function public.archiver_annonce(p_annonce uuid, p_archivee boolean)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_auteur uuid;
+begin
+    select a.auteur_id into v_auteur from public.annonces a where a.id = p_annonce;
+    if not found then
+        raise exception 'Annonce introuvable.' using errcode = 'P0002';
+    end if;
+    if not (prive.est_moderateur() or coalesce(v_auteur = auth.uid() and prive.peut_publier(), false)) then
+        raise exception 'Action réservée à l’auteur de l’annonce ou au modérateur.' using errcode = '42501';
+    end if;
+    update public.annonces set archivee = coalesce(p_archivee, false) where id = p_annonce;
+end;
+$$;
+revoke all on function public.epingler_annonce(uuid, boolean) from public, anon;
+revoke all on function public.archiver_annonce(uuid, boolean) from public, anon;
+grant execute on function public.epingler_annonce(uuid, boolean) to authenticated, service_role;
+grant execute on function public.archiver_annonce(uuid, boolean) to authenticated, service_role;
 
 -- Journal de modération : visible par le modérateur seulement. Aucune écriture directe.
 grant select on public.journal_moderation to authenticated;
@@ -415,13 +552,16 @@ drop policy if exists "reaction supprimer la sienne" on public.reactions_annonce
 create policy "reaction supprimer la sienne" on public.reactions_annonces
     for delete to authenticated using (user_id = (select auth.uid()));
 
--- Sondages internes : visibles et gérables par le bureau, le modérateur et le président du groupe SEC
--- (même règle que prive.peut_participer_sondages()).
+-- Sondages internes : la gestion (créer, clôturer, supprimer) est réservée au bureau, au président du groupe SEC,
+-- au modérateur et aux comptes avec la permission « sondages » (prive.peut_participer_sondages()).
+-- Chaque sondage choisit les rôles autorisés à le voir et à voter (roles_vote).
+-- Les résultats ne sont visibles, selon le choix du lanceur, qu'à la clôture (prive.resultats_sondage_visibles()).
 grant select, insert, delete on public.sondages to authenticated;
-grant update (question, clos) on public.sondages to authenticated;
+grant update (question, clos, cloture_le, roles_vote, resultats_avant_cloture) on public.sondages to authenticated;
 drop policy if exists "sondages voir (direction)" on public.sondages;
-create policy "sondages voir (direction)" on public.sondages
-    for select to authenticated using ((select prive.peut_participer_sondages()));
+drop policy if exists "sondages voir (autorises)" on public.sondages;
+create policy "sondages voir (autorises)" on public.sondages
+    for select to authenticated using ((select prive.peut_participer_sondage(id)));
 drop policy if exists "sondage lancer (direction)" on public.sondages;
 create policy "sondage lancer (direction)" on public.sondages
     for insert to authenticated
@@ -437,30 +577,38 @@ create policy "sondage supprimer (direction)" on public.sondages
 
 grant select, insert on public.sondage_options to authenticated;
 drop policy if exists "options de sondage voir (direction)" on public.sondage_options;
-create policy "options de sondage voir (direction)" on public.sondage_options
-    for select to authenticated using ((select prive.peut_participer_sondages()));
+drop policy if exists "options de sondage voir (autorises)" on public.sondage_options;
+create policy "options de sondage voir (autorises)" on public.sondage_options
+    for select to authenticated using ((select prive.peut_participer_sondage(sondage_id)));
 drop policy if exists "options de sondage ajouter (direction)" on public.sondage_options;
 create policy "options de sondage ajouter (direction)" on public.sondage_options
     for insert to authenticated with check ((select prive.peut_participer_sondages()));
 
--- Votes : chacun ne voit que le sien ; un seul vote par sondage ; voter ou changer son vote seulement si le sondage est ouvert.
+-- Votes : chacun ne voit que le sien ; un seul vote par sondage ; voter ou changer son vote seulement
+-- si le sondage est visible par son rôle et encore ouvert (non clôturé, avant la date de clôture).
 grant select, insert, update on public.sondage_votes to authenticated;
 drop policy if exists "vote voir le sien (direction)" on public.sondage_votes;
-create policy "vote voir le sien (direction)" on public.sondage_votes
+drop policy if exists "vote voir le sien (autorises)" on public.sondage_votes;
+create policy "vote voir le sien (autorises)" on public.sondage_votes
     for select to authenticated
-    using (user_id = (select auth.uid()) and (select prive.peut_participer_sondages()));
+    using (user_id = (select auth.uid()) and (select prive.peut_participer_sondage(sondage_id)));
 drop policy if exists "vote ajouter le sien (direction, sondage ouvert)" on public.sondage_votes;
-create policy "vote ajouter le sien (direction, sondage ouvert)" on public.sondage_votes
+drop policy if exists "vote ajouter le sien (autorises, sondage ouvert)" on public.sondage_votes;
+create policy "vote ajouter le sien (autorises, sondage ouvert)" on public.sondage_votes
     for insert to authenticated
-    with check (user_id = (select auth.uid()) and (select prive.peut_participer_sondages())
-        and exists (select 1 from public.sondages s where s.id = sondage_id and not s.clos));
+    with check (user_id = (select auth.uid())
+        and (select prive.peut_participer_sondage(sondage_id))
+        and (select prive.sondage_ouvert(sondage_id)));
 drop policy if exists "vote modifier le sien (direction, sondage ouvert)" on public.sondage_votes;
-create policy "vote modifier le sien (direction, sondage ouvert)" on public.sondage_votes
+drop policy if exists "vote modifier le sien (autorises, sondage ouvert)" on public.sondage_votes;
+create policy "vote modifier le sien (autorises, sondage ouvert)" on public.sondage_votes
     for update to authenticated
-    using (user_id = (select auth.uid()) and (select prive.peut_participer_sondages())
-        and exists (select 1 from public.sondages s where s.id = sondage_id and not s.clos))
-    with check (user_id = (select auth.uid()) and (select prive.peut_participer_sondages())
-        and exists (select 1 from public.sondages s where s.id = sondage_id and not s.clos));
+    using (user_id = (select auth.uid())
+        and (select prive.peut_participer_sondage(sondage_id))
+        and (select prive.sondage_ouvert(sondage_id)))
+    with check (user_id = (select auth.uid())
+        and (select prive.peut_participer_sondage(sondage_id))
+        and (select prive.sondage_ouvert(sondage_id)));
 
 -- ============================================================================
 -- Vues publiques (accueil) : profils, réactions aux annonces, résultats des sondages.
@@ -484,12 +632,13 @@ group by annonce_id, reaction;
 revoke all on public.annonces_reactions from anon, authenticated;
 grant select on public.annonces_reactions to anon, authenticated;
 
--- Sondages : nombre de voix par option, lisible seulement par ceux qui peuvent voter.
+-- Sondages : nombre de voix par option, lisible seulement par les comptes qui voient le sondage,
+-- et seulement quand les résultats sont visibles (avant la clôture si le lanceur l'a choisi, sinon à la clôture).
 create or replace view public.sondages_resultats
 with (security_barrier = true) as
 select v.sondage_id, v.option_id, count(*)::int as nb_votes
 from public.sondage_votes v
-where prive.peut_participer_sondages()
+where prive.resultats_sondage_visibles(v.sondage_id)
 group by v.sondage_id, v.option_id;
 
 revoke all on public.sondages_resultats from anon, authenticated;

@@ -1,8 +1,9 @@
 // ===== AGENDA : données et affichage (aperçu sur l'accueil + page Agenda) =====
 // Les dates sont stockées sur Supabase (table « evenements », voir comptes-commun.js).
 // Si le service n'est pas configuré ou ne répond pas, l'agenda de secours ci-dessous est affiché.
-// Sur la page /agenda/, les membres du bureau, le modérateur et le président du groupe SEC
-// peuvent ajouter une date (bouton +), la modifier (crayon) et la supprimer (corbeille).
+// Sur la page /agenda/, les membres du bureau, le président du groupe SEC, le modérateur
+// et les comptes avec la permission « agenda » peuvent ajouter une date (bouton +),
+// la modifier (crayon) et la supprimer (corbeille).
 // date : AAAA-MM-JJ · lieu, description et liens sont facultatifs.
 // Un href qui commence par http ouvre une nouvelle fenêtre (target="_blank").
 // Le statut « à venir » ou « passé » est calculé tout seul à partir de la date.
@@ -240,7 +241,7 @@
         const code = (erreur && erreur.code) || '';
         const texte = (erreur && erreur.message) || '';
         if (code === '42501' || /row-level security|permission denied/i.test(texte)) {
-            return 'Action réservée aux membres du bureau, au modérateur et au président du groupe SEC.';
+            return 'Action réservée aux membres du bureau, au président du groupe SEC, au modérateur et aux comptes avec la permission « agenda ».';
         }
         return defaut;
     }

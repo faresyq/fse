@@ -5,14 +5,22 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces, chargerSondages, FICHE_PRESIDENT_GROUPE, peutParticiperSondages } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
-        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe et y réagir', 'Supprimer ton compte toi-même'],
-        bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
-        depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces'],
-        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
+        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe et y réagir', 'Voter aux sondages internes quand un sondage autorise ton rôle', 'Supprimer ton compte toi-même'],
+        bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
+        depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces'],
+        president: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
+        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces, archiver ou supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, permissions, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
+    };
+    // Droits affichés en plus quand le modérateur a coché une permission qui n'est pas déjà donnée par le rôle.
+    const DROITS_PERMISSION = {
+        agenda: GERER_AGENDA,
+        sondages: SONDAGES,
+        annonces: 'Publier des annonces du groupe, les épingler et archiver les tiennes',
+        moderation: 'Gérer les comptes : rôles, permissions, fiches et bios ; archiver et supprimer les annonces'
     };
 
     // Connexion Discord : fournisseur OIDC personnalisé « custom:discord » configuré dans Supabase
@@ -26,7 +34,7 @@
     const CLE_LIAISON = 'fse_discord_liaison';
     const CLE_JETON = 'fse_discord_jeton';
 
-    const ETAT = { compte: null, annonces: [], comptesMod: [], comptesModOk: true, fiches: [], sondages: [], sondagesOk: true };
+    const ETAT = { compte: null, annonces: [], comptesMod: [], comptesModOk: true, fiches: [] };
 
     // Messages affichés après un retour de Discord ou une erreur de synchronisation.
     const MESSAGES = {
@@ -167,8 +175,6 @@
             ETAT.compte = null;
             ETAT.annonces = [];
             ETAT.comptesMod = [];
-            ETAT.sondages = [];
-            ETAT.sondagesOk = true;
             return 'anonyme';
         }
         ETAT.compte = r.compte;
@@ -177,14 +183,7 @@
         ETAT.fiches = [];
         ETAT.comptesMod = [];
         ETAT.comptesModOk = true;
-        ETAT.sondages = [];
-        ETAT.sondagesOk = true;
-        if (peutParticiperSondages(ETAT.compte)) {
-            const sondages = await chargerSondages();
-            ETAT.sondagesOk = Array.isArray(sondages);
-            ETAT.sondages = Array.isArray(sondages) ? sondages : [];
-        }
-        if (ETAT.compte.role === 'moderateur') {
+        if (estModerateur(ETAT.compte)) {
             const rMod = await appelFonction('moderation', { action: 'liste' });
             ETAT.comptesModOk = !!(rMod.ok && rMod.donnees);
             if (rMod.ok && rMod.donnees) {
@@ -250,43 +249,44 @@
             }
         }
 
-        // Droits du rôle (le président du groupe SEC, fiche « Farmer », peut aussi gérer l’agenda)
+        // Droits du rôle, plus les permissions accordées à la main par le modérateur.
         $('role-titre').textContent = role;
         const liste = $('liste-droits');
         liste.textContent = '';
         const droits = [...(DROITS[c.role] || DROITS.membre)];
-        if (c.fiche === FICHE_PRESIDENT_GROUPE && !['bureau', 'moderateur'].includes(c.role)) {
-            droits.push(GERER_AGENDA + ' (président du groupe SEC)');
-            droits.push(SONDAGES + ' (président du groupe SEC)');
-        }
+        // On n'ajoute un droit que s'il n'est pas déjà donné par le rôle (même règle que aPermission).
+        const roleSeul = { role: c.role, permissions: [] };
+        PERMISSIONS.forEach(p => {
+            if ((c.permissions || []).includes(p.cle) && !aPermission(roleSeul, p.cle)) droits.push(DROITS_PERMISSION[p.cle]);
+        });
         droits.forEach(d => liste.append(el('li', '', d)));
 
-        // Blocs réservés aux rôles
-        const peutPublier = ['bureau', 'depute', 'moderateur'].includes(c.role);
+        // Blocs réservés aux rôles et permissions
+        const peutPublier = peutPublierAnnonces(c);
+        const modere = estModerateur(c);
+        const aMesAnnonces = ETAT.annonces.some(a => a.auteurId === c.id);
         $('bloc-redaction').hidden = !peutPublier;
-        $('bloc-moderation').hidden = c.role !== 'moderateur';
-        const peutSondages = peutParticiperSondages(c);
-        $('bloc-sondages').hidden = !peutSondages;
-        if (peutSondages) {
-            $('form-sondage').hidden = false;
-            assurerLignesOptionsSondage();
-            rendreSondages();
-        }
-        if (peutPublier) rendreMesAnnonces();
-        if (c.role === 'moderateur') rendreModeration();
+        // « Mes annonces » reste visible pour un auteur qui a perdu le droit de publier : il peut supprimer les siennes.
+        $('bloc-mes-annonces').hidden = !(peutPublier || aMesAnnonces);
+        $('bloc-moderation').hidden = !modere;
+        if (peutPublier || aMesAnnonces) rendreMesAnnonces();
+        if (modere) rendreModeration();
     }
 
     // ===== Cartes d'annonces =====
     function carteAnnonce(a, avecAuteur) {
-        const carte = el('article', 'annonce-card' + (a.epingle ? ' epinglee' : ''));
+        const carte = el('article', 'annonce-card' + (a.epingle && !a.brouillon ? ' epinglee' : '') + (a.brouillon ? ' brouillon' : '') + (a.archivee ? ' archivee' : ''));
         const tete = el('div', 'annonce-tete');
-        if (a.epingle) {
+        if (a.brouillon) {
+            tete.append(el('span', 'annonce-tag annonce-tag-brouillon', 'Brouillon'));
+        } else if (a.epingle) {
             const tag = el('span', 'annonce-epingle-tag');
             const epingle = el('span', '', '📌');
             epingle.setAttribute('aria-hidden', 'true');
             tag.append(epingle, document.createTextNode(' Épinglée'));
             tete.append(tag);
         }
+        if (a.archivee && !a.brouillon) tete.append(el('span', 'annonce-tag annonce-tag-archive', 'Archivée'));
         if (avecAuteur) {
             tete.append(
                 el('strong', '', a.auteurNom || 'Compte supprimé'),
@@ -296,7 +296,9 @@
         } else {
             tete.append(el('time', 'annonce-date', dateFr(a.creeLe)));
         }
-        carte.append(tete, el('h3', '', a.titre), el('p', 'annonce-texte', a.texte));
+        const texteAnnonce = el('p', 'annonce-texte');
+        remplirTexteAvecLiens(texteAnnonce, a.texte);
+        carte.append(tete, el('h3', '', a.titre), texteAnnonce);
         return carte;
     }
 
@@ -318,7 +320,7 @@
         return bouton;
     }
 
-    // Épingle réservée à ceux qui peuvent publier (bureau, député, modérateur) : même règle que la publication.
+    // Épingle réservée à ceux qui peuvent publier (bureau, député, président du groupe SEC, modérateur, permission « annonces »).
     function boutonEpinglerAnnonce(a, apres) {
         const bouton = el('button', 'compte-btn discret annonce-pin' + (a.epingle ? ' actif' : ''), a.epingle ? 'Désépingler' : 'Épingler');
         bouton.type = 'button';
@@ -326,9 +328,9 @@
         bouton.addEventListener('click', async () => {
             bouton.disabled = true;
             const c = sb();
-            const r = c ? await c.from('annonces').update({ epingle: !a.epingle }).eq('id', a.id).select('id') : { error: true };
+            const r = c ? await c.rpc('epingler_annonce', { p_annonce: a.id, p_epingle: !a.epingle }) : { error: true };
             bouton.disabled = false;
-            if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
+            if (r.error) {
                 window.alert('Épinglage impossible.');
                 return;
             }
@@ -337,10 +339,104 @@
         return bouton;
     }
 
+    // Archive : l'auteur de l'annonce ou un modérateur.
+    function boutonArchiverAnnonce(a, apres) {
+        const bouton = el('button', 'compte-btn discret annonce-archive', a.archivee ? 'Désarchiver' : 'Archiver');
+        bouton.type = 'button';
+        bouton.title = a.archivee ? 'Remettre l’annonce dans la liste principale' : 'Ranger l’annonce dans les archives';
+        bouton.addEventListener('click', async () => {
+            bouton.disabled = true;
+            const c = sb();
+            const r = c ? await c.rpc('archiver_annonce', { p_annonce: a.id, p_archivee: !a.archivee }) : { error: true };
+            bouton.disabled = false;
+            if (r.error) {
+                window.alert('Archivage impossible.');
+                return;
+            }
+            await apres();
+        });
+        return bouton;
+    }
+
+    function boutonPublierAnnonce(a, apres) {
+        const bouton = el('button', 'compte-btn primaire annonce-publier', 'Publier');
+        bouton.type = 'button';
+        bouton.title = 'Publier ce brouillon sur l’accueil';
+        bouton.addEventListener('click', async () => {
+            bouton.disabled = true;
+            const c = sb();
+            const r = c ? await c.from('annonces').update({ brouillon: false }).eq('id', a.id).select('id') : { error: true };
+            bouton.disabled = false;
+            if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
+                window.alert('Publication impossible.');
+                return;
+            }
+            await apres();
+        });
+        return bouton;
+    }
+
+    // Affiche un formulaire d'édition (titre + texte) à la place du contenu de la carte.
+    function activerEditionAnnonce(carte, a, apres) {
+        if (carte.querySelector('.annonce-edition')) return;
+        const contenu = [...carte.children];
+        contenu.forEach(x => { x.hidden = true; });
+        const form = el('form', 'annonce-edition');
+        form.noValidate = true;
+        const labTitre = el('label', '', 'Titre');
+        const champTitre = el('input');
+        champTitre.type = 'text';
+        champTitre.maxLength = 80;
+        champTitre.required = true;
+        champTitre.value = a.titre;
+        labTitre.append(champTitre);
+        const labTexte = el('label', '', 'Texte');
+        const champTexte = el('textarea');
+        champTexte.rows = 4;
+        champTexte.maxLength = 600;
+        champTexte.required = true;
+        champTexte.value = a.texte;
+        labTexte.append(champTexte);
+        const zoneErreur = el('p', 'compte-erreur');
+        zoneErreur.setAttribute('role', 'alert');
+        zoneErreur.hidden = true;
+        const actions = el('div', 'annonce-edition-actions');
+        const btnOk = el('button', 'compte-btn primaire', 'Enregistrer');
+        btnOk.type = 'submit';
+        const btnAnnuler = el('button', 'compte-btn discret', 'Annuler');
+        btnAnnuler.type = 'button';
+        actions.append(btnOk, btnAnnuler);
+        form.append(labTitre, labTexte, zoneErreur, actions);
+        carte.append(form);
+        const fermerEdition = () => {
+            form.remove();
+            contenu.forEach(x => { x.hidden = false; });
+        };
+        btnAnnuler.addEventListener('click', fermerEdition);
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const titre = champTitre.value.trim();
+            const texte = champTexte.value.trim();
+            if (titre.length < 3 || titre.length > 80) { zoneErreur.textContent = 'Le titre doit faire entre 3 et 80 caractères.'; zoneErreur.hidden = false; return; }
+            if (texte.length < 3 || texte.length > 600) { zoneErreur.textContent = 'Le texte doit faire entre 3 et 600 caractères.'; zoneErreur.hidden = false; return; }
+            btnOk.disabled = true;
+            const c = sb();
+            const r = c ? await c.from('annonces').update({ titre, texte }).eq('id', a.id).select('id') : { error: true };
+            btnOk.disabled = false;
+            if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
+                zoneErreur.textContent = 'Enregistrement impossible.';
+                zoneErreur.hidden = false;
+                return;
+            }
+            await apres();
+        });
+    }
+
     function rendreMesAnnonces() {
         const zone = $('mes-annonces');
         if (!zone || !ETAT.compte) return;
         zone.textContent = '';
+        const peutPublier = peutPublierAnnonces(ETAT.compte);
         const miennes = ETAT.annonces.filter(a => a.auteurId === ETAT.compte.id);
         if (!miennes.length) {
             zone.append(el('p', 'compte-vide', 'Tu n’as encore publié aucune annonce.'));
@@ -349,7 +445,21 @@
         miennes.forEach(a => {
             const carte = carteAnnonce(a, false);
             const actions = el('div', 'annonce-actions');
-            actions.append(boutonEpinglerAnnonce(a, rafraichirEtRemplir), boutonSupprimerAnnonce(a, rafraichirEtRemplir));
+            // Publier, épingler, archiver et modifier demandent le droit de publier (même règle côté base).
+            // Supprimer ses propres annonces reste possible à tout auteur.
+            if (peutPublier) {
+                if (a.brouillon) {
+                    actions.append(boutonPublierAnnonce(a, rafraichirEtRemplir));
+                } else {
+                    actions.append(boutonEpinglerAnnonce(a, rafraichirEtRemplir));
+                    actions.append(boutonArchiverAnnonce(a, rafraichirEtRemplir));
+                }
+                const btnEditer = el('button', 'compte-btn discret annonce-editer', 'Modifier');
+                btnEditer.type = 'button';
+                btnEditer.addEventListener('click', () => activerEditionAnnonce(carte, a, rafraichirEtRemplir));
+                actions.append(btnEditer);
+            }
+            actions.append(boutonSupprimerAnnonce(a, rafraichirEtRemplir));
             carte.append(actions);
             zone.append(carte);
         });
@@ -371,6 +481,7 @@
             zone.hidden = true;
             $('bloc-moderation').insertBefore(zone, $('moderation-comptes'));
         }
+        clearTimeout(minuteurMod);
         zone.classList.toggle('est-erreur', !!estErreur);
         if (estErreur) {
             zone.textContent = texte;
@@ -415,6 +526,23 @@
 
             const champs = el('div', 'mod-champs');
 
+            // Permissions accordées à la main, en plus des droits du rôle.
+            const permsCochees = Array.isArray(c.permissions) ? c.permissions : [];
+            const blocPerms = el('fieldset', 'mod-perms');
+            blocPerms.append(el('legend', '', 'Droits en plus du rôle'));
+            blocPerms.append(el('p', 'compte-indice', 'Le rôle donne déjà certains droits. Coche des droits en plus pour ce compte (exemple : « Agenda » pour un secrétaire de séance).'));
+            const casesPerms = el('div', 'mod-perms-cases');
+            PERMISSIONS.forEach(p => {
+                const lab = el('label', 'mod-perms-case');
+                const casePerm = el('input');
+                casePerm.type = 'checkbox';
+                casePerm.value = p.cle;
+                casePerm.checked = permsCochees.includes(p.cle);
+                lab.append(casePerm, document.createTextNode(p.libelle));
+                casesPerms.append(lab);
+            });
+            blocPerms.append(casesPerms);
+
             // Rôle : « Automatique » suit Discord ; un rôle choisi à la main reste en place.
             const labRole = el('label', '', 'Rôle');
             const selRole = el('select');
@@ -423,6 +551,7 @@
                 { valeur: 'membre', libelle: LIBELLE_ROLE.membre },
                 { valeur: 'bureau', libelle: LIBELLE_ROLE.bureau },
                 { valeur: 'depute', libelle: LIBELLE_ROLE.depute },
+                { valeur: 'president', libelle: LIBELLE_ROLE.president },
                 { valeur: 'moderateur', libelle: LIBELLE_ROLE.moderateur }
             ];
             const roleChoisi = (!c.roleManuel && c.roleDiscord && c.role === c.roleDiscord) ? 'auto' : c.role;
@@ -456,7 +585,7 @@
             zoneBio.addEventListener('input', () => { compteur.textContent = zoneBio.value.length + ' / 400 caractères'; });
             labBio.append(zoneBio, compteur);
 
-            champs.append(labRole, labFiche, labBio);
+            champs.append(labRole, labFiche, blocPerms, labBio);
 
             // Zone qui affiche le mot de passe temporaire après une réinitialisation.
             const zoneMdp = el('p', 'mod-mdp');
@@ -491,10 +620,12 @@
 
             btnEnregistrer.addEventListener('click', async () => {
                 btnEnregistrer.disabled = true;
+                const permissions = [...blocPerms.querySelectorAll('input[type="checkbox"]:checked')].map(x => x.value);
                 const r = await appelFonction('moderation', {
                     action: 'maj',
                     userId: c.id,
                     role: selRole.value,
+                    permissions,
                     fiche: selFiche.value || null,
                     bio: zoneBio.value
                 });
@@ -539,240 +670,23 @@
         if (zoneAnnonces) {
             zoneAnnonces.textContent = '';
             if (!ETAT.annonces.length) {
-                zoneAnnonces.append(el('p', 'compte-vide', 'Aucune annonce publiée.'));
+                zoneAnnonces.append(el('p', 'compte-vide', 'Aucune annonce.'));
             }
             ETAT.annonces.forEach(a => {
                 const carte = carteAnnonce(a, true);
                 const actions = el('div', 'annonce-actions');
-                actions.append(
-                    boutonEpinglerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.epingle ? 'Annonce désépinglée.' : 'Annonce épinglée.'); }),
-                    boutonSupprimerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod('Annonce supprimée.'); })
-                );
+                if (!a.brouillon) {
+                    // Épingle : ceux qui peuvent publier ; archive : l'auteur ou un modérateur (la fonction serveur applique la même règle).
+                    if (peutPublierAnnonces(ETAT.compte)) {
+                        actions.append(boutonEpinglerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.epingle ? 'Annonce désépinglée.' : 'Annonce épinglée.'); }));
+                    }
+                    actions.append(boutonArchiverAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod(a.archivee ? 'Annonce désarchivée.' : 'Annonce archivée.'); }));
+                }
+                actions.append(boutonSupprimerAnnonce(a, async () => { await rafraichirEtRemplir(); messageMod('Annonce supprimée.'); }));
                 carte.append(actions);
                 zoneAnnonces.append(carte);
             });
         }
-    }
-
-    // ===== Sondages internes (bureau, président du groupe SEC, modérateur) =====
-    let minuteurSondage = null;
-
-    function messageSondage(texte, estErreur) {
-        const zone = $('message-sondage');
-        if (!zone) return;
-        zone.classList.toggle('est-erreur', !!estErreur);
-        if (estErreur) {
-            clearTimeout(minuteurSondage);
-            zone.textContent = texte;
-            zone.hidden = false;
-        } else {
-            masquer($('erreur-sondage'));
-            minuteurSondage = afficherSucces(zone, texte, minuteurSondage);
-        }
-    }
-
-    function erreurSondage(erreur, defaut) {
-        const code = (erreur && erreur.code) || '';
-        if (code === '42501' || /row-level security|permission denied/i.test((erreur && erreur.message) || '')) {
-            return 'Action réservée au bureau, au directeur du parti, au président du groupe SEC et au modérateur.';
-        }
-        return defaut;
-    }
-
-    function majBoutonsOptionsSondage() {
-        const zone = $('sondage-options');
-        if (!zone) return;
-        const lignes = zone.querySelectorAll('.sondage-option-ligne');
-        lignes.forEach(l => {
-            const retirer = l.querySelector('.sondage-option-retirer');
-            if (retirer) retirer.hidden = lignes.length <= 2;
-        });
-        const ajouter = $('sondage-ajouter-option');
-        if (ajouter) ajouter.hidden = lignes.length >= 6;
-    }
-
-    function ajouterOptionSondage(valeur) {
-        const zone = $('sondage-options');
-        if (!zone || zone.querySelectorAll('.sondage-option-ligne').length >= 6) return;
-        const ligne = el('div', 'sondage-option-ligne');
-        const champ = el('input', 'sondage-option-champ');
-        champ.type = 'text';
-        champ.maxLength = 120;
-        champ.placeholder = 'Option ' + (zone.querySelectorAll('.sondage-option-ligne').length + 1);
-        champ.setAttribute('aria-label', 'Texte de l’option');
-        champ.value = valeur || '';
-        const retirer = el('button', 'sondage-option-retirer', '×');
-        retirer.type = 'button';
-        retirer.title = 'Retirer cette option';
-        retirer.setAttribute('aria-label', 'Retirer cette option');
-        retirer.addEventListener('click', () => {
-            if (zone.querySelectorAll('.sondage-option-ligne').length <= 2) return;
-            ligne.remove();
-            majBoutonsOptionsSondage();
-        });
-        ligne.append(champ, retirer);
-        zone.append(ligne);
-        majBoutonsOptionsSondage();
-    }
-
-    function assurerLignesOptionsSondage() {
-        const zone = $('sondage-options');
-        if (!zone) return;
-        if (!zone.querySelector('.sondage-option-ligne')) {
-            ajouterOptionSondage();
-            ajouterOptionSondage();
-        }
-        majBoutonsOptionsSondage();
-    }
-
-    function rendreSondages() {
-        const zone = $('sondages-liste');
-        if (!zone) return;
-        zone.textContent = '';
-        if (!ETAT.sondagesOk) {
-            zone.append(el('p', 'compte-vide', 'Lecture des sondages impossible pour le moment. Recharge la page ou reconnecte-toi.'));
-            return;
-        }
-        if (!ETAT.sondages.length) {
-            zone.append(el('p', 'compte-vide', 'Aucun sondage pour le moment.'));
-            return;
-        }
-        ETAT.sondages.forEach(s => zone.append(carteSondage(s)));
-    }
-
-    function carteSondage(s) {
-        const carte = el('article', 'sondage-card' + (s.clos ? ' clos' : ''));
-        const tete = el('div', 'sondage-tete');
-        tete.append(el('h4', 'sondage-question', s.question), el('span', 'sondage-etat' + (s.clos ? ' est-clos' : ''), s.clos ? 'Clôturé' : 'Ouvert'));
-        carte.append(tete);
-
-        const liste = el('div', 'sondage-options');
-        s.options.forEach(o => {
-            const choisie = s.monChoix === o.id;
-            const bouton = el('button', 'sondage-option' + (choisie ? ' choisie' : ''));
-            bouton.type = 'button';
-            bouton.disabled = s.clos || choisie;
-            bouton.setAttribute('aria-pressed', String(choisie));
-            bouton.title = s.clos ? 'Sondage clôturé' : (choisie ? 'Ton vote' : 'Voter pour cette option');
-            const pourcent = s.total > 0 ? Math.round((o.voix / s.total) * 100) : 0;
-            const haut = el('span', 'sondage-option-haut');
-            haut.append(el('span', 'sondage-option-libelle', o.texte), el('span', 'sondage-option-nb', o.voix + ' voix · ' + pourcent + ' %'));
-            const barre = el('span', 'sondage-option-barre');
-            const rempli = el('span', 'sondage-option-rempli');
-            rempli.style.width = pourcent + '%';
-            barre.append(rempli);
-            bouton.append(haut, barre);
-            if (!s.clos && !choisie) bouton.addEventListener('click', () => voterSondage(s, o.id));
-            liste.append(bouton);
-        });
-        carte.append(liste);
-
-        const pied = el('div', 'sondage-pied');
-        pied.append(el('span', 'sondage-total', s.total === 0 ? 'Aucun vote' : s.total + (s.total > 1 ? ' votants' : ' votant')));
-        const actions = el('div', 'sondage-actions');
-        const btnEtat = el('button', 'compte-btn discret', s.clos ? 'Rouvrir' : 'Clôturer');
-        btnEtat.type = 'button';
-        btnEtat.addEventListener('click', () => basculerClotureSondage(s, btnEtat));
-        const btnSupprimer = el('button', 'compte-btn danger', 'Supprimer');
-        btnSupprimer.type = 'button';
-        btnSupprimer.addEventListener('click', () => supprimerSondage(s, btnSupprimer));
-        actions.append(btnEtat, btnSupprimer);
-        pied.append(actions);
-        carte.append(pied);
-        return carte;
-    }
-
-    async function rechargerSondages() {
-        const lus = await chargerSondages();
-        if (Array.isArray(lus)) {
-            ETAT.sondages = lus;
-            ETAT.sondagesOk = true;
-        } else {
-            ETAT.sondagesOk = false;
-        }
-        rendreSondages();
-    }
-
-    async function voterSondage(s, optionId) {
-        if (!ETAT.compte) return;
-        const c = sb();
-        if (!c) return;
-        const r = await c.from('sondage_votes').upsert(
-            { sondage_id: s.id, option_id: optionId, user_id: ETAT.compte.id },
-            { onConflict: 'sondage_id,user_id' }
-        );
-        if (r.error) return messageSondage(erreurSondage(r.error, 'Vote impossible. Réessaie dans un instant.'), true);
-        await rechargerSondages();
-        messageSondage('Vote enregistré.');
-    }
-
-    async function basculerClotureSondage(s, bouton) {
-        bouton.disabled = true;
-        const c = sb();
-        const r = c ? await c.from('sondages').update({ clos: !s.clos }).eq('id', s.id).select('id') : { error: true };
-        bouton.disabled = false;
-        if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
-            return messageSondage(erreurSondage(r.error, 'Modification impossible. Réessaie dans un instant.'), true);
-        }
-        await rechargerSondages();
-        messageSondage(s.clos ? 'Sondage rouvert.' : 'Sondage clôturé.');
-    }
-
-    async function supprimerSondage(s, bouton) {
-        if (!window.confirm('Supprimer le sondage « ' + s.question + ' » et tous ses votes ?')) return;
-        bouton.disabled = true;
-        const c = sb();
-        const r = c ? await c.from('sondages').delete().eq('id', s.id).select('id') : { error: true };
-        bouton.disabled = false;
-        if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
-            return messageSondage(erreurSondage(r.error, 'Suppression impossible. Réessaie dans un instant.'), true);
-        }
-        await rechargerSondages();
-        messageSondage('Sondage supprimé.');
-    }
-
-    function brancherSondages() {
-        const form = $('form-sondage');
-        if (!form) return;
-        $('sondage-ajouter-option').addEventListener('click', () => ajouterOptionSondage());
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            if (!ETAT.compte) return;
-            const zoneErreur = $('erreur-sondage');
-            masquer(zoneErreur);
-            const question = $('sondage-question').value.replace(/\s+/g, ' ').trim();
-            if (question.length < 5 || question.length > 200) return afficherErreur(zoneErreur, 'La question doit faire entre 5 et 200 caractères.');
-            const options = [...document.querySelectorAll('#sondage-options .sondage-option-champ')]
-                .map(champ => champ.value.replace(/\s+/g, ' ').trim())
-                .filter(Boolean);
-            if (options.length < 2) return afficherErreur(zoneErreur, 'Ajoute au moins deux options.');
-            if (options.length > 6) return afficherErreur(zoneErreur, '6 options au maximum.');
-            if (options.some(o => o.length > 120)) return afficherErreur(zoneErreur, 'Une option ne doit pas dépasser 120 caractères.');
-            if (new Set(options.map(o => o.toLowerCase())).size !== options.length) return afficherErreur(zoneErreur, 'Deux options ont le même texte.');
-            await avecBouton($('btn-sondage'), 'Lancement…', async () => {
-                const c = sb();
-                if (!c) return afficherErreur(zoneErreur, 'Lancement impossible.');
-                const { data, error } = await c.from('sondages')
-                    .insert({ question, cree_par: ETAT.compte.id })
-                    .select('id').single();
-                if (error || !data || !data.id) {
-                    return afficherErreur(zoneErreur, erreurSondage(error, 'Lancement impossible.'));
-                }
-                const { error: errOptions } = await c.from('sondage_options').insert(
-                    options.map((texte, i) => ({ sondage_id: data.id, texte, ordre: i }))
-                );
-                if (errOptions) {
-                    // Sondage sans options : on l'efface pour ne pas laisser de trace incomplète.
-                    await c.from('sondages').delete().eq('id', data.id);
-                    return afficherErreur(zoneErreur, erreurSondage(errOptions, 'Lancement impossible.'));
-                }
-                form.reset();
-                $('sondage-options').textContent = '';
-                assurerLignesOptionsSondage();
-                await rechargerSondages();
-                messageSondage('Sondage lancé.');
-            });
-        });
     }
 
     // ===== Messages d'erreur de Supabase Auth =====
@@ -896,19 +810,14 @@
         ETAT.compte = null;
         ETAT.annonces = [];
         ETAT.comptesMod = [];
-        ETAT.sondages = [];
-        ETAT.sondagesOk = true;
         $('form-profil').reset();
         $('form-email').reset();
         $('form-mot-de-passe').reset();
-        if ($('form-sondage')) $('form-sondage').reset();
         masquer($('erreur-email'));
         masquer($('erreur-mdp'));
         masquer($('succes-mdp'));
         masquer($('erreur-suppression'));
         masquer($('message-discord'));
-        masquer($('erreur-sondage'));
-        masquer($('message-sondage'));
         afficherVue('auth');
         appliquerDiscord();
         app.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1070,18 +979,13 @@
             ETAT.compte = null;
             ETAT.annonces = [];
             ETAT.comptesMod = [];
-            ETAT.sondages = [];
-            ETAT.sondagesOk = true;
             $('form-profil').reset();
             $('form-email').reset();
             $('form-mot-de-passe').reset();
-            if ($('form-sondage')) $('form-sondage').reset();
             masquer($('erreur-email'));
             masquer(zoneErreur);
             masquer($('erreur-mdp'));
             masquer($('succes-mdp'));
-            masquer($('erreur-sondage'));
-            masquer($('message-sondage'));
             afficherVue('auth');
             appliquerDiscord();
             messageDiscord('supprime');
@@ -1089,7 +993,15 @@
         });
     });
 
-    // ===== Événements : publier une annonce (bureau, député ou modérateur) =====
+    // ===== Événements : publier une annonce (bureau, député, président du groupe SEC, modérateur ou permission « annonces ») =====
+    // Le bouton dit « Enregistrer le brouillon » quand la case brouillon est cochée.
+    function majLibelleAnnonce() {
+        const caseBrouillon = $('annonce-brouillon');
+        const bouton = $('btn-annonce');
+        if (caseBrouillon && bouton) bouton.textContent = caseBrouillon.checked ? 'Enregistrer le brouillon' : 'Publier l’annonce';
+    }
+    $('annonce-brouillon').addEventListener('change', majLibelleAnnonce);
+
     $('form-annonce').addEventListener('submit', async e => {
         e.preventDefault();
         const zoneErreur = $('erreur-annonce');
@@ -1100,13 +1012,14 @@
         const texte = $('annonce-texte').value.trim();
         if (titre.length < 3 || titre.length > 80) return afficherErreur(zoneErreur, 'Le titre doit faire entre 3 et 80 caractères.');
         if (texte.length < 3 || texte.length > 600) return afficherErreur(zoneErreur, 'Le texte doit faire entre 3 et 600 caractères.');
-        await avecBouton($('btn-annonce'), 'Publication…', async () => {
+        const brouillon = !!($('annonce-brouillon') && $('annonce-brouillon').checked);
+        await avecBouton($('btn-annonce'), brouillon ? 'Enregistrement…' : 'Publication…', async () => {
             const c = sb();
             if (!c || !ETAT.compte) return afficherErreur(zoneErreur, 'Publication impossible.');
-            const { error } = await c.from('annonces').insert({ auteur_id: ETAT.compte.id, titre, texte });
+            const { error } = await c.from('annonces').insert({ auteur_id: ETAT.compte.id, titre, texte, brouillon });
             if (error) {
                 if (error.code === '42501' || /row-level security/i.test(error.message || '')) {
-                    return afficherErreur(zoneErreur, 'Seuls les membres du bureau, les députés et les modérateurs peuvent publier une annonce.');
+                    return afficherErreur(zoneErreur, 'Ton rôle ne permet pas de publier une annonce.');
                 }
                 const etat = await rafraichirDonnees();
                 if (etat !== 'connecte') { afficherVue('auth'); return; }
@@ -1115,12 +1028,13 @@
             $('form-annonce').reset();
             const etat = await rafraichirDonnees();
             if (etat === 'connecte') remplirTableauDeBord();
-            minuteurAnnonce = afficherSucces(zoneSucces, 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».', minuteurAnnonce);
+            minuteurAnnonce = afficherSucces(zoneSucces, brouillon
+                ? 'Brouillon enregistré. Publie-le depuis « Mes annonces » quand tu es prêt.'
+                : 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».', minuteurAnnonce);
         });
+        // Après le finally d'avecBouton (qui remet le texte d'avant l'envoi) : le libellé suit la case décochée.
+        majLibelleAnnonce();
     });
-
-    // ===== Sondages internes : formulaire de lancement =====
-    brancherSondages();
 
     // ===== Démarrage =====
     (async function demarrer() {
