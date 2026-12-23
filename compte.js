@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces, chargerSondages, FICHE_PRESIDENT_GROUPE, peutParticiperSondages } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces, FICHE_PRESIDENT_GROUPE } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -26,7 +26,7 @@
     const CLE_LIAISON = 'fse_discord_liaison';
     const CLE_JETON = 'fse_discord_jeton';
 
-    const ETAT = { compte: null, annonces: [], comptesMod: [], comptesModOk: true, fiches: [], sondages: [], sondagesOk: true };
+    const ETAT = { compte: null, annonces: [], comptesMod: [], comptesModOk: true, fiches: [] };
 
     // Messages affichés après un retour de Discord ou une erreur de synchronisation.
     const MESSAGES = {
@@ -167,8 +167,6 @@
             ETAT.compte = null;
             ETAT.annonces = [];
             ETAT.comptesMod = [];
-            ETAT.sondages = [];
-            ETAT.sondagesOk = true;
             return 'anonyme';
         }
         ETAT.compte = r.compte;
@@ -177,13 +175,6 @@
         ETAT.fiches = [];
         ETAT.comptesMod = [];
         ETAT.comptesModOk = true;
-        ETAT.sondages = [];
-        ETAT.sondagesOk = true;
-        if (peutParticiperSondages(ETAT.compte)) {
-            const sondages = await chargerSondages();
-            ETAT.sondagesOk = Array.isArray(sondages);
-            ETAT.sondages = Array.isArray(sondages) ? sondages : [];
-        }
         if (ETAT.compte.role === 'moderateur') {
             const rMod = await appelFonction('moderation', { action: 'liste' });
             ETAT.comptesModOk = !!(rMod.ok && rMod.donnees);
@@ -265,13 +256,6 @@
         const peutPublier = ['bureau', 'depute', 'moderateur'].includes(c.role);
         $('bloc-redaction').hidden = !peutPublier;
         $('bloc-moderation').hidden = c.role !== 'moderateur';
-        const peutSondages = peutParticiperSondages(c);
-        $('bloc-sondages').hidden = !peutSondages;
-        if (peutSondages) {
-            $('form-sondage').hidden = false;
-            assurerLignesOptionsSondage();
-            rendreSondages();
-        }
         if (peutPublier) rendreMesAnnonces();
         if (c.role === 'moderateur') rendreModeration();
     }
@@ -554,227 +538,6 @@
         }
     }
 
-    // ===== Sondages internes (bureau, président du groupe SEC, modérateur) =====
-    let minuteurSondage = null;
-
-    function messageSondage(texte, estErreur) {
-        const zone = $('message-sondage');
-        if (!zone) return;
-        zone.classList.toggle('est-erreur', !!estErreur);
-        if (estErreur) {
-            clearTimeout(minuteurSondage);
-            zone.textContent = texte;
-            zone.hidden = false;
-        } else {
-            masquer($('erreur-sondage'));
-            minuteurSondage = afficherSucces(zone, texte, minuteurSondage);
-        }
-    }
-
-    function erreurSondage(erreur, defaut) {
-        const code = (erreur && erreur.code) || '';
-        if (code === '42501' || /row-level security|permission denied/i.test((erreur && erreur.message) || '')) {
-            return 'Action réservée au bureau, au directeur du parti, au président du groupe SEC et au modérateur.';
-        }
-        return defaut;
-    }
-
-    function majBoutonsOptionsSondage() {
-        const zone = $('sondage-options');
-        if (!zone) return;
-        const lignes = zone.querySelectorAll('.sondage-option-ligne');
-        lignes.forEach(l => {
-            const retirer = l.querySelector('.sondage-option-retirer');
-            if (retirer) retirer.hidden = lignes.length <= 2;
-        });
-        const ajouter = $('sondage-ajouter-option');
-        if (ajouter) ajouter.hidden = lignes.length >= 6;
-    }
-
-    function ajouterOptionSondage(valeur) {
-        const zone = $('sondage-options');
-        if (!zone || zone.querySelectorAll('.sondage-option-ligne').length >= 6) return;
-        const ligne = el('div', 'sondage-option-ligne');
-        const champ = el('input', 'sondage-option-champ');
-        champ.type = 'text';
-        champ.maxLength = 120;
-        champ.placeholder = 'Option ' + (zone.querySelectorAll('.sondage-option-ligne').length + 1);
-        champ.setAttribute('aria-label', 'Texte de l’option');
-        champ.value = valeur || '';
-        const retirer = el('button', 'sondage-option-retirer', '×');
-        retirer.type = 'button';
-        retirer.title = 'Retirer cette option';
-        retirer.setAttribute('aria-label', 'Retirer cette option');
-        retirer.addEventListener('click', () => {
-            if (zone.querySelectorAll('.sondage-option-ligne').length <= 2) return;
-            ligne.remove();
-            majBoutonsOptionsSondage();
-        });
-        ligne.append(champ, retirer);
-        zone.append(ligne);
-        majBoutonsOptionsSondage();
-    }
-
-    function assurerLignesOptionsSondage() {
-        const zone = $('sondage-options');
-        if (!zone) return;
-        if (!zone.querySelector('.sondage-option-ligne')) {
-            ajouterOptionSondage();
-            ajouterOptionSondage();
-        }
-        majBoutonsOptionsSondage();
-    }
-
-    function rendreSondages() {
-        const zone = $('sondages-liste');
-        if (!zone) return;
-        zone.textContent = '';
-        if (!ETAT.sondagesOk) {
-            zone.append(el('p', 'compte-vide', 'Lecture des sondages impossible pour le moment. Recharge la page ou reconnecte-toi.'));
-            return;
-        }
-        if (!ETAT.sondages.length) {
-            zone.append(el('p', 'compte-vide', 'Aucun sondage pour le moment.'));
-            return;
-        }
-        ETAT.sondages.forEach(s => zone.append(carteSondage(s)));
-    }
-
-    function carteSondage(s) {
-        const carte = el('article', 'sondage-card' + (s.clos ? ' clos' : ''));
-        const tete = el('div', 'sondage-tete');
-        tete.append(el('h4', 'sondage-question', s.question), el('span', 'sondage-etat' + (s.clos ? ' est-clos' : ''), s.clos ? 'Clôturé' : 'Ouvert'));
-        carte.append(tete);
-
-        const liste = el('div', 'sondage-options');
-        s.options.forEach(o => {
-            const choisie = s.monChoix === o.id;
-            const bouton = el('button', 'sondage-option' + (choisie ? ' choisie' : ''));
-            bouton.type = 'button';
-            bouton.disabled = s.clos || choisie;
-            bouton.setAttribute('aria-pressed', String(choisie));
-            bouton.title = s.clos ? 'Sondage clôturé' : (choisie ? 'Ton vote' : 'Voter pour cette option');
-            const pourcent = s.total > 0 ? Math.round((o.voix / s.total) * 100) : 0;
-            const haut = el('span', 'sondage-option-haut');
-            haut.append(el('span', 'sondage-option-libelle', o.texte), el('span', 'sondage-option-nb', o.voix + ' voix · ' + pourcent + ' %'));
-            const barre = el('span', 'sondage-option-barre');
-            const rempli = el('span', 'sondage-option-rempli');
-            rempli.style.width = pourcent + '%';
-            barre.append(rempli);
-            bouton.append(haut, barre);
-            if (!s.clos && !choisie) bouton.addEventListener('click', () => voterSondage(s, o.id));
-            liste.append(bouton);
-        });
-        carte.append(liste);
-
-        const pied = el('div', 'sondage-pied');
-        pied.append(el('span', 'sondage-total', s.total === 0 ? 'Aucun vote' : s.total + (s.total > 1 ? ' votants' : ' votant')));
-        const actions = el('div', 'sondage-actions');
-        const btnEtat = el('button', 'compte-btn discret', s.clos ? 'Rouvrir' : 'Clôturer');
-        btnEtat.type = 'button';
-        btnEtat.addEventListener('click', () => basculerClotureSondage(s, btnEtat));
-        const btnSupprimer = el('button', 'compte-btn danger', 'Supprimer');
-        btnSupprimer.type = 'button';
-        btnSupprimer.addEventListener('click', () => supprimerSondage(s, btnSupprimer));
-        actions.append(btnEtat, btnSupprimer);
-        pied.append(actions);
-        carte.append(pied);
-        return carte;
-    }
-
-    async function rechargerSondages() {
-        const lus = await chargerSondages();
-        if (Array.isArray(lus)) {
-            ETAT.sondages = lus;
-            ETAT.sondagesOk = true;
-        } else {
-            ETAT.sondagesOk = false;
-        }
-        rendreSondages();
-    }
-
-    async function voterSondage(s, optionId) {
-        if (!ETAT.compte) return;
-        const c = sb();
-        if (!c) return;
-        const r = await c.from('sondage_votes').upsert(
-            { sondage_id: s.id, option_id: optionId, user_id: ETAT.compte.id },
-            { onConflict: 'sondage_id,user_id' }
-        );
-        if (r.error) return messageSondage(erreurSondage(r.error, 'Vote impossible. Réessaie dans un instant.'), true);
-        await rechargerSondages();
-        messageSondage('Vote enregistré.');
-    }
-
-    async function basculerClotureSondage(s, bouton) {
-        bouton.disabled = true;
-        const c = sb();
-        const r = c ? await c.from('sondages').update({ clos: !s.clos }).eq('id', s.id).select('id') : { error: true };
-        bouton.disabled = false;
-        if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
-            return messageSondage(erreurSondage(r.error, 'Modification impossible. Réessaie dans un instant.'), true);
-        }
-        await rechargerSondages();
-        messageSondage(s.clos ? 'Sondage rouvert.' : 'Sondage clôturé.');
-    }
-
-    async function supprimerSondage(s, bouton) {
-        if (!window.confirm('Supprimer le sondage « ' + s.question + ' » et tous ses votes ?')) return;
-        bouton.disabled = true;
-        const c = sb();
-        const r = c ? await c.from('sondages').delete().eq('id', s.id).select('id') : { error: true };
-        bouton.disabled = false;
-        if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
-            return messageSondage(erreurSondage(r.error, 'Suppression impossible. Réessaie dans un instant.'), true);
-        }
-        await rechargerSondages();
-        messageSondage('Sondage supprimé.');
-    }
-
-    function brancherSondages() {
-        const form = $('form-sondage');
-        if (!form) return;
-        $('sondage-ajouter-option').addEventListener('click', () => ajouterOptionSondage());
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            if (!ETAT.compte) return;
-            const zoneErreur = $('erreur-sondage');
-            masquer(zoneErreur);
-            const question = $('sondage-question').value.replace(/\s+/g, ' ').trim();
-            if (question.length < 5 || question.length > 200) return afficherErreur(zoneErreur, 'La question doit faire entre 5 et 200 caractères.');
-            const options = [...document.querySelectorAll('#sondage-options .sondage-option-champ')]
-                .map(champ => champ.value.replace(/\s+/g, ' ').trim())
-                .filter(Boolean);
-            if (options.length < 2) return afficherErreur(zoneErreur, 'Ajoute au moins deux options.');
-            if (options.length > 6) return afficherErreur(zoneErreur, '6 options au maximum.');
-            if (options.some(o => o.length > 120)) return afficherErreur(zoneErreur, 'Une option ne doit pas dépasser 120 caractères.');
-            if (new Set(options.map(o => o.toLowerCase())).size !== options.length) return afficherErreur(zoneErreur, 'Deux options ont le même texte.');
-            await avecBouton($('btn-sondage'), 'Lancement…', async () => {
-                const c = sb();
-                if (!c) return afficherErreur(zoneErreur, 'Lancement impossible.');
-                const { data, error } = await c.from('sondages')
-                    .insert({ question, cree_par: ETAT.compte.id })
-                    .select('id').single();
-                if (error || !data || !data.id) {
-                    return afficherErreur(zoneErreur, erreurSondage(error, 'Lancement impossible.'));
-                }
-                const { error: errOptions } = await c.from('sondage_options').insert(
-                    options.map((texte, i) => ({ sondage_id: data.id, texte, ordre: i }))
-                );
-                if (errOptions) {
-                    // Sondage sans options : on l'efface pour ne pas laisser de trace incomplète.
-                    await c.from('sondages').delete().eq('id', data.id);
-                    return afficherErreur(zoneErreur, erreurSondage(errOptions, 'Lancement impossible.'));
-                }
-                form.reset();
-                $('sondage-options').textContent = '';
-                assurerLignesOptionsSondage();
-                await rechargerSondages();
-                messageSondage('Sondage lancé.');
-            });
-        });
-    }
-
     // ===== Messages d'erreur de Supabase Auth =====
     function codeErreur(error) {
         return (error && (error.code || error.error_code || error.name)) || '';
@@ -896,19 +659,14 @@
         ETAT.compte = null;
         ETAT.annonces = [];
         ETAT.comptesMod = [];
-        ETAT.sondages = [];
-        ETAT.sondagesOk = true;
         $('form-profil').reset();
         $('form-email').reset();
         $('form-mot-de-passe').reset();
-        if ($('form-sondage')) $('form-sondage').reset();
         masquer($('erreur-email'));
         masquer($('erreur-mdp'));
         masquer($('succes-mdp'));
         masquer($('erreur-suppression'));
         masquer($('message-discord'));
-        masquer($('erreur-sondage'));
-        masquer($('message-sondage'));
         afficherVue('auth');
         appliquerDiscord();
         app.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1070,18 +828,13 @@
             ETAT.compte = null;
             ETAT.annonces = [];
             ETAT.comptesMod = [];
-            ETAT.sondages = [];
-            ETAT.sondagesOk = true;
             $('form-profil').reset();
             $('form-email').reset();
             $('form-mot-de-passe').reset();
-            if ($('form-sondage')) $('form-sondage').reset();
             masquer($('erreur-email'));
             masquer(zoneErreur);
             masquer($('erreur-mdp'));
             masquer($('succes-mdp'));
-            masquer($('erreur-sondage'));
-            masquer($('message-sondage'));
             afficherVue('auth');
             appliquerDiscord();
             messageDiscord('supprime');
@@ -1118,9 +871,6 @@
             minuteurAnnonce = afficherSucces(zoneSucces, 'Annonce publiée. Elle apparaît sur l’accueil, dans « Annonces du groupe ».', minuteurAnnonce);
         });
     });
-
-    // ===== Sondages internes : formulaire de lancement =====
-    brancherSondages();
 
     // ===== Démarrage =====
     (async function demarrer() {
