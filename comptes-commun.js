@@ -4,7 +4,7 @@
 // permis par la sécurité par ligne de la base (RLS). La clé secrète reste côté serveur (Edge Functions).
 // Sans configuration ou sans la bibliothèque Supabase, sb() renvoie null et les scripts ne changent rien à la page.
 window.FSEComptes = (function () {
-    const LIBELLE_ROLE = { membre: 'Membre', bureau: 'Bureau', depute: 'Député', moderateur: 'Modérateur' };
+    const LIBELLE_ROLE = { membre: 'Membre', bureau: 'Bureau', depute: 'Député', president: 'Président du groupe SEC', moderateur: 'Modérateur' };
 
     function el(tag, cls, txt) {
         const e = document.createElement(tag);
@@ -181,19 +181,18 @@ window.FSEComptes = (function () {
     }
 
     // ===== Permissions =====
-    // Agenda : les membres du bureau, le modérateur et le président du groupe SEC (fiche « Farmer »)
+    // Agenda : les membres du bureau, le président du groupe SEC (rôle « president ») et le modérateur
     // peuvent ajouter, modifier et supprimer une date. La base de données applique la même règle.
-    const FICHE_PRESIDENT_GROUPE = 'Farmer';
     function peutGererAgenda(compte) {
         if (!compte) return false;
-        return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
+        return compte.role === 'bureau' || compte.role === 'president' || compte.role === 'moderateur';
     }
 
-    // Sondages internes : le bureau (dont le directeur du parti), le modérateur et le président
-    // du groupe SEC (fiche « Farmer ») peuvent les voir, les lancer et voter. La base applique la même règle.
+    // Sondages internes : le bureau (dont le directeur du parti), le président du groupe SEC (rôle « president »)
+    // et le modérateur peuvent les voir, les lancer et voter. La base applique la même règle.
     function peutParticiperSondages(compte) {
         if (!compte) return false;
-        return compte.role === 'bureau' || compte.role === 'moderateur' || compte.fiche === FICHE_PRESIDENT_GROUPE;
+        return compte.role === 'bureau' || compte.role === 'president' || compte.role === 'moderateur';
     }
 
     // ===== Mon compte =====
@@ -235,5 +234,5 @@ window.FSEComptes = (function () {
         };
     }
 
-    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, FICHE_PRESIDENT_GROUPE, peutGererAgenda, peutParticiperSondages };
+    return { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, peutGererAgenda, peutParticiperSondages };
 })();

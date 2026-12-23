@@ -1388,11 +1388,12 @@ html.motion-reduced .v-siege { animation: none; }
     .compte-nav-barre .compte-nav-texte { display: none; }
 }
 
-/* Badges de rôle (membre / député / modérateur) */
+/* Badges de rôle (membre / bureau / député / président du groupe SEC / modérateur) */
 .badge-compte { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 0.66rem; font-weight: 800; line-height: 1.5; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; border: 1px solid transparent; }
 .badge-compte.role-membre { background: var(--bg-alt); color: var(--text-muted); border-color: var(--border-color); }
 .badge-compte.role-bureau { background: color-mix(in srgb, #2563EB 12%, var(--bg-card)); color: color-mix(in srgb, #2563EB 78%, var(--text-main)); border-color: color-mix(in srgb, #2563EB 35%, var(--bg-card)); }
 .badge-compte.role-depute { background: color-mix(in srgb, var(--vert-eco) 14%, var(--bg-card)); color: color-mix(in srgb, var(--vert-eco) 72%, var(--text-main)); border-color: color-mix(in srgb, var(--vert-eco) 35%, var(--bg-card)); }
+.badge-compte.role-president { background: color-mix(in srgb, #D97706 14%, var(--bg-card)); color: color-mix(in srgb, #D97706 82%, var(--text-main)); border-color: color-mix(in srgb, #D97706 38%, var(--bg-card)); }
 .badge-compte.role-moderateur { background: color-mix(in srgb, var(--rouge-fse) 12%, var(--bg-card)); color: color-mix(in srgb, var(--rouge-fse) 82%, var(--text-main)); border-color: color-mix(in srgb, var(--rouge-fse) 35%, var(--bg-card)); }
 
 /* Accueil : fiche officielle reliée à un compte */
@@ -1511,6 +1512,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .compte-avatar { flex: 0 0 auto; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #64748B, #475569); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px; }
 .compte-avatar.role-bureau { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
 .compte-avatar.role-depute { background: linear-gradient(135deg, var(--vert-eco), var(--vert-fonce)); }
+.compte-avatar.role-president { background: linear-gradient(135deg, #F59E0B, #B45309); }
 .compte-avatar.role-moderateur { background: linear-gradient(135deg, var(--rouge-fse), var(--rouge-fonce)); }
 .compte-entete-texte { flex: 1 1 200px; min-width: 0; }
 .compte-entete-texte h2 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }

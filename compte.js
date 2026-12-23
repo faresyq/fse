@@ -5,13 +5,14 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces, FICHE_PRESIDENT_GROUPE } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, sb, appelFonction, chargerMoi, chargerAnnonces } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
         membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe et y réagir', 'Supprimer ton compte toi-même'],
         bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces'],
+        president: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
         moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces et supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
     };
 
@@ -241,19 +242,15 @@
             }
         }
 
-        // Droits du rôle (le président du groupe SEC, fiche « Farmer », peut aussi gérer l’agenda)
+        // Droits du rôle (le président du groupe SEC a le rôle « president »)
         $('role-titre').textContent = role;
         const liste = $('liste-droits');
         liste.textContent = '';
         const droits = [...(DROITS[c.role] || DROITS.membre)];
-        if (c.fiche === FICHE_PRESIDENT_GROUPE && !['bureau', 'moderateur'].includes(c.role)) {
-            droits.push(GERER_AGENDA + ' (président du groupe SEC)');
-            droits.push(SONDAGES + ' (président du groupe SEC)');
-        }
         droits.forEach(d => liste.append(el('li', '', d)));
 
         // Blocs réservés aux rôles
-        const peutPublier = ['bureau', 'depute', 'moderateur'].includes(c.role);
+        const peutPublier = ['bureau', 'depute', 'president', 'moderateur'].includes(c.role);
         $('bloc-redaction').hidden = !peutPublier;
         $('bloc-moderation').hidden = c.role !== 'moderateur';
         if (peutPublier) rendreMesAnnonces();
@@ -302,7 +299,7 @@
         return bouton;
     }
 
-    // Épingle réservée à ceux qui peuvent publier (bureau, député, modérateur) : même règle que la publication.
+    // Épingle réservée à ceux qui peuvent publier (bureau, député, président du groupe SEC, modérateur) : même règle que la publication.
     function boutonEpinglerAnnonce(a, apres) {
         const bouton = el('button', 'compte-btn discret annonce-pin' + (a.epingle ? ' actif' : ''), a.epingle ? 'Désépingler' : 'Épingler');
         bouton.type = 'button';
@@ -407,6 +404,7 @@
                 { valeur: 'membre', libelle: LIBELLE_ROLE.membre },
                 { valeur: 'bureau', libelle: LIBELLE_ROLE.bureau },
                 { valeur: 'depute', libelle: LIBELLE_ROLE.depute },
+                { valeur: 'president', libelle: LIBELLE_ROLE.president },
                 { valeur: 'moderateur', libelle: LIBELLE_ROLE.moderateur }
             ];
             const roleChoisi = (!c.roleManuel && c.roleDiscord && c.role === c.roleDiscord) ? 'auto' : c.role;
@@ -842,7 +840,7 @@
         });
     });
 
-    // ===== Événements : publier une annonce (bureau, député ou modérateur) =====
+    // ===== Événements : publier une annonce (bureau, député, président du groupe SEC ou modérateur) =====
     $('form-annonce').addEventListener('submit', async e => {
         e.preventDefault();
         const zoneErreur = $('erreur-annonce');
@@ -859,7 +857,7 @@
             const { error } = await c.from('annonces').insert({ auteur_id: ETAT.compte.id, titre, texte });
             if (error) {
                 if (error.code === '42501' || /row-level security/i.test(error.message || '')) {
-                    return afficherErreur(zoneErreur, 'Seuls les membres du bureau, les députés et les modérateurs peuvent publier une annonce.');
+                    return afficherErreur(zoneErreur, 'Seuls les membres du bureau, les députés, le président du groupe SEC et les modérateurs peuvent publier une annonce.');
                 }
                 const etat = await rafraichirDonnees();
                 if (etat !== 'connecte') { afficherVue('auth'); return; }

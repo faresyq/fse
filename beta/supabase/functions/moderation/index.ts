@@ -19,7 +19,7 @@
 
 import { withSupabase } from 'npm:@supabase/server@1';
 
-const ROLES = ['membre', 'bureau', 'depute', 'moderateur'];
+const ROLES = ['membre', 'bureau', 'depute', 'president', 'moderateur'];
 const CARACTERES_INTERDITS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 const texte = (v: unknown): string => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim() : '');
 

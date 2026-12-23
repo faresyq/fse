@@ -65,7 +65,7 @@
         carte.setAttribute('role', 'button');
         carte.setAttribute('tabindex', '0');
         const avatar = el('div', 'avatar avatar-init');
-        if (compte.role === 'moderateur') avatar.classList.add('president');
+        if (compte.role === 'moderateur' || compte.role === 'president') avatar.classList.add('president');
         else if (compte.role === 'bureau' || compte.role === 'depute') avatar.classList.add('bureau');
         avatar.textContent = initiales(compte.nom);
         carte.append(avatar, el('h4', '', compte.nom), el('div', 'badge-compte role-' + compte.role, LIBELLE_ROLE[compte.role] || 'Membre'));
@@ -90,9 +90,9 @@
     let annoncesListe = [];
     let etatReactions = { compte: {}, miennes: {} };
 
-    // Le bureau, les députés et le modérateur peuvent publier une annonce (et donc l'épingler).
+    // Le bureau, les députés, le président du groupe SEC et le modérateur peuvent publier une annonce (et donc l'épingler).
     function peutPublier() {
-        return !!(monCompte && ['bureau', 'depute', 'moderateur'].includes(monCompte.role));
+        return !!(monCompte && ['bureau', 'depute', 'president', 'moderateur'].includes(monCompte.role));
     }
 
     function trierAnnonces() {
@@ -275,7 +275,7 @@
             bouton.disabled = false;
             if (error) {
                 const refus = error.code === '42501' || /row-level security|permission denied/i.test(error.message || '');
-                return montrerErreur(zoneErreur, refus ? 'Seuls les membres du bureau, les députés et les modérateurs peuvent publier une annonce.' : 'Publication impossible. Réessaie dans un instant.');
+                return montrerErreur(zoneErreur, refus ? 'Seuls les membres du bureau, les députés, le président du groupe SEC et les modérateurs peuvent publier une annonce.' : 'Publication impossible. Réessaie dans un instant.');
             }
             form.reset();
             form.hidden = true;

@@ -49,12 +49,16 @@ alter table public.profils drop constraint if exists profils_bio_longueur;
 alter table public.profils add constraint profils_bio_longueur check (char_length(bio) <= 400);
 
 -- 3) Partie privée du compte : rôle sur le site, lien Discord, rôles Discord lus.
---    Rôles possibles : membre (membre lambda), bureau (Bureau de la FSE), depute (député SEC), moderateur (gère le site).
+--    Rôles possibles : membre (membre lambda), bureau (Bureau de la FSE), depute (député SEC),
+--    president (président du groupe SEC : droits d'un député, plus l'agenda et les sondages),
+--    moderateur (gère le site).
+--    role_discord ne contient que les rôles donnés par Discord (membre, bureau, depute, moderateur) :
+--    le rôle « president » est choisi à la main par le modérateur (role_manuel = true).
 --    Aucune écriture directe depuis le site : seuls les modérateurs (fonctions serveur)
 --    et les Edge Functions (clé secrète) modifient ces valeurs.
 create table if not exists public.roles_site (
     user_id           uuid primary key references auth.users(id) on delete cascade,
-    role              text not null default 'membre' check (role in ('membre', 'bureau', 'depute', 'moderateur')),
+    role              text not null default 'membre' check (role in ('membre', 'bureau', 'depute', 'president', 'moderateur')),
     role_manuel       boolean not null default false,
     role_discord      text check (role_discord in ('membre', 'bureau', 'depute', 'moderateur')),
     discord_id        text unique,
@@ -64,15 +68,15 @@ create table if not exists public.roles_site (
     maj_le            timestamptz not null default now()
 );
 
--- Met à jour la règle des rôles si la table existait déjà (ajout du rôle « bureau »).
+-- Met à jour la règle des rôles si la table existait déjà (ajout des rôles « bureau » et « president »).
 alter table public.roles_site drop constraint if exists roles_site_role_check;
 alter table public.roles_site add constraint roles_site_role_check
-    check (role in ('membre', 'bureau', 'depute', 'moderateur'));
+    check (role in ('membre', 'bureau', 'depute', 'president', 'moderateur'));
 alter table public.roles_site drop constraint if exists roles_site_role_discord_check;
 alter table public.roles_site add constraint roles_site_role_discord_check
     check (role_discord in ('membre', 'bureau', 'depute', 'moderateur'));
 
--- 4) Annonces du groupe (publiées par les membres du bureau, les députés et les modérateurs ;
+-- 4) Annonces du groupe (publiées par les membres du bureau, les députés, le président du groupe SEC et les modérateurs ;
 --    épinglables par eux pour rester en haut de la liste).
 create table if not exists public.annonces (
     id        uuid primary key default gen_random_uuid(),
@@ -104,7 +108,7 @@ create table if not exists public.journal_moderation (
 
 -- 6) Agenda : dates affichées sur l'accueil et la page /agenda/.
 --    Lecture publique ; ajout, modification et suppression réservés aux membres du bureau,
---    au modérateur et au président du groupe SEC (fiche « Farmer ») — voir prive.peut_gerer_agenda().
+--    au président du groupe SEC (rôle « president ») et au modérateur — voir prive.peut_gerer_agenda().
 create table if not exists public.evenements (
     id          uuid primary key default gen_random_uuid(),
     date        date not null,
@@ -164,7 +168,7 @@ create table if not exists public.reactions_annonces (
 );
 
 -- 8) Sondages internes : réservés au bureau, au directeur du parti (membre du bureau),
---    au président du groupe SEC (fiche « Farmer ») et au modérateur — voir prive.peut_participer_sondages().
+--    au président du groupe SEC (rôle « president ») et au modérateur — voir prive.peut_participer_sondages().
 create table if not exists public.sondages (
     id       uuid primary key default gen_random_uuid(),
     question text not null check (char_length(question) between 5 and 200),
@@ -213,38 +217,30 @@ as $$
     select prive.mon_role() = 'moderateur';
 $$;
 
--- Membres du bureau, députés et modérateurs : les seuls comptes qui peuvent publier une annonce.
+-- Membres du bureau, députés, président du groupe SEC et modérateurs : les seuls comptes qui peuvent publier une annonce.
 create or replace function prive.peut_publier()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() in ('bureau', 'depute', 'moderateur');
+    select prive.mon_role() in ('bureau', 'depute', 'president', 'moderateur');
 $$;
 
--- Membres du bureau, modérateur et président du groupe SEC (fiche « Farmer ») :
+-- Membres du bureau, président du groupe SEC et modérateur :
 -- les seuls comptes qui peuvent ajouter, modifier ou supprimer une date de l'agenda.
 create or replace function prive.peut_gerer_agenda()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() in ('bureau', 'moderateur')
-        or exists (
-            select 1 from public.profils p
-            where p.id = auth.uid() and p.fiche = 'Farmer'
-        );
+    select prive.mon_role() in ('bureau', 'president', 'moderateur');
 $$;
 
--- Membres du bureau, modérateur et président du groupe SEC (fiche « Farmer ») :
+-- Membres du bureau, président du groupe SEC et modérateur :
 -- les seuls comptes qui peuvent voir, lancer et voter aux sondages internes.
 create or replace function prive.peut_participer_sondages()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-    select prive.mon_role() in ('bureau', 'moderateur')
-        or exists (
-            select 1 from public.profils p
-            where p.id = auth.uid() and p.fiche = 'Farmer'
-        );
+    select prive.mon_role() in ('bureau', 'president', 'moderateur');
 $$;
 
 revoke all on function prive.mon_role() from public, anon;
@@ -347,7 +343,7 @@ create policy "roles voir le sien ou tout (moderateur)" on public.roles_site
     for select to authenticated
     using (user_id = (select auth.uid()) or (select prive.est_moderateur()));
 
--- Annonces : lecture publique ; publication par un membre du bureau, un député ou un modérateur ;
+-- Annonces : lecture publique ; publication par un membre du bureau, un député, le président du groupe SEC ou un modérateur ;
 -- suppression par l'auteur ou par un modérateur ; épingle par ceux qui peuvent publier (seule la colonne epingle est modifiable).
 grant select on public.annonces to anon, authenticated;
 grant insert, delete on public.annonces to authenticated;
@@ -363,7 +359,7 @@ drop policy if exists "annonce supprimer (auteur ou moderateur)" on public.annon
 create policy "annonce supprimer (auteur ou moderateur)" on public.annonces
     for delete to authenticated
     using (auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
--- Épingle : le bureau, les députés et le modérateur peuvent épingler une annonce ; seule la colonne epingle est modifiable.
+-- Épingle : le bureau, les députés, le président du groupe SEC et le modérateur peuvent épingler une annonce ; seule la colonne epingle est modifiable.
 grant update (epingle) on public.annonces to authenticated;
 drop policy if exists "annonce epingler (bureau, depute ou moderateur)" on public.annonces;
 create policy "annonce epingler (bureau, depute ou moderateur)" on public.annonces
@@ -415,7 +411,7 @@ drop policy if exists "reaction supprimer la sienne" on public.reactions_annonce
 create policy "reaction supprimer la sienne" on public.reactions_annonces
     for delete to authenticated using (user_id = (select auth.uid()));
 
--- Sondages internes : visibles et gérables par le bureau, le modérateur et le président du groupe SEC
+-- Sondages internes : visibles et gérables par le bureau, le président du groupe SEC et le modérateur
 -- (même règle que prive.peut_participer_sondages()).
 grant select, insert, delete on public.sondages to authenticated;
 grant update (question, clos) on public.sondages to authenticated;
