@@ -97,6 +97,57 @@ create table if not exists public.journal_moderation (
     cree_le       timestamptz not null default now()
 );
 
+-- 6) Agenda : dates affichées sur l'accueil et la page /agenda/.
+--    Lecture publique ; ajout, modification et suppression réservés aux membres du bureau,
+--    au modérateur et au président du groupe SEC (fiche « Farmer ») — voir prive.peut_gerer_agenda().
+create table if not exists public.evenements (
+    id          uuid primary key default gen_random_uuid(),
+    date        date not null,
+    titre       text not null,
+    lieu        text,
+    description text not null default '',
+    liens       jsonb not null default '[]'::jsonb,
+    cree_le     timestamptz not null default now(),
+    maj_le      timestamptz not null default now()
+);
+
+-- Mêmes limites que le formulaire de l'agenda, côté base.
+alter table public.evenements drop constraint if exists evenements_titre_longueur;
+alter table public.evenements add constraint evenements_titre_longueur
+    check (char_length(titre) between 3 and 120);
+alter table public.evenements drop constraint if exists evenements_lieu_longueur;
+alter table public.evenements add constraint evenements_lieu_longueur
+    check (lieu is null or char_length(lieu) <= 120);
+alter table public.evenements drop constraint if exists evenements_description_longueur;
+alter table public.evenements add constraint evenements_description_longueur
+    check (char_length(description) <= 600);
+alter table public.evenements drop constraint if exists evenements_liens_format;
+alter table public.evenements add constraint evenements_liens_format
+    check (jsonb_typeof(liens) = 'array' and jsonb_array_length(liens) <= 8);
+
+-- Dates de départ : ajoutées seulement si la table est vide (elles restent modifiables et supprimables).
+insert into public.evenements (id, date, titre, lieu, description, liens)
+select v.id, v.date, v.titre, v.lieu, v.description, v.liens
+from (values
+    ('6f0c7a11-2b1e-4c5d-9a01-202612270001'::uuid, '2026-12-27'::date,
+     'Séance plénière : proposition de loi N°2026-46', 'L’Hémicycle (Discord)',
+     'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.',
+     '[{"texte":"Voir la séance sur L’Hémicycle","href":"https://assemblee.hemicycle.org/seances/2026-12-27"},{"texte":"Lire le texte","href":"#textes"}]'::jsonb),
+    ('6f0c7a12-2b1e-4c5d-9a02-202701030002'::uuid, '2027-01-03'::date,
+     'Élections directoriales du parti', null,
+     'Les membres de la FSE élisent leur direction.',
+     '[]'::jsonb),
+    ('6f0c7a13-2b1e-4c5d-9a03-202701310003'::uuid, '2027-01-31'::date,
+     'Élections législatives', null,
+     'Prochaines élections législatives de L’Hémicycle : renouvellement de l’Assemblée.',
+     '[]'::jsonb),
+    ('6f0c7a14-2b1e-4c5d-9a04-202612050004'::uuid, '2026-12-05'::date,
+     'Dépôt de la proposition de loi N°2026-46', 'Bureau de l’Assemblée',
+     'Texte déposé par Farès et cosigné par cinq députés du groupe SEC : un impôt plancher de 2 % pour les patrimoines de plus de 100 millions d’euros.',
+     '[]'::jsonb)
+) as v(id, date, titre, lieu, description, liens)
+where not exists (select 1 from public.evenements);
+
 -- ============================================================================
 -- Fonctions internes (schéma « prive », jamais exposé à l'API du site)
 -- ============================================================================
@@ -127,12 +178,27 @@ as $$
     select prive.mon_role() in ('bureau', 'depute', 'moderateur');
 $$;
 
+-- Membres du bureau, modérateur et président du groupe SEC (fiche « Farmer ») :
+-- les seuls comptes qui peuvent ajouter, modifier ou supprimer une date de l'agenda.
+create or replace function prive.peut_gerer_agenda()
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+    select prive.mon_role() in ('bureau', 'moderateur')
+        or exists (
+            select 1 from public.profils p
+            where p.id = auth.uid() and p.fiche = 'Farmer'
+        );
+$$;
+
 revoke all on function prive.mon_role() from public, anon;
 revoke all on function prive.est_moderateur() from public, anon;
 revoke all on function prive.peut_publier() from public, anon;
+revoke all on function prive.peut_gerer_agenda() from public, anon;
 grant execute on function prive.mon_role() to authenticated, service_role;
 grant execute on function prive.est_moderateur() to authenticated, service_role;
 grant execute on function prive.peut_publier() to authenticated, service_role;
+grant execute on function prive.peut_gerer_agenda() to authenticated, service_role;
 
 -- À chaque nouveau compte (e-mail ou Discord), créer son profil et sa ligne de rôle.
 create or replace function prive.creer_compte()
@@ -176,6 +242,7 @@ alter table public.profils            enable row level security;
 alter table public.roles_site         enable row level security;
 alter table public.annonces           enable row level security;
 alter table public.journal_moderation enable row level security;
+alter table public.evenements         enable row level security;
 
 -- Par défaut, on retire tous les droits aux visiteurs et aux comptes connectés.
 -- Ensuite, on rend seulement ce qui est utile. Le service_role (côté serveur) garde tout.
@@ -184,9 +251,10 @@ revoke all on public.profils            from anon, authenticated;
 revoke all on public.roles_site         from anon, authenticated;
 revoke all on public.annonces           from anon, authenticated;
 revoke all on public.journal_moderation from anon, authenticated;
+revoke all on public.evenements        from anon, authenticated;
 
 -- Les Edge Functions (clé secrète, rôle service_role) gardent tous les droits sur les tables.
-grant all on public.fiches_officielles, public.profils, public.roles_site, public.annonces, public.journal_moderation to service_role;
+grant all on public.fiches_officielles, public.profils, public.roles_site, public.annonces, public.journal_moderation, public.evenements to service_role;
 grant select on public.profils_publics to service_role;
 
 -- Fiches officielles : lecture publique seulement.
@@ -236,6 +304,26 @@ grant select on public.journal_moderation to authenticated;
 drop policy if exists "journal visible par le moderateur" on public.journal_moderation;
 create policy "journal visible par le moderateur" on public.journal_moderation
     for select to authenticated using ((select prive.est_moderateur()));
+
+-- Agenda : lecture publique ; ajout, modification et suppression par les membres du bureau,
+-- le modérateur et le président du groupe SEC (même règle que prive.peut_gerer_agenda()).
+grant select on public.evenements to anon, authenticated;
+grant insert, delete on public.evenements to authenticated;
+grant update (date, titre, lieu, description, liens, maj_le) on public.evenements to authenticated;
+drop policy if exists "evenements lecture publique" on public.evenements;
+create policy "evenements lecture publique" on public.evenements
+    for select to anon, authenticated using (true);
+drop policy if exists "evenement ajouter (bureau, moderateur, president du groupe)" on public.evenements;
+create policy "evenement ajouter (bureau, moderateur, president du groupe)" on public.evenements
+    for insert to authenticated with check ((select prive.peut_gerer_agenda()));
+drop policy if exists "evenement modifier (bureau, moderateur, president du groupe)" on public.evenements;
+create policy "evenement modifier (bureau, moderateur, president du groupe)" on public.evenements
+    for update to authenticated
+    using ((select prive.peut_gerer_agenda()))
+    with check ((select prive.peut_gerer_agenda()));
+drop policy if exists "evenement supprimer (bureau, moderateur, president du groupe)" on public.evenements;
+create policy "evenement supprimer (bureau, moderateur, president du groupe)" on public.evenements
+    for delete to authenticated using ((select prive.peut_gerer_agenda()));
 
 -- ============================================================================
 -- Vue publique des profils : ce que voit l'accueil (profil + rôle du site).

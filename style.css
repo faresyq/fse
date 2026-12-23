@@ -963,10 +963,59 @@ header.agenda-header p { margin-bottom: 0; }
     margin: 0 0 10px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
     letter-spacing: 1.2px; color: var(--text-muted);
 }
+
+/* Agenda : outils d'édition (page /agenda/, comptes autorisés) */
+.agenda-outils { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; max-width: 900px; margin: 0 auto 14px; }
+.agenda-outils[hidden] { display: none; }
+.agenda-ajouter { border: none; cursor: pointer; font-family: inherit; font-size: 0.92rem; padding: 9px 18px; margin-left: auto; }
+.agenda-ajouter svg { width: 16px; height: 16px; display: block; }
+.agenda-ajouter:focus-visible, .evt-action:focus-visible, .evt-lien-retirer:focus-visible, .agenda-enregistrer:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+.agenda-message { flex: 1 1 220px; margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; line-height: 1.4; background: color-mix(in srgb, var(--vert-eco) 11%, var(--bg-card)); color: color-mix(in srgb, var(--vert-eco) 62%, var(--text-main)); border: 1px solid color-mix(in srgb, var(--vert-eco) 30%, var(--bg-card)); }
+.agenda-message[hidden] { display: none; }
+.agenda-message.est-erreur { background: color-mix(in srgb, var(--rouge-fse) 9%, var(--bg-card)); color: color-mix(in srgb, var(--rouge-fse) 80%, var(--text-main)); border-color: color-mix(in srgb, var(--rouge-fse) 28%, var(--bg-card)); }
+.evt-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.evt-tete .evt-quand { margin-bottom: 0; }
+.evt-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+.evt-action { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-alt); color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+.evt-action svg { width: 15px; height: 15px; display: block; }
+.evt-action:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); background: var(--bg-card); }
+.evt-action-corbeille:hover { border-color: var(--rouge-fse); background: var(--rouge-fse); color: #fff; }
+
+/* Agenda : fenêtre d'ajout / de modification */
+.evt-dialog { width: min(580px, 94vw); max-height: 90vh; margin: auto; padding: 0; border: 1px solid var(--border-color); border-top: 6px solid var(--rouge-fse); border-radius: 18px; background: var(--bg-card); color: var(--text-main); box-shadow: 0 23px 58px rgba(0, 0, 0, 0.5); overflow: auto; }
+.evt-dialog::backdrop { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); }
+.evt-dialog form { display: flex; flex-direction: column; gap: 13px; padding: 20px 22px 18px; }
+.evt-dialog h2 { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.25; color: var(--text-main); }
+.evt-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; }
+.evt-champ-large { grid-column: 1 / -1; }
+.evt-dialog label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
+.evt-dialog input[type="text"], .evt-dialog input[type="date"], .evt-dialog textarea, .evt-lien-ligne input { width: 100%; padding: 9px 11px; font: inherit; font-size: 0.94rem; font-weight: 500; line-height: 1.45; color: var(--text-main); background: var(--bg-alt); border: 2px solid var(--border-color); border-radius: 10px; transition: var(--transition); }
+.evt-dialog input::placeholder, .evt-dialog textarea::placeholder { color: var(--text-muted); opacity: 0.75; }
+.evt-dialog input:focus, .evt-dialog textarea:focus { outline: none; border-color: var(--rouge-fse); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rouge-fse) 16%, transparent); }
+.evt-dialog textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+[data-theme="dark"] .evt-dialog input[type="date"], [data-theme="election"] .evt-dialog input[type="date"], [data-theme="winter"] .evt-dialog input[type="date"] { color-scheme: dark; }
+.evt-liens-bloc { margin: 0; padding: 0; border: none; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.evt-liens-bloc legend { padding: 0; margin-bottom: 6px; font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
+#evt-liens { display: flex; flex-direction: column; gap: 8px; }
+.evt-lien-ligne { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) auto; gap: 8px; align-items: center; }
+.evt-lien-retirer { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-alt); color: var(--text-muted); font: inherit; font-size: 1.1rem; font-weight: 700; line-height: 1; cursor: pointer; transition: var(--transition); }
+.evt-lien-retirer:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); background: var(--bg-card); }
+.evt-lien-ajouter { align-self: flex-start; }
+.evt-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 10px; margin-top: 2px; }
+.agenda-enregistrer { border: none; cursor: pointer; font-family: inherit; font-size: 0.92rem; padding: 9px 22px; }
+.agenda-enregistrer:disabled { opacity: 0.6; cursor: wait; }
+.agenda-enregistrer:disabled:hover { background: var(--rouge-fse); transform: none; }
+
 @media (max-width: 600px) {
     .evt-card { flex-direction: column; gap: 10px; padding: 14px; }
     .evt-date { width: auto; display: flex; align-items: baseline; gap: 8px; padding: 6px 12px; }
     .evt-date strong { font-size: 1.3rem; }
+    .evt-champs { grid-template-columns: minmax(0, 1fr); }
+    .evt-dialog form { padding: 16px 14px 14px; }
+    .evt-lien-ligne { grid-template-columns: minmax(0, 1fr) auto; }
+    .evt-lien-url { grid-column: 1 / -1; grid-row: 1; }
+    .evt-lien-texte { grid-column: 1; grid-row: 2; }
+    .evt-lien-retirer { grid-column: 2; grid-row: 2; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
