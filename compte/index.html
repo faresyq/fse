@@ -237,6 +237,22 @@
             </form>
         </div>
 
+        <div id="bloc-sondages" class="compte-carte compte-bloc" hidden>
+            <h3>Sondages internes</h3>
+            <p class="compte-aide">Réservés au bureau (dont le directeur du parti), au président du groupe SEC et au modérateur. Chaque personne a une voix, modifiable tant que le sondage est ouvert. Les résultats sont visibles par les mêmes personnes, sans les noms des votants.</p>
+            <form id="form-sondage" novalidate hidden>
+                <label>Question
+                    <input type="text" id="sondage-question" maxlength="200" minlength="5" placeholder="Ex. : Faut-il soutenir ce texte ?" required>
+                </label>
+                <div id="sondage-options"></div>
+                <button type="button" class="compte-btn discret" id="sondage-ajouter-option">+ Ajouter une option</button>
+                <p class="compte-erreur" id="erreur-sondage" role="alert" hidden></p>
+                <button class="compte-btn primaire" type="submit" id="btn-sondage">Lancer le sondage</button>
+            </form>
+            <p class="compte-succes" id="message-sondage" role="status" hidden></p>
+            <div id="sondages-liste"></div>
+        </div>
+
         <div id="bloc-redaction" class="compte-carte compte-bloc" hidden>
             <h3>Publier une annonce</h3>
             <p class="compte-aide">Réservé au bureau, aux députés et aux modérateurs. Les annonces s’affichent sur l’accueil, dans « Annonces du groupe ».</p>

@@ -6,7 +6,7 @@
     if (!grille || !window.FSEComptes) return;
 
     // Aides partagées avec la page /compte/ (comptes-commun.js).
-    const { LIBELLE_ROLE, el, dateFr, initiales, sb, chargerMembres, chargerAnnonces, chargerMoi } = window.FSEComptes;
+    const { LIBELLE_ROLE, el, dateFr, initiales, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerMoi } = window.FSEComptes;
     let monCompte = null;
 
     // ----- Fenêtre de profil (on réutilise la modale existante #memberModal) -----
@@ -80,25 +80,129 @@
     }
 
     // ----- Annonces du groupe (section #annonces sur l'accueil) -----
-    function rendreAnnonces(liste) {
+    // Réactions : une par compte et par annonce. Les compteurs sont publics, pas les auteurs.
+    const REACTIONS = [
+        { cle: 'ok', emoji: '✅', libelle: 'D’accord' },
+        { cle: 'bravo', emoji: '👏', libelle: 'Bravo' },
+        { cle: 'soutien', emoji: '❤️', libelle: 'Soutien' },
+        { cle: 'question', emoji: '❓', libelle: 'Question' }
+    ];
+    let annoncesListe = [];
+    let etatReactions = { compte: {}, miennes: {} };
+
+    // Le bureau, les députés et le modérateur peuvent épingler une annonce (même règle que la publication).
+    function peutEpingler() {
+        return !!(monCompte && ['bureau', 'depute', 'moderateur'].includes(monCompte.role));
+    }
+
+    function trierAnnonces() {
+        annoncesListe.sort((a, b) => (Number(!!b.epingle) - Number(!!a.epingle)) || String(b.creeLe).localeCompare(String(a.creeLe)));
+    }
+
+    function zoneReactions(a) {
+        const compte = etatReactions.compte[a.id] || {};
+        const mienne = etatReactions.miennes[a.id] || null;
+        const zone = el('div', 'annonce-reactions');
+        REACTIONS.forEach(r => {
+            const nb = compte[r.cle] || 0;
+            const active = mienne === r.cle;
+            if (monCompte) {
+                // Compte connecté : les 4 réactions sont cliquables.
+                const bouton = el('button', 'reaction-chip' + (active ? ' active' : ''));
+                bouton.type = 'button';
+                bouton.setAttribute('aria-pressed', String(active));
+                bouton.title = active ? 'Retirer ma réaction : ' + r.libelle : 'Réagir : ' + r.libelle;
+                bouton.setAttribute('aria-label', r.libelle + ' : ' + nb);
+                const emoji = el('span', 'reaction-emoji', r.emoji);
+                emoji.setAttribute('aria-hidden', 'true');
+                bouton.append(emoji, el('span', 'reaction-nb', String(nb)));
+                bouton.addEventListener('click', () => reagirAnnonce(a.id, r.cle, active));
+                zone.append(bouton);
+            } else if (nb > 0) {
+                // Visiteur : seulement les compteurs des réactions déjà données.
+                const puce = el('span', 'reaction-chip passive');
+                puce.title = r.libelle;
+                const emoji = el('span', 'reaction-emoji', r.emoji);
+                emoji.setAttribute('aria-hidden', 'true');
+                puce.append(emoji, el('span', 'reaction-nb', String(nb)));
+                zone.append(puce);
+            }
+        });
+        return zone;
+    }
+
+    async function reagirAnnonce(annonceId, cle, active) {
+        if (!monCompte) return;
+        const c = sb();
+        if (!c) return;
+        const r = active
+            ? await c.from('reactions_annonces').delete().eq('annonce_id', annonceId).eq('user_id', monCompte.id)
+            : await c.from('reactions_annonces').upsert({ annonce_id: annonceId, user_id: monCompte.id, reaction: cle }, { onConflict: 'annonce_id,user_id' });
+        if (r.error) {
+            window.alert('Réaction impossible. Réessaie dans un instant.');
+            return;
+        }
+        const relues = await chargerReactions();
+        if (relues) etatReactions = relues;
+        afficherAnnonces();
+    }
+
+    function boutonEpingler(a) {
+        const bouton = el('button', 'compte-btn discret annonce-pin' + (a.epingle ? ' actif' : ''));
+        bouton.type = 'button';
+        bouton.setAttribute('aria-pressed', String(!!a.epingle));
+        bouton.title = a.epingle ? 'Retirer l’épingle : l’annonce reprend sa place' : 'Épingler : l’annonce reste en haut de la liste';
+        const epingle = el('span', '', '📌');
+        epingle.setAttribute('aria-hidden', 'true');
+        bouton.append(epingle, document.createTextNode(' ' + (a.epingle ? 'Désépingler' : 'Épingler')));
+        bouton.addEventListener('click', async () => {
+            bouton.disabled = true;
+            const c = sb();
+            const r = c ? await c.from('annonces').update({ epingle: !a.epingle }).eq('id', a.id).select('id') : { error: true };
+            bouton.disabled = false;
+            if (r.error || !Array.isArray(r.data) || r.data.length === 0) {
+                window.alert('Épinglage impossible.');
+                return;
+            }
+            a.epingle = !a.epingle;
+            trierAnnonces();
+            afficherAnnonces();
+        });
+        return bouton;
+    }
+
+    function afficherAnnonces() {
         const section = document.getElementById('annonces');
         const zone = document.getElementById('annonces-liste');
         if (!section || !zone) return;
         zone.textContent = '';
-        if (!liste.length) {
+        if (!annoncesListe.length) {
             section.hidden = true;
             return;
         }
         section.hidden = false;
-        liste.forEach(a => {
-            const carte = el('article', 'annonce-card');
+        annoncesListe.forEach(a => {
+            const carte = el('article', 'annonce-card' + (a.epingle ? ' epinglee' : ''));
             const tete = el('div', 'annonce-tete');
+            if (a.epingle) {
+                const tag = el('span', 'annonce-epingle-tag');
+                const epingle = el('span', '', '📌');
+                epingle.setAttribute('aria-hidden', 'true');
+                tag.append(epingle, document.createTextNode(' Épinglée'));
+                tete.append(tag);
+            }
             tete.append(
                 el('strong', '', a.auteurNom || 'Compte supprimé'),
                 el('span', 'badge-compte role-' + (a.auteurRole || 'membre'), LIBELLE_ROLE[a.auteurRole] || 'Membre'),
                 el('time', 'annonce-date', dateFr(a.creeLe))
             );
             carte.append(tete, el('h3', '', a.titre), el('p', 'annonce-texte', a.texte));
+
+            const reactions = zoneReactions(a);
+            if (reactions.childNodes.length) carte.append(reactions);
+
+            const actions = el('div', 'annonce-actions');
+            if (peutEpingler()) actions.append(boutonEpingler(a));
             const peutSupprimer = monCompte && (monCompte.id === a.auteurId || monCompte.role === 'moderateur');
             if (peutSupprimer) {
                 const bouton = el('button', 'compte-btn discret annonce-suppr', 'Supprimer');
@@ -109,11 +213,16 @@
                     const c = sb();
                     const r = c ? await c.from('annonces').delete().eq('id', a.id) : { error: true };
                     bouton.disabled = false;
-                    if (!r.error) rendreAnnonces(liste.filter(x => x.id !== a.id));
-                    else window.alert('Suppression impossible.');
+                    if (!r.error) {
+                        annoncesListe = annoncesListe.filter(x => x.id !== a.id);
+                        afficherAnnonces();
+                    } else {
+                        window.alert('Suppression impossible.');
+                    }
                 });
-                carte.append(bouton);
+                actions.append(bouton);
             }
+            if (actions.childNodes.length) carte.append(actions);
             zone.append(carte);
         });
     }
@@ -137,9 +246,9 @@
     // ----- Chargement -----
     (async function init() {
         if (!sb()) return; // Supabase non configuré : la page reste telle quelle
-        let comptes = null, annonces = null, moi = null;
+        let comptes = null, annonces = null, moi = null, reactions = null;
         try {
-            [comptes, annonces, moi] = await Promise.all([chargerMembres(), chargerAnnonces(), chargerMoi()]);
+            [comptes, annonces, moi, reactions] = await Promise.all([chargerMembres(), chargerAnnonces(), chargerMoi(), chargerReactions()]);
         } catch (e) {
             return;
         }
@@ -196,6 +305,10 @@
             apres = bloc;
         }
 
-        if (Array.isArray(annonces)) rendreAnnonces(annonces);
+        if (Array.isArray(annonces)) {
+            annoncesListe = annonces;
+            if (reactions) etatReactions = reactions;
+            afficherAnnonces();
+        }
     })();
 })();

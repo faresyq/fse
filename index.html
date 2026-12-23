@@ -142,6 +142,16 @@
     </div>
 </header>
 
+<!-- Annonces du groupe : affichées en haut de l'accueil dès qu'il y a une annonce (remplies par comptes.js) -->
+<section id="annonces" style="padding-top:22px;" hidden>
+    <div class="section-header">
+        <span class="section-kicker">Groupe SEC</span>
+        <h2 class="section-title">Annonces <span>du groupe</span></h2>
+        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés et les modérateurs. Les annonces épinglées restent en haut de la liste.</p>
+    </div>
+    <div class="annonces-liste" id="annonces-liste"></div>
+</section>
+
 <section id="parti">
     <div class="overview-grid reveal">
         <div class="overview-gauche">
@@ -604,15 +614,6 @@
 
         <div class="membre-mini" data-fiche="Xaltoy" role="button" tabindex="0" onclick="openModal('Xaltoy','Député','Membre du groupe SEC.', this)"><div class="avatar"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1470175498045886586/c412e394a5abbe2220f312bad693cd81.webp?size=256" alt="Xaltoy" onerror="this.parentElement.textContent='XT'; this.parentElement.classList.add('avatar-init')"></div><h4>Xaltoy</h4><div class="role-badge">Député</div></div>
     </div>
-</section>
-
-<section id="annonces" style="padding-top:16px;" hidden>
-    <div class="section-header">
-        <span class="section-kicker">Groupe SEC</span>
-        <h2 class="section-title">Annonces <span>du groupe</span></h2>
-        <p class="section-subtitle">Les communiqués publiés par le bureau, les députés et les modérateurs.</p>
-    </div>
-    <div class="annonces-liste" id="annonces-liste"></div>
 </section>
 
 <section id="presse" style="padding-top:16px;">
