@@ -49,14 +49,14 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 488,
+      "adherents": 490,
       "couleur": "#00a1fe",
       "nous": false
     },
     {
       "sigle": "RD",
       "nom": "Renouveau Démocrates",
-      "adherents": 319,
+      "adherents": 318,
       "couleur": "#ff6400",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-24T23:23:54.550Z"
+  "genere": "2026-12-24T23:56:46.269Z"
 }
