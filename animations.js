@@ -12,10 +12,10 @@ if (neigeOriginale) startSnow = function () { if (!reduit) neigeOriginale(); };
 const bouton = document.createElement('button');
 bouton.id = 'motion-toggle';
 bouton.type = 'button';
-// Même bouton dans le menu mobile, sous le choix du thème
+// Même bouton dans le menu mobile (tiroir)
 let boutonMobile = null;
-const picker = document.querySelector('.mobile-theme-picker');
-if (picker) {
+const optionsMenu = document.querySelector('.mobile-menu-options');
+if (optionsMenu) {
     const titre = document.createElement('span');
     titre.className = 'mtp-label';
     titre.textContent = 'Animations';
@@ -23,7 +23,7 @@ if (picker) {
     boutonMobile.type = 'button';
     boutonMobile.className = 'mtp-btn';
     boutonMobile.style.width = '100%';
-    picker.append(titre, boutonMobile);
+    optionsMenu.append(titre, boutonMobile);
 }
 function appliquer() {
     racine.classList.toggle('motion-reduced', reduit);
@@ -104,4 +104,26 @@ document.querySelectorAll('.seat').forEach(seat => {
         img.src = src;
     }
 });
+
+// Barre d'onglets (mobile) : le bouton « Menu » ouvre le menu, comme le bouton hamburger.
+const ongletMenu = document.getElementById('app-menu-btn');
+const navLinksMobile = document.getElementById('navLinks');
+if (ongletMenu) {
+    ongletMenu.addEventListener('click', () => { if (menuBtn) menuBtn.click(); });
+    if (navLinksMobile) {
+        // Une seule source de vérité : la classe « active » du menu (hamburger, onglet Menu ou choix d'un thème).
+        const majMenu = () => ongletMenu.setAttribute('aria-expanded', String(navLinksMobile.classList.contains('active')));
+        new MutationObserver(majMenu).observe(navLinksMobile, { attributes: true, attributeFilter: ['class'] });
+        majMenu();
+    }
+}
+
+// Barre d'onglets (mobile) : point vert sur l'onglet « Compte » quand un compte est connecté.
+const ongletCompte = document.getElementById('app-tab-compte');
+const lienCompteBarre = document.getElementById('lienCompteBarre');
+if (ongletCompte && lienCompteBarre) {
+    const majCompte = () => ongletCompte.classList.toggle('connecte', lienCompteBarre.classList.contains('connecte'));
+    new MutationObserver(majCompte).observe(lienCompteBarre, { attributes: true, attributeFilter: ['class'] });
+    majCompte();
+}
 })();

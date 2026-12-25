@@ -6,21 +6,26 @@
     <title>Mon compte — FSE | Fédération Socialiste et Écologiste</title>
     <meta name="description" content="Compte personnel de la FSE (bêta) : crée ton compte, écris ta bio pour « Nos membres » et gère ton rôle.">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#E3001B">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FSE">
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/style.css?v=7">
 
     <!-- Anti-FOUC -->
     <script>
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -48,33 +53,19 @@
         <a href="/#membres">Membres</a>
         <a href="/#presse">Presse</a>
 
-        <div class="mobile-theme-picker">
-            <span class="mtp-label">Thème</span>
-            <div class="mtp-buttons">
-                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
-                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
-                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
-                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
-            </div>
-        </div>
+        <div class="mobile-menu-options"></div>
 
         <a href="/compte/" class="mobile-only mobile-compte" aria-current="page">Mon compte</a>
         <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
     </div>
 
     <div class="nav-right-actions">
-        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
             </svg>
         </button>
-        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="6" width="16" height="14" rx="2"/>
-                <path d="m9 13 2 2 4-4"/>
-            </svg>
-        </button>
-        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <a href="/compte/" class="compte-nav actif" aria-label="Mon compte" title="Mon compte" aria-current="page">
@@ -278,6 +269,30 @@
     </div>
 </section>
 
+<!-- Barre d’onglets de l’application (mobile, écrans ≤ 900 px) -->
+<div class="app-tabbar" role="navigation" aria-label="Navigation de l’application">
+    <a href="/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>
+        <span class="app-tab-txt">Accueil</span>
+    </a>
+    <a href="/agenda/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+        <span class="app-tab-txt">Agenda</span>
+    </a>
+    <a href="/votes/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
+        <span class="app-tab-txt">Votes</span>
+    </a>
+    <a href="/compte/" class="app-tab actif" id="app-tab-compte" aria-current="page">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+        <span class="app-tab-txt">Compte</span>
+    </a>
+    <button type="button" class="app-tab" id="app-menu-btn" aria-expanded="false" aria-controls="navLinks">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></span>
+        <span class="app-tab-txt">Menu</span>
+    </button>
+</div>
+
 <footer>
     <div class="footer-content">
         <div class="footer-brand">
@@ -316,8 +331,8 @@
 </div>
 
 <script src="/hiver.js"></script>
-<script src="/animations.js"></script>
-<script src="/page-commune.js"></script>
+<script src="/animations.js?v=7"></script>
+<script src="/page-commune.js?v=7"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
 <script src="/comptes-commun.js"></script>

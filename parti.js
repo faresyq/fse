@@ -12,11 +12,11 @@
     const estUrl = u => /^https:\/\//.test(u || '');
 
     // ----- Couleurs des partis adaptées au thème -----
-    // Les couleurs officielles des partis ne sont pas toutes lisibles sur les 4 thèmes
+    // Les couleurs officielles des partis ne sont pas toutes lisibles selon les thèmes
     // (jaune sur fond clair, bleu nuit sur fond sombre…). On garde la teinte du parti
     // et on ajuste la luminosité selon le thème actif (clair ou sombre).
     const TEINTES = [];
-    const estSombre = () => ['dark', 'winter', 'election'].includes(document.documentElement.getAttribute('data-theme') || '');
+    const estSombre = () => ['dark', 'winter'].includes(document.documentElement.getAttribute('data-theme') || '');
 
     function hexVersHsl(hex) {
         const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');

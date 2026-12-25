@@ -1,5 +1,5 @@
 // ===== SCRIPT COMMUN AUX PAGES SECONDAIRES (/agenda/ et /votes/) =====
-// Menu mobile, apparition au défilement, thèmes (Clair, Sombre, Hiver, Élection) et mention « nouvelle fenêtre ».
+// Menu mobile, apparition au défilement, thèmes (Clair, Sombre, Hiver) et mention « nouvelle fenêtre ».
 // Dépend de hiver.js (startSnow / stopSnow / musique d'hiver) et animations.js, chargés avant.
     // ===== MENU MOBILE =====
     const menuToggle = document.getElementById('menuToggle');
@@ -10,6 +10,9 @@
         navLinks.classList.add('active');
         menuToggle.setAttribute('aria-expanded', 'true');
         document.body.classList.add('menu-open');
+        // Le clavier entre directement dans le tiroir (après l'affichage du menu)
+        const premierLien = navLinks.querySelector('a');
+        if (premierLien) setTimeout(() => { if (navLinks.classList.contains('active')) premierLien.focus({ preventScroll: true }); }, 60);
     }
 
     function closeMenu() {
@@ -17,6 +20,9 @@
         navLinks.classList.remove('active');
         menuToggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('menu-open');
+        // Rend le focus au bouton Menu si le focus était dans le tiroir
+        const actif = document.activeElement;
+        if (actif && actif.closest && actif.closest('.nav-links')) menuToggle.focus({ preventScroll: true });
     }
 
     menuToggle.addEventListener('click', () => {
@@ -25,6 +31,11 @@
         } else {
             openMenu();
         }
+    });
+
+    // Échap ferme le tiroir
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && navLinks.classList.contains('active')) closeMenu();
     });
 
     document.querySelectorAll('.nav-links a').forEach(link => {
@@ -44,11 +55,10 @@
     }, { threshold: 0.08 });
     document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-    // ===== THÈMES : Clair, Sombre, Hiver, Élection (comme sur l'accueil) =====
+    // ===== THÈMES : Clair, Sombre, Hiver (comme sur l'accueil) =====
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const winterToggle = document.getElementById('winterToggle');
-    const electionToggle = document.getElementById('electionToggle');
 
     function majIcone(theme) {
         if (theme === 'dark') {
@@ -61,12 +71,13 @@
     function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         try { localStorage.setItem('theme', theme); } catch (e) {}
+        // Couleur de la barre du navigateur et de la barre d'état (application installée)
+        const metaCouleur = document.querySelector('meta[name="theme-color"]');
+        if (metaCouleur) metaCouleur.setAttribute('content', { light: '#FFFFFF', dark: '#121212', winter: '#0B1220' }[theme] || '#FFFFFF');
         majIcone(theme);
+        themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
         winterToggle.classList.toggle('active', theme === 'winter');
-        electionToggle.classList.toggle('active', theme === 'election');
-        document.querySelectorAll('[data-theme-set]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-theme-set') === theme);
-        });
+        winterToggle.setAttribute('aria-pressed', String(theme === 'winter'));
         // Hiver : neige, yétis et musique, comme sur l'accueil
         if (theme === 'winter') {
             startSnow();
@@ -79,7 +90,7 @@
 
     let themeEnregistre = 'light';
     try { themeEnregistre = localStorage.getItem('theme') || 'light'; } catch (e) {}
-    if (themeEnregistre !== 'dark' && themeEnregistre !== 'winter' && themeEnregistre !== 'election') themeEnregistre = 'light';
+    if (themeEnregistre !== 'dark' && themeEnregistre !== 'winter') themeEnregistre = 'light';
     setTheme(themeEnregistre);
 
     themeToggle.addEventListener('click', () => {
@@ -90,18 +101,6 @@
     winterToggle.addEventListener('click', () => {
         const actuel = document.documentElement.getAttribute('data-theme');
         setTheme(actuel === 'winter' ? 'light' : 'winter');
-    });
-
-    electionToggle.addEventListener('click', () => {
-        const actuel = document.documentElement.getAttribute('data-theme');
-        setTheme(actuel === 'election' ? 'light' : 'election');
-    });
-
-    document.querySelectorAll('[data-theme-set]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            setTheme(btn.getAttribute('data-theme-set'));
-            closeMenu();
-        });
     });
 
     // ===== LIENS EXTERNES : préciser « nouvelle fenêtre » aux lecteurs d'écran =====

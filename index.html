@@ -17,7 +17,12 @@
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="FSE">
     <meta property="og:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
-    <meta name="theme-color" content="#E3001B">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FSE">
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
     <meta property="og:locale" content="fr_FR">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FSE — Fédération Socialiste et Écologiste">
@@ -31,7 +36,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=7">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -55,7 +60,7 @@
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'election' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -83,33 +88,19 @@
         <a href="#membres">Membres</a>
         <a href="#presse">Presse</a>
 
-        <div class="mobile-theme-picker">
-            <span class="mtp-label">Thème</span>
-            <div class="mtp-buttons">
-                <button type="button" class="mtp-btn" data-theme-set="light">☀️ Clair</button>
-                <button type="button" class="mtp-btn" data-theme-set="dark">🌙 Sombre</button>
-                <button type="button" class="mtp-btn" data-theme-set="winter">❄️ Hiver</button>
-                <button type="button" class="mtp-btn" data-theme-set="election">🗳️ Élection</button>
-            </div>
-        </div>
+        <div class="mobile-menu-options"></div>
 
         <a href="/compte/" class="mobile-only mobile-compte" id="lienCompteMobile">Mon compte</a>
         <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
     </div>
 
     <div class="nav-right-actions">
-               <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver">
+               <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
             </svg>
         </button>
-        <button class="election-toggle" id="electionToggle" aria-label="Thème Nuit électorale" title="Nuit électorale">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="6" width="16" height="14" rx="2"/>
-                <path d="m9 13 2 2 4-4"/>
-            </svg>
-        </button>
-        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair">
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <a href="/compte/" class="compte-nav" id="lienCompte" aria-label="Mon compte" title="Mon compte">
@@ -755,6 +746,30 @@
     </div>
 </div>
 
+<!-- Barre d’onglets de l’application (mobile, écrans ≤ 900 px) -->
+<div class="app-tabbar" role="navigation" aria-label="Navigation de l’application">
+    <a href="/" class="app-tab actif" aria-current="page">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>
+        <span class="app-tab-txt">Accueil</span>
+    </a>
+    <a href="/agenda/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+        <span class="app-tab-txt">Agenda</span>
+    </a>
+    <a href="/votes/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
+        <span class="app-tab-txt">Votes</span>
+    </a>
+    <a href="/compte/" class="app-tab" id="app-tab-compte">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+        <span class="app-tab-txt">Compte</span>
+    </a>
+    <button type="button" class="app-tab" id="app-menu-btn" aria-expanded="false" aria-controls="navLinks">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></span>
+        <span class="app-tab-txt">Menu</span>
+    </button>
+</div>
+
 <footer>
     <div class="footer-content">
         <div class="footer-brand">
@@ -816,6 +831,9 @@
         navLinks.classList.add('active');
         menuToggle.setAttribute('aria-expanded', 'true');
         document.body.classList.add('menu-open');
+        // Le clavier entre directement dans le tiroir (après l'affichage du menu)
+        const premierLien = navLinks.querySelector('a');
+        if (premierLien) setTimeout(() => { if (navLinks.classList.contains('active')) premierLien.focus({ preventScroll: true }); }, 60);
     }
 
     function closeMenu() {
@@ -823,6 +841,9 @@
         navLinks.classList.remove('active');
         menuToggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('menu-open');
+        // Rend le focus au bouton Menu si le focus était dans le tiroir
+        const actif = document.activeElement;
+        if (actif && actif.closest && actif.closest('.nav-links')) menuToggle.focus({ preventScroll: true });
     }
 
     menuToggle.addEventListener('click', () => {
@@ -831,6 +852,11 @@
         } else {
             openMenu();
         }
+    });
+
+    // Échap ferme le tiroir
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && navLinks.classList.contains('active')) closeMenu();
     });
 
     document.querySelectorAll('.nav-links a').forEach(link => {
@@ -855,15 +881,16 @@
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const winterToggle = document.getElementById('winterToggle');
-    const electionToggle = document.getElementById('electionToggle');
 
     function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         try { localStorage.setItem('theme', theme); } catch (e) {}
+        // Couleur de la barre du navigateur et de la barre d'état (application installée)
+        const metaCouleur = document.querySelector('meta[name="theme-color"]');
+        if (metaCouleur) metaCouleur.setAttribute('content', { light: '#FFFFFF', dark: '#121212', winter: '#0B1220' }[theme] || '#FFFFFF');
         updateThemeIcon(theme);
+        themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
         updateWinterButton(theme);
-
-        updateMobileThemeButtons(theme);
 
         if (theme === 'winter') {
             startSnow();
@@ -883,21 +910,14 @@
     }
 
     function updateWinterButton(theme) {
-        if (winterToggle) winterToggle.classList.toggle('active', theme === 'winter');
-    }
-    
-	function updateElectionButton(theme) {
-        if (electionToggle) electionToggle.classList.toggle('active', theme === 'election');
-    }
-
-    function updateMobileThemeButtons(theme) {
-        document.querySelectorAll('[data-theme-set]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-theme-set') === theme);
-        });
+        if (!winterToggle) return;
+        winterToggle.classList.toggle('active', theme === 'winter');
+        winterToggle.setAttribute('aria-pressed', String(theme === 'winter'));
     }
 
     let savedTheme = 'light';
     try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (e) {}
+    if (savedTheme !== 'dark' && savedTheme !== 'winter') savedTheme = 'light';
     setTheme(savedTheme);
 
     themeToggle.addEventListener('click', () => {
@@ -908,21 +928,6 @@
     if (winterToggle) winterToggle.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme');
         setTheme(current === 'winter' ? 'light' : 'winter');
-    });
-    
-	if (electionToggle) {
-        electionToggle.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-theme');
-            setTheme(current === 'election' ? 'light' : 'election');
-        });
-    }
-
-    document.querySelectorAll('[data-theme-set]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const theme = btn.getAttribute('data-theme-set');
-            setTheme(theme);
-            closeMenu();
-        });
     });
     // ===== RECHERCHE MANIFESTE (citation, chiffres clés et 8 axes) =====
     (function () {
@@ -1294,7 +1299,7 @@
         afficher();
     });
 </script>
-<script src="animations.js"></script>
+<script src="animations.js?v=7"></script>
 <script>
 // ===== TEXTES DÉPOSÉS =====
 // Pour ajouter une proposition : copier un bloc { ... } ci-dessous, le coller au-dessus, puis changer les valeurs.
@@ -1375,7 +1380,7 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 });
 </script>
 <script src="votes.js"></script>
-<script src="parti.js"></script>
+<script src="parti.js?v=7"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
 <script src="/comptes-commun.js"></script>
