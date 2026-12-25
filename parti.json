@@ -35,7 +35,7 @@
     {
       "sigle": "FR",
       "nom": "Forces Républicaines",
-      "adherents": 621,
+      "adherents": 622,
       "couleur": "#021a70",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-25T02:33:36.455Z"
+  "genere": "2026-12-25T04:21:22.412Z"
 }
