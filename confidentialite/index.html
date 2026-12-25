@@ -32,7 +32,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=13">
+    <link rel="stylesheet" href="/style.css?v=16">
 
     <!-- Anti-FOUC -->
     <script>
@@ -115,7 +115,7 @@
             <h2>En bref</h2>
             <p>Le site <strong>fse.my.to</strong> propose un compte personnel pour figurer dans « Nos membres » et dans l’annuaire, réagir et répondre aux annonces du groupe, indiquer sa présence aux événements, recevoir des notifications, demander un rôle ou une fiche, exporter ses données et, selon son rôle, publier des annonces, gérer l’agenda ou participer aux sondages internes. Les comptes sont gérés avec <strong>Supabase</strong> (base de données, connexion et fonctions serveur) et la connexion peut se faire avec <strong>Discord</strong>. La connexion Discord ne demande pas l’adresse e-mail à Discord : elle demande seulement le profil et les rôles du serveur. L’adresse e-mail du compte est saisie par la personne dans « Mon compte ».</p>
             <p>Le responsable du traitement est <strong>Farès</strong>, éditeur du site (voir les <a href="/mentions-legales/">mentions légales</a>). Contact : le <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer">Discord de la FSE</a>.</p>
-            <p>Aucun cookie publicitaire et aucun outil de mesure d’audience. Seules les préférences d’affichage (thème, animations, musique d’hiver) et l’avancement du parcours d’arrivée dans « Mon compte » restent dans le stockage local du navigateur ; ils ne sont jamais envoyés.</p>
+            <p>Aucun cookie publicitaire et aucun outil de mesure d’audience. Restent seulement dans le stockage local du navigateur, sans jamais être envoyés : les préférences d’affichage (thème, animations, musique d’hiver), le choix sur l’invite d’ajout à l’écran d’accueil et l’avancement du parcours d’arrivée dans « Mon compte ».</p>
         </div>
 
         <div class="legal-bloc">
@@ -229,6 +229,10 @@
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
         <span class="app-tab-txt">Votes</span>
     </a>
+    <a href="/membre/" class="app-tab" id="app-tab-membres">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.2"/></svg></span>
+        <span class="app-tab-txt">Membres</span>
+    </a>
     <a href="/compte/" class="app-tab" id="app-tab-compte">
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
         <span class="app-tab-txt">Compte</span>
@@ -293,6 +297,6 @@
 <script src="/animations.js?v=10"></script>
 <script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=10"></script>
-<script src="/pwa.js?v=4"></script>
+<script src="/pwa.js?v=7"></script>
 </body>
 </html>
