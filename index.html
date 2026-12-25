@@ -36,7 +36,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=11">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -60,7 +60,7 @@
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'spring' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -98,6 +98,14 @@
                <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="spring-toggle" id="springToggle" aria-label="Thème Printemps" title="Printemps" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21v-8"/>
+                <path d="M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/>
+                <path d="M12 15.5c0-3-2.2-5-5-5 0 3 2.2 5 5 5z"/>
+                <path d="M8 21h8"/>
             </svg>
         </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
@@ -877,58 +885,6 @@
     }, { threshold: 0.08 });
     revealElements.forEach(el => revealObserver.observe(el));
 
-    // ===== GESTION DES THÈMES =====
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = document.getElementById('themeIcon');
-    const winterToggle = document.getElementById('winterToggle');
-
-    function setTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        try { localStorage.setItem('theme', theme); } catch (e) {}
-        // Couleur de la barre du navigateur et de la barre d'état (application installée)
-        const metaCouleur = document.querySelector('meta[name="theme-color"]');
-        if (metaCouleur) metaCouleur.setAttribute('content', { light: '#FFFFFF', dark: '#121212', winter: '#0B1220' }[theme] || '#FFFFFF');
-        updateThemeIcon(theme);
-        themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-        updateWinterButton(theme);
-
-        if (theme === 'winter') {
-            startSnow();
-            if (window.startWinterMusic) window.startWinterMusic();
-        } else {
-            stopSnow();
-            if (window.stopWinterMusic) window.stopWinterMusic();
-        }
-    }
-
-    function updateThemeIcon(theme) {
-        if (theme === 'dark') {
-            themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
-        } else {
-            themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-        }
-    }
-
-    function updateWinterButton(theme) {
-        if (!winterToggle) return;
-        winterToggle.classList.toggle('active', theme === 'winter');
-        winterToggle.setAttribute('aria-pressed', String(theme === 'winter'));
-    }
-
-    let savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (e) {}
-    if (savedTheme !== 'dark' && savedTheme !== 'winter') savedTheme = 'light';
-    setTheme(savedTheme);
-
-    themeToggle.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme');
-        setTheme(current === 'dark' ? 'light' : 'dark');
-    });
-
-    if (winterToggle) winterToggle.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme');
-        setTheme(current === 'winter' ? 'light' : 'winter');
-    });
     // ===== RECHERCHE MANIFESTE (citation, chiffres clés et 8 axes) =====
     (function () {
         const search = document.getElementById('manifeste-search');
@@ -1299,7 +1255,8 @@
         afficher();
     });
 </script>
-<script src="animations.js?v=7"></script>
+<script src="animations.js?v=10"></script>
+<script src="themes.js?v=1"></script>
 <script>
 // ===== TEXTES DÉPOSÉS =====
 // Pour ajouter une proposition : copier un bloc { ... } ci-dessous, le coller au-dessus, puis changer les valeurs.
@@ -1380,7 +1337,7 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 });
 </script>
 <script src="votes.js"></script>
-<script src="parti.js?v=7"></script>
+<script src="parti.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
 <script src="/comptes-commun.js"></script>

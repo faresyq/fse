@@ -108,6 +108,54 @@
 [data-theme="winter"] .siege { color: #0B1220; }
 [data-theme="winter"] .btn-pdf-view { color: #0B1220; }
 
+/* ===== THÈME PRINTEMPS ===== */
+/* Thème clair sur fond vert très pâle : le rouge FSE reste la couleur du parti,
+   le vert écologiste prend le bandeau, les badges et les accents. */
+[data-theme="spring"] {
+    --rouge-fse: #D6001C;
+    --rouge-fonce: #A80016;
+    --vert-eco: #008233;
+    --vert-fonce: #006B2A;
+    /* Verts propres au thème Printemps (bouton actif, accents) */
+    --vert-printemps: #177A45;
+    --vert-printemps-clair: #86D9A4;
+
+    --bg-body: #E6F2E9;
+    --bg-card: #FFFFFF;
+    --bg-alt: #F1F8F2;
+    --text-main: #10231A;
+    --text-muted: #3F5B4A;
+    --border-color: #BFD9C4;
+    --nav-bg: rgba(247, 252, 247, 0.94);
+    --footer-bg: #123222;
+    --footer-text: #F1FAF3;
+
+    --ombre-douce: 0 5px 14px rgba(16, 35, 26, 0.08);
+    --ombre-forte: 0 14px 32px rgba(16, 35, 26, 0.16);
+
+    --num-bg: rgba(214, 0, 28, 0.09);
+    --num-color: #B00018;
+    --num-bg-vert: rgba(0, 130, 51, 0.12);
+    --num-color-vert: #006B2A;
+}
+
+[data-theme="spring"] header {
+    background:
+        radial-gradient(circle at 18% 25%, rgba(52, 211, 153, 0.45) 0%, transparent 55%),
+        radial-gradient(circle at 85% 15%, rgba(250, 204, 21, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #07331D 0%, #0E5A32 55%, #167A45 100%);
+    border-bottom: 4px solid rgba(187, 247, 208, 0.5);
+}
+
+[data-theme="spring"] .section-kicker { color: var(--vert-fonce); }
+[data-theme="spring"] .sec-badge { background: rgba(0, 130, 51, 0.12); color: var(--vert-fonce); }
+[data-theme="spring"] .manifesto-quote { border-left-color: var(--vert-eco); }
+[data-theme="spring"] .bureau-mini { border-left-color: var(--vert-eco); }
+[data-theme="spring"] .cta-compact { background: linear-gradient(135deg, #0D4A2A 0%, var(--vert-printemps) 100%); }
+[data-theme="spring"] .footer-links a:hover { color: #86EFAC; }
+[data-theme="spring"] .footer-bottom { color: #A3C2AE; }
+[data-theme="spring"] #manifeste-search:focus { border-color: var(--vert-printemps); box-shadow: 0 0 0 3px rgba(23, 122, 69, 0.18); }
+
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
 h1, h2, h3, h4, .nav-logo span { font-family: 'Montserrat', sans-serif; }
 body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; transition: background 0.3s, color 0.3s; font-size: 1rem; }
@@ -126,15 +174,17 @@ nav {
 .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
 .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1002; }
 
-.theme-toggle, .winter-toggle {
+.theme-toggle, .winter-toggle, .spring-toggle {
     background: none; border: 2px solid var(--border-color); border-radius: 50%;
     width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: var(--text-main); transition: var(--transition);
 }
 .theme-toggle:hover { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
 .winter-toggle:hover { background: var(--bg-alt); border-color: #38BDF8; color: #38BDF8; }
-.theme-toggle svg, .winter-toggle svg { width: 20px; height: 20px; }
+.spring-toggle:hover { background: var(--bg-alt); border-color: var(--vert-printemps, #177A45); color: var(--vert-printemps, #177A45); }
+.theme-toggle svg, .winter-toggle svg, .spring-toggle svg { width: 20px; height: 20px; }
 .winter-toggle.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
+.spring-toggle.active { background: var(--vert-printemps, #177A45); border-color: var(--vert-printemps-clair, #86D9A4); color: #fff; }
 
 .nav-links { display: flex; gap: 4px; align-items: center; }
 .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.94rem; white-space: nowrap; padding: 0.42rem 0.62rem; border-radius: 0.55rem; transition: var(--transition); }
@@ -588,8 +638,8 @@ nav { padding: 0.48rem 4%; }
 .nav-logo { gap: 0.6875rem; }
 .logo-img { height: 2.75rem; width: 2.75rem; }
 .nav-right-actions { gap: 0.6875rem; }
-.theme-toggle, .winter-toggle { width: 2.625rem; height: 2.625rem; }
-.theme-toggle svg, .winter-toggle svg { width: 1.25rem; height: 1.25rem; }
+.theme-toggle, .winter-toggle, .spring-toggle { width: 2.625rem; height: 2.625rem; }
+.theme-toggle svg, .winter-toggle svg, .spring-toggle svg { width: 1.25rem; height: 1.25rem; }
 .nav-links { gap: 0.22rem; }
 .btn-discord-nav { gap: 0.4375rem; padding: 0.625rem 1rem; border-radius: 0.5rem; }
 .btn-discord-nav svg { width: 1.125rem; height: 1.125rem; }
@@ -697,7 +747,7 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
     html { font-size: 14px; }
     nav { padding: 5px 3%; }
     .logo-img { height: 34px; width: 34px; }
-    .theme-toggle, .winter-toggle { width: 34px; height: 34px; }
+    .theme-toggle, .winter-toggle, .spring-toggle { width: 34px; height: 34px; }
     #motion-toggle { height: 34px; padding: 0 10px; }
 
     header { padding: 80px 4% 34px; clip-path: none; }
@@ -722,11 +772,11 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
 }
 
 @media (max-width: 1100px) {
-    /* Barre du haut (mode hamburger) : thèmes Hiver et clair/sombre dans la barre */
+    /* Barre du haut (mode hamburger) : thèmes Hiver, Printemps et clair/sombre dans la barre */
     .nav-right-actions { display: flex; align-items: center; gap: 6px; }
-    .nav-right-actions > :not(.theme-toggle):not(.winter-toggle) { display: none !important; }
-    .theme-toggle, .winter-toggle { width: 38px; height: 38px; border-width: 1.5px; background: var(--bg-alt); }
-    .theme-toggle svg, .winter-toggle svg { width: 18px; height: 18px; }
+    .nav-right-actions > :not(.theme-toggle):not(.winter-toggle):not(.spring-toggle) { display: none !important; }
+    .theme-toggle, .winter-toggle, .spring-toggle { width: 38px; height: 38px; border-width: 1.5px; background: var(--bg-alt); }
+    .theme-toggle svg, .winter-toggle svg, .spring-toggle svg { width: 18px; height: 18px; }
 
     .nav-links {
         position: fixed;
@@ -813,6 +863,7 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
     }
     .mtp-btn.active { background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
     [data-theme="winter"] .mtp-btn.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
+    [data-theme="spring"] .mtp-btn.active { background: var(--vert-printemps); border-color: var(--vert-printemps-clair); color: #fff; }
 
     .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
     .bureau-strip { grid-template-columns: repeat(2, 1fr); }
@@ -840,7 +891,7 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
 #motion-toggle:hover { background: var(--bg-alt); }
 #motion-toggle .mt-state { padding: 2px 8px; border-radius: 10px; font-weight: 800; background: var(--vert-eco); color: #fff; }
 #motion-toggle[aria-pressed="true"] .mt-state { background: var(--rouge-fse); }
-@media (min-width: 1101px) and (max-width: 1439px) {
+@media (min-width: 1101px) and (max-width: 1539px) {
     nav { padding: 0.4rem 2.5%; }
     .nav-logo { font-size: 1.28rem; gap: 0.45rem; }
     .logo-img { height: 2.3rem; width: 2.3rem; }
@@ -849,8 +900,8 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
     #motion-toggle .mt-word { display: none; }
     #motion-toggle { height: 2.3rem; padding: 0 0.6rem; }
     .nav-right-actions { gap: 0.4rem; }
-    .theme-toggle, .winter-toggle { width: 2.3rem; height: 2.3rem; }
-    .theme-toggle svg, .winter-toggle svg { width: 1.05rem; height: 1.05rem; }
+    .theme-toggle, .winter-toggle, .spring-toggle { width: 2.3rem; height: 2.3rem; }
+    .theme-toggle svg, .winter-toggle svg, .spring-toggle svg { width: 1.05rem; height: 1.05rem; }
     .btn-discord-nav { padding: 0.5rem 0.72rem; font-size: 0.88rem; gap: 0.32rem; }
     .btn-discord-nav svg { width: 1rem; height: 1rem; }
 }
@@ -861,7 +912,7 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
 }
 
 /* Barre complète : un peu plus d'air entre les liens */
-@media (min-width: 1440px) {
+@media (min-width: 1540px) {
     nav { padding: 0.48rem 3%; }
     .nav-links { gap: 0.14rem; }
     .nav-links a { font-size: 0.9rem; padding: 0.4rem 0.48rem; }
@@ -979,6 +1030,11 @@ header.agenda-header p { margin-bottom: 0; }
     --vote-pour: #009F3D;
     --vote-contre: #E3001B;
     --vote-abstention: #94A3B8;
+}
+/* Printemps : vert des votes assez foncé pour garder le texte blanc lisible (4,95:1) */
+:root[data-theme="spring"] {
+    --vote-pour: #008233;
+    --vote-contre: var(--rouge-fse);
 }
 .votes-liste { display: flex; flex-direction: column; gap: 14px; max-width: 900px; margin: 0 auto; }
 .vote-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid var(--border-color); border-radius: 16px; padding: 16px 18px; box-shadow: var(--ombre-douce); display: flex; flex-direction: column; gap: 10px; }
@@ -1236,6 +1292,13 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .page-404-btn.secondaire { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
 .page-404-btn.secondaire:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); background: var(--bg-card); }
 .page-404-btn:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+button.page-404-btn { border: 0; cursor: pointer; font-family: inherit; line-height: 1.4; }
+
+/* ===== PAGE HORS LIGNE ===== */
+.hors-ligne-ico { display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 76px; margin-bottom: 12px; border-radius: 50%; background: color-mix(in srgb, var(--rouge-fse) 11%, var(--bg-card)); color: var(--rouge-fse); border: 2px solid color-mix(in srgb, var(--rouge-fse) 22%, var(--bg-card)); }
+.hors-ligne-ico svg { width: 36px; height: 36px; display: block; }
+.hors-ligne-titre { font-family: 'Montserrat', sans-serif; font-size: 1.32rem; font-weight: 900; line-height: 1.25; color: var(--text-main); margin-bottom: 6px; }
+.hors-ligne-aide { font-size: 0.84rem; color: var(--text-muted); margin-top: 14px; margin-bottom: 0; }
 
 /* ===== PIED DE PAGE : sites officiels de L'Hémicycle ===== */
 .footer-officiels { max-width: 1360px; margin: 12px auto 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
@@ -1296,7 +1359,7 @@ html.motion-reduced .v-siege { animation: none; }
 /* Sur mobile, le bouton « Mon compte » est directement dans la barre du haut, à côté du bouton Animations. */
 .compte-nav-barre { display: none; }
 
-@media (min-width: 1101px) and (max-width: 1439px) {
+@media (min-width: 1101px) and (max-width: 1539px) {
     .compte-nav { height: 2.3rem; padding: 0 10px; gap: 5px; }
     .compte-nav svg { width: 16px; height: 16px; }
     .compte-nav-texte { font-size: 0.78rem; }
@@ -1337,7 +1400,7 @@ html.motion-reduced .v-siege { animation: none; }
 }
 
 /* Barre du haut, mode hamburger (tablette et fenêtres étroites, 901 à 1100 px) :
-   logo à gauche ; à droite, thèmes Hiver et clair/sombre, Mon compte, Animations et le menu.
+   logo à gauche ; à droite, thèmes Hiver, Printemps et clair/sombre, Mon compte, Animations et le menu.
    L'ordre visuel suit l'ordre du DOM (même ordre au clavier). */
 @media (min-width: 901px) and (max-width: 1100px) {
     .nav-logo { margin-right: auto; }
@@ -1648,9 +1711,9 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
     .nav-logo { font-size: 1.28rem; gap: 8px; }
     .logo-img { width: 33px; height: 33px; border-width: 1.5px; }
     .nav-right-actions { display: flex !important; margin-left: auto; gap: 6px; }
-    .nav-right-actions > :not(.theme-toggle):not(.winter-toggle) { display: none !important; }
-    .theme-toggle, .winter-toggle { width: 38px; height: 38px; border-width: 1.5px; background: var(--bg-alt); }
-    .theme-toggle svg, .winter-toggle svg { width: 18px; height: 18px; }
+    .nav-right-actions > :not(.theme-toggle):not(.winter-toggle):not(.spring-toggle) { display: none !important; }
+    .theme-toggle, .winter-toggle, .spring-toggle { width: 38px; height: 38px; border-width: 1.5px; background: var(--bg-alt); }
+    .theme-toggle svg, .winter-toggle svg, .spring-toggle svg { width: 18px; height: 18px; }
     .compte-nav-barre { display: none !important; }
     #motion-toggle.en-barre { display: none !important; }
     .menu-toggle { margin-left: 4px; }
@@ -1731,6 +1794,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
     .legal-page { gap: 10px; }
     .legal-bloc { padding: 15px; border-radius: 18px; border-left-width: 4px; }
     .page-404 { border-radius: 20px; padding: 24px 18px; }
+    .hors-ligne-titre { font-size: 1.18rem; }
     #membres .section-header { margin-bottom: 13px; }
     #membres .section-kicker { font-size: 0.68rem; letter-spacing: 1.25px; margin-bottom: 3px; }
     #membres .section-title { font-size: 1.5rem; letter-spacing: -0.45px; margin-bottom: 3px; }
@@ -1788,4 +1852,5 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
     .app-tab:active .app-tab-ico { transform: scale(0.92); }
     .app-tab:focus-visible { outline: 2px solid var(--rouge-fse); outline-offset: -2px; }
     [data-theme="winter"] .app-tab.actif .app-tab-ico { background: color-mix(in srgb, #38BDF8 22%, transparent); }
+    [data-theme="spring"] .app-tab.actif .app-tab-ico { background: color-mix(in srgb, var(--vert-printemps) 14%, transparent); }
 }

@@ -32,14 +32,14 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=7">
+    <link rel="stylesheet" href="/style.css?v=11">
 
     <!-- Anti-FOUC -->
     <script>
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'spring' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -76,6 +76,14 @@
         <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="spring-toggle" id="springToggle" aria-label="Thème Printemps" title="Printemps" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21v-8"/>
+                <path d="M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/>
+                <path d="M12 15.5c0-3-2.2-5-5-5 0 3 2.2 5 5 5z"/>
+                <path d="M8 21h8"/>
             </svg>
         </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
@@ -282,7 +290,8 @@
 </div>
 
 <script src="/hiver.js"></script>
-<script src="/animations.js?v=7"></script>
-<script src="/page-commune.js?v=7"></script>
+<script src="/animations.js?v=10"></script>
+<script src="/themes.js?v=1"></script>
+<script src="/page-commune.js?v=10"></script>
 </body>
 </html>
