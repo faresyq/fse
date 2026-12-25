@@ -1,4 +1,4 @@
-// ===== THÈMES : Clair, Sombre, Hiver, Printemps =====
+// ===== THÈMES : Clair (principal), Sombre, Hiver =====
 // Un seul fichier pour toutes les pages (accueil et pages secondaires).
 // Dépend de hiver.js (startSnow / stopSnow / musique d'hiver) et animations.js, chargés avant.
 (function () {
@@ -6,13 +6,12 @@
     // créer son bouton dans les pages, ses styles [data-theme="..."] dans style.css et l'ajouter
     // à la validation du script anti-FOUC des pages.
     const THEMES = {
-        light: { couleur: '#FFFFFF' },
+        light: { couleur: '#F4FAF5' },
         dark: { couleur: '#121212' },
-        winter: { couleur: '#0B1220' },
-        spring: { couleur: '#F4FAF5' }
+        winter: { couleur: '#0B1220' }
     };
     // Thème basculé par chaque bouton ; un clic sur le bouton actif revient au thème clair.
-    const BOUTONS = { dark: 'themeToggle', winter: 'winterToggle', spring: 'springToggle' };
+    const BOUTONS = { dark: 'themeToggle', winter: 'winterToggle' };
 
     const themeIcon = document.getElementById('themeIcon');
     const boutons = {};

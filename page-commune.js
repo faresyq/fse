@@ -1,6 +1,6 @@
 // ===== SCRIPT COMMUN AUX PAGES SECONDAIRES (/agenda/, /votes/, /compte/, etc.) =====
 // Menu mobile, apparition au défilement et mention « nouvelle fenêtre ».
-// Les thèmes (Clair, Sombre, Hiver, Printemps) sont gérés par themes.js, chargé avant.
+// Les thèmes (Clair, Sombre, Hiver) sont gérés par themes.js, chargé avant.
     // ===== MENU MOBILE =====
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');

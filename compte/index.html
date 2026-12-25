@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Mon compte — FSE | Fédération Socialiste et Écologiste</title>
-    <meta name="description" content="Compte personnel de la FSE (bêta) : crée ton compte, écris ta bio pour « Nos membres » et gère ton rôle.">
+    <meta name="description" content="Compte personnel de la FSE (bêta) : crée ton compte, écris ta bio pour « Nos membres », gère ton rôle, tes données et tes sessions.">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#F4FAF5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,14 +18,14 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=11">
+    <link rel="stylesheet" href="/style.css?v=13">
 
     <!-- Anti-FOUC -->
     <script>
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'spring' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -52,6 +52,7 @@
         <a href="/#faq">FAQ</a>
         <a href="/#membres">Membres</a>
         <a href="/#presse">Presse</a>
+        <a href="/membre/">Annuaire</a>
 
         <div class="mobile-menu-options"></div>
 
@@ -63,14 +64,6 @@
         <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
-            </svg>
-        </button>
-        <button class="spring-toggle" id="springToggle" aria-label="Thème Printemps" title="Printemps" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 21v-8"/>
-                <path d="M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/>
-                <path d="M12 15.5c0-3-2.2-5-5-5 0 3 2.2 5 5 5z"/>
-                <path d="M8 21h8"/>
             </svg>
         </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
@@ -174,106 +167,210 @@
             <button type="button" class="compte-btn discret" id="btn-deconnexion">Se déconnecter</button>
         </div>
 
-        <div class="compte-grille">
-            <form class="compte-carte" id="form-profil" novalidate>
-                <h3 id="profil">Mon profil public</h3>
-                <p class="compte-aide">Ton nom et ta bio s’affichent dans « Nos membres » sur l’accueil, quand quelqu’un clique sur ton profil.</p>
-                <label>Nom affiché
-                    <input type="text" name="nom" id="profil-nom" maxlength="30" minlength="2" autocomplete="nickname" required>
-                </label>
-                <label>Ma bio
-                    <textarea name="bio" id="profil-bio" rows="5" maxlength="400" placeholder="Présente-toi en quelques lignes : ton rôle, tes idées, ce que tu défends…"></textarea>
-                </label>
-                <div class="compte-compteur"><span id="bio-compteur">0</span> / 400 caractères</div>
-                <p class="compte-erreur" id="erreur-profil" role="alert" hidden></p>
-                <p class="compte-succes" id="succes-profil" role="status" hidden></p>
-                <button class="compte-btn primaire" type="submit" id="btn-profil">Enregistrer mon profil</button>
-                <div class="compte-liaison" id="bloc-liaison">
-                    <div class="compte-liaison-texte">
-                        <strong>Discord</strong>
-                        <span id="liaison-etat">…</span>
-                        <span class="compte-liaison-roles" id="liaison-roles" hidden></span>
+        <!-- Onglets de « Mon compte » (div et non nav : la barre de navigation du site est un « nav » fixe en haut) -->
+        <div class="compte-onglets" role="tablist" aria-label="Sections de mon compte">
+            <button type="button" class="compte-onglet actif" id="onglet-profil" role="tab" aria-selected="true" aria-controls="panneau-profil" data-onglet="profil">Profil</button>
+            <button type="button" class="compte-onglet" id="onglet-securite" role="tab" aria-selected="false" aria-controls="panneau-securite" data-onglet="securite" tabindex="-1">Sécurité &amp; appareils</button>
+            <button type="button" class="compte-onglet" id="onglet-contenus" role="tab" aria-selected="false" aria-controls="panneau-contenus" data-onglet="contenus" tabindex="-1">Contenus &amp; activité</button>
+            <button type="button" class="compte-onglet" id="onglet-moderation" role="tab" aria-selected="false" aria-controls="panneau-moderation" data-onglet="moderation" tabindex="-1" hidden>Modération</button>
+        </div>
+
+        <!-- Parcours d’arrivée (rempli par compte.js) -->
+        <div class="compte-parcours" id="compte-parcours" hidden></div>
+
+        <!-- Onglet 1 : Profil -->
+        <div class="compte-panneau" id="panneau-profil" role="tabpanel" aria-labelledby="onglet-profil">
+            <div class="compte-grille">
+                <form class="compte-carte" id="form-profil" novalidate>
+                    <h3 id="profil">Mon profil public</h3>
+                    <p class="compte-aide">Ton nom et ta bio s’affichent dans « Nos membres » sur l’accueil et sur ton profil public. Pour mentionner un membre dans une annonce ou une réponse, écris @Nom (ex. : @TryptoBuball) : il recevra une notification.</p>
+                    <label>Nom affiché
+                        <input type="text" name="nom" id="profil-nom" maxlength="30" minlength="2" autocomplete="nickname" required>
+                    </label>
+                    <label>Ma bio
+                        <textarea name="bio" id="profil-bio" rows="5" maxlength="400" placeholder="Présente-toi en quelques lignes : ton rôle, tes idées, ce que tu défends…"></textarea>
+                    </label>
+                    <div class="compte-compteur"><span id="bio-compteur">0</span> / 400 caractères</div>
+                    <p class="compte-erreur" id="erreur-profil" role="alert" hidden></p>
+                    <p class="compte-succes" id="succes-profil" role="status" hidden></p>
+                    <button class="compte-btn primaire" type="submit" id="btn-profil">Enregistrer mon profil</button>
+                    <div class="compte-liaison" id="bloc-liaison">
+                        <div class="compte-liaison-texte">
+                            <strong>Discord</strong>
+                            <span id="liaison-etat">…</span>
+                            <span class="compte-liaison-roles" id="liaison-roles" hidden></span>
+                        </div>
+                        <button type="button" class="compte-btn discret" id="btn-lier-discord" hidden>Relier mon compte Discord</button>
                     </div>
-                    <button type="button" class="compte-btn discret" id="btn-lier-discord" hidden>Relier mon compte Discord</button>
+                </form>
+
+                <aside class="compte-carte" id="carte-droits">
+                    <h3>Mon rôle : <span id="role-titre">Membre</span></h3>
+                    <ul class="compte-droits" id="liste-droits"></ul>
+                </aside>
+
+                <!-- Aperçu et partage du profil public -->
+                <div class="compte-carte" id="carte-profil-public">
+                    <h3>Mon profil public</h3>
+                    <p class="compte-aide">Les visiteurs voient ton nom, ton rôle, ta bio, tes rôles Discord, ta fiche et tes annonces publiées. Le lien est partageable.</p>
+                    <p class="compte-lien-ligne"><a id="lien-profil-public" href="/membre/" target="_blank" rel="noopener noreferrer">Voir mon profil public</a></p>
+                    <button type="button" class="compte-btn discret" id="btn-copier-profil">Copier le lien de mon profil</button>
+                    <p class="compte-succes" id="succes-copie-profil" role="status" hidden></p>
                 </div>
-            </form>
+            </div>
 
-            <aside class="compte-carte" id="carte-droits">
-                <h3>Mon rôle : <span id="role-titre">Membre</span></h3>
-                <ul class="compte-droits" id="liste-droits"></ul>
-            </aside>
+            <!-- Notifications du compte -->
+            <div class="compte-carte compte-bloc" id="carte-notifications-compte" hidden>
+                <h3>Mes notifications</h3>
+                <p class="compte-aide">Annonces, sondages, réponses, mentions, réactions et demandes : tout ce qui te concerne arrive ici et dans la cloche en bas à droite.</p>
+                <div class="notif-compte-liste" id="compte-notifications"></div>
+                <button type="button" class="compte-btn discret" id="btn-notifs-tout-lu" hidden>Tout marquer comme lu</button>
+            </div>
 
-            <form class="compte-carte" id="form-email" novalidate hidden>
-                <h3 id="adresse-email">Adresse e-mail</h3>
-                <p class="compte-aide">Ton compte est relié à Discord, qui ne transmet pas ton adresse e-mail au site. Ajoute-la ici : elle sert à te connecter avec un mot de passe et à gérer ton compte.</p>
-                <label>Adresse e-mail
-                    <input type="email" name="email" id="email-nouvelle" autocomplete="email" maxlength="120" required>
+            <!-- Rappel des événements où je suis présent -->
+            <div class="compte-carte compte-bloc" id="carte-mes-evenements" hidden>
+                <h3>Mes événements à venir</h3>
+                <p class="compte-aide">Rappel des dates de l’agenda où tu as indiqué « Je participe » ou « Peut-être ».</p>
+                <div id="mes-evenements"></div>
+            </div>
+
+            <!-- Demandes de rôle ou de fiche -->
+            <form class="compte-carte compte-bloc" id="form-demande" novalidate hidden>
+                <h3>Demandes de rôle ou de fiche</h3>
+                <p class="compte-aide">Ton rôle sur le site ou ta fiche « Nos membres » ne correspond pas à ce que tu es ? Envoie une demande au modérateur : il la verra dans « Mon compte » et te répondra ici.</p>
+                <label>Type de demande
+                    <select id="demande-type">
+                        <option value="role">Rôle sur le site</option>
+                        <option value="fiche">Fiche « Nos membres »</option>
+                    </select>
                 </label>
-                <p class="compte-erreur" id="erreur-email" role="alert" hidden></p>
-                <button class="compte-btn primaire" type="submit" id="btn-email">Enregistrer l’adresse e-mail</button>
+                <label id="demande-role-label">Rôle demandé
+                    <select id="demande-role">
+                        <option value="membre">Membre</option>
+                        <option value="bureau">Bureau</option>
+                        <option value="depute">Député</option>
+                        <option value="president">Président du groupe SEC</option>
+                        <option value="moderateur">Modérateur</option>
+                    </select>
+                </label>
+                <label id="demande-fiche-label" hidden>Fiche demandée
+                    <select id="demande-fiche"></select>
+                </label>
+                <label>Message (facultatif)
+                    <textarea id="demande-message" rows="3" maxlength="400" placeholder="Explique en quelques mots pourquoi tu fais cette demande…"></textarea>
+                </label>
+                <p class="compte-erreur" id="erreur-demande" role="alert" hidden></p>
+                <p class="compte-succes" id="succes-demande" role="status" hidden></p>
+                <button class="compte-btn primaire" type="submit" id="btn-demande">Envoyer ma demande</button>
+                <div id="demandes-liste" class="demandes-liste"></div>
             </form>
+        </div>
 
-            <form class="compte-carte" id="form-mot-de-passe" novalidate>
-                <h3 id="mot-de-passe">Mot de passe</h3>
-                <p class="compte-aide" id="mdp-sans-email" hidden>Ton compte n’a pas encore d’adresse e-mail : ajoute-la dans la carte « Adresse e-mail » pour définir un mot de passe et supprimer ton compte toi-même. Pour te reconnecter, utilise « Se connecter avec Discord ».</p>
-                <p class="compte-aide" id="mdp-aide">Pour te connecter aussi avec ton e-mail (<strong id="mdp-email">ton adresse e-mail</strong>) et un mot de passe, définis-en un ici. Si tu en as déjà un, il sera remplacé. La connexion avec Discord reste possible.</p>
-                <div class="mdp-champs">
-                    <label>Nouveau mot de passe
-                        <input type="password" name="nouveauMotDePasse" id="mdp-nouveau" autocomplete="new-password" minlength="8" maxlength="100" required>
-                        <span class="compte-indice">8 caractères minimum. Ne réutilise pas un mot de passe d’un autre site.</span>
+        <!-- Onglet 2 : Sécurité & appareils -->
+        <div class="compte-panneau" id="panneau-securite" role="tabpanel" aria-labelledby="onglet-securite" hidden>
+            <div class="compte-grille">
+                <form class="compte-carte" id="form-email" novalidate hidden>
+                    <h3 id="adresse-email">Adresse e-mail</h3>
+                    <p class="compte-aide">Ton compte est relié à Discord, qui ne transmet pas ton adresse e-mail au site. Ajoute-la ici : elle sert à te connecter avec un mot de passe et à gérer ton compte.</p>
+                    <label>Adresse e-mail
+                        <input type="email" name="email" id="email-nouvelle" autocomplete="email" maxlength="120" required>
                     </label>
-                    <label>Confirmer le mot de passe
-                        <input type="password" name="confirmationMotDePasse" id="mdp-confirmer" autocomplete="new-password" minlength="8" maxlength="100" required>
-                    </label>
+                    <p class="compte-erreur" id="erreur-email" role="alert" hidden></p>
+                    <button class="compte-btn primaire" type="submit" id="btn-email">Enregistrer l’adresse e-mail</button>
+                </form>
+
+                <form class="compte-carte" id="form-mot-de-passe" novalidate>
+                    <h3 id="mot-de-passe">Mot de passe</h3>
+                    <p class="compte-aide" id="mdp-sans-email" hidden>Ton compte n’a pas encore d’adresse e-mail : ajoute-la dans la carte « Adresse e-mail » pour définir un mot de passe et supprimer ton compte toi-même. Pour te reconnecter, utilise « Se connecter avec Discord ».</p>
+                    <p class="compte-aide" id="mdp-aide">Pour te connecter aussi avec ton e-mail (<strong id="mdp-email">ton adresse e-mail</strong>) et un mot de passe, définis-en un ici. Si tu en as déjà un, il sera remplacé. La connexion avec Discord reste possible.</p>
+                    <div class="mdp-champs">
+                        <label>Nouveau mot de passe
+                            <input type="password" name="nouveauMotDePasse" id="mdp-nouveau" autocomplete="new-password" minlength="8" maxlength="100" required>
+                            <span class="compte-indice">8 caractères minimum. Ne réutilise pas un mot de passe d’un autre site.</span>
+                        </label>
+                        <label>Confirmer le mot de passe
+                            <input type="password" name="confirmationMotDePasse" id="mdp-confirmer" autocomplete="new-password" minlength="8" maxlength="100" required>
+                        </label>
+                    </div>
+                    <p class="compte-erreur" id="erreur-mdp" role="alert" hidden></p>
+                    <p class="compte-succes" id="succes-mdp" role="status" hidden></p>
+                    <button class="compte-btn primaire" type="submit" id="btn-mdp">Enregistrer le mot de passe</button>
+
+                    <div class="compte-suppression" id="bloc-supprimer-compte">
+                        <h3>Supprimer mon compte</h3>
+                        <p class="compte-aide">Ton compte, ta bio, tes annonces, tes réponses, tes notifications et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
+                        <label>Ton mot de passe pour confirmer
+                            <input type="password" name="motDePasseSuppression" id="sup-mdp" autocomplete="current-password" maxlength="100" required>
+                        </label>
+                        <p class="compte-erreur" id="erreur-suppression" role="alert" hidden></p>
+                        <button type="button" class="compte-btn danger" id="btn-supprimer-compte">Supprimer mon compte</button>
+                    </div>
+                </form>
+
+                <!-- Sessions et appareils -->
+                <div class="compte-carte" id="carte-sessions">
+                    <h3>Sessions et appareils</h3>
+                    <p class="compte-aide">Voici ton appareil actuel et la dernière connexion enregistrée. Si tu as oublié de te déconnecter sur un autre appareil, ferme toutes les sessions d’un coup : tu devras te reconnecter ici aussi.</p>
+                    <dl class="sessions-liste" id="sessions-info"></dl>
+                    <p class="compte-erreur" id="erreur-sessions" role="alert" hidden></p>
+                    <p class="compte-succes" id="succes-sessions" role="status" hidden></p>
+                    <button type="button" class="compte-btn danger" id="btn-deconnexion-globale">Se déconnecter de tous les appareils</button>
                 </div>
-                <p class="compte-erreur" id="erreur-mdp" role="alert" hidden></p>
-                <p class="compte-succes" id="succes-mdp" role="status" hidden></p>
-                <button class="compte-btn primaire" type="submit" id="btn-mdp">Enregistrer le mot de passe</button>
+            </div>
+        </div>
 
-                <div class="compte-suppression" id="bloc-supprimer-compte">
-                    <h3>Supprimer mon compte</h3>
-                    <p class="compte-aide">Ton compte, ta bio, tes annonces et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
-                    <label>Ton mot de passe pour confirmer
-                        <input type="password" name="motDePasseSuppression" id="sup-mdp" autocomplete="current-password" maxlength="100" required>
+        <!-- Onglet 3 : Contenus & activité -->
+        <div class="compte-panneau" id="panneau-contenus" role="tabpanel" aria-labelledby="onglet-contenus" hidden>
+            <div id="bloc-redaction" class="compte-carte compte-bloc" hidden>
+                <h3>Publier une annonce</h3>
+                <p class="compte-aide">Réservé au bureau, aux députés, au président du groupe SEC, aux modérateurs et aux comptes avec la permission « annonces ». Publie une annonce, ou enregistre un brouillon pour la publier plus tard. Les adresses http(s) deviennent des liens cliquables ; @Nom mentionne un membre (il reçoit une notification).</p>
+                <form id="form-annonce" novalidate>
+                    <label>Titre
+                        <input type="text" id="annonce-titre" maxlength="80" minlength="3" required>
                     </label>
-                    <p class="compte-erreur" id="erreur-suppression" role="alert" hidden></p>
-                    <button type="button" class="compte-btn danger" id="btn-supprimer-compte">Supprimer mon compte</button>
-                </div>
-            </form>
+                    <label>Texte
+                        <textarea id="annonce-texte" rows="3" maxlength="600" minlength="3" required></textarea>
+                    </label>
+                    <label class="compte-case" for="annonce-brouillon"><input type="checkbox" id="annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
+                    <p class="compte-erreur" id="erreur-annonce" role="alert" hidden></p>
+                    <p class="compte-succes" id="succes-annonce" role="status" hidden></p>
+                    <button class="compte-btn primaire" type="submit" id="btn-annonce">Publier l’annonce</button>
+                </form>
+            </div>
+
+            <div id="bloc-mes-annonces" class="compte-carte compte-bloc" hidden>
+                <h3>Mes annonces</h3>
+                <p class="compte-aide">Tes annonces publiées et tes brouillons. Un brouillon n’est visible que par toi et les modérateurs. Sous chaque annonce : les réponses reçues et, pour toi, la liste des membres qui ont réagi.</p>
+                <div id="mes-annonces"></div>
+            </div>
+
+            <!-- Export des données -->
+            <div class="compte-carte compte-bloc" id="carte-export">
+                <h3>Exporter mes données</h3>
+                <p class="compte-aide">Télécharge un fichier JSON avec ton profil, ton rôle, tes annonces, tes réponses aux annonces, tes réactions, tes votes et abstentions, tes présences aux événements, tes notifications et tes demandes de rôle ou de fiche.</p>
+                <p class="compte-erreur" id="erreur-export" role="alert" hidden></p>
+                <p class="compte-succes" id="succes-export" role="status" hidden></p>
+                <button type="button" class="compte-btn primaire" id="btn-export-donnees">Télécharger mes données (JSON)</button>
+            </div>
         </div>
 
-        <div id="bloc-redaction" class="compte-carte compte-bloc" hidden>
-            <h3>Publier une annonce</h3>
-            <p class="compte-aide">Réservé au bureau, aux députés, au président du groupe SEC, aux modérateurs et aux comptes avec la permission « annonces ». Publie une annonce, ou enregistre un brouillon pour la publier plus tard. Les adresses http(s) deviennent des liens cliquables.</p>
-            <form id="form-annonce" novalidate>
-                <label>Titre
-                    <input type="text" id="annonce-titre" maxlength="80" minlength="3" required>
-                </label>
-                <label>Texte
-                    <textarea id="annonce-texte" rows="3" maxlength="600" minlength="3" required></textarea>
-                </label>
-                <label class="compte-case" for="annonce-brouillon"><input type="checkbox" id="annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
-                <p class="compte-erreur" id="erreur-annonce" role="alert" hidden></p>
-                <p class="compte-succes" id="succes-annonce" role="status" hidden></p>
-                <button class="compte-btn primaire" type="submit" id="btn-annonce">Publier l’annonce</button>
-            </form>
+        <!-- Onglet 4 : Modération (modérateurs seulement) -->
+        <div class="compte-panneau" id="panneau-moderation" role="tabpanel" aria-labelledby="onglet-moderation" hidden>
+            <div id="bloc-moderation" class="compte-carte compte-bloc" hidden>
+                <h3>Modération</h3>
+                <p class="compte-aide">Tu peux modérer le site : change le rôle d’un compte, coche-lui des droits en plus (agenda, sondages, annonces, modération), relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, traite les demandes de rôle ou de fiche, archive ou supprime une annonce, supprime un compte. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
+                <h3 class="mod-sous-titre">Demandes de rôle ou de fiche</h3>
+                <div id="moderation-demandes"></div>
+                <h3 class="mod-sous-titre">Comptes</h3>
+                <div id="moderation-comptes"></div>
+                <h3 class="mod-sous-titre">Toutes les annonces</h3>
+                <div id="moderation-annonces"></div>
+                <h3 class="mod-sous-titre">Journal de modération</h3>
+                <div id="journal-moderation"></div>
+            </div>
         </div>
 
-        <div id="bloc-mes-annonces" class="compte-carte compte-bloc" hidden>
-            <h3>Mes annonces</h3>
-            <p class="compte-aide">Tes annonces publiées et tes brouillons. Un brouillon n’est visible que par toi et les modérateurs.</p>
-            <div id="mes-annonces"></div>
-        </div>
-
-        <div id="bloc-moderation" class="compte-carte compte-bloc" hidden>
-            <h3>Modération</h3>
-            <p class="compte-aide">Tu peux modérer le site : change le rôle d’un compte, coche-lui des droits en plus (agenda, sondages, annonces, modération), relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, archive ou supprime une annonce, supprime un compte. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
-            <div id="moderation-comptes"></div>
-            <h3 class="mod-sous-titre">Toutes les annonces</h3>
-            <div id="moderation-annonces"></div>
-        </div>
-
-        <p class="compte-note compte-bloc">Tes données (nom, bio, Discord, adresse e-mail) sont traitées comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
+        <p class="compte-note compte-bloc">Tes données (nom, bio, Discord, adresse e-mail, réponses, notifications, présences et demandes) sont traitées comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
     </div>
 </section>
 
@@ -290,6 +387,10 @@
     <a href="/votes/" class="app-tab">
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
         <span class="app-tab-txt">Votes</span>
+    </a>
+    <a href="/membre/" class="app-tab" id="app-tab-membres">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.2"/></svg></span>
+        <span class="app-tab-txt">Membres</span>
     </a>
     <a href="/compte/" class="app-tab actif" id="app-tab-compte" aria-current="page">
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
@@ -319,6 +420,7 @@
             <a href="/#manifeste">Manifeste</a>
             <a href="/#faq">FAQ</a>
             <a href="/#membres">Membres</a>
+            <a href="/membre/">Annuaire</a>
             <a href="/#presse">Presse</a>
             <a href="/votes">Votes</a>
             <a href="/compte/" aria-current="page">Mon compte</a>
@@ -340,11 +442,13 @@
 
 <script src="/hiver.js"></script>
 <script src="/animations.js?v=10"></script>
-<script src="/themes.js?v=1"></script>
+<script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js"></script>
-<script src="/compte.js"></script>
+<script src="/comptes-commun.js?v=2"></script>
+<script src="/notifications.js?v=1"></script>
+<script src="/compte.js?v=2"></script>
+<script src="/pwa.js?v=4"></script>
 </body>
 </html>

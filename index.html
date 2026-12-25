@@ -17,7 +17,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="FSE">
     <meta property="og:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#F4FAF5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -36,7 +36,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=13">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -60,7 +60,7 @@
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'spring' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -98,14 +98,6 @@
                <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
-            </svg>
-        </button>
-        <button class="spring-toggle" id="springToggle" aria-label="Thème Printemps" title="Printemps" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 21v-8"/>
-                <path d="M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/>
-                <path d="M12 15.5c0-3-2.2-5-5-5 0 3 2.2 5 5 5z"/>
-                <path d="M8 21h8"/>
             </svg>
         </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
@@ -167,7 +159,7 @@
         <input type="text" id="accueil-annonce-titre" maxlength="80" placeholder="Ex. : Communiqué du bureau">
         <label for="accueil-annonce-texte">Texte</label>
         <textarea id="accueil-annonce-texte" maxlength="600" rows="4" placeholder="Écris ici le texte de l’annonce."></textarea>
-        <span class="accueil-panneau-aide">Les adresses qui commencent par http:// ou https:// deviennent des liens cliquables.</span>
+        <span class="accueil-panneau-aide">Les adresses qui commencent par http:// ou https:// deviennent des liens cliquables. Pour mentionner un membre, écris @Nom (ex. : @TryptoBuball) : il recevra une notification.</span>
         <label class="accueil-case" for="accueil-annonce-brouillon"><input type="checkbox" id="accueil-annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
         <p class="compte-erreur" id="erreur-accueil-annonce" role="alert" hidden></p>
         <div class="accueil-panneau-actions">
@@ -200,6 +192,7 @@
                 <label class="accueil-case"><input type="checkbox" value="president" checked> Président du groupe SEC</label>
                 <label class="accueil-case"><input type="checkbox" value="moderateur" checked> Modérateur</label>
             </div>
+            <button type="button" class="compte-btn discret sondage-tous-roles" id="accueil-sondage-tous-roles" aria-pressed="false">Tous les rôles</button>
         </fieldset>
         <label for="accueil-sondage-cloture">Clôture automatique (facultatif)</label>
         <input type="datetime-local" id="accueil-sondage-cloture">
@@ -671,6 +664,7 @@
         <span class="section-kicker">Équipe</span>
         <h2 class="section-title">Nos <span>Membres</span></h2>
         <p class="section-subtitle">Cliquez sur un profil pour plus de détails.</p>
+        <a class="compte-btn discret membres-annuaire-lien" id="lien-annuaire" href="/membre/">Voir l’annuaire et les profils</a>
     </div>
     <div class="membres-grid reveal">
         <div class="membre-mini" data-fiche="TryptoBuball" role="button" tabindex="0" onclick="openModal('TryptoBuball','Directeur de la FSE','Chef de file de la FSE, définit la ligne politique.', this)"><div class="avatar bureau"><img loading="lazy" decoding="async" src="https://cdn.discordapp.com/avatars/1421101019537866762/d46e84b0c450143bd86380e5ff98c309.webp?size=256" alt="TryptoBuball" onerror="this.parentElement.textContent='TB'; this.parentElement.classList.add('avatar-init')"></div><h4>TryptoBuball</h4><div class="role-badge bureau">Directeur</div></div>
@@ -796,6 +790,7 @@
             <a href="#manifeste">Manifeste</a>
             <a href="#faq">FAQ</a>
             <a href="#membres">Membres</a>
+            <a href="/membre/">Annuaire</a>
             <a href="#presse">Presse</a>
             <a href="votes/">Votes</a>
             <a href="/compte/">Mon compte</a>
@@ -1256,7 +1251,7 @@
     });
 </script>
 <script src="animations.js?v=10"></script>
-<script src="themes.js?v=1"></script>
+<script src="themes.js?v=2"></script>
 <script>
 // ===== TEXTES DÉPOSÉS =====
 // Pour ajouter une proposition : copier un bloc { ... } ci-dessous, le coller au-dessus, puis changer les valeurs.
@@ -1340,8 +1335,10 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 <script src="parti.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js"></script>
-<script src="agenda.js"></script>
-<script src="/comptes.js"></script>
+<script src="/comptes-commun.js?v=2"></script>
+<script src="/notifications.js?v=1"></script>
+<script src="agenda.js?v=2"></script>
+<script src="/comptes.js?v=2"></script>
+<script src="/pwa.js?v=4"></script>
 </body>
 </html>

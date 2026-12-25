@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, el, dateFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -34,7 +34,16 @@
     const CLE_LIAISON = 'fse_discord_liaison';
     const CLE_JETON = 'fse_discord_jeton';
 
-    const ETAT = { compte: null, annonces: [], comptesMod: [], comptesModOk: true, fiches: [] };
+    const ETAT = {
+        compte: null, annonces: [], comptesMod: [], comptesModOk: true, fiches: [],
+        reponses: {}, reponsesDispo: false,
+        notifications: [], notificationsDispo: false,
+        demandes: [], demandesDispo: false,
+        mesEvenements: null,
+        journal: [], journalOk: true,
+        derniereConnexion: null,
+        onglet: 'profil'
+    };
 
     // Messages affichés après un retour de Discord ou une erreur de synchronisation.
     const MESSAGES = {
@@ -58,6 +67,7 @@
     let minuteurAnnonce = null;
     let minuteurMod = null;
     let minuteurMdp = null;
+    let minuteurProfilCopie = null;
 
     function afficherErreur(node, message) {
         node.textContent = message;
@@ -95,6 +105,546 @@
         $('compte-connecte').hidden = vue !== 'connecte';
         if (vue === 'chargement') $('compte-auth').hidden = $('compte-connecte').hidden = true;
     }
+
+    // ===== Onglets de « Mon compte » =====
+    const ONGLETS = ['profil', 'securite', 'contenus', 'moderation'];
+
+    function ongletPermis(nom) {
+        if (nom === 'moderation') return !!(ETAT.compte && estModerateur(ETAT.compte));
+        return ['profil', 'securite', 'contenus'].includes(nom);
+    }
+
+    // Affiche un onglet : aria-selected sur le bouton, seul son panneau reste visible.
+    function activerOnglet(nom, options) {
+        if (!ongletPermis(nom)) nom = 'profil';
+        ETAT.onglet = nom;
+        document.querySelectorAll('.compte-onglet').forEach(b => {
+            const actif = b.dataset.onglet === nom;
+            b.classList.toggle('actif', actif);
+            b.setAttribute('aria-selected', String(actif));
+            b.tabIndex = actif ? 0 : -1;
+        });
+        ONGLETS.forEach(n => {
+            const p = $('panneau-' + n);
+            if (p) p.hidden = n !== nom;
+        });
+        if (!options || !options.sansHash) {
+            try { history.replaceState(null, '', location.pathname + '#' + nom); } catch (e) {}
+        }
+    }
+
+    // Montre ou cache l'onglet « Modération » selon le rôle, puis réapplique l'onglet en cours.
+    function majOngletModeration() {
+        const ongletMod = $('onglet-moderation');
+        const modere = !!(ETAT.compte && estModerateur(ETAT.compte));
+        if (ongletMod) ongletMod.hidden = !modere;
+        activerOnglet(ETAT.onglet, { sansHash: true });
+    }
+
+    function brancherOnglets() {
+        const boutons = [...document.querySelectorAll('.compte-onglet')];
+        boutons.forEach(b => {
+            b.addEventListener('click', () => activerOnglet(b.dataset.onglet));
+            b.addEventListener('keydown', e => {
+                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                e.preventDefault();
+                const visibles = boutons.filter(x => !x.hidden);
+                const pos = visibles.indexOf(b);
+                if (pos === -1) return;
+                const suivant = e.key === 'Home' ? visibles[0]
+                    : e.key === 'End' ? visibles[visibles.length - 1]
+                    : visibles[(pos + (e.key === 'ArrowRight' ? 1 : -1) + visibles.length) % visibles.length];
+                suivant.focus();
+                activerOnglet(suivant.dataset.onglet);
+            });
+        });
+        window.addEventListener('hashchange', () => {
+            const h = (location.hash || '').replace('#', '');
+            if (ONGLETS.includes(h)) activerOnglet(h, { sansHash: true });
+        });
+    }
+
+    // ===== Parcours d’arrivée (localStorage, par compte) =====
+    function lireParcours() {
+        if (!ETAT.compte) return {};
+        try {
+            const brut = JSON.parse(localStorage.getItem('fse_parcours_droits_' + ETAT.compte.id) || '{}');
+            return brut && typeof brut === 'object' ? brut : {};
+        } catch (e) { return {}; }
+    }
+
+    function ecrireParcours(etat) {
+        if (!ETAT.compte) return;
+        try { localStorage.setItem('fse_parcours_droits_' + ETAT.compte.id, JSON.stringify(etat)); } catch (e) {}
+    }
+
+    function marquerParcours(cle) {
+        if (!ETAT.compte) return;
+        const etat = lireParcours();
+        if (etat[cle]) return;
+        etat[cle] = true;
+        ecrireParcours(etat);
+        majParcours();
+    }
+
+    function parcoursCache() {
+        if (!ETAT.compte) return false;
+        try { return localStorage.getItem('fse_parcours_cache_' + ETAT.compte.id) === '1'; } catch (e) { return false; }
+    }
+
+    function etapesParcours() {
+        const c = ETAT.compte;
+        const fait = lireParcours();
+        return [
+            { cle: 'bio', libelle: 'Écrire ta bio pour apparaître dans l’annuaire', fait: !!(c.bio && c.bio.trim()), action: 'Écrire ma bio', exec: () => {
+                activerOnglet('profil');
+                const b = $('profil-bio');
+                b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                try { b.focus({ preventScroll: true }); } catch (e) {}
+            } },
+            { cle: 'profil', libelle: 'Ouvrir ton profil public et copier son lien', fait: !!fait.profil, action: 'Ouvrir mon profil', exec: () => {
+                marquerParcours('profil');
+                window.open('/membre/?id=' + encodeURIComponent(c.id), '_blank', 'noopener');
+            } },
+            { cle: 'notifs', libelle: 'Regarder tes notifications (cloche en bas à droite)', fait: !!fait.notifs, action: 'Ouvrir mes notifications', exec: () => {
+                marquerParcours('notifs');
+                const cloche = $('notif-cloche');
+                if (cloche) cloche.click();
+                else {
+                    activerOnglet('profil');
+                    const carte = $('carte-notifications-compte');
+                    if (carte) carte.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } },
+            { cle: 'agenda', libelle: 'Indiquer ta présence à un événement de l’agenda', fait: !!fait.agenda || !!(ETAT.mesEvenements && ETAT.mesEvenements.length), action: 'Voir l’agenda', exec: () => {
+                marquerParcours('agenda');
+                location.href = '/agenda/';
+            } }
+        // Sans la table « notifications », l'étape de la cloche n'a pas de sens : on la retire.
+        ].filter(e => e.cle !== 'notifs' || ETAT.notificationsDispo);
+    }
+
+    function majParcours() {
+        const zone = $('compte-parcours');
+        if (!zone || !ETAT.compte) return;
+        const etapes = etapesParcours();
+        const faites = etapes.filter(e => e.fait).length;
+        if (parcoursCache() || faites >= etapes.length) {
+            zone.hidden = true;
+            zone.textContent = '';
+            return;
+        }
+        zone.hidden = false;
+        zone.textContent = '';
+        const tete = el('div', 'compte-parcours-tete');
+        const titre = el('strong', '', 'Bienvenue sur ton compte');
+        const prog = el('span', 'compte-parcours-prog', faites + ' étape' + (faites > 1 ? 's' : '') + ' sur ' + etapes.length);
+        const btnCacher = el('button', 'compte-parcours-cacher', 'Cacher');
+        btnCacher.type = 'button';
+        btnCacher.title = 'Cacher le parcours d’arrivée';
+        btnCacher.setAttribute('aria-label', 'Cacher le parcours d’arrivée');
+        btnCacher.addEventListener('click', () => {
+            try { localStorage.setItem('fse_parcours_cache_' + ETAT.compte.id, '1'); } catch (e) {}
+            zone.hidden = true;
+        });
+        tete.append(titre, prog, btnCacher);
+        const barre = el('div', 'compte-parcours-barre');
+        const rempli = el('span', 'compte-parcours-rempli');
+        rempli.style.width = Math.round((faites / etapes.length) * 100) + '%';
+        barre.append(rempli);
+        const ul = el('ul', 'compte-parcours-liste');
+        etapes.forEach(e => {
+            const li = el('li', 'compte-parcours-etape' + (e.fait ? ' faite' : ''));
+            const puce = el('span', 'compte-parcours-puce', e.fait ? '✓' : '○');
+            puce.setAttribute('aria-hidden', 'true');
+            li.append(puce, el('span', 'compte-parcours-texte', e.libelle));
+            if (!e.fait) {
+                const b = el('button', 'compte-btn discret compte-parcours-action', e.action);
+                b.type = 'button';
+                b.addEventListener('click', e.exec);
+                li.append(b);
+            }
+            ul.append(li);
+        });
+        zone.append(tete, barre, ul);
+    }
+
+    // ===== Notifications du compte =====
+    function majBtnNotifsToutLu() {
+        const btn = $('btn-notifs-tout-lu');
+        if (!btn) return;
+        const nonLues = ETAT.notifications.filter(n => !n.lu).length;
+        btn.hidden = nonLues === 0;
+        btn.textContent = 'Tout marquer comme lu (' + nonLues + ')';
+    }
+
+    function remplirNotificationsCompte() {
+        const carte = $('carte-notifications-compte');
+        const zone = $('compte-notifications');
+        if (!carte || !zone) return;
+        if (!ETAT.notificationsDispo) {
+            carte.hidden = true;
+            zone.textContent = '';
+            return;
+        }
+        carte.hidden = false;
+        zone.textContent = '';
+        if (!ETAT.notifications.length) {
+            zone.append(el('p', 'compte-vide', 'Aucune notification pour le moment.'));
+            majBtnNotifsToutLu();
+            return;
+        }
+        ETAT.notifications.slice(0, 12).forEach(n => {
+            const item = document.createElement(n.lien ? 'a' : 'div');
+            item.className = 'notif-compte-item' + (n.lu ? '' : ' non-lue');
+            if (n.lien) item.href = n.lien;
+            const corps = el('span', 'notif-compte-corps');
+            corps.append(el('strong', '', n.titre));
+            if (n.texte) corps.append(el('span', 'notif-texte', n.texte));
+            corps.append(el('time', 'notif-date', dateHeureFr(n.creeLe)));
+            item.append(corps);
+            item.addEventListener('click', async e => {
+                if (n.lu) return;
+                const c = sb();
+                if (!c) return;
+                // Avec un lien : on attend que « lue » soit enregistrée avant d'ouvrir la page.
+                if (n.lien) e.preventDefault();
+                const r = await c.from('notifications').update({ lu: true }).eq('id', n.id);
+                if (!r.error) {
+                    n.lu = true;
+                    item.classList.remove('non-lue');
+                    majBtnNotifsToutLu();
+                    window.dispatchEvent(new CustomEvent('fse-notifications-change'));
+                }
+                if (n.lien) window.location.href = n.lien;
+            });
+            zone.append(item);
+        });
+        majBtnNotifsToutLu();
+    }
+
+    $('btn-notifs-tout-lu').addEventListener('click', async () => {
+        if (!ETAT.compte) return;
+        const c = sb();
+        if (!c) return;
+        const ids = ETAT.notifications.filter(n => !n.lu).map(n => n.id);
+        if (!ids.length) return;
+        const btn = $('btn-notifs-tout-lu');
+        btn.disabled = true;
+        const r = await c.from('notifications').update({ lu: true }).in('id', ids);
+        btn.disabled = false;
+        if (r.error) return;
+        ETAT.notifications.forEach(n => { if (ids.includes(n.id)) n.lu = true; });
+        remplirNotificationsCompte();
+        window.dispatchEvent(new CustomEvent('fse-notifications-change'));
+    });
+
+    // La cloche (notifications.js) ou un autre onglet a changé les notifications : on recharge la liste.
+    window.addEventListener('fse-notifications-change', async () => {
+        if (!ETAT.compte || !ETAT.notificationsDispo) return;
+        const lues = await chargerNotifications();
+        if (Array.isArray(lues)) {
+            ETAT.notifications = lues;
+            remplirNotificationsCompte();
+            majParcours();
+        }
+    });
+
+    // ===== Sessions et appareils (appareil actuel, dernière connexion, déconnexion globale) =====
+    function appareilActuel() {
+        const ua = navigator.userAgent || '';
+        let nav = 'Navigateur';
+        let sys = '';
+        if (/Edg\//.test(ua)) nav = 'Microsoft Edge';
+        else if (/OPR\//.test(ua)) nav = 'Opera';
+        else if (/Firefox\//.test(ua)) nav = 'Firefox';
+        else if (/Chrome\//.test(ua)) nav = 'Chrome';
+        else if (/Safari\//.test(ua)) nav = 'Safari';
+        if (/Android/i.test(ua)) sys = 'Android';
+        else if (/iPhone|iPad|iPod/i.test(ua)) sys = 'iOS / iPadOS';
+        else if (/Windows/i.test(ua)) sys = 'Windows';
+        else if (/Mac OS X|Macintosh/i.test(ua)) sys = 'macOS';
+        else if (/Linux/i.test(ua)) sys = 'Linux';
+        const tactile = (navigator.maxTouchPoints || 0) > 0;
+        const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (tactile && /Macintosh/i.test(ua));
+        return nav + (sys ? ' · ' + sys : '') + ' · ' + (mobile ? 'mobile / tablette' : 'ordinateur');
+    }
+
+    function remplirSessions() {
+        const liste = $('sessions-info');
+        if (!liste || !ETAT.compte) return;
+        liste.textContent = '';
+        const lignes = [
+            ['Appareil actuel', appareilActuel()],
+            ['Compte connecté', ETAT.compte.nom + (ETAT.compte.email ? ' (' + ETAT.compte.email + ')' : '')],
+            ['Dernière connexion', ETAT.derniereConnexion ? dateHeureFr(ETAT.derniereConnexion) : 'inconnue'],
+            ['Sessions', 'une session active par navigateur ; la déconnexion globale ferme aussi les autres appareils']
+        ];
+        lignes.forEach(([terme, valeur]) => {
+            liste.append(el('dt', '', terme), el('dd', '', valeur));
+        });
+    }
+
+    $('btn-deconnexion-globale').addEventListener('click', async () => {
+        const c = sb();
+        if (!c) return;
+        if (!window.confirm('Se déconnecter de tous les appareils ? Tu devras te reconnecter ici aussi.')) return;
+        const erreurZone = $('erreur-sessions');
+        const succesZone = $('succes-sessions');
+        masquer(erreurZone);
+        masquer(succesZone);
+        await avecBouton($('btn-deconnexion-globale'), 'Déconnexion…', async () => {
+            let r;
+            try { r = await c.auth.signOut({ scope: 'global' }); } catch (e) { r = { error: e }; }
+            if (r && r.error) {
+                afficherErreur(erreurZone, 'Déconnexion impossible. Réessaie dans un instant.');
+                return;
+            }
+            reinitialiserApresDeconnexion();
+            afficherVue('auth');
+            appliquerDiscord();
+            app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    // ===== Rappel des événements à venir où je suis présent =====
+    function remplirMesEvenements() {
+        const carte = $('carte-mes-evenements');
+        const zone = $('mes-evenements');
+        if (!carte || !zone) return;
+        if (!ETAT.mesEvenements || !ETAT.mesEvenements.length) {
+            carte.hidden = true;
+            zone.textContent = '';
+            return;
+        }
+        carte.hidden = false;
+        zone.textContent = '';
+        ETAT.mesEvenements.slice(0, 5).forEach(evt => {
+            const ligne = el('a', 'mes-evenement');
+            ligne.href = '/agenda/';
+            const corps = el('span', 'mes-evenement-corps');
+            corps.append(el('strong', '', evt.titre), el('span', 'mes-evenement-date', dateFr(evt.date + 'T12:00:00') + (evt.lieu ? ' · ' + evt.lieu : '')));
+            const badge = el('span', 'mes-evenement-reponse reponse-' + evt.maReponse, evt.maReponse === 'participe' ? 'Je participe' : 'Peut-être');
+            ligne.append(corps, badge);
+            zone.append(ligne);
+        });
+    }
+
+    // ===== Demandes de rôle ou de fiche =====
+    const LIBELLE_STATUT_DEMANDE = { en_attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée' };
+    function libelleDemande(d) {
+        if (d.type === 'fiche') return 'Fiche « ' + d.valeur + ' »';
+        return 'Rôle : ' + (LIBELLE_ROLE[d.valeur] || d.valeur);
+    }
+
+    function majTypeDemande() {
+        const type = $('demande-type') ? $('demande-type').value : 'role';
+        const labRole = $('demande-role-label');
+        const labFiche = $('demande-fiche-label');
+        if (labRole) labRole.hidden = type !== 'role';
+        if (labFiche) labFiche.hidden = type !== 'fiche';
+    }
+    $('demande-type').addEventListener('change', majTypeDemande);
+
+    function remplirDemandes() {
+        const form = $('form-demande');
+        const c = ETAT.compte;
+        if (!form) return;
+        if (!c || !ETAT.demandesDispo) {
+            form.hidden = true;
+            return;
+        }
+        form.hidden = false;
+        const selFiche = $('demande-fiche');
+        if (selFiche) {
+            const choixActuel = selFiche.value;
+            selFiche.textContent = '';
+            if (!ETAT.fiches.length) {
+                const o = el('option', '', 'Aucune fiche disponible');
+                o.value = '';
+                selFiche.append(o);
+            } else {
+                ETAT.fiches.forEach(f => {
+                    const o = el('option', '', f);
+                    o.value = f;
+                    selFiche.append(o);
+                });
+                if (choixActuel && ETAT.fiches.includes(choixActuel)) selFiche.value = choixActuel;
+            }
+        }
+        majTypeDemande();
+        const zone = $('demandes-liste');
+        if (!zone) return;
+        zone.textContent = '';
+        const miennes = (ETAT.demandes || []).filter(d => d.userId === c.id);
+        if (!miennes.length) return;
+        zone.append(el('h3', 'demandes-titre', 'Mes demandes'));
+        miennes.forEach(d => {
+            const item = el('div', 'demande-item statut-' + d.statut);
+            const tete = el('div', 'demande-item-tete');
+            tete.append(el('strong', '', libelleDemande(d)), el('span', 'demande-statut demande-statut-' + d.statut, LIBELLE_STATUT_DEMANDE[d.statut] || d.statut), el('time', 'annonce-date', dateFr(d.creeLe)));
+            item.append(tete);
+            if (d.message) item.append(el('p', 'demande-message', d.message));
+            if (d.reponse) {
+                const rep = el('p', 'demande-reponse');
+                rep.append(el('strong', '', 'Réponse du modérateur : '), document.createTextNode(d.reponse));
+                item.append(rep);
+            }
+            zone.append(item);
+        });
+    }
+
+    $('form-demande').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!ETAT.compte || !ETAT.demandesDispo) return;
+        const erreurZone = $('erreur-demande');
+        const succesZone = $('succes-demande');
+        masquer(erreurZone);
+        masquer(succesZone);
+        const type = $('demande-type').value === 'fiche' ? 'fiche' : 'role';
+        const valeur = type === 'fiche' ? $('demande-fiche').value : $('demande-role').value;
+        const message = $('demande-message').value.trim();
+        if (!valeur) return afficherErreur(erreurZone, type === 'fiche' ? 'Aucune fiche n’est disponible pour le moment.' : 'Choisis un rôle.');
+        if (valeur.length < 2 || valeur.length > 80) return afficherErreur(erreurZone, 'Choix invalide.');
+        if (message.length > 400) return afficherErreur(erreurZone, 'Le message ne doit pas dépasser 400 caractères.');
+        const dejaEnAttente = (ETAT.demandes || []).some(d => d.userId === ETAT.compte.id && d.statut === 'en_attente' && d.type === type && d.valeur === valeur);
+        if (dejaEnAttente) return afficherErreur(erreurZone, 'Tu as déjà une demande en attente pour ' + (type === 'fiche' ? 'cette fiche' : 'ce rôle') + '.');
+        await avecBouton($('btn-demande'), 'Envoi…', async () => {
+            const c = sb();
+            if (!c) return afficherErreur(erreurZone, 'Envoi impossible. Réessaie dans un instant.');
+            const r = await c.from('demandes_roles').insert({ user_id: ETAT.compte.id, type, valeur, message });
+            if (r.error) return afficherErreur(erreurZone, 'Envoi impossible. Réessaie dans un instant.');
+            $('demande-message').value = '';
+            succesZone.textContent = 'Demande envoyée au modérateur. Tu verras la réponse ici.';
+            succesZone.hidden = false;
+            const demandes = await chargerDemandes();
+            if (Array.isArray(demandes)) {
+                ETAT.demandes = demandes;
+                ETAT.demandesDispo = true;
+                remplirDemandes();
+            }
+        });
+    });
+
+    // ===== Export de mes données (JSON côté navigateur) =====
+    function telechargerJson(nomFichier, donnees) {
+        const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nomFichier;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exporterMesDonnees() {
+        const c = sb();
+        if (!c || !ETAT.compte) return null;
+        const uid = ETAT.compte.id;
+        const res = await Promise.allSettled([
+            c.from('profils').select('id, nom, bio, fiche, cree_le').eq('id', uid).maybeSingle(),
+            c.from('roles_site').select('role, permissions, role_manuel, role_discord, discord_nom, discord_roles').eq('user_id', uid).maybeSingle(),
+            c.from('annonces').select('id, titre, texte, brouillon, epingle, archivee, cree_le').eq('auteur_id', uid).order('cree_le', { ascending: false }),
+            c.from('reactions_annonces').select('annonce_id, reaction, cree_le').eq('user_id', uid),
+            c.from('sondage_votes').select('sondage_id, option_id, abstention, cree_le').eq('user_id', uid),
+            c.from('evenements_presence').select('evenement_id, reponse, maj_le').eq('user_id', uid),
+            c.from('demandes_roles').select('id, type, valeur, message, statut, reponse, cree_le, traite_le').eq('user_id', uid).order('cree_le', { ascending: false }),
+            c.from('annonce_reponses').select('id, annonce_id, texte, cree_le').eq('auteur_id', uid).order('cree_le', { ascending: false }),
+            c.from('notifications').select('id, type, titre, texte, lien, lu, cree_le').eq('user_id', uid).order('cree_le', { ascending: false }),
+            c.auth.getUser()
+        ]);
+        const donnee = i => (res[i].status === 'fulfilled' && res[i].value && !res[i].value.error) ? res[i].value.data : null;
+        // Colonne « abstention » ou table « annonce_reponses » pas encore créées : on réessaie sans elles.
+        let votes = donnee(4);
+        if (votes === null) {
+            const r = await c.from('sondage_votes').select('sondage_id, option_id, cree_le').eq('user_id', uid);
+            if (!r.error) votes = r.data;
+        }
+        let reponses = donnee(7);
+        if (reponses === null) {
+            const r = await c.from('annonce_reponses').select('id, annonce_id, texte, cree_le').eq('auteur_id', uid).order('cree_le', { ascending: false });
+            if (!r.error) reponses = r.data;
+        }
+        const utilisateur = donnee(9);
+        return {
+            exporte_le: new Date().toISOString(),
+            compte: {
+                id: uid,
+                email: (utilisateur && utilisateur.user && utilisateur.user.email) || ETAT.compte.email || '',
+                cree_le: (utilisateur && utilisateur.user && utilisateur.user.created_at) || ETAT.compte.creeLe,
+                derniere_connexion: (utilisateur && utilisateur.user && utilisateur.user.last_sign_in_at) || null
+            },
+            profil: donnee(0),
+            role: donnee(1),
+            annonces: donnee(2) || [],
+            reponses_aux_annonces: reponses || [],
+            reactions_aux_annonces: donnee(3) || [],
+            votes_aux_sondages: votes || [],
+            presences_aux_evenements: donnee(5) || [],
+            demandes_de_role_ou_de_fiche: donnee(6) || [],
+            notifications: donnee(8) || []
+        };
+    }
+
+    $('btn-export-donnees').addEventListener('click', async () => {
+        if (!ETAT.compte) return;
+        const erreurZone = $('erreur-export');
+        const succesZone = $('succes-export');
+        masquer(erreurZone);
+        masquer(succesZone);
+        await avecBouton($('btn-export-donnees'), 'Préparation…', async () => {
+            let donnees = null;
+            try { donnees = await exporterMesDonnees(); } catch (e) { donnees = null; }
+            if (!donnees) {
+                afficherErreur(erreurZone, 'Export impossible pour le moment. Réessaie dans un instant.');
+                return;
+            }
+            const date = new Date().toISOString().slice(0, 10);
+            telechargerJson('fse-mes-donnees-' + date + '.json', donnees);
+            const parts = [];
+            if (donnees.annonces.length) parts.push(donnees.annonces.length + ' annonce' + (donnees.annonces.length > 1 ? 's' : ''));
+            if (donnees.reponses_aux_annonces.length) parts.push(donnees.reponses_aux_annonces.length + ' réponse' + (donnees.reponses_aux_annonces.length > 1 ? 's' : ''));
+            if (donnees.votes_aux_sondages.length) parts.push(donnees.votes_aux_sondages.length + ' vote' + (donnees.votes_aux_sondages.length > 1 ? 's' : '') + ' ou abstention' + (donnees.votes_aux_sondages.length > 1 ? 's' : ''));
+            if (donnees.presences_aux_evenements.length) parts.push(donnees.presences_aux_evenements.length + ' présence' + (donnees.presences_aux_evenements.length > 1 ? 's' : ''));
+            if (donnees.reactions_aux_annonces.length) parts.push(donnees.reactions_aux_annonces.length + ' réaction' + (donnees.reactions_aux_annonces.length > 1 ? 's' : ''));
+            if (donnees.notifications && donnees.notifications.length) parts.push(donnees.notifications.length + ' notification' + (donnees.notifications.length > 1 ? 's' : ''));
+            succesZone.textContent = 'Fichier téléchargé' + (parts.length ? ' : ' + parts.join(', ') + '.' : '.');
+            succesZone.hidden = false;
+        });
+    });
+
+    $('btn-copier-profil').addEventListener('click', async () => {
+        if (!ETAT.compte) return;
+        const url = location.origin + '/membre/?id=' + encodeURIComponent(ETAT.compte.id);
+        const succes = $('succes-copie-profil');
+        let ok = false;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(url);
+                ok = true;
+            }
+        } catch (e) { ok = false; }
+        if (!ok) {
+            try {
+                const champ = document.createElement('textarea');
+                champ.value = url;
+                champ.setAttribute('readonly', '');
+                champ.style.position = 'fixed';
+                champ.style.opacity = '0';
+                document.body.append(champ);
+                champ.select();
+                ok = document.execCommand('copy');
+                champ.remove();
+            } catch (e) { ok = false; }
+        }
+        succes.textContent = ok ? 'Lien copié : ' + url : 'Copie impossible. Le lien est : ' + url;
+        succes.hidden = false;
+        marquerParcours('profil');
+        clearTimeout(minuteurProfilCopie);
+        minuteurProfilCopie = setTimeout(() => { succes.hidden = true; }, 7000);
+    });
 
     // Adresse de retour après une connexion ou une liaison Discord (doit être autorisée dans Supabase).
     function baseCompte() {
@@ -178,18 +728,49 @@
             return 'anonyme';
         }
         ETAT.compte = r.compte;
-        const annonces = await chargerAnnonces();
+        ETAT.derniereConnexion = (r.session && r.session.user && r.session.user.last_sign_in_at) || null;
+        // Annonces + nouveautés de l’écosystème des comptes. Chaque lecture facultative échoue sans casser les autres.
+        const res = await Promise.allSettled([
+            chargerAnnonces(),
+            chargerReponsesAnnonces(),
+            chargerNotifications(),
+            chargerDemandes(),
+            chargerMesEvenements(),
+            chargerFiches()
+        ]);
+        const valeur = i => (res[i].status === 'fulfilled' ? res[i].value : null);
+        const annonces = valeur(0);
         ETAT.annonces = Array.isArray(annonces) ? annonces : [];
-        ETAT.fiches = [];
+        const reponses = valeur(1);
+        ETAT.reponsesDispo = !!reponses && typeof reponses === 'object';
+        ETAT.reponses = ETAT.reponsesDispo ? reponses : {};
+        const notifications = valeur(2);
+        ETAT.notificationsDispo = Array.isArray(notifications);
+        ETAT.notifications = Array.isArray(notifications) ? notifications : [];
+        const demandes = valeur(3);
+        ETAT.demandesDispo = Array.isArray(demandes);
+        ETAT.demandes = Array.isArray(demandes) ? demandes : [];
+        const evts = valeur(4);
+        ETAT.mesEvenements = Array.isArray(evts) ? evts : null;
+        const fiches = valeur(5);
+        ETAT.fiches = Array.isArray(fiches) ? fiches : [];
+
         ETAT.comptesMod = [];
         ETAT.comptesModOk = true;
+        ETAT.journal = [];
+        ETAT.journalOk = true;
         if (estModerateur(ETAT.compte)) {
-            const rMod = await appelFonction('moderation', { action: 'liste' });
+            const [rMod, journal] = await Promise.all([
+                appelFonction('moderation', { action: 'liste' }),
+                chargerJournalModeration().catch(() => null)
+            ]);
             ETAT.comptesModOk = !!(rMod.ok && rMod.donnees);
             if (rMod.ok && rMod.donnees) {
                 ETAT.comptesMod = Array.isArray(rMod.donnees.comptes) ? rMod.donnees.comptes : [];
-                if (Array.isArray(rMod.donnees.fiches)) ETAT.fiches = rMod.donnees.fiches;
+                if (Array.isArray(rMod.donnees.fiches) && rMod.donnees.fiches.length) ETAT.fiches = rMod.donnees.fiches;
             }
+            ETAT.journalOk = Array.isArray(journal);
+            ETAT.journal = Array.isArray(journal) ? journal : [];
         }
         return 'connecte';
     }
@@ -271,6 +852,16 @@
         $('bloc-moderation').hidden = !modere;
         if (peutPublier || aMesAnnonces) rendreMesAnnonces();
         if (modere) rendreModeration();
+
+        // Cartes de l’écosystème des comptes : profil public, notifications, événements, demandes, sessions, parcours.
+        const lienProfil = $('lien-profil-public');
+        if (lienProfil) lienProfil.href = '/membre/?id=' + encodeURIComponent(c.id);
+        remplirNotificationsCompte();
+        remplirMesEvenements();
+        remplirDemandes();
+        remplirSessions();
+        majOngletModeration();
+        majParcours();
     }
 
     // ===== Cartes d'annonces =====
@@ -432,6 +1023,45 @@
         });
     }
 
+    // Liste « qui a réagi », chargée au premier clic (auteur de l’annonce ou modérateur).
+    function zoneReacteursCompte(a) {
+        const details = el('details', 'annonce-reacteurs');
+        const summary = el('summary', '', 'Voir qui a réagi');
+        const contenu = el('div', 'annonce-reacteurs-liste');
+        details.append(summary, contenu);
+        let charge = false;
+        details.addEventListener('toggle', async () => {
+            if (!details.open || charge) return;
+            charge = true;
+            contenu.textContent = 'Chargement…';
+            const liste = await chargerReacteursAnnonce(a.id);
+            contenu.textContent = '';
+            if (!Array.isArray(liste)) {
+                charge = false;
+                contenu.append(el('p', 'annonce-reacteurs-vide', 'Liste des réacteurs indisponible pour le moment.'));
+                return;
+            }
+            if (!liste.length) {
+                contenu.append(el('p', 'annonce-reacteurs-vide', 'Personne n’a encore réagi.'));
+                return;
+            }
+            const parReaction = {};
+            liste.forEach(x => {
+                if (!parReaction[x.reaction]) parReaction[x.reaction] = [];
+                parReaction[x.reaction].push(x.nom);
+            });
+            REACTIONS.forEach(r => {
+                if (!parReaction[r.cle]) return;
+                const ligne = el('p', 'annonce-reacteurs-ligne');
+                const emoji = el('span', '', r.emoji + ' ' + r.libelle + ' : ');
+                emoji.setAttribute('aria-hidden', 'true');
+                ligne.append(emoji, document.createTextNode(parReaction[r.cle].join(', ')));
+                contenu.append(ligne);
+            });
+        });
+        return details;
+    }
+
     function rendreMesAnnonces() {
         const zone = $('mes-annonces');
         if (!zone || !ETAT.compte) return;
@@ -461,6 +1091,34 @@
             }
             actions.append(boutonSupprimerAnnonce(a, rafraichirEtRemplir));
             carte.append(actions);
+            // Auteur de l’annonce : liste des membres qui ont réagi (fonction reacteurs_annonce).
+            carte.append(zoneReacteursCompte(a));
+            // Réponses reçues et formulaire pour répondre.
+            if (ETAT.reponsesDispo) {
+                const listeRep = ETAT.reponses[a.id] || [];
+                carte.append(zoneReponsesAnnonce({
+                    annonceId: a.id,
+                    reponses: listeRep,
+                    connecte: true,
+                    peutSupprimer: r => !!(ETAT.compte && (r.auteurId === ETAT.compte.id || estModerateur(ETAT.compte))),
+                    onEnvoyer: async texte => {
+                        const c = sb();
+                        if (!c || !ETAT.compte) return false;
+                        const r = await c.from('annonce_reponses').insert({ annonce_id: a.id, auteur_id: ETAT.compte.id, texte });
+                        if (r.error) return false;
+                        await rafraichirEtRemplir();
+                        return true;
+                    },
+                    onSupprimer: async rep => {
+                        const c = sb();
+                        if (!c) return false;
+                        const r = await c.from('annonce_reponses').delete().eq('id', rep.id);
+                        if (r.error) return false;
+                        await rafraichirEtRemplir();
+                        return true;
+                    }
+                }));
+            }
             zone.append(carte);
         });
     }
@@ -687,6 +1345,199 @@
                 zoneAnnonces.append(carte);
             });
         }
+
+        rendreDemandesModeration();
+        rendreJournalModeration();
+    }
+
+    // ===== Modération : demandes de rôle ou de fiche =====
+    function nomCompte(id) {
+        const c = (ETAT.comptesMod || []).find(x => x.id === id);
+        return c ? c.nom : 'Compte inconnu';
+    }
+
+    function rendreDemandesModeration() {
+        const zone = $('moderation-demandes');
+        if (!zone) return;
+        zone.textContent = '';
+        if (!ETAT.demandesDispo) {
+            zone.append(el('p', 'compte-vide', 'Lecture des demandes impossible pour le moment.'));
+            return;
+        }
+        const demandes = ETAT.demandes || [];
+        if (!demandes.length) {
+            zone.append(el('p', 'compte-vide', 'Aucune demande pour le moment.'));
+            return;
+        }
+        const enAttente = demandes.filter(d => d.statut === 'en_attente');
+        const traitees = demandes.filter(d => d.statut !== 'en_attente');
+        if (!enAttente.length) zone.append(el('p', 'compte-vide', 'Aucune demande en attente.'));
+        enAttente.forEach(d => zone.append(carteDemandeModeration(d)));
+        if (traitees.length) {
+            const details = el('details', 'demandes-traitees');
+            details.append(el('summary', '', 'Demandes traitées (' + traitees.length + ')'));
+            traitees.forEach(d => details.append(carteDemandeModeration(d)));
+            zone.append(details);
+        }
+    }
+
+    function carteDemandeModeration(d) {
+        const cible = (ETAT.comptesMod || []).find(x => x.id === d.userId);
+        const bloc = el('div', 'mod-demande statut-' + d.statut);
+        const tete = el('div', 'mod-demande-tete');
+        tete.append(el('strong', '', cible ? cible.nom : 'Compte inconnu'), el('span', 'badge-compte role-' + (cible ? cible.role : 'membre'), cible ? (LIBELLE_ROLE[cible.role] || cible.role) : 'Membre'));
+        if (cible && cible.fiche) tete.append(el('span', 'compte-puce-fiche', 'Fiche : ' + cible.fiche));
+        if (cible && cible.email) tete.append(el('span', 'mod-email', cible.email));
+        tete.append(el('time', 'annonce-date', dateFr(d.creeLe)));
+        bloc.append(tete);
+        const actuel = cible
+            ? (d.type === 'fiche' ? (cible.fiche ? 'fiche « ' + cible.fiche + ' »' : 'aucune fiche') : 'rôle ' + (LIBELLE_ROLE[cible.role] || cible.role))
+            : 'inconnu';
+        const objet = el('p', 'mod-demande-objet');
+        objet.append(el('strong', '', 'Demande : '), document.createTextNode(libelleDemande(d) + ' — actuellement ' + actuel));
+        bloc.append(objet);
+        if (d.message) bloc.append(el('p', 'demande-message', d.message));
+        if (d.statut === 'en_attente') {
+            const labelRep = el('label', '', 'Réponse au membre (facultative)');
+            const champRep = el('input');
+            champRep.type = 'text';
+            champRep.maxLength = 300;
+            champRep.placeholder = 'Ex. : C’est fait, bienvenue au bureau !';
+            labelRep.append(champRep);
+            const actions = el('div', 'mod-actions');
+            const btnAccepter = el('button', 'compte-btn primaire', 'Accepter et appliquer');
+            btnAccepter.type = 'button';
+            const btnRefuser = el('button', 'compte-btn danger', 'Refuser');
+            btnRefuser.type = 'button';
+            actions.append(btnAccepter, btnRefuser);
+            const zoneErreur = el('p', 'compte-erreur');
+            zoneErreur.hidden = true;
+            zoneErreur.setAttribute('role', 'alert');
+
+            async function traiter(statut) {
+                if (!cible) {
+                    zoneErreur.textContent = 'Ce compte n’existe plus dans la liste de modération.';
+                    zoneErreur.hidden = false;
+                    return;
+                }
+                const reponse = champRep.value.trim();
+                if (reponse.length > 300) {
+                    zoneErreur.textContent = 'La réponse ne doit pas dépasser 300 caractères.';
+                    zoneErreur.hidden = false;
+                    return;
+                }
+                if (statut === 'acceptee') {
+                    if (d.type === 'fiche' && !ETAT.fiches.includes(d.valeur)) {
+                        zoneErreur.textContent = 'La fiche « ' + d.valeur + ' » n’existe plus. Refuse la demande ou crée la fiche d’abord.';
+                        zoneErreur.hidden = false;
+                        return;
+                    }
+                    if (d.type === 'fiche' && ETAT.comptesMod.some(x => x.id !== cible.id && x.fiche === d.valeur)) {
+                        zoneErreur.textContent = 'La fiche « ' + d.valeur + ' » est déjà reliée à un autre compte.';
+                        zoneErreur.hidden = false;
+                        return;
+                    }
+                }
+                btnAccepter.disabled = true;
+                btnRefuser.disabled = true;
+                const c = sb();
+                if (!c) {
+                    btnAccepter.disabled = false;
+                    btnRefuser.disabled = false;
+                    zoneErreur.textContent = 'Action impossible pour le moment.';
+                    zoneErreur.hidden = false;
+                    return;
+                }
+                if (statut === 'acceptee') {
+                    // La fonction serveur « moderation » applique le rôle ou la fiche et garde les permissions.
+                    const corps = { action: 'maj', userId: cible.id, permissions: Array.isArray(cible.permissions) ? cible.permissions : [] };
+                    if (d.type === 'fiche') {
+                        corps.fiche = d.valeur;
+                        // On préserve le mode automatique Discord du rôle.
+                        corps.role = (!cible.roleManuel && cible.roleDiscord && cible.role === cible.roleDiscord) ? 'auto' : cible.role;
+                    } else {
+                        corps.role = d.valeur;
+                    }
+                    const r = await appelFonction('moderation', corps);
+                    if (!r.ok) {
+                        btnAccepter.disabled = false;
+                        btnRefuser.disabled = false;
+                        zoneErreur.textContent = erreurFonction(r, 'Application impossible. Réessaie dans un instant.');
+                        zoneErreur.hidden = false;
+                        return;
+                    }
+                }
+                const rMaj = await c.from('demandes_roles').update({
+                    statut,
+                    reponse: reponse || null,
+                    traite_par: ETAT.compte.id,
+                    traite_le: new Date().toISOString()
+                }).eq('id', d.id).select('id');
+                if (rMaj.error || !Array.isArray(rMaj.data) || !rMaj.data.length) {
+                    btnAccepter.disabled = false;
+                    btnRefuser.disabled = false;
+                    zoneErreur.textContent = statut === 'acceptee'
+                        ? 'Le rôle ou la fiche a été appliqué, mais la demande n’a pas pu être mise à jour. Recharge la page.'
+                        : 'Mise à jour impossible. Réessaie dans un instant.';
+                    zoneErreur.hidden = false;
+                    return;
+                }
+                await rafraichirEtRemplir();
+                messageMod(statut === 'acceptee' ? 'Demande acceptée et appliquée.' : 'Demande refusée.');
+            }
+
+            btnAccepter.addEventListener('click', () => traiter('acceptee'));
+            btnRefuser.addEventListener('click', () => traiter('refusee'));
+            bloc.append(labelRep, actions, zoneErreur);
+        } else {
+            const info = el('p', 'demande-reponse');
+            info.append(el('strong', '', (LIBELLE_STATUT_DEMANDE[d.statut] || d.statut) + (d.traiteLe ? ' le ' + dateFr(d.traiteLe) : '') + (d.reponse ? ' — réponse : ' : '.')));
+            if (d.reponse) info.append(document.createTextNode(d.reponse));
+            bloc.append(info);
+        }
+        return bloc;
+    }
+
+    // ===== Modération : journal =====
+    const ACTIONS_JOURNAL = { compte_modifie: 'Compte modifié', compte_supprime: 'Compte supprimé' };
+    function resumeJournal(j) {
+        const d = j.details && typeof j.details === 'object' ? j.details : {};
+        const morceaux = [];
+        if (d.role && typeof d.role === 'object') morceaux.push('rôle : ' + (LIBELLE_ROLE[d.role.avant] || d.role.avant) + ' → ' + (LIBELLE_ROLE[d.role.apres] || d.role.apres));
+        if (d.permissions && typeof d.permissions === 'object') {
+            const apres = Array.isArray(d.permissions.apres) ? d.permissions.apres : [];
+            morceaux.push('droits : ' + (apres.length ? apres.join(', ') : 'aucun droit en plus'));
+        }
+        if (d.fiche && typeof d.fiche === 'object') morceaux.push('fiche : ' + (d.fiche.avant || 'aucune') + ' → ' + (d.fiche.apres || 'aucune'));
+        if (d.bio) morceaux.push('bio modifiée');
+        if (d.mot_de_passe === 'reinitialise') morceaux.push('mot de passe réinitialisé');
+        return morceaux.join(' · ');
+    }
+    function rendreJournalModeration() {
+        const zone = $('journal-moderation');
+        if (!zone) return;
+        zone.textContent = '';
+        if (!ETAT.journalOk) {
+            zone.append(el('p', 'compte-vide', 'Lecture du journal impossible pour le moment.'));
+            return;
+        }
+        if (!ETAT.journal.length) {
+            zone.append(el('p', 'compte-vide', 'Aucune action enregistrée pour le moment.'));
+            return;
+        }
+        const ul = el('ul', 'journal-liste');
+        ETAT.journal.forEach(j => {
+            const li = el('li', 'journal-item');
+            const tete = el('div', 'journal-tete');
+            tete.append(el('strong', '', ACTIONS_JOURNAL[j.action] || j.action), el('time', 'annonce-date', dateHeureFr(j.creeLe)));
+            li.append(tete);
+            const cible = j.cible ? nomCompte(j.cible) : '';
+            if (cible) li.append(el('p', 'journal-cible', 'Compte : ' + cible));
+            const resume = resumeJournal(j);
+            if (resume) li.append(el('p', 'journal-details', resume));
+            ul.append(li);
+        });
+        zone.append(ul);
     }
 
     // ===== Messages d'erreur de Supabase Auth =====
@@ -800,16 +1651,25 @@
     });
 
     // ===== Événements : déconnexion =====
-    $('btn-deconnexion').addEventListener('click', async () => {
-        const c = sb();
-        if (c) await c.auth.signOut();
+    // Remet la page dans l’état « non connecté » (utilisé par la déconnexion simple, globale et la suppression du compte).
+    function reinitialiserApresDeconnexion() {
         try {
             sessionStorage.removeItem(CLE_JETON);
             sessionStorage.removeItem(CLE_LIAISON);
         } catch (e) {}
         ETAT.compte = null;
         ETAT.annonces = [];
+        ETAT.reponses = {};
+        ETAT.reponsesDispo = false;
+        ETAT.notifications = [];
+        ETAT.notificationsDispo = false;
+        ETAT.demandes = [];
+        ETAT.demandesDispo = false;
+        ETAT.mesEvenements = null;
         ETAT.comptesMod = [];
+        ETAT.journal = [];
+        ETAT.derniereConnexion = null;
+        ETAT.onglet = 'profil';
         $('form-profil').reset();
         $('form-email').reset();
         $('form-mot-de-passe').reset();
@@ -817,6 +1677,17 @@
         masquer($('erreur-mdp'));
         masquer($('succes-mdp'));
         masquer($('erreur-suppression'));
+        const parcours = $('compte-parcours');
+        if (parcours) {
+            parcours.hidden = true;
+            parcours.textContent = '';
+        }
+    }
+
+    $('btn-deconnexion').addEventListener('click', async () => {
+        const c = sb();
+        if (c) await c.auth.signOut();
+        reinitialiserApresDeconnexion();
         masquer($('message-discord'));
         afficherVue('auth');
         appliquerDiscord();
@@ -856,7 +1727,6 @@
             const etat = await rafraichirDonnees();
             if (etat === 'connecte') remplirTableauDeBord();
             minuteurProfil = afficherSucces(zoneSucces, 'Profil enregistré. Il est visible dans « Nos membres » sur l’accueil.', minuteurProfil);
-            if (window.history && window.history.replaceState) window.history.replaceState(null, '', '/compte/');
         });
     });
 
@@ -972,20 +1842,7 @@
             // Compte supprimé : on déconnecte le navigateur et on revient à l'écran de connexion.
             const c = sb();
             if (c) { try { await c.auth.signOut(); } catch (e) {} }
-            try {
-                sessionStorage.removeItem(CLE_JETON);
-                sessionStorage.removeItem(CLE_LIAISON);
-            } catch (e) {}
-            ETAT.compte = null;
-            ETAT.annonces = [];
-            ETAT.comptesMod = [];
-            $('form-profil').reset();
-            $('form-email').reset();
-            $('form-mot-de-passe').reset();
-            masquer($('erreur-email'));
-            masquer(zoneErreur);
-            masquer($('erreur-mdp'));
-            masquer($('succes-mdp'));
+            reinitialiserApresDeconnexion();
             afficherVue('auth');
             appliquerDiscord();
             messageDiscord('supprime');
@@ -1023,6 +1880,14 @@
             minuteurAnnonce = afficherSucces($('succes-annonce'), message, minuteurAnnonce);
         }
     });
+
+    // ===== Liens avec le parcours d’arrivée et les onglets =====
+    const lienProfilPublic = $('lien-profil-public');
+    if (lienProfilPublic) lienProfilPublic.addEventListener('click', () => marquerParcours('profil'));
+    document.addEventListener('click', e => {
+        if (e.target && e.target.closest && e.target.closest('#notif-cloche')) marquerParcours('notifs');
+    });
+    brancherOnglets();
 
     // ===== Démarrage =====
     (async function demarrer() {
@@ -1090,9 +1955,21 @@
         afficherVue('connecte');
         remplirTableauDeBord();
         if (message) messageDiscord(message);
-        if (location.hash === '#profil') {
+        // Onglet à ouvrir selon l’ancre de l’adresse (#profil, #securite, #contenus, #moderation…).
+        const hash = (location.hash || '').replace('#', '');
+        let ongletDepart = 'profil';
+        if (['securite', 'mot-de-passe', 'adresse-email', 'sessions'].includes(hash)) ongletDepart = 'securite';
+        else if (['contenus', 'mes-annonces', 'bloc-mes-annonces', 'export'].includes(hash)) ongletDepart = 'contenus';
+        else if (hash === 'moderation' && estModerateur(ETAT.compte)) ongletDepart = 'moderation';
+        activerOnglet(ongletDepart, { sansHash: true });
+        if (hash === 'profil') {
             $('form-profil').scrollIntoView({ block: 'start', behavior: 'smooth' });
             try { $('profil-nom').focus({ preventScroll: true }); } catch (e) {}
+        } else if (ongletDepart !== 'profil' && hash) {
+            const cible = document.getElementById(hash) || $('panneau-' + ongletDepart);
+            if (cible && !cible.classList.contains('compte-panneau')) {
+                setTimeout(() => cible.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+            }
         }
     })();
 })();

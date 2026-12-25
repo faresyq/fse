@@ -6,7 +6,7 @@
     if (!grille || !window.FSEComptes) return;
 
     // Aides partagées avec la page /compte/ (comptes-commun.js).
-    const { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
     let monCompte = null;
 
     // ----- Fenêtre de profil (on réutilise la modale existante #memberModal) -----
@@ -52,6 +52,9 @@
         extra.hidden = false;
         extra.textContent = '';
         extra.append(el('p', 'modal-compte-ligne', 'Compte du site · Membre depuis le ' + dateFr(compte.creeLe)));
+        const lienProfil = el('a', 'modal-compte-lien', 'Voir le profil complet');
+        lienProfil.href = '/membre/?id=' + encodeURIComponent(compte.id);
+        extra.append(lienProfil);
         if (monCompte && monCompte.id === compte.id) {
             const lien = el('a', 'modal-compte-lien', 'Modifier ma bio');
             lien.href = '/compte/#profil';
@@ -80,17 +83,15 @@
     }
 
     // ----- Annonces (section #annonces sur l'accueil) -----
-    // Réactions : une par compte et par annonce. Les compteurs sont publics, pas les auteurs.
-    const REACTIONS = [
-        { cle: 'ok', emoji: '✅', libelle: 'D’accord' },
-        { cle: 'bravo', emoji: '👏', libelle: 'Bravo' },
-        { cle: 'soutien', emoji: '❤️', libelle: 'Soutien' },
-        { cle: 'question', emoji: '❓', libelle: 'Question' }
-    ];
+    // Réactions : une par compte et par annonce. Les compteurs sont publics ; l’auteur de l’annonce
+    // et les modérateurs peuvent voir qui a réagi (fonction reacteurs_annonce côté base).
     let annoncesListe = [];
     let etatReactions = { compte: {}, miennes: {} };
     let filtreAnnonces = '';
     let montrerArchives = false;
+    // Réponses aux annonces : reponsesAnnonces[annonceId] = liste. Désactivées tant que la table n’existe pas.
+    let reponsesAnnonces = {};
+    let reponsesDispo = false;
 
     // Le bureau, les députés, le président du groupe SEC, les modérateurs
     // et les comptes avec la permission « annonces » peuvent publier une annonce (et donc l'épingler).
@@ -152,6 +153,78 @@
         const relues = await chargerReactions();
         if (relues) etatReactions = relues;
         afficherAnnonces();
+    }
+
+    // Liste « qui a réagi » : réservée à l’auteur de l’annonce et aux modérateurs, chargée au clic.
+    function zoneReacteurs(a) {
+        if (!monCompte || !(monCompte.id === a.auteurId || estModerateur(monCompte))) return null;
+        const details = el('details', 'annonce-reacteurs');
+        const summary = el('summary', '', 'Voir qui a réagi');
+        const contenu = el('div', 'annonce-reacteurs-liste');
+        details.append(summary, contenu);
+        let charge = false;
+        details.addEventListener('toggle', async () => {
+            if (!details.open || charge) return;
+            charge = true;
+            contenu.textContent = 'Chargement…';
+            const liste = await chargerReacteursAnnonce(a.id);
+            contenu.textContent = '';
+            if (!Array.isArray(liste)) {
+                charge = false;
+                contenu.append(el('p', 'annonce-reacteurs-vide', 'Liste des réacteurs indisponible pour le moment.'));
+                return;
+            }
+            if (!liste.length) {
+                contenu.append(el('p', 'annonce-reacteurs-vide', 'Personne n’a encore réagi.'));
+                return;
+            }
+            const parReaction = {};
+            liste.forEach(x => {
+                if (!parReaction[x.reaction]) parReaction[x.reaction] = [];
+                parReaction[x.reaction].push(x.nom);
+            });
+            REACTIONS.forEach(r => {
+                if (!parReaction[r.cle]) return;
+                const ligne = el('p', 'annonce-reacteurs-ligne');
+                const emoji = el('span', '', r.emoji + ' ' + r.libelle + ' : ');
+                emoji.setAttribute('aria-hidden', 'true');
+                ligne.append(emoji, document.createTextNode(parReaction[r.cle].join(', ')));
+                contenu.append(ligne);
+            });
+        });
+        return details;
+    }
+
+    // ----- Réponses aux annonces -----
+    async function rechargerReponsesAnnonces() {
+        const lues = await chargerReponsesAnnonces();
+        if (lues) {
+            reponsesAnnonces = lues;
+            reponsesDispo = true;
+        } else {
+            reponsesDispo = false;
+        }
+    }
+
+    async function envoyerReponseAnnonce(annonceId, texte) {
+        if (!monCompte) return false;
+        const c = sb();
+        if (!c) return false;
+        const r = await c.from('annonce_reponses').insert({ annonce_id: annonceId, auteur_id: monCompte.id, texte });
+        if (r.error) return false;
+        await rechargerReponsesAnnonces();
+        afficherAnnonces();
+        return true;
+    }
+
+    async function supprimerReponseAnnonce(rep) {
+        const c = sb();
+        if (!c) return false;
+        const r = await c.from('annonce_reponses').delete().eq('id', rep.id);
+        if (r.error) return false;
+        await rechargerReponsesAnnonces();
+        afficherAnnonces();
+        return true;
     }
 
     function boutonEpingler(a) {
@@ -257,6 +330,7 @@
         }
         visibles.forEach(a => {
             const carte = el('article', 'annonce-card' + (a.epingle ? ' epinglee' : '') + (a.archivee ? ' archivee' : ''));
+            carte.id = 'annonce-' + a.id;
             const tete = el('div', 'annonce-tete');
             if (a.epingle) {
                 const tag = el('span', 'annonce-epingle-tag');
@@ -277,6 +351,8 @@
 
             const reactions = zoneReactions(a);
             if (reactions.childNodes.length) carte.append(reactions);
+            const reacteurs = zoneReacteurs(a);
+            if (reacteurs) carte.append(reacteurs);
 
             const actions = el('div', 'annonce-actions');
             if (peutPublier()) actions.append(boutonEpingler(a));
@@ -294,6 +370,7 @@
                     bouton.disabled = false;
                     if (!r.error) {
                         annoncesListe = annoncesListe.filter(x => x.id !== a.id);
+                        delete reponsesAnnonces[a.id];
                         afficherAnnonces();
                     } else {
                         window.alert('Suppression impossible.');
@@ -302,6 +379,20 @@
                 actions.append(bouton);
             }
             if (actions.childNodes.length) carte.append(actions);
+
+            // Réponses : lecture publique, ajout pour les comptes connectés.
+            if (reponsesDispo) {
+                const listeRep = reponsesAnnonces[a.id] || [];
+                const zoneRep = zoneReponsesAnnonce({
+                    annonceId: a.id,
+                    reponses: listeRep,
+                    connecte: !!monCompte,
+                    peutSupprimer: r => !!(monCompte && (r.auteurId === monCompte.id || estModerateur(monCompte))),
+                    onEnvoyer: async texte => envoyerReponseAnnonce(a.id, texte),
+                    onSupprimer: async rep => supprimerReponseAnnonce(rep)
+                });
+                if (monCompte || listeRep.length) carte.append(zoneRep);
+            }
             zone.append(carte);
         });
     }
@@ -368,6 +459,8 @@
     const SONDAGE_MAX_OPTIONS = 10;
     let sondages = [];
     let sondagesOk = true;
+    let participationOk = false;
+    let participationSondages = {};
     let minuteurSondage = null;
 
     function messageSondage(texte, estErreur) {
@@ -508,11 +601,52 @@
         });
         carte.append(liste);
 
+        // Abstention : un bouton à part, comme une option sans texte. Cliquer dessus remplace le vote.
+        if (peutVoter) {
+            const zoneAbst = el('div', 'sondage-abstention-zone');
+            const btnAbst = el('button', 'sondage-abstention' + (s.monAbstention ? ' choisie' : ''), s.monAbstention ? '✓ Tu t’abstiens' : 'Je m’abstiens');
+            btnAbst.type = 'button';
+            btnAbst.disabled = s.clos || s.monAbstention;
+            btnAbst.setAttribute('aria-pressed', String(s.monAbstention));
+            btnAbst.title = s.clos ? 'Sondage clôturé' : (s.monAbstention ? 'Ton choix actuel : abstention' : 'S’abstenir (sans voter pour une option)');
+            if (!s.clos && !s.monAbstention) btnAbst.addEventListener('click', () => voterSondage(s, null, true));
+            zoneAbst.append(btnAbst);
+            if (s.monChoix !== null || s.monAbstention) {
+                zoneAbst.append(el('span', 'sondage-abstention-aide', 'Tu peux changer ton choix tant que le sondage est ouvert.'));
+            }
+            carte.append(zoneAbst);
+        }
+
         const pied = el('div', 'sondage-pied');
         const totalTexte = !s.resultatsVisibles
             ? 'Résultats masqués jusqu’à la clôture'
             : (s.total === 0 ? 'Aucun vote' : s.total + (s.total > 1 ? ' votants' : ' votant'));
         pied.append(el('span', 'sondage-total', totalTexte));
+        // Participation : votants (abstentions comprises) sur éligibles, avec le détail par rôle.
+        const part = participationOk ? participationSondages[s.id] : null;
+        if (s.resultatsVisibles && part && part.eligibles > 0) {
+            const taux = Math.min(100, Math.round((part.votants / part.eligibles) * 100));
+            const exprimes = Math.max(0, part.votants - part.abstentions);
+            const zonePart = el('div', 'sondage-participation');
+            zonePart.append(el('span', 'sondage-participation-taux', 'Participation : ' + taux + ' %'));
+            zonePart.append(el('span', 'sondage-participation-detail',
+                part.votants + (part.votants > 1 ? ' participants' : ' participant') + ' sur ' + part.eligibles + ' éligible' + (part.eligibles > 1 ? 's' : '') +
+                ' · ' + exprimes + ' vote' + (exprimes > 1 ? 's' : '') + (part.abstentions ? ' · ' + part.abstentions + ' abstention' + (part.abstentions > 1 ? 's' : '') : '')));
+            const rolesPart = (part.roles || []).filter(r => r.eligibles > 0);
+            if (rolesPart.length > 1) {
+                const details = el('details', 'sondage-participation-details');
+                details.append(el('summary', '', 'Détail par rôle'));
+                const ul = el('ul', 'sondage-participation-roles');
+                rolesPart.forEach(r => {
+                    const pct = Math.min(100, Math.round((r.votants / r.eligibles) * 100));
+                    const expr = Math.max(0, r.votants - r.abstentions);
+                    ul.append(el('li', '', (LIBELLE_ROLE[r.role] || r.role) + ' : ' + r.votants + ' sur ' + r.eligibles + ' (' + pct + ' %) · ' + expr + ' vote' + (expr > 1 ? 's' : '') + (r.abstentions ? ' · ' + r.abstentions + ' abstention' + (r.abstentions > 1 ? 's' : '') : '')));
+                });
+                details.append(ul);
+                zonePart.append(details);
+            }
+            pied.append(zonePart);
+        }
         if (peutGerer) {
             const actions = el('div', 'sondage-actions');
             const btnEtat = el('button', 'compte-btn discret', s.clos ? 'Rouvrir' : 'Clôturer');
@@ -528,10 +662,14 @@
         return carte;
     }
 
-    async function rechargerSondages() {
-        let lus = null;
+    // Charge les sondages et leur participation (la vue de participation est facultative).
+    async function chargerSondagesComplet() {
+        let lus = null, part = null;
         try {
-            lus = await chargerSondages();
+            [lus, part] = await Promise.all([
+                chargerSondages(),
+                chargerParticipationSondages().catch(() => null)
+            ]);
         } catch (e) {
             lus = null;
         }
@@ -541,20 +679,47 @@
         } else {
             sondagesOk = false;
         }
+        participationOk = !!part && typeof part === 'object';
+        participationSondages = participationOk ? part : {};
         rendreSondages();
     }
 
-    async function voterSondage(s, optionId) {
+    async function rechargerSondages() {
+        await chargerSondagesComplet();
+    }
+
+    // optionId = null et abstention = true : le compte s’abstient (aucune option choisie).
+    async function voterSondage(s, optionId, abstention) {
         if (!monCompte) return;
         const c = sb();
         if (!c) return;
-        const r = await c.from('sondage_votes').upsert(
-            { sondage_id: s.id, option_id: optionId, user_id: monCompte.id },
-            { onConflict: 'sondage_id,user_id' }
-        );
-        if (r.error) return messageSondage(erreurSondage(r.error, 'Vote impossible. Réessaie dans un instant.'), true);
+        const estAbstention = !!abstention;
+        const ligne = estAbstention
+            ? { sondage_id: s.id, option_id: null, user_id: monCompte.id, abstention: true }
+            : { sondage_id: s.id, option_id: optionId, user_id: monCompte.id, abstention: false };
+        const r = await c.from('sondage_votes').upsert(ligne, { onConflict: 'sondage_id,user_id' });
+        if (r.error) {
+            const msg = (r.error && r.error.message) || '';
+            // Base pas encore mise à jour : on réessaie sans la colonne « abstention » pour un vote normal.
+            if (!estAbstention && /abstention/i.test(msg)) {
+                const r2 = await c.from('sondage_votes').upsert(
+                    { sondage_id: s.id, option_id: optionId, user_id: monCompte.id },
+                    { onConflict: 'sondage_id,user_id' }
+                );
+                if (!r2.error) {
+                    await rechargerSondages();
+                    messageSondage('Vote enregistré.');
+                    return;
+                }
+                return messageSondage(erreurSondage(r2.error, 'Vote impossible. Réessaie dans un instant.'), true);
+            }
+            if (estAbstention && /abstention|not-null|null value/i.test(msg)) {
+                return messageSondage('L’abstention n’est pas encore disponible. Réessaie plus tard.', true);
+            }
+            return messageSondage(erreurSondage(r.error, 'Vote impossible. Réessaie dans un instant.'), true);
+        }
         await rechargerSondages();
-        messageSondage('Vote enregistré.');
+        messageSondage(estAbstention ? 'Abstention enregistrée.' : 'Vote enregistré.');
     }
 
     async function basculerClotureSondage(s, bouton) {
@@ -701,6 +866,23 @@
             if (peutAnn) brancherAnnonceAccueil();
             if (peutSond) {
                 document.getElementById('accueil-sondage-ajouter').addEventListener('click', () => ajouterOptionSondage());
+                // Bouton « Tous les rôles » : coche toutes les cases, puis les décoche au clic suivant.
+                const btnTousRoles = document.getElementById('accueil-sondage-tous-roles');
+                if (btnTousRoles) {
+                    const casesRoles = [...document.querySelectorAll('#accueil-sondage-roles input[type="checkbox"]')];
+                    const majBoutonRoles = () => {
+                        const toutes = casesRoles.length > 0 && casesRoles.every(c => c.checked);
+                        btnTousRoles.textContent = toutes ? 'Tout décocher' : 'Tous les rôles';
+                        btnTousRoles.setAttribute('aria-pressed', String(toutes));
+                    };
+                    casesRoles.forEach(c => c.addEventListener('change', majBoutonRoles));
+                    btnTousRoles.addEventListener('click', () => {
+                        const toutes = casesRoles.every(c => c.checked);
+                        casesRoles.forEach(c => { c.checked = !toutes; });
+                        majBoutonRoles();
+                    });
+                    majBoutonRoles();
+                }
                 document.querySelectorAll('#accueil-sondage-modeles .sondage-modele').forEach(modele => {
                     modele.addEventListener('click', () => {
                         preparerOptionsSondage(String(modele.getAttribute('data-options') || '').split('|').filter(Boolean));
@@ -733,14 +915,19 @@
     // ----- Chargement -----
     (async function init() {
         if (!sb()) return; // Supabase non configuré : la page reste telle quelle
-        let comptes = null, annonces = null, moi = null, reactions = null;
+        let comptes = null, annonces = null, moi = null, reactions = null, reponses = null;
         try {
-            [comptes, annonces, moi, reactions] = await Promise.all([chargerMembres(), chargerAnnonces(), chargerMoi(), chargerReactions()]);
+            [comptes, annonces, moi, reactions, reponses] = await Promise.all([
+                chargerMembres(), chargerAnnonces(), chargerMoi(), chargerReactions(),
+                chargerReponsesAnnonces().catch(() => null)
+            ]);
         } catch (e) {
             return;
         }
         if (!Array.isArray(comptes)) return; // service indisponible : la page reste telle quelle
         monCompte = moi && moi.etat === 'connecte' ? moi.compte : null;
+        reponsesDispo = reponses !== null;
+        reponsesAnnonces = reponses || {};
 
         // Boutons « Mon compte » de la barre de navigation (ordinateur et mobile)
         if (monCompte) {
@@ -760,14 +947,29 @@
         // par son rôle (roles_vote), ou tous s'il peut gérer les sondages.
         if (monCompte) {
             try {
-                const lus = await chargerSondages();
+                const part = await Promise.all([
+                    chargerSondages(),
+                    chargerParticipationSondages().catch(() => null)
+                ]);
+                const lus = part[0];
                 sondagesOk = Array.isArray(lus);
                 sondages = Array.isArray(lus) ? lus : [];
+                participationOk = !!part[1] && typeof part[1] === 'object';
+                participationSondages = participationOk ? part[1] : {};
             } catch (e) {
                 sondagesOk = false;
             }
         }
         preparerActionsAccueil();
+
+        // Lien vers l’annuaire complet des membres (page /membre/).
+        const enteteMembres = document.querySelector('#membres .section-header');
+        if (enteteMembres && !document.getElementById('lien-annuaire')) {
+            const lienAnnuaire = el('a', 'compte-btn discret membres-annuaire-lien', 'Voir l’annuaire et les profils');
+            lienAnnuaire.id = 'lien-annuaire';
+            lienAnnuaire.href = '/membre/';
+            enteteMembres.append(lienAnnuaire);
+        }
 
         // Fiches officielles reliées à un compte
         grille.querySelectorAll('.membre-mini[data-fiche]').forEach(carte => {
@@ -813,6 +1015,16 @@
             annoncesListe = annonces;
             if (reactions) etatReactions = reactions;
             afficherAnnonces();
+            // Lien profond /#annonce-<id> (depuis une notification ou une réponse).
+            if (/^#annonce-/.test(location.hash)) {
+                const cible = document.getElementById(location.hash.slice(1));
+                if (cible) {
+                    setTimeout(() => {
+                        try { cible.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { cible.scrollIntoView(); }
+                        cible.classList.add('annonce-cible');
+                    }, 80);
+                }
+            }
         }
     })();
 })();

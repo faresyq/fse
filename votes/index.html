@@ -18,7 +18,7 @@
     <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
     <meta property="og:site_name" content="FSE">
     <meta property="og:locale" content="fr_FR">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#F4FAF5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,7 +32,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=11">
+    <link rel="stylesheet" href="/style.css?v=13">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -53,7 +53,7 @@
         (function () {
             try {
                 var t = localStorage.getItem('theme');
-                if (t === 'dark' || t === 'winter' || t === 'spring' || t === 'light') {
+                if (t === 'dark' || t === 'winter' || t === 'light') {
                     document.documentElement.setAttribute('data-theme', t);
                 }
             } catch (e) {}
@@ -90,14 +90,6 @@
         <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
-            </svg>
-        </button>
-        <button class="spring-toggle" id="springToggle" aria-label="Thème Printemps" title="Printemps" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 21v-8"/>
-                <path d="M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/>
-                <path d="M12 15.5c0-3-2.2-5-5-5 0 3 2.2 5 5 5z"/>
-                <path d="M8 21h8"/>
             </svg>
         </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
@@ -220,8 +212,9 @@
 
 <script src="/hiver.js"></script>
 <script src="/animations.js?v=10"></script>
-<script src="/themes.js?v=1"></script>
+<script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=10"></script>
 <script src="/votes.js"></script>
+<script src="/pwa.js?v=4"></script>
 </body>
 </html>

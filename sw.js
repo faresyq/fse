@@ -1,0 +1,174 @@
+// ===== SERVICE WORKER DU SITE FSE =====
+// Il rend le site installable comme application et utilisable hors ligne :
+// - à l'installation, il copie les pages et les fichiers utiles dans le cache ;
+// - il répond avec le réseau quand il est disponible, sinon avec le cache ;
+// - si une page n'est ni en ligne ni en cache, il affiche /hors-ligne.html.
+// Pour une nouvelle version : changer VERSION ci-dessous, passer les ?v= des pages à la nouvelle
+// valeur, puis mettre à jour la liste A_METTRE_EN_CACHE (et ?v= dans pwa.js).
+
+const VERSION = 'v5';
+const CACHE = 'fse-' + VERSION;
+const PAGE_HORS_LIGNE = '/hors-ligne.html';
+
+const A_METTRE_EN_CACHE = [
+    // Pages du site
+    '/',
+    '/agenda/',
+    '/votes/',
+    '/compte/',
+    '/membre/',
+    '/confidentialite/',
+    '/mentions-legales/',
+    '/404.html',
+    PAGE_HORS_LIGNE,
+    // Feuille de style, scripts et polices
+    '/style.css?v=13',
+    '/animations.js?v=10',
+    '/themes.js?v=2',
+    '/page-commune.js?v=10',
+    '/parti.js?v=10',
+    '/pwa.js?v=4',
+    '/hiver.js',
+    '/votes.js',
+    '/agenda.js?v=2',
+    '/comptes.js?v=2',
+    '/comptes-commun.js?v=2',
+    '/compte.js?v=2',
+    '/notifications.js?v=1',
+    '/membre.js?v=1',
+    '/config-supabase.js',
+    '/supabase.min.js',
+    '/fonts/inter.woff2',
+    '/fonts/montserrat.woff2',
+    // Données du site (dernière version connue)
+    '/parti.json',
+    '/groupe.json',
+    '/votes.json',
+    '/direct.json',
+    // Icônes, logos et images
+    '/manifest.webmanifest',
+    '/logo-fse-160.webp',
+    '/logo-fse-160.jpg',
+    '/favicon-32.png',
+    '/favicon-96.png',
+    '/apple-touch-icon.png',
+    '/icone-192.png',
+    '/icone-512.png',
+    '/icone-maskable-512.png',
+    '/presse-populaire.webp',
+    '/l-action.webp',
+    '/la-voie-libre.webp'
+];
+
+// ----- Installation : copie des fichiers de base dans le cache -----
+self.addEventListener('install', (evenement) => {
+    evenement.waitUntil(
+        caches.open(CACHE)
+            .then((cache) => cache.addAll(A_METTRE_EN_CACHE))
+            .then(() => self.skipWaiting())
+    );
+});
+
+// ----- Activation : supprime les anciens caches du site -----
+self.addEventListener('activate', (evenement) => {
+    evenement.waitUntil(
+        caches.keys()
+            .then((noms) => Promise.all(
+                noms.filter((nom) => nom.startsWith('fse-') && nom !== CACHE)
+                    .map((nom) => caches.delete(nom))
+            ))
+            .then(() => self.clients.claim())
+    );
+});
+
+// ----- Pages : le réseau d'abord, le cache ensuite, la page hors ligne en dernier -----
+async function pageEnCache(url) {
+    const chemin = url.pathname;
+    const essais = [chemin];
+    if (chemin.endsWith('/')) essais.push(chemin + 'index.html');
+    else if (chemin.endsWith('/index.html')) essais.push(chemin.slice(0, -'index.html'.length));
+    else essais.push(chemin + '/', chemin + '.html', chemin + '/index.html');
+    for (const essai of essais) {
+        const reponse = await caches.match(essai);
+        if (reponse) return reponse;
+    }
+    return null;
+}
+
+async function repondrePage(evenement) {
+    try {
+        const reponse = await fetch(evenement.request);
+        if (reponse && reponse.ok && !reponse.redirected) {
+            const copie = reponse.clone();
+            evenement.waitUntil(caches.open(CACHE).then((cache) => cache.put(evenement.request, copie)));
+        }
+        return reponse;
+    } catch (erreur) {
+        const url = new URL(evenement.request.url);
+        const enCache = await pageEnCache(url);
+        if (enCache) return enCache;
+        const horsLigne = await caches.match(PAGE_HORS_LIGNE);
+        if (horsLigne) return horsLigne;
+        return new Response('Hors ligne', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+    }
+}
+
+// ----- Autres fichiers -----
+// - avec ?v= : le fichier ne change pas (le numéro change à chaque mise à jour), on le sert depuis le cache ;
+// - sans ?v= : on sert le cache et on le met à jour en arrière-plan quand le réseau répond.
+async function repondreFichier(evenement) {
+    const requete = evenement.request;
+    const url = new URL(requete.url);
+    const cache = await caches.open(CACHE);
+
+    if (url.searchParams.has('v')) {
+        const enCache = await cache.match(requete);
+        if (enCache) return enCache;
+        try {
+            const reponse = await fetch(requete);
+            if (reponse.ok) evenement.waitUntil(cache.put(requete, reponse.clone()));
+            return reponse;
+        } catch (erreur) {
+            return new Response('', { status: 504, statusText: 'Hors ligne' });
+        }
+    }
+
+    const enCache = await cache.match(requete);
+    const reseau = fetch(requete)
+        .then(async (reponse) => {
+            if (reponse.ok && !reponse.redirected) await cache.put(requete, reponse.clone());
+            return reponse;
+        })
+        .catch(() => null);
+
+    if (enCache) {
+        evenement.waitUntil(reseau);
+        return enCache;
+    }
+    const reponse = await reseau;
+    if (reponse) return reponse;
+    return new Response('', { status: 504, statusText: 'Hors ligne' });
+}
+
+// ----- Réception des requêtes -----
+self.addEventListener('fetch', (evenement) => {
+    const requete = evenement.request;
+    if (requete.method !== 'GET') return;
+
+    const url = new URL(requete.url);
+    // Requêtes externes (Supabase, Discord, etc.) : le service worker n'y touche pas.
+    if (url.origin !== self.location.origin) return;
+    // Le service worker lui-même n'est jamais mis en cache.
+    if (url.pathname === '/sw.js') return;
+    // Musique et PDF : lecture directe depuis le réseau (le navigateur demande des morceaux du fichier).
+    if (requete.headers.has('range')) return;
+
+    if (requete.mode === 'navigate') {
+        evenement.respondWith(repondrePage(evenement));
+        return;
+    }
+    evenement.respondWith(repondreFichier(evenement));
+});

@@ -49,8 +49,9 @@
         corbeille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
     };
 
-    // État de la page : dates affichées et droit d'édition (compte connecté autorisé).
-    const ETAT = { evenements: [], peutEditer: false };
+    // État de la page : dates affichées, droit d'édition (compte connecté autorisé)
+    // et présence (RSVP) : { compteurs, miennes, connecte, moiId } ou null si indisponible.
+    const ETAT = { evenements: [], peutEditer: false, presences: null };
     let minuteurMessage = null;
 
     // Date locale à minuit pour comparer deux jours sans l'heure
@@ -132,8 +133,85 @@
             });
             corps.append(p);
         }
+        const presence = zonePresence(evt, passe);
+        if (presence) corps.append(presence);
         carte.append(corps);
         return carte;
+    }
+
+    // ===== PRÉSENCE (RSVP) : « Je participe », « Peut-être », « Absent » =====
+    // Les compteurs sont publics ; chaque compte connecté donne sa réponse (ou la retire en recliquant).
+    const OPTIONS_PRESENCE = [
+        { cle: 'participe', libelle: 'Je participe', court: 'Participe' },
+        { cle: 'peut_etre', libelle: 'Peut-être', court: 'Peut-être' },
+        { cle: 'absent', libelle: 'Absent', court: 'Absent' }
+    ];
+
+    function zonePresence(evt, passe) {
+        const p = ETAT.presences;
+        if (!p || !evt.id) return null;
+        const tous = p.compteurs[evt.id] || { participe: 0, peut_etre: 0, absent: 0 };
+        const maReponse = p.miennes[evt.id] || null;
+        const nbTotal = (tous.participe || 0) + (tous.peut_etre || 0) + (tous.absent || 0);
+        // Événement passé sans réponse ni compteur : on n'affiche rien.
+        if (passe && nbTotal === 0 && !maReponse) return null;
+        const zone = el('div', 'evt-presence');
+        if (!passe && p.connecte) {
+            const boutons = el('div', 'evt-presence-boutons');
+            OPTIONS_PRESENCE.forEach(opt => {
+                const actif = maReponse === opt.cle;
+                const b = el('button', 'evt-presence-btn evt-presence-' + opt.cle + (actif ? ' active' : ''), opt.libelle);
+                b.type = 'button';
+                b.setAttribute('aria-pressed', String(actif));
+                b.title = actif ? 'Retirer ma réponse' : 'Indiquer ma présence : ' + opt.libelle;
+                b.addEventListener('click', () => repondrePresence(evt, opt.cle, actif));
+                boutons.append(b);
+            });
+            zone.append(boutons);
+        }
+        const compteurs = el('p', 'evt-presence-compteurs');
+        OPTIONS_PRESENCE.forEach((opt, i) => {
+            const n = tous[opt.cle] || 0;
+            if (i > 0) compteurs.append(document.createTextNode(' · '));
+            compteurs.append(el('span', 'evt-presence-compteur evt-presence-compteur-' + opt.cle, opt.court + ' : ' + n));
+        });
+        zone.append(compteurs);
+        if (!p.connecte && !passe) {
+            const note = el('p', 'evt-presence-note');
+            note.append(document.createTextNode('Connecte-toi pour indiquer ta présence. '));
+            const a = el('a', '', 'Mon compte');
+            a.href = '/compte/';
+            note.append(a);
+            zone.append(note);
+        }
+        return zone;
+    }
+
+    async function repondrePresence(evt, cle, actif) {
+        const p = ETAT.presences;
+        const fc = window.FSEComptes;
+        if (!p || !p.connecte || !p.moiId || !fc) return;
+        const c = fc.sb();
+        if (!c) return message('Enregistrement impossible. Réessaie dans un instant.', true);
+        let erreur = null;
+        if (actif) {
+            // Recliquer sur sa réponse la retire.
+            erreur = (await c.from('evenements_presence').delete().eq('evenement_id', evt.id).eq('user_id', p.moiId)).error;
+        } else {
+            erreur = (await c.from('evenements_presence').upsert(
+                { evenement_id: evt.id, user_id: p.moiId, reponse: cle, maj_le: new Date().toISOString() },
+                { onConflict: 'evenement_id,user_id' }
+            )).error;
+        }
+        if (erreur) return message('Enregistrement impossible. Réessaie dans un instant.', true);
+        try {
+            const relues = await fc.chargerPresences();
+            if (relues) ETAT.presences = relues;
+        } catch (e) {}
+        afficher();
+        message(actif
+            ? 'Réponse retirée.'
+            : (cle === 'participe' ? 'Présence confirmée.' : (cle === 'peut_etre' ? 'Réponse « Peut-être » enregistrée.' : 'Réponse « Absent » enregistrée.')));
     }
 
     // ===== DROITS : boutons crayon (modifier) et corbeille (supprimer) sur les cartes =====
@@ -461,7 +539,8 @@
     async function demarrer() {
         const fc = window.FSEComptes;
         let lues = null;
-        if (fc && typeof fc.chargerEvenements === 'function') {
+        // Hors ligne : inutile d'attendre Supabase, l'agenda de secours s'affiche tout de suite.
+        if (fc && typeof fc.chargerEvenements === 'function' && navigator.onLine !== false) {
             try {
                 lues = await fc.chargerEvenements();
             } catch (e) {
@@ -472,13 +551,23 @@
             // Service indisponible : agendas de secours, en lecture seule.
             ETAT.evenements = EVENEMENTS_DEPART;
             ETAT.peutEditer = false;
+            ETAT.presences = null;
+            // Le réseau revient : on recharge les vraies dates quand elles sont disponibles.
+            if (navigator.onLine === false) {
+                window.addEventListener('online', () => { demarrer(); }, { once: true });
+            }
         } else {
             ETAT.evenements = lues;
             try {
-                const r = await fc.chargerMoi();
+                const [r, pres] = await Promise.all([
+                    fc.chargerMoi(),
+                    typeof fc.chargerPresences === 'function' ? fc.chargerPresences().catch(() => null) : Promise.resolve(null)
+                ]);
                 ETAT.peutEditer = r.etat === 'connecte' && fc.peutGererAgenda(r.compte);
+                ETAT.presences = pres && typeof pres === 'object' ? pres : null;
             } catch (e) {
                 ETAT.peutEditer = false;
+                ETAT.presences = null;
             }
         }
         afficher();
