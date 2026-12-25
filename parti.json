@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1005,
+      "adherents": 1004,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -28,7 +28,7 @@
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 789,
+      "adherents": 788,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -63,10 +63,10 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 201,
+      "adherents": 203,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-24T23:56:46.269Z"
+  "genere": "2026-12-25T00:41:06.620Z"
 }
