@@ -14,28 +14,28 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1003,
+      "adherents": 1002,
       "couleur": "#ffce08",
       "nous": false
     },
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 954,
+      "adherents": 952,
       "couleur": "#161556",
       "nous": false
     },
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 790,
+      "adherents": 786,
       "couleur": "#b4061a",
       "nous": false
     },
     {
       "sigle": "FR",
       "nom": "Forces Républicaines",
-      "adherents": 623,
+      "adherents": 622,
       "couleur": "#021a70",
       "nous": false
     },
@@ -49,7 +49,7 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 486,
+      "adherents": 490,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -63,10 +63,10 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 201,
+      "adherents": 205,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-23T21:20:48.908Z"
+  "genere": "2026-12-25T16:43:20.850Z"
 }
