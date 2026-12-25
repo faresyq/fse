@@ -59,51 +59,6 @@
     --num-bg-vert: rgba(0, 159, 61, 0.18);
     --num-color-vert: #4ADE80;
 }
-/* ===== THÈME NUIT ÉLECTORALE ===== */
-[data-theme="election"] {
-    --bg-body: #050A1A;
-    --bg-card: #0D1A33;
-    --bg-alt: #122647;
-    --text-main: #F8FAFC;
-    --text-muted: #94A3B8;
-    --border-color: #1E3A5F;
-    --nav-bg: rgba(5, 10, 26, 0.95);
-    --footer-bg: #030610;
-    --footer-text: #F8FAFC;
-
-    --rouge-fse: #F59E0B;
-    --rouge-fonce: #D97706;
-    --vert-eco: #10B981;
-    --vert-fonce: #059669;
-
-    --ombre-douce: 0 5px 18px rgba(0, 0, 0, 0.55);
-    --ombre-forte: 0 14px 34px rgba(0, 0, 0, 0.8);
-
-    --num-bg: rgba(245, 158, 11, 0.15);
-    --num-color: #FBBF24;
-    --num-bg-vert: rgba(16, 185, 129, 0.15);
-    --num-color-vert: #34D399;
-}
-
-[data-theme="election"] header {
-    background:
-        radial-gradient(circle at 20% 30%, rgba(245, 158, 11, 0.55) 0%, transparent 55%),
-        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.35) 0%, transparent 50%),
-        linear-gradient(135deg, #050A1A 0%, #0F1F3F 100%);
-    border-bottom: 4px solid rgba(251, 191, 36, 0.4);
-}
-[data-theme="election"] .projet-card { border-color: #1E3A5F; border-left-color: #F59E0B; }
-[data-theme="election"] .projet-card:nth-child(even) { border-left-color: #10B981; }
-[data-theme="election"] .bureau-mini { border-left-color: #FBBF24; }
-[data-theme="election"] .sec-badge { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
-[data-theme="election"] .cta-compact { background: linear-gradient(135deg, #0F1F3F 0%, #1E3A5F 100%); border: 2px solid #F59E0B; }
-[data-theme="election"] .tag { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.1); }
-[data-theme="election"] .manifesto-quote { border-left-color: #F59E0B; }
-[data-theme="election"] .legend-item.fse { border-color: #FBBF24; box-shadow: 0 0 14px rgba(245, 158, 11, 0.5); }
-[data-theme="election"] .siege { color: #050A1A; }
-[data-theme="election"] .btn-pdf-view { color: #050A1A; }
-[data-theme="election"] .membre-mini .role-badge.bureau { background: linear-gradient(135deg, #34D399, #10B981); color: #050A1A; border-color: transparent; }
-[data-theme="election"] .membre-mini .role-badge.president { background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #050A1A; border-color: transparent; }
 /* ===== THÈME HIVER ===== */
 [data-theme="winter"] {
     --bg-body: #0B1220;
@@ -171,18 +126,15 @@ nav {
 .logo-img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border-color); background: #fff; display: block; }
 .nav-right-actions { display: flex; align-items: center; gap: 11px; z-index: 1002; }
 
-.theme-toggle, .winter-toggle, .election-toggle { 
+.theme-toggle, .winter-toggle {
     background: none; border: 2px solid var(--border-color); border-radius: 50%;
     width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: var(--text-main); transition: var(--transition);
 }
 .theme-toggle:hover { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
 .winter-toggle:hover { background: var(--bg-alt); border-color: #38BDF8; color: #38BDF8; }
-.theme-toggle svg, .winter-toggle svg, .election-toggle svg { width: 20px; height: 20px; }
+.theme-toggle svg, .winter-toggle svg { width: 20px; height: 20px; }
 .winter-toggle.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
-.election-toggle:hover { background: var(--bg-alt); border-color: #F59E0B; color: #F59E0B; }
-.election-toggle.active { background: #F59E0B; border-color: #FBBF24; color: #050A1A; }
-.election-toggle { font-size: 1.25rem; }
 
 .nav-links { display: flex; gap: 4px; align-items: center; }
 .nav-links a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.94rem; white-space: nowrap; padding: 0.42rem 0.62rem; border-radius: 0.55rem; transition: var(--transition); }
@@ -196,7 +148,7 @@ nav {
 .menu-toggle { display: none; flex-direction: column; gap: 6px; background: none; border: none; cursor: pointer; padding: 9px; z-index: 1002; }
 .menu-toggle span { width: 28px; height: 3px; background: var(--text-main); border-radius: 3px; transition: var(--transition); }
 
-.mobile-theme-picker { display: none; }
+.mobile-menu-options { display: none; }
 
 /* HERO */
 header {
@@ -415,7 +367,6 @@ section { padding: 30px 5%; max-width: 1360px; margin: 0 auto; }
     .seat:hover .seat-pic { box-shadow: 0 0 0 3px var(--rouge-fse), 0 8px 18px rgba(0, 0, 0, 0.25); }
 }
 .seat:focus-visible .seat-pic { outline: 3px solid var(--text-main); outline-offset: 3px; }
-[data-theme="election"] .seat-pic { color: #050A1A; }
 [data-theme="winter"] .seat-pic { color: #0B1220; }
 html.motion-reduced .seat, html.motion-reduced .seat-pic { transition: none; }
 /* HÉMICYCLE CLIQUABLE */
@@ -637,8 +588,8 @@ nav { padding: 0.48rem 4%; }
 .nav-logo { gap: 0.6875rem; }
 .logo-img { height: 2.75rem; width: 2.75rem; }
 .nav-right-actions { gap: 0.6875rem; }
-.theme-toggle, .winter-toggle, .election-toggle { width: 2.625rem; height: 2.625rem; }
-.theme-toggle svg, .winter-toggle svg, .election-toggle svg { width: 1.25rem; height: 1.25rem; }
+.theme-toggle, .winter-toggle { width: 2.625rem; height: 2.625rem; }
+.theme-toggle svg, .winter-toggle svg { width: 1.25rem; height: 1.25rem; }
 .nav-links { gap: 0.22rem; }
 .btn-discord-nav { gap: 0.4375rem; padding: 0.625rem 1rem; border-radius: 0.5rem; }
 .btn-discord-nav svg { width: 1.125rem; height: 1.125rem; }
@@ -746,7 +697,7 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
     html { font-size: 14px; }
     nav { padding: 5px 3%; }
     .logo-img { height: 34px; width: 34px; }
-    .theme-toggle, .winter-toggle, .election-toggle { width: 34px; height: 34px; }
+    .theme-toggle, .winter-toggle { width: 34px; height: 34px; }
     #motion-toggle { height: 34px; padding: 0 10px; }
 
     header { padding: 80px 4% 34px; clip-path: none; }
@@ -761,7 +712,7 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
 
     .nav-links { padding: 70px 20px 25px; gap: 14px; }
     .nav-links a { font-size: 1rem; }
-    .mobile-theme-picker { margin-top: 4px; padding-top: 10px; }
+    .mobile-menu-options { margin-top: 4px; padding-top: 10px; }
 
     #snow-canvas { width: 100vw; height: 100dvh; }
 }
@@ -771,7 +722,11 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
 }
 
 @media (max-width: 1100px) {
-    .nav-right-actions { display: none; }
+    /* Barre du haut (mode hamburger) : thèmes Hiver et clair/sombre dans la barre */
+    .nav-right-actions { display: flex; align-items: center; gap: 6px; }
+    .nav-right-actions > :not(.theme-toggle):not(.winter-toggle) { display: none !important; }
+    .theme-toggle, .winter-toggle { width: 38px; height: 38px; border-width: 1.5px; background: var(--bg-alt); }
+    .theme-toggle svg, .winter-toggle svg { width: 18px; height: 18px; }
 
     .nav-links {
         position: fixed;
@@ -821,7 +776,7 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
     .menu-toggle.active span:nth-child(2) { opacity: 0; }
     .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -6px); }
 
-    .mobile-theme-picker {
+    .mobile-menu-options {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -833,15 +788,13 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
         max-width: 260px;
     }
 
-    .mobile-theme-picker .mtp-label {
+    .mobile-menu-options .mtp-label {
         font-size: 0.78rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 1.2px;
         color: var(--text-muted);
     }
-
-    .mtp-buttons { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
     .mtp-btn {
         display: flex;
@@ -860,7 +813,6 @@ footer { padding: 1.75rem 5% 1.125rem; margin-top: 1.75rem; }
     }
     .mtp-btn.active { background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
     [data-theme="winter"] .mtp-btn.active { background: #38BDF8; border-color: #7DD3FC; color: #0B1220; }
-    [data-theme="election"] .mtp-btn.active { background: #F59E0B; border-color: #FBBF24; color: #050A1A; }
 
     .overview-grid, .assembly-layout, .manifesto-top { grid-template-columns: 1fr; }
     .bureau-strip { grid-template-columns: repeat(2, 1fr); }
@@ -897,8 +849,8 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
     #motion-toggle .mt-word { display: none; }
     #motion-toggle { height: 2.3rem; padding: 0 0.6rem; }
     .nav-right-actions { gap: 0.4rem; }
-    .theme-toggle, .winter-toggle, .election-toggle { width: 2.3rem; height: 2.3rem; }
-    .theme-toggle svg, .winter-toggle svg, .election-toggle svg { width: 1.05rem; height: 1.05rem; }
+    .theme-toggle, .winter-toggle { width: 2.3rem; height: 2.3rem; }
+    .theme-toggle svg, .winter-toggle svg { width: 1.05rem; height: 1.05rem; }
     .btn-discord-nav { padding: 0.5rem 0.72rem; font-size: 0.88rem; gap: 0.32rem; }
     .btn-discord-nav svg { width: 1rem; height: 1rem; }
 }
@@ -993,7 +945,7 @@ header.agenda-header p { margin-bottom: 0; }
 .evt-dialog input::placeholder, .evt-dialog textarea::placeholder { color: var(--text-muted); opacity: 0.75; }
 .evt-dialog input:focus, .evt-dialog textarea:focus { outline: none; border-color: var(--rouge-fse); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rouge-fse) 16%, transparent); }
 .evt-dialog textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
-[data-theme="dark"] .evt-dialog input[type="date"], [data-theme="election"] .evt-dialog input[type="date"], [data-theme="winter"] .evt-dialog input[type="date"] { color-scheme: dark; }
+[data-theme="dark"] .evt-dialog input[type="date"], [data-theme="winter"] .evt-dialog input[type="date"] { color-scheme: dark; }
 .evt-liens-bloc { margin: 0; padding: 0; border: none; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .evt-liens-bloc legend { padding: 0; margin-bottom: 6px; font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
 #evt-liens { display: flex; flex-direction: column; gap: 8px; }
@@ -1094,8 +1046,8 @@ header.agenda-header p { margin-bottom: 0; }
 .vote-seance-pilule { font-size: 0.74rem; font-weight: 800; padding: 2px 10px; border-radius: 20px; }
 .vote-seance-pilule.adopte { color: #007A2E; background: rgba(0, 159, 61, 0.12); }
 .vote-seance-pilule.rejete { color: #B30015; background: rgba(227, 0, 27, 0.1); }
-[data-theme="dark"] .vote-seance-pilule.adopte, [data-theme="winter"] .vote-seance-pilule.adopte, [data-theme="election"] .vote-seance-pilule.adopte { color: #4ADE80; background: rgba(0, 159, 61, 0.18); }
-[data-theme="dark"] .vote-seance-pilule.rejete, [data-theme="winter"] .vote-seance-pilule.rejete, [data-theme="election"] .vote-seance-pilule.rejete { color: #FF6B6B; background: rgba(227, 0, 27, 0.18); }
+[data-theme="dark"] .vote-seance-pilule.adopte, [data-theme="winter"] .vote-seance-pilule.adopte { color: #4ADE80; background: rgba(0, 159, 61, 0.18); }
+[data-theme="dark"] .vote-seance-pilule.rejete, [data-theme="winter"] .vote-seance-pilule.rejete { color: #FF6B6B; background: rgba(227, 0, 27, 0.18); }
 .vote-seance-chevron { display: inline-flex; color: var(--text-muted); transition: transform 0.2s ease; flex: 0 0 auto; }
 .vote-seance-bloc[open] .vote-seance-chevron { transform: rotate(180deg); }
 .vote-seance-bloc[open] .vote-seance-entete { border-bottom: 1px solid var(--border-color); border-radius: 16px 16px 0 0; }
@@ -1190,7 +1142,6 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .parti-lien:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); transform: translateY(-1px); }
 .parti-lien:focus-visible { outline: 3px solid var(--rouge-fse); outline-offset: 2px; }
 .parti-lien .parti-fleche { color: var(--rouge-fse); font-weight: 800; }
-[data-theme="election"] .parti-lien:hover { color: var(--rouge-fonce); border-color: var(--rouge-fonce); }
 
 /* ===== AGENDA : bandeau « Séance en direct » (direct.json) ===== */
 .direct-bandeau { max-width: 900px; margin: 0 auto 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -1205,8 +1156,6 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .direct-lien { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px; background: var(--rouge-fse); color: #fff; font-size: 0.85rem; font-weight: 700; text-decoration: none; transition: var(--transition); }
 .direct-lien:hover { background: var(--rouge-fonce); color: #fff; }
 .direct-lien:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
-[data-theme="election"] .direct-badge, [data-theme="election"] .direct-lien { color: #050A1A; }
-[data-theme="election"] .direct-point { background: #050A1A; }
 .motion-reduced .direct-point { animation: none; }
 @media (prefers-reduced-motion: reduce) { .direct-point { animation: none; } }
 @media (max-width: 600px) {
@@ -1287,7 +1236,6 @@ details.vote-sec[open] .vote-sec-chevron { transform: rotate(180deg); }
 .page-404-btn.secondaire { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
 .page-404-btn.secondaire:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); background: var(--bg-card); }
 .page-404-btn:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
-[data-theme="election"] .page-404-btn { color: #050A1A; }
 
 /* ===== PIED DE PAGE : sites officiels de L'Hémicycle ===== */
 .footer-officiels { max-width: 1360px; margin: 12px auto 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
@@ -1386,6 +1334,16 @@ html.motion-reduced .v-siege { animation: none; }
 @media (max-width: 379px) {
     .compte-nav-barre { padding: 0; width: 38px; gap: 0; }
     .compte-nav-barre .compte-nav-texte { display: none; }
+}
+
+/* Barre du haut, mode hamburger (tablette et fenêtres étroites, 901 à 1100 px) :
+   logo à gauche ; à droite, thèmes Hiver et clair/sombre, Mon compte, Animations et le menu.
+   L'ordre visuel suit l'ordre du DOM (même ordre au clavier). */
+@media (min-width: 901px) and (max-width: 1100px) {
+    .nav-logo { margin-right: auto; }
+    .nav-right-actions { margin-right: 8px; }
+    .compte-nav-barre { margin-left: 0; }
+    .menu-toggle { margin-left: 4px; }
 }
 
 /* Badges de rôle (membre / bureau / député / président du groupe SEC / modérateur) */
@@ -1668,4 +1626,166 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 @media (max-width: 600px) {
     .compte-discord { padding: 14px; }
     .compte-discord .compte-btn { width: 100%; }
+}
+
+/* ===== APPLICATION MOBILE : habillage et barre d’onglets (écrans ≤ 900 px) ===== */
+/* Sur téléphone, le site prend l’apparence d’une application : barre du haut compacte,
+   barre d’onglets fixe en bas (Accueil, Agenda, Votes, Compte, Menu), en-tête compact
+   aux coins arrondis et zones tactiles adaptées. Sur ordinateur, le site ne change pas. */
+.app-tabbar { display: none; }
+
+@media (max-width: 900px) {
+    /* --- Base : pas de zoom iOS sur les champs, pas de surbrillance au toucher --- */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { -webkit-tap-highlight-color: transparent; }
+    a, button, [role="button"], summary, label { -webkit-tap-highlight-color: transparent; }
+    button, a, [role="button"] { touch-action: manipulation; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="datetime-local"], input[type="date"], textarea, select { font-size: 1rem !important; }
+    section[id] { scroll-margin-top: calc(62px + env(safe-area-inset-top, 0px)); }
+
+    /* --- Barre du haut : logo à gauche, boutons thème (hiver, clair/sombre) et menu à droite --- */
+    nav { height: calc(54px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 8px 0 14px; justify-content: flex-start; gap: 0; background: color-mix(in srgb, var(--nav-bg) 90%, transparent); box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent); }
+    .nav-logo { font-size: 1.28rem; gap: 8px; }
+    .logo-img { width: 33px; height: 33px; border-width: 1.5px; }
+    .nav-right-actions { display: flex !important; margin-left: auto; gap: 6px; }
+    .nav-right-actions > :not(.theme-toggle):not(.winter-toggle) { display: none !important; }
+    .theme-toggle, .winter-toggle { width: 38px; height: 38px; border-width: 1.5px; background: var(--bg-alt); }
+    .theme-toggle svg, .winter-toggle svg { width: 18px; height: 18px; }
+    .compte-nav-barre { display: none !important; }
+    #motion-toggle.en-barre { display: none !important; }
+    .menu-toggle { margin-left: 4px; }
+    #scroll-progress { top: calc(54px + env(safe-area-inset-top, 0px)); height: 2.5px; z-index: 1001; }
+
+    /* --- Menu (bouton hamburger) : tiroir en liste, façon application --- */
+    .nav-links { padding: calc(70px + env(safe-area-inset-top, 0px)) 16px calc(26px + env(safe-area-inset-bottom, 0px)); gap: 9px; align-items: stretch; }
+    .nav-links a:not(.mobile-only) { display: flex; align-items: center; width: 100%; max-width: 400px; margin: 0 auto; padding: 12px 16px; border-radius: 14px; background: var(--bg-alt); font-size: 1.02rem; font-weight: 700; text-align: left; }
+    .nav-links a:not(.mobile-only)::after { content: '›'; margin-left: auto; padding-left: 10px; font-size: 1.4rem; font-weight: 700; line-height: 1; color: var(--text-muted); }
+    .nav-links a.actif:not(.mobile-only) { background: color-mix(in srgb, var(--rouge-fse) 10%, var(--bg-alt)); color: var(--rouge-fse); }
+    .nav-links a.actif:not(.mobile-only)::after { color: var(--rouge-fse); }
+    .nav-links a.mobile-only { width: 100%; max-width: 400px; margin: 4px auto 0; padding: 12px 20px; font-size: 0.98rem; }
+    .nav-links a.mobile-compte { background: var(--rouge-fse); color: #fff; }
+    .mobile-menu-options { max-width: 400px; margin-top: 4px; padding-top: 14px; gap: 8px; align-self: center; }
+    .mobile-menu-options .mtp-label { font-size: 0.72rem; }
+    .mtp-btn { padding: 10px 8px; font-size: 0.88rem; }
+
+    /* --- En-tête de page : bandeau compact aux coins arrondis --- */
+    header, header.agenda-header { padding: calc(74px + env(safe-area-inset-top, 0px)) 18px 26px; clip-path: none; border-radius: 0 0 28px 28px; }
+    header h1 { font-size: clamp(1.62rem, 7.4vw, 2.05rem); line-height: 1.08; letter-spacing: -0.5px; margin-bottom: 8px; }
+    header.agenda-header h1 { font-size: 1.72rem; margin-bottom: 4px; }
+    header p { font-size: 0.95rem; line-height: 1.48; margin-bottom: 13px; }
+    .hero-tags { gap: 6px; margin-bottom: 15px; }
+    .tag { font-size: 0.67rem; padding: 5px 11px; letter-spacing: 0.35px; gap: 5px; }
+    .tag::before { width: 6px; height: 6px; }
+    .btn-hero-discord { padding: 10px 19px; gap: 8px; font-size: 0.93rem; }
+    .btn-hero-discord svg { width: 19px; height: 19px; }
+
+    /* --- Sections : titres alignés à gauche, comme dans une application --- */
+    section { padding: 18px 14px; }
+    .section-header { text-align: left; margin-bottom: 13px; }
+    .section-kicker { font-size: 0.68rem; letter-spacing: 1.25px; margin-bottom: 3px; }
+    .section-title { font-size: 1.42rem; letter-spacing: -0.45px; margin-bottom: 3px; }
+    .section-subtitle { font-size: 0.87rem; line-height: 1.45; margin: 0; }
+    #annonces, #sondages { scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)); }
+
+    /* --- Cartes et blocs : plus compacts, coins plus doux --- */
+    .about-card { padding: 17px 16px; border-radius: 20px; }
+    .about-card h2 { font-size: 1.2rem; }
+    .about-card p { font-size: 0.94rem; }
+    .overview-gauche { gap: 12px; }
+    .stats-row { gap: 8px; }
+    .mini-stat { border-radius: 16px; padding: 11px 8px; }
+    .mini-stat strong { font-size: 1.42rem; }
+    .mini-stat span { font-size: 0.76rem; }
+    .bureau-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .bureau-mini { padding: 11px 12px; border-radius: 14px; border-left-width: 4px; }
+    .bureau-mini:nth-child(5) { grid-column: 1 / -1; }
+    .bureau-mini .name { font-size: 1rem; }
+    .panel { padding: 16px 14px; border-radius: 20px; }
+    .sec-header h3 { font-size: 1.04rem; }
+    .partis-bloc { border-radius: 20px; }
+    .manifesto-top { gap: 10px; margin-bottom: 12px; }
+    .manifesto-quote { padding: 17px; border-radius: 20px; border-left-width: 6px; font-size: 1rem; }
+    .pdf-compact { padding: 15px; border-radius: 20px; }
+    .constat-strip { gap: 7px; margin-bottom: 13px; }
+    .constat-chip { font-size: 0.79rem; padding: 6px 12px; }
+    .manifeste-search-wrap { margin-bottom: 0.7rem; }
+    #manifeste-search { max-width: none; }
+    .projet-grid { gap: 10px; }
+    .projet-card { border-radius: 16px; border-left-width: 5px; }
+    .projet-header { padding: 13px; min-height: 58px; gap: 9px; }
+    .projet-title-wrap { gap: 8px; }
+    .projet-title-text { font-size: 0.93rem; }
+    .projet-num { min-width: 30px; height: 26px; font-size: 0.72rem; }
+    .projet-ico { width: 28px; height: 28px; font-size: 0.92rem; }
+    .projet-body { font-size: 0.86rem; }
+    .texte-card { padding: 15px 14px; border-radius: 18px; }
+    .texte-card h3 { font-size: 1.04rem; }
+    .votes-liste, .agenda-liste, .textes-liste { gap: 10px; }
+    .vote-card { padding: 13px 14px; border-radius: 18px; }
+    .vote-titre { font-size: 1rem; }
+    .evt-card { padding: 13px; border-radius: 18px; border-left-width: 4px; gap: 9px; }
+    .evt-body h3 { font-size: 1.02rem; }
+    .journal-card { padding: 18px 16px 16px; border-radius: 20px; }
+    .membres-bar { padding: 13px 14px; border-radius: 18px; }
+    .participation, .vote-seance-bloc { border-radius: 18px; }
+    .legal-page { gap: 10px; }
+    .legal-bloc { padding: 15px; border-radius: 18px; border-left-width: 4px; }
+    .page-404 { border-radius: 20px; padding: 24px 18px; }
+    #membres .section-header { margin-bottom: 13px; }
+    #membres .section-kicker { font-size: 0.68rem; letter-spacing: 1.25px; margin-bottom: 3px; }
+    #membres .section-title { font-size: 1.5rem; letter-spacing: -0.45px; margin-bottom: 3px; }
+    #membres .section-subtitle { font-size: 0.87rem; }
+    #membres .membres-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    /* --- Accueil : actions rapides, annonces et sondages --- */
+    .accueil-actions { padding: 16px 14px 0; gap: 10px; }
+    .accueil-actions-barre { padding: 13px 14px; border-radius: 18px; border-left-width: 4px; }
+    .accueil-actions-texte span { font-size: 0.84rem; }
+    .accueil-actions-boutons { width: 100%; }
+    .accueil-actions-boutons .compte-btn { flex: 1 1 auto; }
+    .accueil-panneau { padding: 14px; border-radius: 18px; }
+    .annonces-outils { margin: 10px 0 12px; }
+    .annonces-outils input[type="search"] { flex: 1 1 100%; max-width: none; }
+    #sondages-liste { gap: 10px; }
+    .sondage-card { padding: 13px; border-radius: 18px; }
+
+    /* --- Page /compte/ --- */
+    .compte-section { padding: 14px 14px 26px; }
+    .compte-auth { gap: 12px; }
+    .compte-carte { padding: 16px 15px; border-radius: 20px; gap: 11px; }
+    .compte-carte h2 { font-size: 1.2rem; }
+    .compte-entete { padding: 14px; border-radius: 20px; border-left-width: 4px; }
+    .compte-discord { padding: 14px; border-radius: 20px; border-left-width: 4px; }
+    .compte-btn { min-height: 40px; }
+    .compte-btn.primaire, .compte-btn.discord { min-height: 44px; }
+
+    /* --- Fenêtres : plus proches des bords du téléphone --- */
+    .modal-content { width: calc(100% - 28px); padding: 22px 18px; border-radius: 22px; }
+
+    /* --- Pied de page : compact, avec la place de la barre d’onglets --- */
+    /* Dégagement en bas : barre d’onglets (63 px) + boutons flottants (retour en haut, musique d’hiver) */
+    footer { margin-top: 18px; padding: 22px 16px calc(128px + env(safe-area-inset-bottom, 0px)); }
+    .footer-content { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .footer-brand p { font-size: 0.8rem; max-width: none; }
+    .footer-links { gap: 8px 14px; }
+    .footer-links a { font-size: 0.84rem; }
+    .footer-officiels { margin-top: 14px; padding-top: 12px; }
+    .footer-officiels-liens { gap: 6px 12px; }
+    .footer-bottom { font-size: 0.76rem; line-height: 1.55; }
+
+    /* --- Boutons flottants : au-dessus de la barre d’onglets --- */
+    #back-to-top { left: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: 42px; height: 42px; }
+    #winter-music-controls { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+
+    /* --- Barre d’onglets fixe en bas de l’écran --- */
+    .app-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 990; display: flex; align-items: stretch; justify-content: space-around; gap: 2px; padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--bg-card) 94%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-top: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent); box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.10); }
+    .app-tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px 3px; border: 0; border-radius: 14px; background: none; color: var(--text-muted); font: inherit; font-size: 0.66rem; font-weight: 700; line-height: 1.15; letter-spacing: 0.1px; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-user-select: none; user-select: none; }
+    .app-tab-ico { position: relative; display: flex; align-items: center; justify-content: center; width: 54px; max-width: 100%; height: 30px; border-radius: 15px; transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease; }
+    .app-tab-ico svg { width: 22px; height: 22px; display: block; }
+    .app-tab.actif { color: var(--rouge-fse); }
+    .app-tab.actif .app-tab-ico { background: color-mix(in srgb, var(--rouge-fse) 13%, transparent); }
+    .app-tab.connecte .app-tab-ico::after { content: ''; position: absolute; top: 1px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--vert-eco); border: 2px solid var(--bg-card); box-sizing: content-box; }
+    .app-tab:active .app-tab-ico { transform: scale(0.92); }
+    .app-tab:focus-visible { outline: 2px solid var(--rouge-fse); outline-offset: -2px; }
+    [data-theme="winter"] .app-tab.actif .app-tab-ico { background: color-mix(in srgb, #38BDF8 22%, transparent); }
 }
