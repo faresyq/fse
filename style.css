@@ -1673,7 +1673,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 
 /* ===== APPLICATION MOBILE : habillage et barre d’onglets (écrans ≤ 900 px) ===== */
 /* Sur téléphone, le site prend l’apparence d’une application : barre du haut compacte,
-   barre d’onglets fixe en bas (Accueil, Agenda, Votes, Compte, Menu), en-tête compact
+   barre d’onglets fixe en bas (Accueil, Agenda, Votes, Membres, Compte, Menu), en-tête compact
    aux coins arrondis et zones tactiles adaptées. Sur ordinateur, le site ne change pas. */
 .app-tabbar { display: none; }
 
@@ -2076,4 +2076,63 @@ a.notif-compte-item:hover, a.notif-compte-item:focus-visible { border-color: var
 @media (prefers-reduced-motion: reduce) {
     .notif-cloche, .compte-onglet, .evt-presence-btn, .mes-evenement, .notif-compte-item, .compte-parcours-rempli { transition: none; }
     .notif-cloche:hover { transform: none; }
+}
+
+/* ==========================================================================
+   INVITE « AJOUTER À L’ÉCRAN D’ACCUEIL » (téléphone, écrans ≤ 900 px)
+   Construite par pwa.js. Invisible sur ordinateur, même si le script l’a créée.
+   ========================================================================== */
+.install-fond { display: none; }
+body.install-ouverte { overflow: hidden; }
+@keyframes installFondIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes installBoiteIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+    .install-fond { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: flex-end; justify-content: center; padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(4, 12, 8, 0.56); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: installFondIn 0.2s ease; }
+    .install-fond[hidden] { display: none; }
+    .install-boite { position: relative; width: min(440px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 18px 18px 14px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 22px; box-shadow: var(--ombre-forte); animation: installBoiteIn 0.26s cubic-bezier(0.25, 0.8, 0.25, 1); }
+    .install-boite:focus { outline: none; }
+    .install-fermer { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+    .install-fermer:hover { background: var(--bg-alt); color: var(--text-main); }
+    .install-fermer svg { width: 20px; height: 20px; display: block; }
+    .install-fermer:focus-visible, .install-btn:focus-visible, .install-btn-lien:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+    .install-tete { display: flex; align-items: flex-start; gap: 12px; padding-right: 38px; }
+    .install-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--rouge-fse); color: #fff; }
+    .install-ico svg { width: 24px; height: 24px; display: block; }
+    .install-titres { min-width: 0; }
+    .install-titre { margin: 0; font-family: 'Montserrat', sans-serif; font-size: 1.08rem; font-weight: 800; line-height: 1.25; color: var(--text-main); }
+    .install-texte { margin: 3px 0 0; font-size: 0.87rem; line-height: 1.45; color: var(--text-muted); }
+    .install-corps { margin-top: 12px; }
+    .install-plateforme { margin: 0 0 7px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); }
+    .install-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .install-etape { display: flex; align-items: flex-start; gap: 9px; font-size: 0.9rem; line-height: 1.42; color: var(--text-main); }
+    .install-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--bg-alt); border: 1px solid var(--border-color); font-size: 0.72rem; font-weight: 800; line-height: 1; color: var(--text-main); }
+    .install-etape-txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .install-etape-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: 4px; vertical-align: -5px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-alt); color: var(--text-main); }
+    .install-etape-ico svg { width: 13px; height: 13px; display: block; }
+    .install-astuce { margin: 9px 0 0; font-size: 0.79rem; line-height: 1.45; color: var(--text-muted); }
+    .install-btn { width: 100%; min-height: 44px; padding: 10px 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 14px; font: inherit; font-size: 0.9rem; font-weight: 800; line-height: 1.2; cursor: pointer; transition: var(--transition); }
+    .install-btn svg { flex: none; width: 18px; height: 18px; display: block; }
+    .install-btn-primaire { margin-top: 12px; background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
+    .install-btn-primaire:hover { background: var(--rouge-fonce); border-color: var(--rouge-fonce); }
+    .install-btn-primaire[hidden] { display: none; }
+    .install-actions { margin-top: 12px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .install-btn-secondaire { background: var(--bg-alt); border-color: var(--border-color); color: var(--text-main); }
+    .install-btn-secondaire:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+    .install-btn-lien { align-self: center; min-height: 44px; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.78rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .install-btn-lien:hover { color: var(--text-main); }
+    [data-theme="winter"] .install-ico, [data-theme="winter"] .install-btn-primaire { color: #0B1220; }
+    html.motion-reduced .install-fond, html.motion-reduced .install-boite { animation: none; }
+    html.motion-reduced .install-fermer, html.motion-reduced .install-btn { transition: none; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .install-fond, .install-boite { animation: none; }
+    .install-fermer, .install-btn { transition: none; }
+}
+
+/* Barre d’onglets à 6 onglets : un peu plus resserrée sur les très petits écrans (≤ 360 px). */
+@media (max-width: 360px) {
+    .app-tabbar { padding-left: 4px; padding-right: 4px; gap: 0; }
+    .app-tab { padding-left: 0; padding-right: 0; font-size: 0.62rem; letter-spacing: 0; }
+    .app-tab-ico { width: 46px; height: 28px; }
 }
