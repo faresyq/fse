@@ -215,8 +215,8 @@ create table if not exists public.sondage_options (
 
 -- Un vote par compte et par sondage ; l'option doit appartenir au sondage (clé étrangère composée).
 create table if not exists public.sondage_votes (
-    sondage_id uuid not null,
-    option_id  uuid not null,
+    sondage_id uuid not null references public.sondages(id) on delete cascade,
+    option_id  uuid,
     user_id    uuid not null references auth.users(id) on delete cascade,
     cree_le    timestamptz not null default now(),
     primary key (sondage_id, user_id),
@@ -615,7 +615,8 @@ create policy "vote modifier le sien (autorises, sondage ouvert)" on public.sond
 -- ============================================================================
 create or replace view public.profils_publics
 with (security_barrier = true) as
-select p.id, p.nom, p.bio, p.fiche, p.cree_le, coalesce(r.role, 'membre') as role
+select p.id, p.nom, p.bio, p.fiche, p.cree_le, coalesce(r.role, 'membre') as role,
+       coalesce(r.discord_roles, '{}'::text[]) as roles_discord
 from public.profils p
 left join public.roles_site r on r.user_id = p.id;
 
@@ -638,7 +639,7 @@ create or replace view public.sondages_resultats
 with (security_barrier = true) as
 select v.sondage_id, v.option_id, count(*)::int as nb_votes
 from public.sondage_votes v
-where prive.resultats_sondage_visibles(v.sondage_id)
+where v.option_id is not null and prive.resultats_sondage_visibles(v.sondage_id)
 group by v.sondage_id, v.option_id;
 
 revoke all on public.sondages_resultats from anon, authenticated;
@@ -646,3 +647,487 @@ grant select on public.sondages_resultats to authenticated;
 
 -- Les Edge Functions (clé secrète) peuvent lire les vues.
 grant select on public.profils_publics, public.annonces_reactions, public.sondages_resultats to service_role;
+
+-- ============================================================================
+-- ÉCOSYSTÈME DES COMPTES
+-- Réponses aux annonces, notifications, demandes de rôle ou de fiche,
+-- présence aux événements, abstention aux sondages et annuaire des membres.
+-- Le script peut être relancé sans danger.
+-- ============================================================================
+
+-- 9) Réponses courtes sous les annonces : lecture publique (annonces publiées),
+--    écriture et suppression de sa propre réponse par un compte connecté,
+--    suppression de n'importe quelle réponse par un modérateur.
+create table if not exists public.annonce_reponses (
+    id         uuid primary key default gen_random_uuid(),
+    annonce_id uuid not null references public.annonces(id) on delete cascade,
+    auteur_id  uuid references auth.users(id) on delete set null,
+    texte      text not null check (char_length(texte) between 1 and 300),
+    cree_le    timestamptz not null default now()
+);
+create index if not exists annonce_reponses_annonce_idx on public.annonce_reponses (annonce_id, cree_le);
+
+-- 10) Notifications internes : une ligne par personne prévenue.
+--     Personne ne peut en créer par l'API : seuls les déclencheurs ci-dessous (et le serveur) en ajoutent.
+--     Chacun ne lit et ne marque comme lues que les siennes.
+create table if not exists public.notifications (
+    id      uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users(id) on delete cascade,
+    type    text not null check (type in ('annonce', 'sondage', 'role', 'reaction', 'reponse', 'mention', 'demande', 'agenda', 'systeme')),
+    titre   text not null,
+    texte   text not null default '',
+    lien    text,
+    lu      boolean not null default false,
+    cree_le timestamptz not null default now()
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, lu, cree_le desc);
+
+-- 11) Demandes de rôle ou de fiche « Nos membres » envoyées au modérateur.
+create table if not exists public.demandes_roles (
+    id        uuid primary key default gen_random_uuid(),
+    user_id   uuid not null references auth.users(id) on delete cascade,
+    type      text not null check (type in ('role', 'fiche')),
+    valeur    text not null check (char_length(valeur) between 2 and 80),
+    message   text not null default '' check (char_length(message) <= 400),
+    statut    text not null default 'en_attente' check (statut in ('en_attente', 'acceptee', 'refusee')),
+    reponse   text,
+    traite_par uuid references auth.users(id) on delete set null,
+    traite_le timestamptz,
+    cree_le   timestamptz not null default now()
+);
+create index if not exists demandes_roles_statut_idx on public.demandes_roles (statut, cree_le desc);
+
+-- 12) Présence aux événements de l'agenda : une réponse par compte et par événement.
+create table if not exists public.evenements_presence (
+    evenement_id uuid not null references public.evenements(id) on delete cascade,
+    user_id      uuid not null references auth.users(id) on delete cascade,
+    reponse      text not null check (reponse in ('participe', 'peut_etre', 'absent')),
+    maj_le       timestamptz not null default now(),
+    primary key (evenement_id, user_id)
+);
+
+-- 13) Sondages : abstention possible (« Je m'abstiens »), en plus du vote pour une option.
+--     Option nulle + abstention = true, ou option choisie + abstention = false.
+alter table public.sondage_votes add column if not exists abstention boolean not null default false;
+alter table public.sondage_votes alter column option_id drop not null;
+-- Un vote ou une abstention disparaît avec son sondage, même quand option_id est nul.
+alter table public.sondage_votes drop constraint if exists sondage_votes_sondage_id_fkey;
+alter table public.sondage_votes add constraint sondage_votes_sondage_id_fkey
+    foreign key (sondage_id) references public.sondages(id) on delete cascade;
+alter table public.sondage_votes drop constraint if exists sondage_votes_coherent;
+alter table public.sondage_votes add constraint sondage_votes_coherent
+    check ((abstention and option_id is null) or (not abstention and option_id is not null));
+
+-- 14) Fonction : qui a réagi à une annonce (nom et type de réaction), lisible seulement par
+--     l'auteur de l'annonce et les modérateurs.
+create or replace function public.reacteurs_annonce(p_annonce uuid)
+returns table (reaction text, nom text, cree_le timestamptz)
+language sql stable security definer set search_path = ''
+as $$
+    select r.reaction, coalesce(nullif(trim(p.nom), ''), 'Compte supprimé'), r.cree_le
+    from public.reactions_annonces r
+    left join public.profils p on p.id = r.user_id
+    where r.annonce_id = p_annonce
+      and exists (
+          select 1 from public.annonces a
+          where a.id = p_annonce and (a.auteur_id = auth.uid() or prive.est_moderateur())
+      )
+    order by r.cree_le asc;
+$$;
+revoke all on function public.reacteurs_annonce(uuid) from public, anon;
+grant execute on function public.reacteurs_annonce(uuid) to authenticated, service_role;
+
+-- 15) Vues : participation aux sondages (par rôle) et compteurs de présence aux événements.
+create or replace view public.sondages_participation
+with (security_barrier = true) as
+select s.id as sondage_id, r.role,
+       count(*)::int as eligibles,
+       count(v.user_id)::int as votants,
+       count(v.user_id) filter (where v.abstention)::int as abstentions
+from public.sondages s
+join public.roles_site r
+  on (r.role = any (s.roles_vote) or r.role in ('bureau', 'president', 'moderateur') or 'sondages' = any (r.permissions))
+left join public.sondage_votes v on v.sondage_id = s.id and v.user_id = r.user_id
+where prive.peut_participer_sondage(s.id)
+group by s.id, r.role;
+revoke all on public.sondages_participation from anon, authenticated;
+grant select on public.sondages_participation to authenticated;
+grant select on public.sondages_participation to service_role;
+
+create or replace view public.evenements_presence_compteurs
+with (security_barrier = true) as
+select evenement_id, reponse, count(*)::int as nb
+from public.evenements_presence
+group by evenement_id, reponse;
+revoke all on public.evenements_presence_compteurs from anon, authenticated;
+grant select on public.evenements_presence_compteurs to anon, authenticated, service_role;
+
+--     Texte comparable pour les mentions : minuscules, sans accents simples ni ligatures (œ, æ).
+create or replace function prive.sans_accents(p_texte text)
+returns text
+language sql immutable set search_path = ''
+as $$
+    select lower(translate(
+        replace(replace(replace(replace(coalesce(p_texte, ''),
+            'Œ', 'oe'), 'œ', 'oe'), 'Æ', 'ae'), 'æ', 'ae'),
+        'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿ',
+        'AAAAAACEEEEIIIINOOOOOUUUUYaaaaaaceeeeiiiinooooouuuuyy'));
+$$;
+revoke all on function prive.sans_accents(text) from public, anon, authenticated;
+
+--     Mentions « @Nom » d'un texte : renvoie les comptes dont le nom est mentionné en entier.
+--     - La casse, les accents simples et les ligatures (œ, æ) ne comptent pas.
+--     - Le nom doit être précédé d'un « @ » (lui-même pas collé à une lettre ou un chiffre) et suivi
+--       de la fin du texte ou d'un caractère qui n'est ni une lettre, ni un chiffre, ni « _ », « - »,
+--       « ' » ou « ’ » : « @Layla », « @Lay_2 » et « test@lay.fr » ne préviennent pas « Lay ».
+--     - Si plusieurs noms existent au même endroit, le plus long gagne : « @Tom C. » prévient
+--       « Tom C. » et pas « Tom ». « @Lay-Marie » prévient « Lay-Marie » et pas « Lay ».
+create or replace function prive.mentionnes(p_texte text)
+returns setof uuid
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+    c_interdit constant text := '[[:alnum:]_''’-]';
+    v_texte text := prive.sans_accents(p_texte);
+    v_pos int := 1;
+    v_i int;
+    v_avant text;
+    v_apres text;
+    v_max int;
+    v_ids uuid[];
+    v_id uuid;
+    r record;
+begin
+    if position('@' in v_texte) = 0 then
+        return;
+    end if;
+    loop
+        v_i := position('@' in substr(v_texte, v_pos));
+        exit when v_i = 0;
+        v_i := v_pos + v_i - 1;
+        v_avant := case when v_i > 1 then substr(v_texte, v_i - 1, 1) else '' end;
+        if v_avant = '' or v_avant !~ '[[:alnum:]_]' then
+            v_max := 0;
+            v_ids := '{}';
+            for r in
+                select x.id, x.nom, char_length(x.nom) as longueur
+                from (select p.id, prive.sans_accents(trim(p.nom)) as nom from public.profils p) x
+                order by longueur desc
+            loop
+                exit when v_max > 0 and r.longueur < v_max;
+                if r.longueur >= 2
+                   and substr(v_texte, v_i, r.longueur + 1) = '@' || r.nom then
+                    v_apres := substr(v_texte, v_i + 1 + r.longueur, 1);
+                    if v_apres = '' or v_apres !~ c_interdit then
+                        v_max := r.longueur;
+                        v_ids := array_append(v_ids, r.id);
+                    end if;
+                end if;
+            end loop;
+            foreach v_id in array v_ids loop
+                return next v_id;
+            end loop;
+        end if;
+        v_pos := v_i + 1;
+    end loop;
+    return;
+end;
+$$;
+revoke all on function prive.mentionnes(text) from public, anon, authenticated;
+
+-- 16) Déclencheurs : ils créent les notifications automatiquement.
+--     Nouvelle annonce publiée + mentions « @Nom » dans le titre ou le texte.
+create or replace function prive.notifier_annonce()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_auteur text;
+    v_publication boolean;
+    v_mentions uuid[];
+begin
+    v_publication := (tg_op = 'INSERT' and not new.brouillon)
+        or (tg_op = 'UPDATE' and old.brouillon and not new.brouillon);
+    if not v_publication then
+        return new;
+    end if;
+    select coalesce(nullif(trim(p.nom), ''), 'Un membre') into v_auteur from public.profils p where p.id = new.auteur_id;
+    v_auteur := coalesce(v_auteur, 'Un membre');
+    v_mentions := array(select prive.mentionnes(new.titre || ' ' || new.texte));
+    insert into public.notifications (user_id, type, titre, texte, lien)
+    select p.id, 'mention', 'Tu es mentionné dans une annonce',
+           v_auteur || ' t’a mentionné : « ' || new.titre || ' »',
+           '/#annonce-' || new.id
+    from public.profils p
+    where p.id is distinct from new.auteur_id
+      and p.id = any (v_mentions);
+    insert into public.notifications (user_id, type, titre, texte, lien)
+    select p.id, 'annonce', 'Nouvelle annonce',
+           v_auteur || ' : « ' || new.titre || ' »',
+           '/#annonce-' || new.id
+    from public.profils p
+    where p.id is distinct from new.auteur_id
+      and not (p.id = any (v_mentions));
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_annonce() from public, anon, authenticated;
+drop trigger if exists notifier_annonce on public.annonces;
+create trigger notifier_annonce after insert or update of brouillon, titre, texte on public.annonces
+    for each row execute function prive.notifier_annonce();
+
+--     Nouvelle réaction à une annonce : prévenir l'auteur (et lui seul).
+create or replace function prive.notifier_reaction()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_auteur uuid;
+    v_titre text;
+    v_nom text;
+    v_libelle text;
+begin
+    select a.auteur_id, a.titre into v_auteur, v_titre from public.annonces a where a.id = new.annonce_id;
+    if v_auteur is null or v_auteur = new.user_id then
+        return new;
+    end if;
+    select coalesce(nullif(trim(p.nom), ''), 'Un membre') into v_nom from public.profils p where p.id = new.user_id;
+    v_libelle := case new.reaction
+        when 'ok' then '✅ D’accord'
+        when 'bravo' then '👏 Bravo'
+        when 'soutien' then '❤️ Soutien'
+        when 'question' then '❓ Question'
+        else new.reaction end;
+    insert into public.notifications (user_id, type, titre, texte, lien)
+    values (v_auteur, 'reaction', 'Nouvelle réaction à ton annonce',
+            coalesce(v_nom, 'Un membre') || ' a réagi (' || v_libelle || ') à « ' || coalesce(v_titre, 'ton annonce') || ' »',
+            '/compte/#contenus');
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_reaction() from public, anon, authenticated;
+drop trigger if exists notifier_reaction on public.reactions_annonces;
+create trigger notifier_reaction after insert on public.reactions_annonces
+    for each row execute function prive.notifier_reaction();
+
+--     Nouvelle réponse à une annonce : prévenir l'auteur de l'annonce et les personnes mentionnées.
+create or replace function prive.notifier_reponse()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_auteur_annonce uuid;
+    v_titre text;
+    v_nom text;
+    v_mentions uuid[];
+begin
+    select a.auteur_id, a.titre into v_auteur_annonce, v_titre from public.annonces a where a.id = new.annonce_id;
+    select coalesce(nullif(trim(p.nom), ''), 'Un membre') into v_nom from public.profils p where p.id = new.auteur_id;
+    v_nom := coalesce(v_nom, 'Un membre');
+    v_mentions := array(select prive.mentionnes(new.texte));
+    if v_auteur_annonce is not null and v_auteur_annonce <> new.auteur_id then
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        values (v_auteur_annonce, 'reponse', 'Nouvelle réponse à ton annonce',
+                v_nom || ' a répondu à « ' || coalesce(v_titre, 'ton annonce') || ' »',
+                '/#annonce-' || new.annonce_id);
+    end if;
+    insert into public.notifications (user_id, type, titre, texte, lien)
+    select p.id, 'mention', 'Tu es mentionné dans une réponse',
+           v_nom || ' t’a mentionné : « ' || left(new.texte, 80) || ' »',
+           '/#annonce-' || new.annonce_id
+    from public.profils p
+    where p.id is distinct from new.auteur_id
+      and p.id is distinct from coalesce(v_auteur_annonce, '00000000-0000-0000-0000-000000000000'::uuid)
+      and p.id = any (v_mentions);
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_reponse() from public, anon, authenticated;
+drop trigger if exists notifier_reponse on public.annonce_reponses;
+create trigger notifier_reponse after insert on public.annonce_reponses
+    for each row execute function prive.notifier_reponse();
+
+--     Nouveau sondage : prévenir les rôles autorisés à voter et les comptes qui gèrent les sondages.
+create or replace function prive.notifier_sondage()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+    insert into public.notifications (user_id, type, titre, texte, lien)
+    select r.user_id, 'sondage', 'Nouveau sondage',
+           '« ' || new.question || ' »',
+           '/#sondages'
+    from public.roles_site r
+    where r.user_id is distinct from new.cree_par
+      and (r.role = any (new.roles_vote) or r.role in ('bureau', 'president', 'moderateur') or 'sondages' = any (r.permissions));
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_sondage() from public, anon, authenticated;
+drop trigger if exists notifier_sondage on public.sondages;
+create trigger notifier_sondage after insert on public.sondages
+    for each row execute function prive.notifier_sondage();
+
+--     Demande de rôle ou de fiche traitée (acceptée ou refusée) : prévenir la personne.
+create or replace function prive.notifier_demande()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+    if new.statut is distinct from old.statut and new.statut in ('acceptee', 'refusee') then
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        values (new.user_id, 'demande', 'Ta demande a été traitée',
+                case when new.statut = 'acceptee' then 'Ta demande a été acceptée.' else 'Ta demande a été refusée.' end
+                || coalesce(' ' || nullif(new.reponse, ''), ''),
+                '/compte/#profil');
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_demande() from public, anon, authenticated;
+drop trigger if exists notifier_demande on public.demandes_roles;
+create trigger notifier_demande after update on public.demandes_roles
+    for each row execute function prive.notifier_demande();
+
+--     Rôle ou permissions changés (changement à la main, Discord ou fonction serveur) : prévenir la personne.
+create or replace function prive.notifier_role()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_libelle text;
+    v_texte text := '';
+begin
+    if new.role is distinct from old.role then
+        v_libelle := case new.role
+            when 'bureau' then 'Bureau'
+            when 'depute' then 'Député'
+            when 'president' then 'Président du groupe SEC'
+            when 'moderateur' then 'Modérateur'
+            else 'Membre' end;
+        v_texte := 'Ton rôle sur le site est maintenant : ' || v_libelle || '.';
+    elsif new.permissions is distinct from old.permissions then
+        v_texte := 'Tes droits en plus du rôle ont été mis à jour.';
+    end if;
+    if v_texte <> '' then
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        values (new.user_id, 'role', 'Ton rôle a changé', v_texte, '/compte/#profil');
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_role() from public, anon, authenticated;
+drop trigger if exists notifier_role on public.roles_site;
+create trigger notifier_role after update on public.roles_site
+    for each row execute function prive.notifier_role();
+
+--     Fiche « Nos membres » reliée ou détachée : prévenir la personne.
+create or replace function prive.notifier_fiche()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+    if new.fiche is distinct from old.fiche then
+        if new.fiche is not null then
+            insert into public.notifications (user_id, type, titre, texte, lien)
+            values (new.id, 'role', 'Ta fiche « Nos membres » est reliée', 'Fiche : ' || new.fiche || '.', '/compte/#profil');
+        else
+            insert into public.notifications (user_id, type, titre, texte, lien)
+            values (new.id, 'role', 'Ta fiche « Nos membres » a été détachée', 'Ton compte reste un membre du site.', '/compte/#profil');
+        end if;
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_fiche() from public, anon, authenticated;
+drop trigger if exists notifier_fiche on public.profils;
+create trigger notifier_fiche after update of fiche on public.profils
+    for each row execute function prive.notifier_fiche();
+
+-- Ancienne fonction de mention (remplacée par prive.mentionnes).
+drop function if exists prive.mentionne(text, text);
+
+-- 17) Sécurité par ligne (RLS) des nouvelles tables.
+alter table public.annonce_reponses   enable row level security;
+alter table public.notifications     enable row level security;
+alter table public.demandes_roles    enable row level security;
+alter table public.evenements_presence enable row level security;
+
+-- Réponses aux annonces
+revoke all on public.annonce_reponses from anon, authenticated;
+grant select on public.annonce_reponses to anon, authenticated;
+grant insert (annonce_id, auteur_id, texte), delete on public.annonce_reponses to authenticated;
+grant all on public.annonce_reponses to service_role;
+drop policy if exists "reponses lecture publique" on public.annonce_reponses;
+create policy "reponses lecture publique" on public.annonce_reponses
+    for select to anon
+    using (exists (select 1 from public.annonces a where a.id = annonce_id and not a.brouillon));
+drop policy if exists "reponses lecture (connecte)" on public.annonce_reponses;
+create policy "reponses lecture (connecte)" on public.annonce_reponses
+    for select to authenticated
+    using (exists (select 1 from public.annonces a where a.id = annonce_id and (not a.brouillon or a.auteur_id = (select auth.uid()) or (select prive.est_moderateur()))));
+drop policy if exists "reponse ajouter la sienne" on public.annonce_reponses;
+create policy "reponse ajouter la sienne" on public.annonce_reponses
+    for insert to authenticated
+    with check (auteur_id = (select auth.uid()) and exists (select 1 from public.annonces a where a.id = annonce_id and not a.brouillon));
+drop policy if exists "reponse supprimer (auteur ou moderateur)" on public.annonce_reponses;
+create policy "reponse supprimer (auteur ou moderateur)" on public.annonce_reponses
+    for delete to authenticated
+    using (auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
+
+-- Notifications
+revoke all on public.notifications from anon, authenticated;
+grant select on public.notifications to authenticated;
+grant update (lu) on public.notifications to authenticated;
+grant all on public.notifications to service_role;
+drop policy if exists "notifications voir les miennes" on public.notifications;
+create policy "notifications voir les miennes" on public.notifications
+    for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "notifications marquer les miennes" on public.notifications;
+create policy "notifications marquer les miennes" on public.notifications
+    for update to authenticated
+    using (user_id = (select auth.uid()))
+    with check (user_id = (select auth.uid()));
+
+-- Demandes de rôle ou de fiche
+revoke all on public.demandes_roles from anon, authenticated;
+grant select on public.demandes_roles to authenticated;
+grant insert (user_id, type, valeur, message) on public.demandes_roles to authenticated;
+grant update (statut, reponse, traite_par, traite_le) on public.demandes_roles to authenticated;
+grant all on public.demandes_roles to service_role;
+drop policy if exists "demandes voir les miennes ou tout (moderateur)" on public.demandes_roles;
+create policy "demandes voir les miennes ou tout (moderateur)" on public.demandes_roles
+    for select to authenticated
+    using (user_id = (select auth.uid()) or (select prive.est_moderateur()));
+drop policy if exists "demande creer la mienne" on public.demandes_roles;
+create policy "demande creer la mienne" on public.demandes_roles
+    for insert to authenticated
+    with check (user_id = (select auth.uid()));
+drop policy if exists "demande traiter (moderateur)" on public.demandes_roles;
+create policy "demande traiter (moderateur)" on public.demandes_roles
+    for update to authenticated
+    using ((select prive.est_moderateur()))
+    with check ((select prive.est_moderateur()));
+
+-- Présence aux événements
+revoke all on public.evenements_presence from anon, authenticated;
+grant select, insert, update, delete on public.evenements_presence to authenticated;
+grant all on public.evenements_presence to service_role;
+drop policy if exists "presence voir la mienne" on public.evenements_presence;
+create policy "presence voir la mienne" on public.evenements_presence
+    for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "presence ajouter la mienne" on public.evenements_presence;
+create policy "presence ajouter la mienne" on public.evenements_presence
+    for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "presence modifier la mienne" on public.evenements_presence;
+create policy "presence modifier la mienne" on public.evenements_presence
+    for update to authenticated
+    using (user_id = (select auth.uid()))
+    with check (user_id = (select auth.uid()));
+drop policy if exists "presence supprimer la mienne" on public.evenements_presence;
+create policy "presence supprimer la mienne" on public.evenements_presence
+    for delete to authenticated using (user_id = (select auth.uid()));
+
+-- Sondages : le vote peut désormais être une abstention (option_id nul, abstention vraie).
+-- Les règles existantes (vote visible par le rôle, sondage ouvert, un seul vote par compte) s'appliquent déjà.
+grant select (sondage_id, user_id, option_id, abstention, cree_le) on public.sondage_votes to authenticated;

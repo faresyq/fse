@@ -5,6 +5,13 @@
 // Sans configuration ou sans la bibliothèque Supabase, sb() renvoie null et les scripts ne changent rien à la page.
 window.FSEComptes = (function () {
     const LIBELLE_ROLE = { membre: 'Membre', bureau: 'Bureau', depute: 'Député', president: 'Président du groupe SEC', moderateur: 'Modérateur' };
+    // Les 4 réactions possibles à une annonce (même liste que la contrainte de la base).
+    const REACTIONS = [
+        { cle: 'ok', emoji: '✅', libelle: 'D’accord' },
+        { cle: 'bravo', emoji: '👏', libelle: 'Bravo' },
+        { cle: 'soutien', emoji: '❤️', libelle: 'Soutien' },
+        { cle: 'question', emoji: '❓', libelle: 'Question' }
+    ];
 
     function el(tag, cls, txt) {
         const e = document.createElement(tag);
@@ -183,9 +190,14 @@ window.FSEComptes = (function () {
             c.from('sondages').select('id, question, clos, cloture_le, roles_vote, resultats_avant_cloture').order('cree_le', { ascending: false }),
             c.from('sondage_options').select('id, sondage_id, texte, ordre').order('ordre', { ascending: true }),
             c.from('sondages_resultats').select('sondage_id, option_id, nb_votes'),
-            c.from('sondage_votes').select('sondage_id, option_id')
+            c.from('sondage_votes').select('sondage_id, option_id, abstention')
         ]);
-        if (rS.error || rO.error || rR.error || rV.error || !Array.isArray(rS.data)) return null;
+        let votes = rV;
+        if (rV.error) {
+            // Base pas encore mise à jour : la colonne « abstention » n'existe pas encore.
+            votes = await c.from('sondage_votes').select('sondage_id, option_id');
+        }
+        if (rS.error || rO.error || rR.error || votes.error || !Array.isArray(rS.data)) return null;
         const optionsParSondage = new Map();
         (rO.data || []).forEach(o => {
             if (!optionsParSondage.has(o.sondage_id)) optionsParSondage.set(o.sondage_id, []);
@@ -194,7 +206,11 @@ window.FSEComptes = (function () {
         const voixParOption = new Map();
         (rR.data || []).forEach(r => { voixParOption.set(r.option_id, Number(r.nb_votes) || 0); });
         const monVote = new Map();
-        (rV.data || []).forEach(v => { monVote.set(v.sondage_id, v.option_id); });
+        const monAbstention = new Map();
+        (votes.data || []).forEach(v => {
+            if (v.abstention) monAbstention.set(v.sondage_id, true);
+            else if (v.option_id) monVote.set(v.sondage_id, v.option_id);
+        });
         return rS.data.map(s => {
             const cloturePassee = !!(s.cloture_le && new Date(s.cloture_le).getTime() <= Date.now());
             const clos = !!s.clos || cloturePassee;
@@ -213,7 +229,8 @@ window.FSEComptes = (function () {
                 resultatsVisibles,
                 options,
                 total: resultatsVisibles ? options.reduce((n, o) => n + o.voix, 0) : 0,
-                monChoix: monVote.get(s.id) || null
+                monChoix: monVote.get(s.id) || null,
+                monAbstention: !!monAbstention.get(s.id)
             };
         });
     }
@@ -394,5 +411,285 @@ window.FSEComptes = (function () {
         };
     }
 
-    return { LIBELLE_ROLE, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce };
+    // ===== Écosystème des comptes (notifications, réponses, demandes, présence, annuaire) =====
+    // Vrai si la table (ou la vue) existe dans la base. Sert à cacher proprement les nouveautés
+    // tant que le script SQL n'a pas encore été relancé dans Supabase.
+    const dispoTables = {};
+    async function tableDisponible(nom) {
+        if (nom in dispoTables) return dispoTables[nom];
+        const c = sb();
+        if (!c) return false;
+        let ok = false;
+        try {
+            const { error } = await c.from(nom).select('*').limit(0);
+            ok = !error;
+        } catch (e) { ok = false; }
+        dispoTables[nom] = ok;
+        return ok;
+    }
+
+    // Profil public d'un membre (vue profils_publics). Renvoie { etat: 'ok' | 'introuvable' | 'indisponible', profil }.
+    async function chargerProfilPublic(id) {
+        const c = sb();
+        if (!c) return { etat: 'indisponible', profil: null };
+        let r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, roles_discord').eq('id', id).maybeSingle();
+        if (r.error) {
+            // Base pas encore mise à jour : la colonne roles_discord n'existe pas encore.
+            r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role').eq('id', id).maybeSingle();
+        }
+        if (r.error) return { etat: 'indisponible', profil: null };
+        if (!r.data) return { etat: 'introuvable', profil: null };
+        const d = r.data;
+        return {
+            etat: 'ok',
+            profil: {
+                id: d.id, nom: d.nom, bio: d.bio || '', fiche: d.fiche || null, creeLe: d.cree_le,
+                role: d.role || 'membre', rolesDiscord: Array.isArray(d.roles_discord) ? d.roles_discord : []
+            }
+        };
+    }
+
+    // Réponses aux annonces, rangées par annonce. Renvoie null si la table n'existe pas encore.
+    async function chargerReponsesAnnonces() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('annonce_reponses').select('id, annonce_id, auteur_id, texte, cree_le').order('cree_le', { ascending: true });
+        if (r.error || !Array.isArray(r.data)) return null;
+        const profils = await c.from('profils_publics').select('id, nom, role');
+        const auteurs = new Map((!profils.error && Array.isArray(profils.data) ? profils.data : []).map(p => [p.id, p]));
+        const parAnnonce = {};
+        r.data.forEach(rep => {
+            const auteur = rep.auteur_id ? auteurs.get(rep.auteur_id) : null;
+            if (!parAnnonce[rep.annonce_id]) parAnnonce[rep.annonce_id] = [];
+            parAnnonce[rep.annonce_id].push({
+                id: rep.id, annonceId: rep.annonce_id, auteurId: rep.auteur_id,
+                auteurNom: auteur ? auteur.nom : 'Compte supprimé',
+                auteurRole: auteur ? (auteur.role || 'membre') : 'membre',
+                texte: rep.texte, creeLe: rep.cree_le
+            });
+        });
+        return parAnnonce;
+    }
+
+    // Bloc « Réponses » d'une annonce, partagé par l'accueil, /compte/ et /membre/.
+    // options : annonceId, reponses (liste), connecte, peutSupprimer(reponse) (facultatif),
+    //           onEnvoyer(texte) async -> bool, onSupprimer(reponse) async -> bool, limite (2 par défaut)
+    function zoneReponsesAnnonce(options) {
+        const zone = el('div', 'annonce-reponses');
+        const liste = Array.isArray(options.reponses) ? options.reponses : [];
+        const limite = options.limite === undefined ? 2 : options.limite;
+        if (liste.length) {
+            zone.append(el('p', 'annonce-reponses-titre', 'Réponses (' + liste.length + ')'));
+            const blocListe = el('div', 'annonce-reponses-liste');
+            const ul = el('ul', 'annonce-reponses-ul');
+            let affichees = liste.length > limite ? limite : liste.length;
+            const btnPlus = el('button', 'annonce-reponses-plus');
+            btnPlus.type = 'button';
+            function rendreListe() {
+                ul.textContent = '';
+                liste.slice(0, affichees).forEach(rep => {
+                    const li = el('li', 'annonce-reponse');
+                    const tete = el('div', 'annonce-reponse-tete');
+                    tete.append(
+                        el('strong', '', rep.auteurNom || 'Compte supprimé'),
+                        el('span', 'badge-compte role-' + (rep.auteurRole || 'membre'), LIBELLE_ROLE[rep.auteurRole] || 'Membre'),
+                        el('time', 'annonce-date', dateFr(rep.creeLe))
+                    );
+                    if (options.peutSupprimer && options.peutSupprimer(rep)) {
+                        const btn = el('button', 'annonce-reponse-suppr', 'Supprimer');
+                        btn.type = 'button';
+                        btn.title = 'Supprimer cette réponse';
+                        btn.setAttribute('aria-label', 'Supprimer la réponse de ' + (rep.auteurNom || 'ce membre'));
+                        btn.addEventListener('click', async () => {
+                            if (!window.confirm('Supprimer cette réponse ?')) return;
+                            btn.disabled = true;
+                            const ok = await options.onSupprimer(rep);
+                            if (!ok) btn.disabled = false;
+                        });
+                        tete.append(btn);
+                    }
+                    const texte = el('p', 'annonce-reponse-texte');
+                    remplirTexteAvecLiens(texte, rep.texte);
+                    li.append(tete, texte);
+                    ul.append(li);
+                });
+                if (liste.length > limite) {
+                    btnPlus.hidden = false;
+                    btnPlus.textContent = affichees >= liste.length ? 'Réduire les réponses' : 'Voir toutes les réponses (' + liste.length + ')';
+                } else {
+                    btnPlus.hidden = true;
+                }
+            }
+            btnPlus.addEventListener('click', () => {
+                affichees = affichees >= liste.length ? limite : liste.length;
+                rendreListe();
+            });
+            rendreListe();
+            blocListe.append(ul, btnPlus);
+            zone.append(blocListe);
+        }
+        if (options.connecte) {
+            const form = el('form', 'annonce-reponse-form');
+            form.noValidate = true;
+            const champ = el('textarea', 'annonce-reponse-champ');
+            champ.rows = 2;
+            champ.maxLength = 300;
+            champ.required = true;
+            champ.placeholder = 'Répondre à cette annonce… (@Nom pour mentionner un membre)';
+            champ.setAttribute('aria-label', 'Ta réponse');
+            const erreur = el('p', 'compte-erreur');
+            erreur.hidden = true;
+            erreur.setAttribute('role', 'alert');
+            const pied = el('div', 'annonce-reponse-pied');
+            const btn = el('button', 'compte-btn discret', 'Répondre');
+            btn.type = 'submit';
+            pied.append(btn);
+            form.append(champ, pied, erreur);
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const texte = champ.value.replace(/\r\n/g, '\n').trim();
+                erreur.hidden = true;
+                if (texte.length < 1 || texte.length > 300) {
+                    erreur.textContent = 'La réponse doit faire entre 1 et 300 caractères.';
+                    erreur.hidden = false;
+                    return;
+                }
+                btn.disabled = true;
+                btn.textContent = 'Envoi…';
+                let ok = false;
+                try { ok = !!(await options.onEnvoyer(texte)); } catch (err) { ok = false; }
+                btn.disabled = false;
+                btn.textContent = 'Répondre';
+                if (!ok) {
+                    erreur.textContent = 'Réponse impossible. Réessaie dans un instant.';
+                    erreur.hidden = false;
+                    return;
+                }
+                champ.value = '';
+            });
+            zone.append(form);
+        } else if (liste.length) {
+            const note = el('p', 'annonce-reponses-note');
+            note.append(document.createTextNode('Connecte-toi pour répondre. '));
+            const lien = el('a', '', 'Mon compte');
+            lien.href = '/compte/';
+            note.append(lien);
+            zone.append(note);
+        }
+        return zone;
+    }
+
+    // Notifications du compte connecté (les 40 plus récentes). Renvoie null si la table n'existe pas encore.
+    async function chargerNotifications() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('notifications').select('id, type, titre, texte, lien, lu, cree_le').order('cree_le', { ascending: false }).limit(40);
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(n => ({ id: n.id, type: n.type, titre: n.titre, texte: n.texte || '', lien: n.lien || null, lu: !!n.lu, creeLe: n.cree_le }));
+    }
+
+    // Demandes de rôle ou de fiche : les siennes (ou toutes pour un modérateur, la base filtre).
+    async function chargerDemandes() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('demandes_roles').select('id, user_id, type, valeur, message, statut, reponse, traite_par, traite_le, cree_le').order('cree_le', { ascending: false });
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(d => ({
+            id: d.id, userId: d.user_id, type: d.type, valeur: d.valeur, message: d.message || '',
+            statut: d.statut, reponse: d.reponse || '', traitePar: d.traite_par, traiteLe: d.traite_le, creeLe: d.cree_le
+        }));
+    }
+
+    // Liste des fiches « Nos membres » (lecture publique).
+    async function chargerFiches() {
+        const c = sb();
+        if (!c) return [];
+        const r = await c.from('fiches_officielles').select('fiche').order('fiche', { ascending: true });
+        if (r.error || !Array.isArray(r.data)) return [];
+        return r.data.map(x => x.fiche);
+    }
+
+    // Prochains événements où le compte connecté a donné sa présence.
+    async function chargerMesEvenements() {
+        const c = sb();
+        if (!c) return null;
+        let session = null;
+        try { session = (await c.auth.getSession()).data.session || null; } catch (e) { session = null; }
+        const uid = session && session.user ? session.user.id : null;
+        if (!uid) return [];
+        const [rP, rE] = await Promise.all([
+            c.from('evenements_presence').select('evenement_id, reponse').eq('user_id', uid),
+            c.from('evenements').select('id, date, titre, lieu').order('date', { ascending: true })
+        ]);
+        if (rP.error || rE.error || !Array.isArray(rP.data) || !Array.isArray(rE.data)) return null;
+        const miennes = new Map(rP.data.map(p => [p.evenement_id, p.reponse]));
+        const aujourdHui = new Date();
+        aujourdHui.setHours(0, 0, 0, 0);
+        return rE.data
+            .filter(e => miennes.has(e.id) && miennes.get(e.id) !== 'absent' && new Date(e.date + 'T00:00:00') >= aujourdHui)
+            .map(e => ({ id: e.id, date: e.date, titre: e.titre, lieu: e.lieu || '', maReponse: miennes.get(e.id) }));
+    }
+
+    // Présence aux événements : compteurs publics + réponses du compte connecté.
+    // Renvoie { compteurs, miennes, connecte, moiId } ou null si la table n'existe pas encore.
+    async function chargerPresences() {
+        const c = sb();
+        if (!c) return null;
+        let session = null;
+        try { session = (await c.auth.getSession()).data.session || null; } catch (e) { session = null; }
+        const uid = session && session.user ? session.user.id : null;
+        const [rC, rM] = await Promise.all([
+            c.from('evenements_presence_compteurs').select('evenement_id, reponse, nb'),
+            uid ? c.from('evenements_presence').select('evenement_id, reponse').eq('user_id', uid) : Promise.resolve({ data: [], error: null })
+        ]);
+        if (rC.error || rM.error || !Array.isArray(rC.data)) return null;
+        const compteurs = {};
+        rC.data.forEach(x => {
+            if (!compteurs[x.evenement_id]) compteurs[x.evenement_id] = { participe: 0, peut_etre: 0, absent: 0 };
+            compteurs[x.evenement_id][x.reponse] = Number(x.nb) || 0;
+        });
+        const miennes = {};
+        (rM.data || []).forEach(x => { miennes[x.evenement_id] = x.reponse; });
+        return { compteurs, miennes, connecte: !!uid, moiId: uid };
+    }
+
+    // Participation aux sondages visibles, par rôle : { [sondageId]: { eligibles, votants, abstentions, roles: [...] } }.
+    async function chargerParticipationSondages() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('sondages_participation').select('sondage_id, role, eligibles, votants, abstentions');
+        if (r.error || !Array.isArray(r.data)) return null;
+        const parSondage = {};
+        r.data.forEach(x => {
+            if (!parSondage[x.sondage_id]) parSondage[x.sondage_id] = { eligibles: 0, votants: 0, abstentions: 0, roles: [] };
+            const p = parSondage[x.sondage_id];
+            p.eligibles += Number(x.eligibles) || 0;
+            p.votants += Number(x.votants) || 0;
+            p.abstentions += Number(x.abstentions) || 0;
+            p.roles.push({ role: x.role, eligibles: Number(x.eligibles) || 0, votants: Number(x.votants) || 0, abstentions: Number(x.abstentions) || 0 });
+        });
+        return parSondage;
+    }
+
+    // Journal de modération (lisible par les modérateurs seulement, la base filtre).
+    async function chargerJournalModeration() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('journal_moderation').select('id, moderateur_id, action, cible, details, cree_le').order('cree_le', { ascending: false }).limit(60);
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(x => ({ id: x.id, moderateurId: x.moderateur_id, action: x.action, cible: x.cible || '', details: x.details || null, creeLe: x.cree_le }));
+    }
+
+    // Qui a réagi à une annonce (auteur de l'annonce ou modérateur). Renvoie null si indisponible.
+    async function chargerReacteursAnnonce(annonceId) {
+        const c = sb();
+        if (!c) return null;
+        try {
+            const r = await c.rpc('reacteurs_annonce', { p_annonce: annonceId });
+            if (r.error || !Array.isArray(r.data)) return null;
+            return r.data.map(x => ({ reaction: x.reaction, nom: x.nom || 'Compte supprimé', creeLe: x.cree_le }));
+        } catch (e) { return null; }
+    }
+
+    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
 })();
