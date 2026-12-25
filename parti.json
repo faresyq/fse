@@ -28,7 +28,7 @@
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 788,
+      "adherents": 787,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -63,10 +63,10 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 203,
+      "adherents": 204,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-25T00:41:06.620Z"
+  "genere": "2026-12-25T01:46:43.920Z"
 }
