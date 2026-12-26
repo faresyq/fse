@@ -21,7 +21,7 @@
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 953,
+      "adherents": 954,
       "couleur": "#161556",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-26T08:16:50.591Z"
+  "genere": "2026-12-26T10:16:29.246Z"
 }
