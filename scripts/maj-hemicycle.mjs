@@ -17,6 +17,9 @@ const API_GROUPES = 'https://assemblee.hemicycle.org/api/v1/groups';
 const API_DIRECT = 'https://assemblee.hemicycle.org/api/v1/sittings/public/live';
 const ASSEMBLEE = 'https://assemblee.hemicycle.org';
 
+// Anciens membres du groupe SEC qui ne sont plus députés : ignorés tant que l'API de L'Hémicycle les liste encore.
+const ANCIENS_MEMBRES = new Set(['Farmer']);
+
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 async function api(url) {
@@ -94,18 +97,21 @@ async function majGroupe() {
     const idPresident = g.leader ? g.leader.id : null;
     const membres = (Array.isArray(g.members) ? g.members : [])
         .filter(m => m && m.id !== undefined && propre(m.username))
+        .filter(m => !ANCIENS_MEMBRES.has(propre(m.username)))
         .map(m => ({
             nom: propre(m.username),
             url: `${ASSEMBLEE}/deputes/${m.id}`,
             president: idPresident !== null && m.id === idPresident
         }))
         .sort((a, b) => (Number(b.president) - Number(a.president)) || a.nom.localeCompare(b.nom, 'fr'));
+    // Sans chef élu (ou si le chef listé par l'API n'est plus député), le groupe n'a pas de président.
+    const president = membres.find(m => m.president);
     await enregistrer('groupe.json', {
         source: `${ASSEMBLEE}/groupes/${g.publicUuid}`,
         nom: propre(g.name),
         sigle: propre(g.acronym),
-        nb: Number.isFinite(g.memberCount) ? g.memberCount : membres.length,
-        president: propre(g.leader && g.leader.username),
+        nb: membres.length,
+        president: president ? president.nom : null,
         page: `${ASSEMBLEE}/groupes/${g.publicUuid}`,
         membres
     });

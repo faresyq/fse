@@ -2,15 +2,10 @@
   "source": "https://assemblee.hemicycle.org/groupes/7e1ade3e-55a9-4893-ba28-2599127e94c3",
   "nom": "Socialistes, Écologistes et Communalistes",
   "sigle": "SEC",
-  "nb": 7,
-  "president": "Farmer",
+  "nb": 6,
+  "president": null,
   "page": "https://assemblee.hemicycle.org/groupes/7e1ade3e-55a9-4893-ba28-2599127e94c3",
   "membres": [
-    {
-      "nom": "Farmer",
-      "url": "https://assemblee.hemicycle.org/deputes/55",
-      "president": true
-    },
     {
       "nom": "Farès",
       "url": "https://assemblee.hemicycle.org/deputes/117",
@@ -42,5 +37,5 @@
       "president": false
     }
   ],
-  "genere": "2026-12-22T15:15:10.709Z"
+  "genere": "2026-12-26T21:35:29.207Z"
 }

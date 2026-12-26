@@ -72,7 +72,7 @@ const nomNormalise = (s: string): string =>
   String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 // (« Ur lover R.zd X0 » est le nom de sa fiche sur le site ; « ✗0 » est l'orthographe de groupe.json.)
 const DEPUTES_GROUPE = new Set([
-  'Farmer', 'Farès', 'Manfoo', 'nyxy.doll', 'TheRealSpaghetti824', 'Ur lover R.zd X0', 'Ur lover R.zd ✗0', 'Xaltoy',
+  'Farès', 'Manfoo', 'nyxy.doll', 'TheRealSpaghetti824', 'Ur lover R.zd X0', 'Ur lover R.zd ✗0', 'Xaltoy',
 ].map(nomNormalise));
 
 // Rôles du site acceptés dans roles_site.role : « president » ne vient jamais de Discord,
