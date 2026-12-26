@@ -100,7 +100,11 @@ document.querySelectorAll('.seat').forEach(seat => {
         const img = new Image();
         img.alt = '';
         img.decoding = 'async';
-        img.onload = () => seat.querySelector('.seat-pic').append(img);
+        img.onload = () => {
+            const zone = seat.querySelector('.seat-pic');
+            // La photo de profil du compte (comptes.js) peut déjà avoir remplacé l'image Discord.
+            if (zone && !zone.querySelector('img')) zone.append(img);
+        };
         img.src = src;
     }
 });

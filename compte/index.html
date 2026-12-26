@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Mon compte — FSE | Fédération Socialiste et Écologiste</title>
-    <meta name="description" content="Compte personnel de la FSE (bêta) : crée ton compte, écris ta bio pour « Nos membres », gère ton rôle, tes données et tes sessions.">
+    <meta name="description" content="Compte personnel de la FSE (bêta) : crée ton compte, écris ta bio et choisis ta photo pour « Nos membres », gère ton rôle, tes données et tes sessions.">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#F4FAF5">
     <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=18">
+    <link rel="stylesheet" href="/style.css?v=19">
 
     <!-- Anti-FOUC -->
     <script>
@@ -92,7 +92,7 @@
 <header class="agenda-header">
     <div class="hero-content reveal">
         <h1>Mon compte</h1>
-        <p>Crée ton compte personnel, écris ta bio pour « Nos membres » et découvre ce que ton rôle te permet de faire.</p>
+        <p>Crée ton compte personnel, écris ta bio et choisis ta photo pour « Nos membres » et découvre ce que ton rôle te permet de faire.</p>
         <div class="hero-tags">
             <span class="tag">Bêta</span>
             <span class="tag">Comptes &amp; rôles</span>
@@ -183,7 +183,21 @@
             <div class="compte-grille">
                 <form class="compte-carte" id="form-profil" novalidate>
                     <h3 id="profil">Mon profil public</h3>
-                    <p class="compte-aide">Ton nom et ta bio s’affichent dans « Nos membres » sur l’accueil et sur ton profil public. Pour mentionner un membre dans une annonce ou une réponse, écris @Nom (ex. : @TryptoBuball) : il recevra une notification.</p>
+                    <p class="compte-aide">Ton nom, ta bio et ta photo s’affichent dans « Nos membres » sur l’accueil et sur ton profil public. Pour mentionner un membre dans une annonce ou une réponse, écris @Nom (ex. : @TryptoBuball) : il recevra une notification.</p>
+                    <div class="compte-photo" id="bloc-photo">
+                        <div class="compte-avatar compte-avatar-grand" id="photo-apercu" aria-hidden="true">—</div>
+                        <div class="compte-photo-texte">
+                            <strong>Photo de profil</strong>
+                            <span class="compte-aide">PNG, JPG, WebP ou GIF (2 Mo max). Elle s’affiche sur ton profil, dans « Mon compte » et dans « Nos membres » sur l’accueil.</span>
+                            <div class="compte-photo-actions">
+                                <input type="file" id="photo-fichier" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                                <button type="button" class="compte-btn discret" id="btn-photo">Changer ma photo</button>
+                                <button type="button" class="compte-btn discret" id="btn-photo-suppr" hidden>Retirer ma photo</button>
+                            </div>
+                            <p class="compte-erreur" id="erreur-photo" role="alert" hidden></p>
+                            <p class="compte-succes" id="succes-photo" role="status" hidden></p>
+                        </div>
+                    </div>
                     <label>Nom affiché
                         <input type="text" name="nom" id="profil-nom" maxlength="30" minlength="2" autocomplete="nickname" required>
                     </label>
@@ -212,8 +226,8 @@
                 <!-- Aperçu et partage du profil public -->
                 <div class="compte-carte" id="carte-profil-public">
                     <h3>Mon profil public</h3>
-                    <p class="compte-aide">Toutes les personnes, avec ou sans compte, voient ton nom, ton rôle, ta bio, tes rôles Discord, ta fiche et tes annonces publiées. Le lien est partageable.</p>
-                    <p class="compte-lien-ligne"><a id="lien-profil-public" href="/membre/" target="_blank" rel="noopener noreferrer">Voir mon profil public</a></p>
+                    <p class="compte-aide">Toutes les personnes, avec ou sans compte, voient ton nom, ta photo, ton rôle, ta bio, tes rôles Discord, ta fiche et tes annonces publiées. Le lien est partageable.</p>
+                    <p class="compte-lien-ligne"><a id="lien-profil-public" href="/profil/" target="_blank" rel="noopener noreferrer">Voir mon profil public</a></p>
                     <button type="button" class="compte-btn discret" id="btn-copier-profil">Copier le lien de mon profil</button>
                     <p class="compte-succes" id="succes-copie-profil" role="status" hidden></p>
                 </div>
@@ -298,7 +312,7 @@
 
                     <div class="compte-suppression" id="bloc-supprimer-compte">
                         <h3>Supprimer mon compte</h3>
-                        <p class="compte-aide">Ton compte, ta bio, tes annonces, tes réponses, tes notifications et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
+                        <p class="compte-aide">Ton compte, ta bio, ta photo, tes annonces, tes réponses, tes notifications et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
                         <label>Ton mot de passe pour confirmer
                             <input type="password" name="motDePasseSuppression" id="sup-mdp" autocomplete="current-password" maxlength="100" required>
                         </label>
@@ -370,7 +384,7 @@
             </div>
         </div>
 
-        <p class="compte-note compte-bloc">Tes données (nom, bio, Discord, adresse e-mail, réponses, notifications, présences et demandes) sont traitées comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
+        <p class="compte-note compte-bloc">Tes données (nom, bio, photo, Discord, adresse e-mail, réponses, notifications, présences et demandes) sont traitées comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
     </div>
 </section>
 
@@ -441,14 +455,14 @@
 </div>
 
 <script src="/hiver.js"></script>
-<script src="/animations.js?v=10"></script>
+<script src="/animations.js?v=11"></script>
 <script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=3"></script>
+<script src="/comptes-commun.js?v=4"></script>
 <script src="/notifications.js?v=1"></script>
-<script src="/compte.js?v=4"></script>
-<script src="/pwa.js?v=11"></script>
+<script src="/compte.js?v=6"></script>
+<script src="/pwa.js?v=13"></script>
 </body>
 </html>

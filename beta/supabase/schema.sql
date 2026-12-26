@@ -47,6 +47,13 @@ alter table public.profils add constraint profils_nom_longueur check (char_lengt
 alter table public.profils drop constraint if exists profils_bio_longueur;
 alter table public.profils add constraint profils_bio_longueur check (char_length(bio) <= 400);
 
+-- Photo de profil : adresse publique de l'image dans le bucket Storage « avatars » (section 18), ou null.
+-- Seules les adresses https sont acceptées.
+alter table public.profils add column if not exists avatar_url text;
+alter table public.profils drop constraint if exists profils_avatar_url_valide;
+alter table public.profils add constraint profils_avatar_url_valide
+    check (avatar_url is null or (avatar_url ~ '^https://' and char_length(avatar_url) <= 500));
+
 -- 3) Partie privée du compte : rôle sur le site, permissions en plus, lien Discord, rôles Discord lus.
 --    Rôles possibles : visiteur (compte sans rôle du parti : visiteurs et sympathisants), membre (membre
 --    lambda du parti), bureau (Bureau de la FSE), depute (député SEC),
@@ -420,9 +427,9 @@ drop policy if exists "fiches lecture publique" on public.fiches_officielles;
 create policy "fiches lecture publique" on public.fiches_officielles
     for select to anon, authenticated using (true);
 
--- Profils : lecture publique ; chacun modifie seulement son nom et sa bio.
+-- Profils : lecture publique ; chacun modifie seulement son nom, sa bio et sa photo de profil.
 grant select on public.profils to anon, authenticated;
-grant update (nom, bio) on public.profils to authenticated;
+grant update (nom, bio, avatar_url) on public.profils to authenticated;
 drop policy if exists "profils lecture publique" on public.profils;
 create policy "profils lecture publique" on public.profils
     for select to anon, authenticated using (true);
@@ -619,7 +626,7 @@ create policy "vote modifier le sien (autorises, sondage ouvert)" on public.sond
 create or replace view public.profils_publics
 with (security_barrier = true) as
 select p.id, p.nom, p.bio, p.fiche, p.cree_le, coalesce(r.role, 'visiteur') as role,
-       coalesce(r.discord_roles, '{}'::text[]) as roles_discord
+       coalesce(r.discord_roles, '{}'::text[]) as roles_discord, p.avatar_url
 from public.profils p
 left join public.roles_site r on r.user_id = p.id;
 
@@ -1136,3 +1143,27 @@ create policy "presence supprimer la mienne" on public.evenements_presence
 -- Sondages : le vote peut désormais être une abstention (option_id nul, abstention vraie).
 -- Les règles existantes (vote visible par le rôle, sondage ouvert, un seul vote par compte) s'appliquent déjà.
 grant select (sondage_id, user_id, option_id, abstention, cree_le) on public.sondage_votes to authenticated;
+
+-- 18) Photos de profil : bucket public « avatars » dans Supabase Storage (2 Mo maximum, images seulement).
+-- Chaque compte range sa photo dans son dossier <identifiant>/ ; il peut ajouter, remplacer ou supprimer
+-- seulement les fichiers de son dossier. Tout le monde peut lire les photos (bucket public).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "avatars lecture publique" on storage.objects;
+create policy "avatars lecture publique" on storage.objects
+    for select to anon, authenticated using (bucket_id = 'avatars');
+drop policy if exists "avatar ajouter le sien" on storage.objects;
+create policy "avatar ajouter le sien" on storage.objects
+    for insert to authenticated
+    with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "avatar modifier le sien" on storage.objects;
+create policy "avatar modifier le sien" on storage.objects
+    for update to authenticated
+    using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text)
+    with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "avatar supprimer le sien" on storage.objects;
+create policy "avatar supprimer le sien" on storage.objects
+    for delete to authenticated
+    using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);

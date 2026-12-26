@@ -5,11 +5,11 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
-        visiteur: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe, y réagir et y répondre', 'Indiquer ta présence aux événements de l’agenda', 'Supprimer ton compte toi-même'],
+        visiteur: ['Écrire ta bio, modifier ton nom affiché et choisir ta photo de profil', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe, y réagir et y répondre', 'Indiquer ta présence aux événements de l’agenda', 'Supprimer ton compte toi-même'],
         membre: ['Tout ce que peut faire un visiteur', 'Voter aux sondages internes quand un sondage autorise ton rôle'],
         bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces'],
@@ -205,7 +205,7 @@
             } },
             { cle: 'profil', libelle: 'Ouvrir ton profil public et copier son lien', fait: !!fait.profil, action: 'Ouvrir mon profil', exec: () => {
                 marquerParcours('profil');
-                window.open('/membre/?id=' + encodeURIComponent(c.id), '_blank', 'noopener');
+                window.open(adresseProfil(c.id), '_blank', 'noopener');
             } },
             { cle: 'notifs', libelle: 'Regarder tes notifications (cloche en bas à droite)', fait: !!fait.notifs, action: 'Ouvrir mes notifications', exec: () => {
                 marquerParcours('notifs');
@@ -545,7 +545,7 @@
         if (!c || !ETAT.compte) return null;
         const uid = ETAT.compte.id;
         const res = await Promise.allSettled([
-            c.from('profils').select('id, nom, bio, fiche, cree_le').eq('id', uid).maybeSingle(),
+            c.from('profils').select('id, nom, bio, fiche, cree_le, avatar_url').eq('id', uid).maybeSingle(),
             c.from('roles_site').select('role, permissions, role_manuel, role_discord, discord_nom, discord_roles').eq('user_id', uid).maybeSingle(),
             c.from('annonces').select('id, titre, texte, brouillon, epingle, archivee, cree_le').eq('auteur_id', uid).order('cree_le', { ascending: false }),
             c.from('reactions_annonces').select('annonce_id, reaction, cree_le').eq('user_id', uid),
@@ -568,6 +568,12 @@
             const r = await c.from('annonce_reponses').select('id, annonce_id, texte, cree_le').eq('auteur_id', uid).order('cree_le', { ascending: false });
             if (!r.error) reponses = r.data;
         }
+        let profil = donnee(0);
+        if (profil === null) {
+            // Base pas encore mise à jour : la colonne avatar_url n'existe pas encore.
+            const r = await c.from('profils').select('id, nom, bio, fiche, cree_le').eq('id', uid).maybeSingle();
+            if (!r.error) profil = r.data;
+        }
         const utilisateur = donnee(9);
         return {
             exporte_le: new Date().toISOString(),
@@ -577,7 +583,7 @@
                 cree_le: (utilisateur && utilisateur.user && utilisateur.user.created_at) || ETAT.compte.creeLe,
                 derniere_connexion: (utilisateur && utilisateur.user && utilisateur.user.last_sign_in_at) || null
             },
-            profil: donnee(0),
+            profil,
             role: donnee(1),
             annonces: donnee(2) || [],
             reponses_aux_annonces: reponses || [],
@@ -618,7 +624,7 @@
 
     $('btn-copier-profil').addEventListener('click', async () => {
         if (!ETAT.compte) return;
-        const url = location.origin + '/membre/?id=' + encodeURIComponent(ETAT.compte.id);
+        const url = location.origin + adresseProfil(ETAT.compte.id);
         const succes = $('succes-copie-profil');
         let ok = false;
         try {
@@ -784,8 +790,15 @@
 
         // En-tête
         const avatar = $('mon-avatar');
-        avatar.textContent = initiales(c.nom);
         avatar.className = 'compte-avatar role-' + c.role;
+        remplirAvatar(avatar, c.nom, c.avatarUrl);
+        const apercu = $('photo-apercu');
+        if (apercu) {
+            apercu.className = 'compte-avatar compte-avatar-grand role-' + c.role;
+            remplirAvatar(apercu, c.nom, c.avatarUrl);
+        }
+        const btnPhotoSuppr = $('btn-photo-suppr');
+        if (btnPhotoSuppr) btnPhotoSuppr.hidden = !c.avatarUrl;
         $('mon-nom').textContent = c.nom;
         const badgeRole = $('mon-role');
         badgeRole.className = 'badge-compte role-' + c.role;
@@ -856,7 +869,7 @@
 
         // Cartes de l’écosystème des comptes : profil public, notifications, événements, demandes, sessions, parcours.
         const lienProfil = $('lien-profil-public');
-        if (lienProfil) lienProfil.href = '/membre/?id=' + encodeURIComponent(c.id);
+        if (lienProfil) lienProfil.href = adresseProfil(c.id);
         remplirNotificationsCompte();
         remplirMesEvenements();
         remplirDemandes();
@@ -1699,6 +1712,193 @@
     // ===== Événements : profil (nom + bio) =====
     $('profil-bio').addEventListener('input', () => {
         $('bio-compteur').textContent = String($('profil-bio').value.length);
+    });
+
+    // ===== Photo de profil (Supabase Storage, bucket public « avatars », dossier <identifiant>/) =====
+    const PHOTO_TAILLE_MAX = 2 * 1024 * 1024;      // 2 Mo dans le bucket
+    const PHOTO_SOURCE_MAX = 15 * 1024 * 1024;     // 15 Mo pour une image à redimensionner
+    const PHOTO_COTE = 512;                        // côté maxi après redimensionnement
+    const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+    let minuteurPhoto = null;
+
+    function extensionPhoto(type) {
+        if (type === 'image/webp') return 'webp';
+        if (type === 'image/png') return 'png';
+        if (type === 'image/gif') return 'gif';
+        return 'jpg';
+    }
+
+    // Redimensionne une image (côté maxi 512 px) et la convertit en WebP (ou JPEG si WebP impossible).
+    async function redimensionnerPhoto(fichier) {
+        let source;
+        let largeur, hauteur;
+        if (typeof createImageBitmap === 'function') {
+            try {
+                source = await createImageBitmap(fichier, { imageOrientation: 'from-image' });
+            } catch (e) {
+                source = await createImageBitmap(fichier);
+            }
+            largeur = source.width;
+            hauteur = source.height;
+        } else {
+            const url = URL.createObjectURL(fichier);
+            try {
+                source = await new Promise((resoudre, rejeter) => {
+                    const img = new Image();
+                    img.onload = () => resoudre(img);
+                    img.onerror = () => rejeter(new Error('image'));
+                    img.src = url;
+                });
+            } finally {
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+            largeur = source.naturalWidth;
+            hauteur = source.naturalHeight;
+        }
+        if (!largeur || !hauteur) throw new Error('image');
+        const echelle = Math.min(1, PHOTO_COTE / Math.max(largeur, hauteur));
+        const l = Math.max(1, Math.round(largeur * echelle));
+        const h = Math.max(1, Math.round(hauteur * echelle));
+        const toile = document.createElement('canvas');
+        toile.width = l;
+        toile.height = h;
+        const ctx = toile.getContext('2d');
+        ctx.drawImage(source, 0, 0, l, h);
+        if (source && typeof source.close === 'function') source.close();
+
+        const convertir = (type, qualite) => new Promise(resoudre => {
+            try { toile.toBlob(resoudre, type, qualite); } catch (e) { resoudre(null); }
+        });
+        let blob = await convertir('image/webp', 0.9);
+        if (!blob || blob.type !== 'image/webp') blob = await convertir('image/jpeg', 0.9);
+        if (!blob) throw new Error('image');
+        // Trop lourd malgré le redimensionnement (rare) : on baisse la qualité.
+        let qualite = 0.8;
+        while (blob.size > PHOTO_TAILLE_MAX && qualite >= 0.5) {
+            const moindre = await convertir(blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg', qualite);
+            if (!moindre) break;
+            blob = moindre;
+            qualite -= 0.15;
+        }
+        return blob;
+    }
+
+    // Efface les fichiers de photo du compte (dossier <identifiant>/), sauf « saufNom » s'il est fourni.
+    async function nettoyerPhotos(c, uid, saufNom) {
+        try {
+            const liste = await c.storage.from('avatars').list(uid);
+            if (liste.error || !Array.isArray(liste.data)) return;
+            const chemins = liste.data
+                .filter(o => o && o.name && o.name !== saufNom)
+                .map(o => uid + '/' + o.name);
+            if (chemins.length) await c.storage.from('avatars').remove(chemins);
+        } catch (e) {}
+    }
+
+    // Envoie la photo dans le bucket « avatars » puis enregistre son adresse dans le profil.
+    // Le fichier porte un nom versionné : l'ancienne photo reste intacte tant que la base n'est pas mise à jour.
+    async function enregistrerPhoto(c, compte, blob, ext) {
+        const version = Date.now();
+        const nom = 'avatar-' + version + '.' + ext;
+        const chemin = compte.id + '/' + nom;
+        const envoi = await c.storage.from('avatars').upload(chemin, blob, {
+            contentType: blob.type || 'image/webp',
+            cacheControl: '3600'
+        });
+        if (envoi.error) return { erreur: envoi.error };
+        const publique = c.storage.from('avatars').getPublicUrl(chemin);
+        const url = publique && publique.data && publique.data.publicUrl ? publique.data.publicUrl + '?v=' + version : '';
+        if (!url || !estUrlAvatar(url)) {
+            try { await c.storage.from('avatars').remove([chemin]); } catch (e) {}
+            return { erreur: { message: 'adresse' } };
+        }
+        const { data: modifie, error } = await c.from('profils').update({ avatar_url: url }).eq('id', compte.id).select('id');
+        if (error || !modifie || !modifie.length) {
+            // La base n'a pas changé : on retire seulement le nouveau fichier, l'ancienne photo reste valable.
+            try { await c.storage.from('avatars').remove([chemin]); } catch (e) {}
+            return { erreur: error || { message: 'profil' } };
+        }
+        // Enregistrement réussi : on efface les anciennes photos du dossier.
+        await nettoyerPhotos(c, compte.id, nom);
+        return { url };
+    }
+
+    function messageErreurPhoto(erreur) {
+        const texte = (erreur && (erreur.message || erreur.error)) || '';
+        if (/bucket|row-level security|permission|policy/i.test(texte)) return 'L’envoi de la photo est indisponible pour le moment. Réessaie plus tard.';
+        if (/too large|payload|exceeded|maximum/i.test(texte)) return 'La photo ne doit pas dépasser 2 Mo.';
+        return 'Enregistrement de la photo impossible. Réessaie dans un instant.';
+    }
+
+    $('btn-photo').addEventListener('click', () => $('photo-fichier').click());
+
+    $('photo-fichier').addEventListener('change', async () => {
+        const champ = $('photo-fichier');
+        const fichier = champ.files && champ.files[0];
+        if (!fichier || !ETAT.compte) return;
+        const zoneErreur = $('erreur-photo');
+        const zoneSucces = $('succes-photo');
+        masquer(zoneErreur);
+        masquer(zoneSucces);
+        champ.value = '';
+        if (!PHOTO_TYPES.includes(fichier.type)) {
+            return afficherErreur(zoneErreur, 'Format non reconnu. Choisis une image PNG, JPG, WebP ou GIF.');
+        }
+        const estGif = fichier.type === 'image/gif';
+        if (estGif && fichier.size > PHOTO_TAILLE_MAX) {
+            return afficherErreur(zoneErreur, 'Pour un GIF animé, la taille maximale est de 2 Mo.');
+        }
+        if (!estGif && fichier.size > PHOTO_SOURCE_MAX) {
+            return afficherErreur(zoneErreur, 'L’image est trop lourde (15 Mo maximum).');
+        }
+        const bouton = $('btn-photo');
+        await avecBouton(bouton, 'Envoi…', async () => {
+            const c = sb();
+            if (!c) return afficherErreur(zoneErreur, 'Enregistrement de la photo impossible. Réessaie dans un instant.');
+            let blob = fichier;
+            try {
+                if (!estGif) blob = await redimensionnerPhoto(fichier);
+            } catch (e) {
+                return afficherErreur(zoneErreur, 'Impossible de lire cette image. Essaie une autre photo.');
+            }
+            if (!blob || blob.size > PHOTO_TAILLE_MAX) {
+                return afficherErreur(zoneErreur, 'La photo dépasse 2 Mo après préparation. Choisis une image plus petite.');
+            }
+            const r = await enregistrerPhoto(c, ETAT.compte, blob, estGif ? 'gif' : extensionPhoto(blob.type));
+            if (r.erreur) {
+                const texte = (r.erreur && r.erreur.message) || '';
+                if (/jwt|token|session/i.test(texte)) {
+                    const etat = await rafraichirDonnees();
+                    if (etat !== 'connecte') { afficherVue('auth'); return afficherErreur($('erreur-connexion'), 'Ta session a expiré. Reconnecte-toi.'); }
+                }
+                return afficherErreur(zoneErreur, messageErreurPhoto(r.erreur));
+            }
+            const etat = await rafraichirDonnees();
+            if (etat === 'connecte') remplirTableauDeBord();
+            minuteurPhoto = afficherSucces(zoneSucces, 'Photo enregistrée. Elle s’affiche sur ton profil, dans « Mon compte » et dans « Nos membres ».', minuteurPhoto);
+        });
+    });
+
+    $('btn-photo-suppr').addEventListener('click', async () => {
+        if (!ETAT.compte) return;
+        const zoneErreur = $('erreur-photo');
+        const zoneSucces = $('succes-photo');
+        masquer(zoneErreur);
+        masquer(zoneSucces);
+        if (!window.confirm('Retirer ta photo de profil ?')) return;
+        const bouton = $('btn-photo-suppr');
+        await avecBouton(bouton, 'Suppression…', async () => {
+            const c = sb();
+            if (!c) return afficherErreur(zoneErreur, 'Suppression de la photo impossible. Réessaie dans un instant.');
+            const { data: modifie, error } = await c.from('profils').update({ avatar_url: null }).eq('id', ETAT.compte.id).select('id');
+            if (error || !modifie || !modifie.length) {
+                return afficherErreur(zoneErreur, 'Suppression de la photo impossible. Réessaie dans un instant.');
+            }
+            await nettoyerPhotos(c, ETAT.compte.id);
+            const etat = await rafraichirDonnees();
+            if (etat === 'connecte') remplirTableauDeBord();
+            minuteurPhoto = afficherSucces(zoneSucces, 'Photo retirée. Les initiales s’affichent à la place.', minuteurPhoto);
+        });
     });
 
     $('form-profil').addEventListener('submit', async e => {
