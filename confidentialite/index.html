@@ -32,7 +32,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=16">
+    <link rel="stylesheet" href="/style.css?v=18">
 
     <!-- Anti-FOUC -->
     <script>
@@ -120,15 +120,15 @@
 
         <div class="legal-bloc">
             <h2>Données publiques</h2>
-            <p>Ces données sont visibles par tous les visiteurs, sur l’accueil du site, dans l’annuaire (<strong>/membre/</strong>), sur les profils publics et dans les autres parties publiques :</p>
+            <p>Ces données sont visibles par toutes les personnes, avec ou sans compte, sur l’accueil du site, dans l’annuaire (<strong>/membre/</strong>), sur les profils publics et dans les autres parties publiques :</p>
             <ul>
                 <li><strong>Nom affiché</strong> et <strong>bio</strong> (choisis par la personne), visibles dans « Nos membres », dans l’annuaire et sur le profil public ;</li>
-                <li><strong>Rôle sur le site</strong> : membre, bureau, député, président du groupe SEC ou modérateur ;</li>
+                <li><strong>Rôle sur le site</strong> : visiteur (compte sans rôle du parti ni fiche du Bureau ou du groupe SEC), membre, bureau, député, président du groupe SEC ou modérateur ;</li>
                 <li><strong>Fiche « Nos membres »</strong> reliée au compte (par exemple « Clem »), s’il y en a une ;</li>
                 <li><strong>Rôles Discord reconnus</strong> à la dernière connexion (par exemple « Député ») : affichés sur le profil public à titre indicatif ;</li>
-                <li><strong>Date de création du compte</strong> (« Membre depuis le … ») ;</li>
+                <li><strong>Date de création du compte</strong> (« Inscrit depuis le … ») ;</li>
                 <li><strong>Annonces publiées</strong> : nom de l’auteur, rôle, titre, texte, date, épingle éventuelle et archive éventuelle. Les brouillons ne sont pas publics ;</li>
-                <li><strong>Réponses aux annonces</strong> : nom affiché, rôle, texte et date de la réponse, visibles sous l’annonce par tous les visiteurs ;</li>
+                <li><strong>Réponses aux annonces</strong> : nom affiché, rôle, texte et date de la réponse, visibles sous l’annonce par toutes les personnes, avec ou sans compte ;</li>
                 <li><strong>Réactions aux annonces</strong> : nombre de réactions par annonce et par type (✅, 👏, ❤️, ❓). Le nom des personnes qui réagissent n’est visible que par l’auteur de l’annonce et les modérateurs ;</li>
                 <li><strong>Agenda</strong> : date, titre, description, lieu et liens des événements publiés ;</li>
                 <li><strong>Présence aux événements</strong> : nombre de « Je participe », « Peut-être » et « Absent » par événement, sans les noms.</li>
@@ -141,11 +141,11 @@
             <ul>
                 <li><strong>Adresse e-mail</strong> : celle saisie à l’inscription, ou ajoutée dans « Mon compte » après une connexion Discord. Elle sert à se connecter et à retrouver un compte.</li>
                 <li><strong>Mot de passe</strong> : conservé chiffré (haché) par Supabase. Personne ne peut le lire, pas même le modérateur. 8 caractères minimum.</li>
-                <li><strong>Compte Discord</strong> : nom d’utilisateur, identifiant et rôles lus dans le serveur Discord de l’Hémicycle à la connexion. L’identifiant Discord sert à relier la fiche « Nos membres » ; les rôles Discord donnent le rôle sur le site.</li>
+                <li><strong>Compte Discord</strong> : nom d’utilisateur, identifiant et rôles lus dans le serveur Discord de l’Hémicycle à la connexion. L’identifiant Discord sert à relier la fiche « Nos membres » ; les rôles Discord et la fiche « Nos membres » donnent le rôle sur le site ; à défaut, le compte est « visiteur ».</li>
                 <li><strong>Permissions en plus du rôle</strong> : agenda, sondages, annonces ou modération, cochées par le modérateur pour un compte. Elles sont visibles par la personne concernée et par le modérateur.</li>
                 <li><strong>Réaction aux annonces</strong> : le type de réaction choisi sur une annonce (un seul par annonce, modifiable) est lié au compte. Seule la personne concernée voit sa propre réaction ; l’auteur de l’annonce et les modérateurs voient la liste des personnes qui ont réagi (nom et type de réaction) ; les autres, connectés ou non, ne voient que les compteurs par type.</li>
                 <li><strong>Sondages internes</strong> : question, options, rôles autorisés à voter, date de clôture éventuelle, votes et abstentions. Chaque sondage est visible et votable par les rôles choisis par la personne qui le lance, ainsi que par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages »). Chaque compte a un seul vote ou une seule abstention par sondage, modifiable tant que le sondage est ouvert. Les résultats sont affichés en nombre de voix par option et le taux de participation par rôle (nombre d’éligibles, de participants et d’abstentions), sans la liste des votants, avant la clôture si le lanceur l’a choisi, sinon une fois le sondage clôturé ; seule la personne concernée voit son propre vote ou son abstention.</li>
-                <li><strong>Réponse de présence aux événements</strong> : « Je participe », « Peut-être » ou « Absent », liée au compte et modifiable à tout moment. Seule la personne concernée voit sa propre réponse et le modérateur peut la lire en cas de besoin ; les visiteurs ne voient que les compteurs par événement.</li>
+                <li><strong>Réponse de présence aux événements</strong> : « Je participe », « Peut-être » ou « Absent », liée au compte et modifiable à tout moment. Seule la personne concernée voit sa propre réponse ; seuls les compteurs par événement sont publics.</li>
                 <li><strong>Notifications</strong> : messages créés automatiquement lors d’une nouvelle annonce, d’un sondage, d’une réponse, d’une mention « @Nom », d’une réaction, d’un changement de rôle ou de fiche ou du traitement d’une demande. Chaque compte ne voit et ne marque comme lues que ses propres notifications.</li>
                 <li><strong>Demandes de rôle ou de fiche</strong> : type de demande, rôle ou fiche demandé, message éventuel, statut et réponse du modérateur. Visibles par la personne concernée et par le modérateur.</li>
                 <li><strong>Journal de modération</strong> : trace des actions du modérateur sur les comptes (changement de rôle, de fiche ou de bio, réinitialisation de mot de passe, suppression d’un compte). Les mots de passe n’y figurent jamais.</li>
@@ -156,13 +156,13 @@
         <div class="legal-bloc">
             <h2>Qui peut y accéder</h2>
             <ul>
-                <li><strong>Tout visiteur</strong> : seulement les données publiques.</li>
+                <li><strong>Toute personne, même sans compte</strong> : seulement les données publiques.</li>
                 <li><strong>La personne connectée</strong> : ses propres données, dont son adresse e-mail, ses notifications, ses demandes et ses sessions, dans « Mon compte » ; elle peut les télécharger en JSON depuis l’onglet « Contenus &amp; activité ».</li>
                 <li><strong>Le modérateur du site</strong> (Farès, administrateur) : la liste des comptes avec les adresses e-mail, les profils, les rôles, les permissions, les informations Discord, les demandes de rôle ou de fiche, le journal de modération et la liste des personnes qui ont réagi aux annonces. Il en a besoin pour attribuer un rôle ou une permission, relier une fiche, traiter une demande, réinitialiser un mot de passe ou supprimer un compte ou une annonce. Un compte avec la permission « modération » a les mêmes accès.</li>
                 <li><strong>Les personnes autorisées aux sondages internes</strong> (bureau, dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages ») : tous les sondages, leurs options et le nombre de voix par option quand les résultats sont visibles. Les rôles choisis pour un sondage voient ce sondage, ses options et son propre vote ; le nombre de voix seulement quand les résultats sont visibles. Chacune ne voit que son propre vote.</li>
                 <li><strong>Prestataires techniques</strong> : Supabase (base de données, connexion, fonctions serveur) et Discord (connexion et rôles). Aucun autre destinataire, aucune revente.</li>
             </ul>
-            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; il peut aussi gérer sa propre réaction à une annonce (une seule par annonce et par compte), mais pas celle des autres ; seul un membre du bureau, un député, le président du groupe SEC, un modérateur ou un compte avec la permission « annonces » peut publier une annonce ; un brouillon n’est visible que par son auteur et les modérateurs ; l’auteur peut modifier le titre, le texte, le brouillon ou l’archive de son annonce ; l’épinglage (comptes autorisés à publier) et l’archivage (auteur de l’annonce ou modérateur) passent par des fonctions serveur ; une annonce peut être supprimée par son auteur ou par un modérateur ; l’agenda ne peut être modifié que par les membres du bureau, le président du groupe SEC, le modérateur ou un compte avec la permission « agenda » ; chaque sondage n’est visible et votable que par les rôles choisis et par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages ») ; les résultats ne sont lisibles que si le lanceur a choisi de les montrer avant la clôture, ou une fois le sondage clôturé (à la main ou à sa date de clôture) ; chacun n’y gère que son propre vote (ou sa propre abstention), une seule fois par sondage, et seulement tant que le sondage est ouvert ; chacun ne lit et ne marque comme lues que ses propres notifications ; une demande de rôle ou de fiche n’est lisible et traitable que par son auteur et les modérateurs ; la présence à un événement n’est modifiable que par son auteur et la liste des réacteurs d’une annonce n’est lisible que par l’auteur de l’annonce et les modérateurs ; les rôles, les permissions et les fiches ne changent que par les fonctions serveur, après vérification du droit de modération ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
+            <p>Règles de sécurité appliquées par la base de données : chaque compte ne peut modifier que son nom affiché et sa bio ; il peut aussi gérer sa propre réaction à une annonce (une seule par annonce et par compte), mais pas celle des autres ; seul un membre du bureau, un député, le président du groupe SEC, un modérateur ou un compte avec la permission « annonces » peut publier une annonce ; un brouillon n’est visible que par son auteur et les modérateurs ; l’auteur peut modifier le titre, le texte, le brouillon ou l’archive de son annonce ; l’épinglage (comptes autorisés à publier) et l’archivage (auteur de l’annonce ou modérateur) passent par des fonctions serveur ; une annonce peut être supprimée par son auteur ou par un modérateur ; l’agenda ne peut être modifié que par les membres du bureau, le président du groupe SEC, le modérateur ou un compte avec la permission « agenda » ; chaque sondage n’est visible et votable que par les rôles choisis et par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages ») ; les résultats ne sont lisibles que si le lanceur a choisi de les montrer avant la clôture, ou une fois le sondage clôturé (à la main ou à sa date de clôture) ; chacun n’y gère que son propre vote (ou sa propre abstention), une seule fois par sondage, et seulement tant que le sondage est ouvert ; chacun ne lit et ne marque comme lues que ses propres notifications ; une demande de rôle ou de fiche n’est lisible et traitable que par son auteur et les modérateurs ; la présence à un événement n’est modifiable que par la personne concernée et la liste des réacteurs d’une annonce n’est lisible que par l’auteur de l’annonce et les modérateurs ; les rôles, les permissions et les fiches ne changent que par les fonctions serveur, après vérification du droit de modération ; la clé secrète de la base reste sur le serveur et n’est jamais présente dans les pages du site ; les échanges passent par HTTPS.</p>
         </div>
 
         <div class="legal-bloc">
@@ -297,6 +297,6 @@
 <script src="/animations.js?v=10"></script>
 <script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=10"></script>
-<script src="/pwa.js?v=7"></script>
+<script src="/pwa.js?v=10"></script>
 </body>
 </html>

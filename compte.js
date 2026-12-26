@@ -9,7 +9,8 @@
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
-        membre: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe et y réagir', 'Voter aux sondages internes quand un sondage autorise ton rôle', 'Supprimer ton compte toi-même'],
+        visiteur: ['Écrire ta bio et modifier ton nom affiché', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe, y réagir et y répondre', 'Indiquer ta présence aux événements de l’agenda', 'Supprimer ton compte toi-même'],
+        membre: ['Tout ce que peut faire un visiteur', 'Voter aux sondages internes quand un sondage autorise ton rôle'],
         bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces'],
         president: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
@@ -779,7 +780,7 @@
     function remplirTableauDeBord() {
         const c = ETAT.compte;
         if (!c) return;
-        const role = LIBELLE_ROLE[c.role] || 'Membre';
+        const role = LIBELLE_ROLE[c.role] || 'Visiteur';
 
         // En-tête
         const avatar = $('mon-avatar');
@@ -800,7 +801,7 @@
             puceFiche.hidden = true;
             puceFiche.textContent = '';
         }
-        $('mon-depuis').textContent = 'Membre depuis le ' + dateFr(c.creeLe);
+        $('mon-depuis').textContent = 'Inscrit depuis le ' + dateFr(c.creeLe);
         appliquerDiscord();
 
         // Formulaire de profil
@@ -834,7 +835,7 @@
         $('role-titre').textContent = role;
         const liste = $('liste-droits');
         liste.textContent = '';
-        const droits = [...(DROITS[c.role] || DROITS.membre)];
+        const droits = [...(DROITS[c.role] || DROITS.visiteur)];
         // On n'ajoute un droit que s'il n'est pas déjà donné par le rôle (même règle que aPermission).
         const roleSeul = { role: c.role, permissions: [] };
         PERMISSIONS.forEach(p => {
@@ -881,7 +882,7 @@
         if (avecAuteur) {
             tete.append(
                 el('strong', '', a.auteurNom || 'Compte supprimé'),
-                el('span', 'badge-compte role-' + (a.auteurRole || 'membre'), LIBELLE_ROLE[a.auteurRole] || 'Membre'),
+                el('span', 'badge-compte role-' + (a.auteurRole || 'visiteur'), LIBELLE_ROLE[a.auteurRole] || 'Visiteur'),
                 el('time', 'annonce-date', dateFr(a.creeLe))
             );
         } else {
@@ -1206,6 +1207,7 @@
             const selRole = el('select');
             const choixRoles = [
                 { valeur: 'auto', libelle: 'Automatique (selon Discord)' },
+                { valeur: 'visiteur', libelle: LIBELLE_ROLE.visiteur },
                 { valeur: 'membre', libelle: LIBELLE_ROLE.membre },
                 { valeur: 'bureau', libelle: LIBELLE_ROLE.bureau },
                 { valeur: 'depute', libelle: LIBELLE_ROLE.depute },
@@ -1385,7 +1387,7 @@
         const cible = (ETAT.comptesMod || []).find(x => x.id === d.userId);
         const bloc = el('div', 'mod-demande statut-' + d.statut);
         const tete = el('div', 'mod-demande-tete');
-        tete.append(el('strong', '', cible ? cible.nom : 'Compte inconnu'), el('span', 'badge-compte role-' + (cible ? cible.role : 'membre'), cible ? (LIBELLE_ROLE[cible.role] || cible.role) : 'Membre'));
+        tete.append(el('strong', '', cible ? cible.nom : 'Compte inconnu'), el('span', 'badge-compte role-' + (cible ? cible.role : 'visiteur'), cible ? (LIBELLE_ROLE[cible.role] || cible.role) : 'Visiteur'));
         if (cible && cible.fiche) tete.append(el('span', 'compte-puce-fiche', 'Fiche : ' + cible.fiche));
         if (cible && cible.email) tete.append(el('span', 'mod-email', cible.email));
         tete.append(el('time', 'annonce-date', dateFr(d.creeLe)));

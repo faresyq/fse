@@ -6,7 +6,7 @@
 // Pour une nouvelle version : changer VERSION ci-dessous, passer les ?v= des pages à la nouvelle
 // valeur, puis mettre à jour la liste A_METTRE_EN_CACHE (et ?v= dans pwa.js).
 
-const VERSION = 'v8';
+const VERSION = 'v11';
 const CACHE = 'fse-' + VERSION;
 const PAGE_HORS_LIGNE = '/hors-ligne.html';
 
@@ -22,20 +22,20 @@ const A_METTRE_EN_CACHE = [
     '/404.html',
     PAGE_HORS_LIGNE,
     // Feuille de style, scripts et polices
-    '/style.css?v=16',
+    '/style.css?v=18',
     '/animations.js?v=10',
     '/themes.js?v=2',
     '/page-commune.js?v=10',
     '/parti.js?v=10',
-    '/pwa.js?v=7',
+    '/pwa.js?v=10',
     '/hiver.js',
     '/votes.js',
     '/agenda.js?v=2',
-    '/comptes.js?v=2',
-    '/comptes-commun.js?v=2',
-    '/compte.js?v=2',
+    '/comptes.js?v=4',
+    '/comptes-commun.js?v=3',
+    '/compte.js?v=4',
     '/notifications.js?v=1',
-    '/membre.js?v=1',
+    '/membre.js?v=3',
     '/config-supabase.js',
     '/supabase.min.js',
     '/fonts/inter.woff2',

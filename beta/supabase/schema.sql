@@ -49,22 +49,25 @@ alter table public.profils drop constraint if exists profils_bio_longueur;
 alter table public.profils add constraint profils_bio_longueur check (char_length(bio) <= 400);
 
 -- 3) Partie privée du compte : rôle sur le site, permissions en plus, lien Discord, rôles Discord lus.
---    Rôles possibles : membre (membre lambda), bureau (Bureau de la FSE), depute (député SEC),
+--    Rôles possibles : visiteur (compte sans rôle du parti : visiteurs et sympathisants), membre (membre
+--    lambda du parti), bureau (Bureau de la FSE), depute (député SEC),
 --    president (président du groupe SEC : droits d'un député, plus l'agenda et les sondages),
 --    moderateur (gère le site).
 --    Permissions possibles (colonne permissions, cochées à la main par le modérateur en plus du rôle) :
 --    agenda (gérer l'agenda), sondages (gérer les sondages), annonces (publier et épingler des annonces),
 --    moderation (pouvoirs du modérateur : comptes, journal, modération des annonces).
---    role_discord ne contient que les rôles donnés par Discord (membre, bureau, depute, moderateur) :
+--    role_discord ne contient que les rôles donnés par Discord (visiteur, membre, bureau, depute, moderateur) :
 --    le rôle « president » et les permissions sont choisis à la main par le modérateur.
+--    Un nouveau compte est « visiteur » par défaut ; il devient « membre » (ou plus) quand Discord
+--    lui donne un des rôles du parti configurés dans l'Edge Function sync-discord.
 --    Aucune écriture directe depuis le site : seuls les modérateurs (fonctions serveur)
 --    et les Edge Functions (clé secrète) modifient ces valeurs.
 create table if not exists public.roles_site (
     user_id           uuid primary key references auth.users(id) on delete cascade,
-    role              text not null default 'membre' check (role in ('membre', 'bureau', 'depute', 'president', 'moderateur')),
+    role              text not null default 'visiteur' check (role in ('visiteur', 'membre', 'bureau', 'depute', 'president', 'moderateur')),
     permissions       text[] not null default '{}' check (permissions <@ array['agenda', 'sondages', 'annonces', 'moderation']::text[]),
     role_manuel       boolean not null default false,
-    role_discord      text check (role_discord in ('membre', 'bureau', 'depute', 'moderateur')),
+    role_discord      text check (role_discord in ('visiteur', 'membre', 'bureau', 'depute', 'moderateur')),
     discord_id        text unique,
     discord_nom       text,
     discord_roles     text[] not null default '{}',
@@ -72,13 +75,14 @@ create table if not exists public.roles_site (
     maj_le            timestamptz not null default now()
 );
 
--- Met à jour la règle des rôles si la table existait déjà (ajout des rôles « bureau » et « president »).
+-- Met à jour la règle des rôles si la table existait déjà (ajout des rôles « visiteur », « bureau » et « president »).
+alter table public.roles_site alter column role set default 'visiteur';
 alter table public.roles_site drop constraint if exists roles_site_role_check;
 alter table public.roles_site add constraint roles_site_role_check
-    check (role in ('membre', 'bureau', 'depute', 'president', 'moderateur'));
+    check (role in ('visiteur', 'membre', 'bureau', 'depute', 'president', 'moderateur'));
 alter table public.roles_site drop constraint if exists roles_site_role_discord_check;
 alter table public.roles_site add constraint roles_site_role_discord_check
-    check (role_discord in ('membre', 'bureau', 'depute', 'moderateur'));
+    check (role_discord in ('visiteur', 'membre', 'bureau', 'depute', 'moderateur'));
 -- Permissions accordées à la main par le modérateur, en plus des droits du rôle.
 alter table public.roles_site add column if not exists permissions text[] not null default '{}';
 alter table public.roles_site drop constraint if exists roles_site_permissions_check;
@@ -615,7 +619,7 @@ create policy "vote modifier le sien (autorises, sondage ouvert)" on public.sond
 -- ============================================================================
 create or replace view public.profils_publics
 with (security_barrier = true) as
-select p.id, p.nom, p.bio, p.fiche, p.cree_le, coalesce(r.role, 'membre') as role,
+select p.id, p.nom, p.bio, p.fiche, p.cree_le, coalesce(r.role, 'visiteur') as role,
        coalesce(r.discord_roles, '{}'::text[]) as roles_discord
 from public.profils p
 left join public.roles_site r on r.user_id = p.id;
@@ -1000,11 +1004,13 @@ declare
 begin
     if new.role is distinct from old.role then
         v_libelle := case new.role
+            when 'visiteur' then 'Visiteur'
+            when 'membre' then 'Membre'
             when 'bureau' then 'Bureau'
             when 'depute' then 'Député'
             when 'president' then 'Président du groupe SEC'
             when 'moderateur' then 'Modérateur'
-            else 'Membre' end;
+            else new.role end;
         v_texte := 'Ton rôle sur le site est maintenant : ' || v_libelle || '.';
     elsif new.permissions is distinct from old.permissions then
         v_texte := 'Tes droits en plus du rôle ont été mis à jour.';

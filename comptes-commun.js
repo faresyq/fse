@@ -4,7 +4,7 @@
 // permis par la sécurité par ligne de la base (RLS). La clé secrète reste côté serveur (Edge Functions).
 // Sans configuration ou sans la bibliothèque Supabase, sb() renvoie null et les scripts ne changent rien à la page.
 window.FSEComptes = (function () {
-    const LIBELLE_ROLE = { membre: 'Membre', bureau: 'Bureau', depute: 'Député', president: 'Président du groupe SEC', moderateur: 'Modérateur' };
+    const LIBELLE_ROLE = { visiteur: 'Visiteur', membre: 'Membre', bureau: 'Bureau', depute: 'Député', president: 'Président du groupe SEC', moderateur: 'Modérateur' };
     // Les 4 réactions possibles à une annonce (même liste que la contrainte de la base).
     const REACTIONS = [
         { cle: 'ok', emoji: '✅', libelle: 'D’accord' },
@@ -114,7 +114,7 @@ window.FSEComptes = (function () {
 
     // ===== Lectures publiques =====
     // Profil public : id, nom, bio, role, fiche, creeLe (vue profils_publics).
-    const versPublic = (l) => ({ id: l.id, nom: l.nom, bio: l.bio || '', role: l.role || 'membre', fiche: l.fiche || null, creeLe: l.cree_le });
+    const versPublic = (l) => ({ id: l.id, nom: l.nom, bio: l.bio || '', role: l.role || 'visiteur', fiche: l.fiche || null, creeLe: l.cree_le });
 
     // Tous les membres du site (une ligne par compte). Renvoie null si le service est indisponible.
     async function chargerMembres() {
@@ -149,7 +149,7 @@ window.FSEComptes = (function () {
                 archivee: !!a.archivee,
                 auteurId: a.auteur_id,
                 auteurNom: auteur ? auteur.nom : 'Compte supprimé',
-                auteurRole: auteur ? (auteur.role || 'membre') : 'membre'
+                auteurRole: auteur ? (auteur.role || 'visiteur') : 'visiteur'
             };
         });
     }
@@ -399,7 +399,7 @@ window.FSEComptes = (function () {
                 bio: p.data.bio || '',
                 fiche: p.data.fiche || null,
                 creeLe: p.data.cree_le,
-                role: roleLigne.role || 'membre',
+                role: roleLigne.role || 'visiteur',
                 permissions: Array.isArray(roleLigne.permissions) ? roleLigne.permissions : [],
                 roleManuel: !!roleLigne.role_manuel,
                 roleDiscord: roleLigne.role_discord || null,
@@ -444,7 +444,7 @@ window.FSEComptes = (function () {
             etat: 'ok',
             profil: {
                 id: d.id, nom: d.nom, bio: d.bio || '', fiche: d.fiche || null, creeLe: d.cree_le,
-                role: d.role || 'membre', rolesDiscord: Array.isArray(d.roles_discord) ? d.roles_discord : []
+                role: d.role || 'visiteur', rolesDiscord: Array.isArray(d.roles_discord) ? d.roles_discord : []
             }
         };
     }
@@ -464,7 +464,7 @@ window.FSEComptes = (function () {
             parAnnonce[rep.annonce_id].push({
                 id: rep.id, annonceId: rep.annonce_id, auteurId: rep.auteur_id,
                 auteurNom: auteur ? auteur.nom : 'Compte supprimé',
-                auteurRole: auteur ? (auteur.role || 'membre') : 'membre',
+                auteurRole: auteur ? (auteur.role || 'visiteur') : 'visiteur',
                 texte: rep.texte, creeLe: rep.cree_le
             });
         });
@@ -492,7 +492,7 @@ window.FSEComptes = (function () {
                     const tete = el('div', 'annonce-reponse-tete');
                     tete.append(
                         el('strong', '', rep.auteurNom || 'Compte supprimé'),
-                        el('span', 'badge-compte role-' + (rep.auteurRole || 'membre'), LIBELLE_ROLE[rep.auteurRole] || 'Membre'),
+                        el('span', 'badge-compte role-' + (rep.auteurRole || 'visiteur'), LIBELLE_ROLE[rep.auteurRole] || 'Visiteur'),
                         el('time', 'annonce-date', dateFr(rep.creeLe))
                     );
                     if (options.peutSupprimer && options.peutSupprimer(rep)) {

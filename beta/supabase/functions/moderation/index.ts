@@ -21,7 +21,7 @@
 
 import { withSupabase } from 'npm:@supabase/server@1';
 
-const ROLES = ['membre', 'bureau', 'depute', 'president', 'moderateur'];
+const ROLES = ['visiteur', 'membre', 'bureau', 'depute', 'president', 'moderateur'];
 const PERMISSIONS = ['agenda', 'sondages', 'annonces', 'moderation'];
 const CARACTERES_INTERDITS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 const texte = (v: unknown): string => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim() : '');
@@ -120,7 +120,7 @@ export default {
         admin.from('profils').select('nom, fiche').eq('id', userId).maybeSingle(),
       ]);
       if (resMonRole.error) { console.error('moderation : lecture impossible :', resMonRole.error.message); return erreur(500, 'serveur', 'Vérification impossible.'); }
-      const monRole = resMonRole.data?.role ?? 'membre';
+      const monRole = resMonRole.data?.role ?? 'visiteur';
       const mesPermissions = Array.isArray(resMonRole.data?.permissions) ? resMonRole.data.permissions : [];
       // Le dernier compte qui peut modérer ne peut pas partir : sinon plus personne ne gère le site.
       if (aPouvoirModeration(monRole, mesPermissions) && (await nbModerateurs(userId)) === 0) {
@@ -238,7 +238,7 @@ export default {
           fiche: p.fiche ?? null,
           creeLe: p.cree_le,
           email: emails.get(p.id) ?? '',
-          role: r?.role ?? 'membre',
+          role: r?.role ?? 'visiteur',
           permissions: Array.isArray(r?.permissions) ? r.permissions : [],
           roleManuel: !!r?.role_manuel,
           roleDiscord: r?.role_discord ?? null,
@@ -274,8 +274,8 @@ export default {
 
       if (corps.role !== undefined) {
         if (corps.role === 'auto') {
-          // Le rôle suit de nouveau Discord (ou « membre » si le compte n'a jamais utilisé Discord).
-          const roleAuto = roleCible.role_discord || 'membre';
+          // Le rôle suit de nouveau Discord (ou « visiteur » si le compte n'a jamais utilisé Discord).
+          const roleAuto = roleCible.role_discord || 'visiteur';
           roleFinal = roleAuto;
           champsRole.role = roleAuto;
           champsRole.role_manuel = false;
