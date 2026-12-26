@@ -49,7 +49,7 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 491,
+      "adherents": 490,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-26T19:45:11.908Z"
+  "genere": "2026-12-26T20:13:55.165Z"
 }
