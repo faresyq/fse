@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Page introuvable — FSE | Fédération Socialiste et Écologiste</title>
+    <script>
+        // Adresses jolies des profils : /profil/<nom> → /profil/?nom=<nom> (ou ?id= pour un identifiant).
+        (function () {
+            var m = /^\/profil\/([^\/]+)\/?$/.exec(location.pathname);
+            if (!m) return;
+            var seg;
+            try { seg = decodeURIComponent(m[1]); } catch (e) { return; }
+            if (!seg) return;
+            var estId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seg);
+            location.replace('/profil/?' + (estId ? 'id=' : 'nom=') + encodeURIComponent(seg) + location.hash);
+        })();
+    </script>
     <meta name="robots" content="noindex">
     <meta name="description" content="Page introuvable sur le site de la Fédération Socialiste et Écologiste (FSE).">
     <meta property="og:type" content="website">
@@ -31,7 +43,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=18">
+    <link rel="stylesheet" href="/style.css?v=19">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -212,9 +224,9 @@
 </div>
 
 <script src="/hiver.js"></script>
-<script src="/animations.js?v=10"></script>
+<script src="/animations.js?v=11"></script>
 <script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=10"></script>
-<script src="/pwa.js?v=11"></script>
+<script src="/pwa.js?v=13"></script>
 </body>
 </html>

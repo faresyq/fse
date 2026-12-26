@@ -46,6 +46,37 @@ window.FSEComptes = (function () {
         return String(nom || '').trim().split(/\s+/).map(m => m[0]).join('').slice(0, 2).toUpperCase() || '?';
     }
 
+    // Adresse de la page de profil public d'un membre (/profil/?id=…).
+    function adresseProfil(id) {
+        return '/profil/?id=' + encodeURIComponent(id);
+    }
+
+    // Vrai si l'adresse est une adresse https acceptée pour une photo de profil (même règle que la base).
+    function estUrlAvatar(url) {
+        return typeof url === 'string' && /^https:\/\//.test(url) && url.length <= 500;
+    }
+
+    // Remplit un élément avatar avec la photo de profil, ou les initiales s'il n'y en a pas (ou si l'image ne charge pas).
+    function remplirAvatar(cible, nom, url) {
+        if (!cible) return;
+        cible.textContent = '';
+        if (estUrlAvatar(url)) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.decoding = 'async';
+            img.src = url;
+            img.addEventListener('error', () => {
+                cible.textContent = initiales(nom);
+                cible.classList.add('avatar-init');
+            }, { once: true });
+            cible.classList.remove('avatar-init');
+            cible.append(img);
+        } else {
+            cible.textContent = initiales(nom);
+            cible.classList.add('avatar-init');
+        }
+    }
+
     // Remplit un élément avec un texte où les adresses http(s) deviennent des liens cliquables.
     // Le reste du texte est inséré comme texte simple (jamais de HTML).
     function remplirTexteAvecLiens(conteneur, texte) {
@@ -113,16 +144,20 @@ window.FSEComptes = (function () {
     }
 
     // ===== Lectures publiques =====
-    // Profil public : id, nom, bio, role, fiche, creeLe (vue profils_publics).
-    const versPublic = (l) => ({ id: l.id, nom: l.nom, bio: l.bio || '', role: l.role || 'visiteur', fiche: l.fiche || null, creeLe: l.cree_le });
+    // Profil public : id, nom, bio, avatarUrl, role, fiche, creeLe (vue profils_publics).
+    const versPublic = (l) => ({ id: l.id, nom: l.nom, bio: l.bio || '', avatarUrl: l.avatar_url || '', role: l.role || 'visiteur', fiche: l.fiche || null, creeLe: l.cree_le });
 
     // Tous les membres du site (une ligne par compte). Renvoie null si le service est indisponible.
     async function chargerMembres() {
         const c = sb();
         if (!c) return null;
-        const { data, error } = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role').order('cree_le', { ascending: true });
-        if (error || !Array.isArray(data)) return null;
-        return data.map(versPublic);
+        let r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, avatar_url').order('cree_le', { ascending: true });
+        if (r.error) {
+            // Base pas encore mise à jour : la colonne avatar_url n'existe pas encore.
+            r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role').order('cree_le', { ascending: true });
+        }
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(versPublic);
     }
 
     // Annonces : les épinglées d'abord, puis de la plus récente à la plus ancienne,
@@ -384,10 +419,15 @@ window.FSEComptes = (function () {
         }
         if (!session || !session.user) return { etat: 'anonyme', compte: null, session: null };
         const uid = session.user.id;
-        const [p, r] = await Promise.all([
-            c.from('profils').select('id, nom, bio, fiche, cree_le').eq('id', uid).maybeSingle(),
+        const [rP, r] = await Promise.all([
+            c.from('profils').select('id, nom, bio, fiche, cree_le, avatar_url').eq('id', uid).maybeSingle(),
             c.from('roles_site').select('role, permissions, role_manuel, role_discord, discord_nom, discord_roles, discord_roles_lus').eq('user_id', uid).maybeSingle()
         ]);
+        let p = rP;
+        if (p.error) {
+            // Base pas encore mise à jour : la colonne avatar_url n'existe pas encore.
+            p = await c.from('profils').select('id, nom, bio, fiche, cree_le').eq('id', uid).maybeSingle();
+        }
         if (p.error || !p.data) return { etat: 'anonyme', compte: null, session: null };
         const roleLigne = r.data || {};
         return {
@@ -397,6 +437,7 @@ window.FSEComptes = (function () {
                 id: p.data.id,
                 nom: p.data.nom,
                 bio: p.data.bio || '',
+                avatarUrl: p.data.avatar_url || '',
                 fiche: p.data.fiche || null,
                 creeLe: p.data.cree_le,
                 role: roleLigne.role || 'visiteur',
@@ -429,24 +470,48 @@ window.FSEComptes = (function () {
     }
 
     // Profil public d'un membre (vue profils_publics). Renvoie { etat: 'ok' | 'introuvable' | 'indisponible', profil }.
+    function versProfilPublic(d) {
+        return {
+            id: d.id, nom: d.nom, bio: d.bio || '', avatarUrl: d.avatar_url || '', fiche: d.fiche || null, creeLe: d.cree_le,
+            role: d.role || 'visiteur', rolesDiscord: Array.isArray(d.roles_discord) ? d.roles_discord : []
+        };
+    }
+
     async function chargerProfilPublic(id) {
         const c = sb();
         if (!c) return { etat: 'indisponible', profil: null };
-        let r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, roles_discord').eq('id', id).maybeSingle();
+        let r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, roles_discord, avatar_url').eq('id', id).maybeSingle();
+        if (r.error) {
+            // Base pas encore mise à jour : la colonne avatar_url n'existe pas encore.
+            r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, roles_discord').eq('id', id).maybeSingle();
+        }
         if (r.error) {
             // Base pas encore mise à jour : la colonne roles_discord n'existe pas encore.
             r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role').eq('id', id).maybeSingle();
         }
         if (r.error) return { etat: 'indisponible', profil: null };
         if (!r.data) return { etat: 'introuvable', profil: null };
-        const d = r.data;
-        return {
-            etat: 'ok',
-            profil: {
-                id: d.id, nom: d.nom, bio: d.bio || '', fiche: d.fiche || null, creeLe: d.cree_le,
-                role: d.role || 'visiteur', rolesDiscord: Array.isArray(d.roles_discord) ? d.roles_discord : []
-            }
-        };
+        return { etat: 'ok', profil: versProfilPublic(r.data) };
+    }
+
+    // Profil public d'un membre par son nom affiché (/profil/<nom> ou /profil/?nom=…).
+    async function chargerProfilPublicParNom(nom) {
+        const c = sb();
+        if (!c) return { etat: 'indisponible', profil: null };
+        const cherche = String(nom || '').trim();
+        if (!cherche) return { etat: 'introuvable', profil: null };
+        const motif = cherche.replace(/[\\%_]/g, '\\$&');
+        let r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, roles_discord, avatar_url').ilike('nom', motif);
+        if (r.error) {
+            r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role, roles_discord').ilike('nom', motif);
+        }
+        if (r.error) {
+            r = await c.from('profils_publics').select('id, nom, bio, fiche, cree_le, role').ilike('nom', motif);
+        }
+        if (r.error || !Array.isArray(r.data)) return { etat: 'indisponible', profil: null };
+        const cible = r.data.find(x => String(x.nom || '').toLowerCase() === cherche.toLowerCase());
+        if (!cible) return { etat: 'introuvable', profil: null };
+        return { etat: 'ok', profil: versProfilPublic(cible) };
     }
 
     // Réponses aux annonces, rangées par annonce. Renvoie null si la table n'existe pas encore.
@@ -471,7 +536,7 @@ window.FSEComptes = (function () {
         return parAnnonce;
     }
 
-    // Bloc « Réponses » d'une annonce, partagé par l'accueil, /compte/ et /membre/.
+    // Bloc « Réponses » d'une annonce, partagé par l'accueil, /compte/ et /profil/.
     // options : annonceId, reponses (liste), connecte, peutSupprimer(reponse) (facultatif),
     //           onEnvoyer(texte) async -> bool, onSupprimer(reponse) async -> bool, limite (2 par défaut)
     function zoneReponsesAnnonce(options) {
@@ -691,5 +756,5 @@ window.FSEComptes = (function () {
         } catch (e) { return null; }
     }
 
-    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
+    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
 })();

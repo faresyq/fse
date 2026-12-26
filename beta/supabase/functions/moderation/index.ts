@@ -57,6 +57,23 @@ type LigneProfil = { nom: string; bio: string; fiche: string | null };
 const aPouvoirModeration = (role: unknown, permissions: unknown): boolean =>
   role === 'moderateur' || (Array.isArray(permissions) && permissions.includes('moderation'));
 
+// Efface la photo de profil d'un compte dans le bucket Storage « avatars » (dossier <identifiant>/).
+// Sans effet si le bucket n'existe pas encore ou si le dossier est vide.
+async function supprimerAvatar(admin: any, userId: string): Promise<void> {
+  try {
+    const { data: fichiers, error } = await admin.storage.from('avatars').list(userId);
+    if (error || !Array.isArray(fichiers) || !fichiers.length) return;
+    const chemins = fichiers
+      .filter((f: { name?: string }) => f && f.name)
+      .map((f: { name: string }) => `${userId}/${f.name}`);
+    if (!chemins.length) return;
+    const { error: errSuppr } = await admin.storage.from('avatars').remove(chemins);
+    if (errSuppr) console.warn('moderation : suppression de la photo impossible :', errSuppr.message);
+  } catch (e) {
+    console.warn('moderation : suppression de la photo impossible :', e instanceof Error ? e.message : e);
+  }
+}
+
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return erreur(405, 'methode', 'Méthode non autorisée.');
@@ -133,6 +150,7 @@ export default {
         details: { nom: resMonProfil.data?.nom ?? '', role: monRole, fiche: resMonProfil.data?.fiche ?? null, par: 'soi-meme' },
       });
       if (errJournal) console.error('moderation : journal impossible :', errJournal.message);
+      await supprimerAvatar(admin, userId);
       const { error: errSuppr } = await admin.auth.admin.deleteUser(userId);
       if (errSuppr) {
         // Compte de connexion déjà absent : on efface les lignes restantes.
@@ -375,6 +393,7 @@ export default {
         details: { nom: profilCible.nom, role: roleCible.role, permissions: roleCible.permissions ?? [], fiche: profilCible.fiche },
       });
       if (errJournal) console.error('moderation : journal impossible :', errJournal.message);
+      await supprimerAvatar(admin, cibleId);
 
       // La suppression du compte de connexion efface aussi le profil et la ligne de rôle (ON DELETE CASCADE).
       const { error: errSuppr } = await admin.auth.admin.deleteUser(cibleId);

@@ -6,7 +6,7 @@
     if (!grille || !window.FSEComptes) return;
 
     // Aides partagées avec la page /compte/ (comptes-commun.js).
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, remplirAvatar, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
     let monCompte = null;
 
     // ----- Fenêtre de profil (on réutilise la modale existante #memberModal) -----
@@ -18,7 +18,10 @@
             extra = el('div', 'modal-compte');
             extra.id = 'modalCompte';
             extra.hidden = true;
-            desc.parentElement.insertBefore(extra, desc.nextSibling);
+            // Sous le bouton « Voir profil » (lui-même sous la bio).
+            const blocProfil = document.getElementById('modalProfil');
+            const apres = blocProfil && blocProfil.parentElement === desc.parentElement ? blocProfil.nextSibling : desc.nextSibling;
+            desc.parentElement.insertBefore(extra, apres);
         }
         return extra;
     }
@@ -29,9 +32,14 @@
             extra.hidden = true;
             extra.textContent = '';
         }
+        const blocProfil = document.getElementById('modalProfil');
+        if (blocProfil) blocProfil.hidden = true;
+        const lienProfil = document.getElementById('modalProfilLien');
+        if (lienProfil) lienProfil.removeAttribute('href');
         const desc = document.getElementById('modalDesc');
         if (desc) desc.classList.remove('a-bio');
     }
+
 
     function ouvrirProfil(compte, carte) {
         if (typeof window.openModal !== 'function') return;
@@ -47,19 +55,75 @@
 
         const desc = document.getElementById('modalDesc');
         if (desc && compte.bio) desc.classList.add('a-bio');
+        // Bouton « Voir profil » (couleur GitHub) en bas de la bio, seulement s'il y a une bio.
+        const blocProfil = document.getElementById('modalProfil');
+        const lienProfil = document.getElementById('modalProfilLien');
+        if (blocProfil && lienProfil) {
+            if (compte.bio) {
+                lienProfil.href = adresseProfil(compte.id);
+                lienProfil.setAttribute('aria-label', 'Voir le profil de ' + compte.nom);
+                blocProfil.hidden = false;
+            } else {
+                blocProfil.hidden = true;
+                lienProfil.removeAttribute('href');
+            }
+        }
         const extra = obtenirExtra();
         if (!extra) return;
         extra.hidden = false;
         extra.textContent = '';
         extra.append(el('p', 'modal-compte-ligne', 'Compte du site · Inscrit depuis le ' + dateFr(compte.creeLe)));
-        const lienProfil = el('a', 'modal-compte-lien', 'Voir le profil complet');
-        lienProfil.href = '/membre/?id=' + encodeURIComponent(compte.id);
-        extra.append(lienProfil);
         if (monCompte && monCompte.id === compte.id) {
             const lien = el('a', 'modal-compte-lien', 'Modifier ma bio');
             lien.href = '/compte/#profil';
             extra.append(lien);
         }
+    }
+
+    // Photo de profil : remplace l'image d'une carte de membre officielle (l'ancienne image revient si la photo ne charge pas).
+    function appliquerAvatarCarte(carte, compte) {
+        const av = carte.querySelector('.avatar');
+        if (!av || !compte.avatarUrl) return;
+        const ancien = av.innerHTML;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.addEventListener('error', () => { av.innerHTML = ancien; }, { once: true });
+        img.src = compte.avatarUrl;
+        av.textContent = '';
+        av.append(img);
+    }
+
+    // Photo de profil : même photo sur le siège du député dans l'hémicycle (si la fiche a un siège).
+    function appliquerAvatarSiege(carte, compte) {
+        const titre = carte.querySelector('h4');
+        const nom = titre ? titre.textContent.trim() : '';
+        if (!nom) return;
+        const siege = [...document.querySelectorAll('.seat')].find(s => String(s.dataset.name || '').trim() === nom);
+        const zone = siege ? siege.querySelector('.seat-pic') : null;
+        if (!zone) return;
+        const ancien = zone.innerHTML;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.addEventListener('error', () => {
+            // Si la photo échoue, on remet l'image Discord de la carte (l'ancien contenu du siège peut être vide).
+            const repli = carte.querySelector('.avatar img');
+            const repliSrc = repli ? repli.getAttribute('src') : '';
+            if (repliSrc) {
+                const image = document.createElement('img');
+                image.alt = '';
+                image.decoding = 'async';
+                image.src = repliSrc;
+                zone.textContent = '';
+                zone.append(image);
+            } else if (ancien) {
+                zone.innerHTML = ancien;
+            }
+        }, { once: true });
+        img.src = compte.avatarUrl;
+        zone.textContent = '';
+        zone.append(img);
     }
 
     // Carte d'un membre du site (compte sans fiche officielle)
@@ -70,7 +134,7 @@
         const avatar = el('div', 'avatar avatar-init');
         if (compte.role === 'moderateur' || compte.role === 'president') avatar.classList.add('president');
         else if (compte.role === 'bureau' || compte.role === 'depute') avatar.classList.add('bureau');
-        avatar.textContent = initiales(compte.nom);
+        remplirAvatar(avatar, compte.nom, compte.avatarUrl);
         carte.append(avatar, el('h4', '', compte.nom), el('div', 'badge-compte role-' + compte.role, LIBELLE_ROLE[compte.role] || 'Visiteur'));
         carte.addEventListener('click', () => ouvrirProfil(compte, carte));
         carte.addEventListener('keydown', e => {
@@ -979,6 +1043,11 @@
                 carte._compte = compte;
                 carte.classList.add('a-un-compte');
                 carte.title = 'Compte relié : ' + compte.nom;
+                // Photo de profil du compte : elle remplace l'image Discord sur la carte et sur le siège de l'hémicycle.
+                if (compte.avatarUrl) {
+                    appliquerAvatarCarte(carte, compte);
+                    appliquerAvatarSiege(carte, compte);
+                }
             }
         });
 
