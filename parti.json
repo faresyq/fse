@@ -21,7 +21,7 @@
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 954,
+      "adherents": 955,
       "couleur": "#161556",
       "nous": false
     },
@@ -49,7 +49,7 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 490,
+      "adherents": 491,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-26T17:18:47.458Z"
+  "genere": "2026-12-26T17:53:15.231Z"
 }
