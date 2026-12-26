@@ -55,13 +55,13 @@
         else if (m.role === 'bureau' || m.role === 'depute') avatar.classList.add('bureau');
         avatar.textContent = initiales(m.nom);
         avatar.setAttribute('aria-hidden', 'true');
-        carte.append(avatar, el('h4', '', m.nom), el('div', 'badge-compte role-' + (m.role || 'membre'), LIBELLE_ROLE[m.role] || 'Membre'));
+        carte.append(avatar, el('h4', '', m.nom), el('div', 'badge-compte role-' + (m.role || 'visiteur'), LIBELLE_ROLE[m.role] || 'Visiteur'));
         if (m.fiche) carte.append(el('span', 'membre-fiche', 'Fiche : ' + m.fiche));
         if (m.bio) {
             const bio = m.bio.length > 110 ? m.bio.slice(0, 107).replace(/\s+\S*$/, '') + '…' : m.bio;
             carte.append(el('p', 'membre-bio-courte', bio));
         }
-        carte.append(el('span', 'membre-depuis', 'Membre depuis le ' + dateFr(m.creeLe)));
+        carte.append(el('span', 'membre-depuis', 'Inscrit depuis le ' + dateFr(m.creeLe)));
         return carte;
     }
 
@@ -80,7 +80,7 @@
             let liste = membres.filter(m => {
                 if (role && role !== 'tous') {
                     if (role === 'fiche') { if (!m.fiche) return false; }
-                    else if ((m.role || 'membre') !== role) return false;
+                    else if ((m.role || 'visiteur') !== role) return false;
                 }
                 if (q && !normaliser([m.nom, m.bio || '', m.fiche || ''].join(' ')).includes(q)) return false;
                 return true;
@@ -122,7 +122,7 @@
         const tete = el('div', 'annonce-tete');
         tete.append(
             el('strong', '', a.auteurNom || p.nom),
-            el('span', 'badge-compte role-' + (a.auteurRole || p.role), LIBELLE_ROLE[a.auteurRole || p.role] || 'Membre'),
+            el('span', 'badge-compte role-' + (a.auteurRole || p.role), LIBELLE_ROLE[a.auteurRole || p.role] || 'Visiteur'),
             el('time', 'annonce-date', dateFr(a.creeLe))
         );
         const texte = el('p', 'annonce-texte');
@@ -202,8 +202,8 @@
         profilAffiche = p;
         document.title = p.nom + ' — Membres — FSE | Fédération Socialiste et Écologiste';
         titrePage.textContent = p.nom;
-        const roleTxt = LIBELLE_ROLE[p.role] || 'Membre';
-        sousTitrePage.textContent = roleTxt + ' · Membre depuis le ' + dateFr(p.creeLe);
+        const roleTxt = LIBELLE_ROLE[p.role] || 'Visiteur';
+        sousTitrePage.textContent = roleTxt + ' · Inscrit depuis le ' + dateFr(p.creeLe);
 
         zoneProfil.textContent = '';
         const carte = el('article', 'compte-carte profil-carte');
@@ -216,7 +216,7 @@
         const meta = el('div', 'compte-meta');
         meta.append(el('span', 'badge-compte role-' + p.role, roleTxt));
         if (p.fiche) meta.append(el('span', 'compte-puce-fiche', 'Fiche : ' + p.fiche));
-        meta.append(el('span', '', 'Membre depuis le ' + dateFr(p.creeLe)));
+        meta.append(el('span', '', 'Inscrit depuis le ' + dateFr(p.creeLe)));
         infos.append(meta);
         if (p.rolesDiscord.length) {
             const tags = el('div', 'profil-tags');

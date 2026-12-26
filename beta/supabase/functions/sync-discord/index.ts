@@ -1,6 +1,10 @@
 // Edge Function « sync-discord » — relie le compte du site à l'identité Discord
-// et met à jour le rôle du site (membre, bureau, député, modérateur). Le rôle « president »
+// et met à jour le rôle du site (visiteur, membre, bureau, député, modérateur). Le rôle « president »
 // (président du groupe SEC) est choisi à la main par le modérateur : Discord ne le change pas.
+//
+// Rôle « visiteur » : compte sans rôle Discord du parti ni fiche qui donne un autre rôle. Les rôles
+// Discord connus sont ceux des secrets FSE_DISCORD_ROLES_*, le rôle « Député » (ROLE_DISCORD_DEPUTE)
+// et la liste ROLES_PARTI_DISCORD ; un seul d'entre eux donne au moins « membre ».
 //
 // Appelée par le site juste après une connexion Discord (ou une liaison de compte),
 // avec le jeton Discord de la session (provider_token).
@@ -13,8 +17,9 @@
 // (identité Discord du compte Supabase), puis lit les rôles Discord du membre.
 // Seule cette fonction (clé secrète côté serveur) peut modifier le rôle du site.
 //
-// Réglages facultatifs (secrets de la fonction, dans Supabase → Edge Functions → Secrets) :
-//   FSE_DISCORD_GUILD_ID            identifiant du serveur Discord de l'Hémicycle (pour lire les rôles du membre).
+// Réglages (secrets de la fonction, dans Supabase → Edge Functions → Secrets) :
+//   FSE_DISCORD_GUILD_ID            identifiant du serveur Discord de l'Hémicycle, nécessaire pour lire les rôles du membre.
+//                                   Sans lui, le compte garde son rôle Discord déjà connu (ou devient « visiteur »).
 //   FSE_DISCORD_ROLES_MODERATEUR    identifiants Discord des rôles qui donnent « modérateur » (séparés par des virgules).
 //   FSE_DISCORD_ROLES_BUREAU        identifiants Discord des rôles qui donnent « bureau ».
 //   FSE_DISCORD_ROLES_DEPUTE        identifiants Discord des rôles qui donnent « député ».
@@ -48,6 +53,17 @@ const DISCORD = {
     : ['1317895820414029895'], // Farès (administrateur du site)
 };
 
+// Rôles Discord du parti donnés par le responsable du site : ils donnent au moins « membre », même si
+// FSE_DISCORD_ROLES_LIBELLES ne les contient pas encore. Ce sont : 1er Secrétaire Adjoint, Secrétaire Générale,
+// Relations extérieures, Renouveau et Membre du parti. Le rôle « Député » est traité juste après.
+const ROLES_PARTI_DISCORD = new Set([
+  '1571223355825062189', '1571223997692256336', '1571224237216243873',
+  '1571224372889526362', '1430082966654029920',
+]);
+
+// Le rôle Discord « Député » donne « député » sur le site, même si FSE_DISCORD_ROLES_DEPUTE ne contient pas son identifiant.
+const ROLE_DISCORD_DEPUTE = '1430082966654029921';
+
 // Les 5 membres du Bureau de la FSE (section « Bureau » de l'accueil) : leur fiche donne le rôle « bureau ».
 const BUREAU_FICHES = new Set(['TryptoBuball', 'Lay', 'Tom C.', 'Clem', 'Farès']);
 
@@ -61,8 +77,8 @@ const DEPUTES_GROUPE = new Set([
 
 // Rôles du site acceptés dans roles_site.role : « president » ne vient jamais de Discord,
 // il est choisi à la main par le modérateur (role_manuel = true) et gardé tel quel ici.
-const ROLES = ['membre', 'bureau', 'depute', 'president', 'moderateur'];
-type Role = 'membre' | 'bureau' | 'depute' | 'moderateur';
+const ROLES = ['visiteur', 'membre', 'bureau', 'depute', 'president', 'moderateur'];
+type Role = 'visiteur' | 'membre' | 'bureau' | 'depute' | 'moderateur';
 type RoleSite = Role | 'president';
 
 // Rôles Discord connus : identifiant Discord → rôle du site (facultatif) et libellé affiché (facultatif).
@@ -74,21 +90,26 @@ function construireTableRoles(): Map<string, { role?: Role; libelle?: string }> 
   DISCORD.rolesModerateur.forEach((id) => ajouter(id, { role: 'moderateur', libelle: 'Modérateur' }));
   DISCORD.rolesBureau.forEach((id) => ajouter(id, { role: 'bureau', libelle: 'Bureau' }));
   DISCORD.rolesDepute.forEach((id) => ajouter(id, { role: 'depute', libelle: 'Député' }));
+  // Toujours « député » pour ce rôle du parti, même si FSE_DISCORD_ROLES_DEPUTE ne le liste pas
+  // (un libellé de FSE_DISCORD_ROLES_LIBELLES reste appliqué ensuite).
+  ajouter(ROLE_DISCORD_DEPUTE, { role: 'depute', libelle: 'Député' });
   DISCORD.rolesLibelles.forEach(({ id, libelle }) => ajouter(id, { libelle }));
   return table;
 }
 const TABLE_ROLES_DISCORD = construireTableRoles();
 
-// Rôle du site d'après l'identité Discord : modérateur (admin ou rôle Discord) > bureau (rôle Discord ou fiche du Bureau)
-// > député (rôle Discord ou fiche du groupe SEC) > membre.
+// Rôle du site d'après l'identité Discord, du plus fort au plus faible : modérateur (admin ou rôle Discord),
+// bureau (rôle Discord ou fiche du Bureau), député (rôle Discord ou fiche du groupe SEC), membre (un rôle
+// Discord du parti), visiteur (aucun rôle Discord du parti).
 function roleDepuisDiscord(infos: InfosDiscord, fiche: string | null): Role {
   if (DISCORD.admins.includes(infos.id)) return 'moderateur';
-  const roles = new Set(infos.roles.map(String));
-  const donne = (cherche: Role) => [...roles].some((r) => (TABLE_ROLES_DISCORD.get(r) || {}).role === cherche);
-  if (donne('moderateur')) return 'moderateur';
-  if (donne('bureau') || (fiche !== null && BUREAU_FICHES.has(fiche))) return 'bureau';
-  const deputeParFiche = fiche !== null && DEPUTES_GROUPE.has(nomNormalise(fiche));
-  return (donne('depute') || deputeParFiche) ? 'depute' : 'membre';
+  const roles = infos.roles;
+  const aRole = (cherche: Role) => roles.some((r) => TABLE_ROLES_DISCORD.get(r)?.role === cherche);
+  if (aRole('moderateur')) return 'moderateur';
+  if (aRole('bureau') || (fiche !== null && BUREAU_FICHES.has(fiche))) return 'bureau';
+  if (aRole('depute') || (fiche !== null && DEPUTES_GROUPE.has(nomNormalise(fiche)))) return 'depute';
+  // Un rôle Discord du parti (identifiant donné au site) ou tout rôle configuré prouve l'appartenance au parti.
+  return roles.some((r) => ROLES_PARTI_DISCORD.has(r) || TABLE_ROLES_DISCORD.has(r)) ? 'membre' : 'visiteur';
 }
 
 // Libellés des rôles Discord du membre, dans l'ordre de la table
@@ -108,7 +129,7 @@ type InfosDiscord = {
   username: string;
   roles: string[];
   rolesLus: boolean;
-  // Vrai si la lecture des rôles du serveur a échoué pour une raison passagère (réseau, 429, 5xx…),
+  // Vrai si les rôles du serveur n'ont pas pu être lus (réseau, 429, 5xx… ou FSE_DISCORD_GUILD_ID manquant),
   // par opposition à « pas membre du serveur » (404), qui est normal.
   rolesEchec: boolean;
 };
@@ -159,6 +180,11 @@ async function infosDiscord(jeton: string): Promise<InfosDiscord> {
       infos.rolesEchec = true;
       console.warn('Discord : lecture des rôles impossible :', e instanceof Error ? e.message : e);
     }
+  } else {
+    // Sans identifiant de serveur, les rôles Discord ne peuvent pas être lus : même traitement qu'un échec,
+    // pour ne pas rétrograder un compte qui a déjà un rôle Discord connu.
+    infos.rolesEchec = true;
+    console.warn('Discord : FSE_DISCORD_GUILD_ID manquant : rôles du serveur non lus.');
   }
   return infos;
 }
@@ -285,14 +311,14 @@ export default {
     }
 
     // 5) Calculer le rôle et les libellés Discord.
-    // Si la lecture des rôles du serveur a échoué pour une raison passagère (réseau, 429, 5xx…) et que
-    // le compte a déjà des rôles Discord connus, on les garde au lieu de rétrograder le compte.
+    // Si les rôles du serveur n'ont pas pu être lus (réseau, 429, 5xx… ou FSE_DISCORD_GUILD_ID manquant) et
+    // que le compte a déjà un rôle Discord connu, on le garde au lieu de le rétrograder.
     const garderRoles = infos.rolesEchec && roleActuel.role_discord !== null;
     const libelles = garderRoles ? (Array.isArray(roleActuel.discord_roles) ? roleActuel.discord_roles : []) : libellesRolesDiscord(infos.roles);
     const rolesLus = garderRoles ? !!roleActuel.discord_roles_lus : infos.rolesLus;
     const roleDiscord: Role = garderRoles ? (roleActuel.role_discord as Role) : roleDepuisDiscord(infos, nouvelleFiche);
     // Aide au réglage : signale les rôles Discord qui ne sont pas encore configurés côté fonction.
-    const inconnus = infos.roles.filter((id) => !TABLE_ROLES_DISCORD.has(id));
+    const inconnus = infos.roles.filter((id) => !TABLE_ROLES_DISCORD.has(id) && !ROLES_PARTI_DISCORD.has(id));
     if (inconnus.length) {
       console.log('Discord : rôles non configurés pour @' + infos.username + ' : ' + inconnus.join(', ')
         + ' (à ajouter dans FSE_DISCORD_ROLES_BUREAU, FSE_DISCORD_ROLES_DEPUTE, FSE_DISCORD_ROLES_MODERATEUR ou FSE_DISCORD_ROLES_LIBELLES).');
@@ -315,7 +341,7 @@ export default {
         nouveauRole = roleDiscord;
       }
     }
-    if (!ROLES.includes(nouveauRole)) nouveauRole = 'membre';
+    if (!ROLES.includes(nouveauRole)) nouveauRole = 'visiteur';
 
     // Le nom affiché par défaut est remplacé par le nom de la fiche (ex. « Clem »).
     const nomDefaut = nomParDefaut(utilisateur);

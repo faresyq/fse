@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=16">
+    <link rel="stylesheet" href="/style.css?v=18">
 
     <!-- Anti-FOUC -->
     <script>
@@ -146,7 +146,7 @@
             <p class="compte-erreur" id="erreur-inscription" role="alert" hidden></p>
             <p class="compte-succes" id="succes-inscription" role="status" hidden></p>
             <button class="compte-btn primaire" type="submit" id="btn-inscription">Créer mon compte</button>
-            <p class="compte-note">Ton compte est actif tout de suite : pas d’e-mail de confirmation à attendre. Les rôles (bureau, député, modérateur) viennent des fiches « Nos membres » et de Discord ; le rôle de président du groupe SEC est donné par le modérateur. En créant un compte, tu acceptes le traitement de tes données décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
+            <p class="compte-note">Ton compte est actif tout de suite : pas d’e-mail de confirmation à attendre. Les rôles (membre, bureau, député, modérateur) viennent des rôles Discord du parti et des fiches « Nos membres » (Bureau, groupe SEC) ; à défaut, le compte est « visiteur ». Le rôle de président du groupe SEC est donné par le modérateur. En créant un compte, tu acceptes le traitement de tes données décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
         </form>
     </div>
 
@@ -205,14 +205,14 @@
                 </form>
 
                 <aside class="compte-carte" id="carte-droits">
-                    <h3>Mon rôle : <span id="role-titre">Membre</span></h3>
+                    <h3>Mon rôle : <span id="role-titre">Visiteur</span></h3>
                     <ul class="compte-droits" id="liste-droits"></ul>
                 </aside>
 
                 <!-- Aperçu et partage du profil public -->
                 <div class="compte-carte" id="carte-profil-public">
                     <h3>Mon profil public</h3>
-                    <p class="compte-aide">Les visiteurs voient ton nom, ton rôle, ta bio, tes rôles Discord, ta fiche et tes annonces publiées. Le lien est partageable.</p>
+                    <p class="compte-aide">Toutes les personnes, avec ou sans compte, voient ton nom, ton rôle, ta bio, tes rôles Discord, ta fiche et tes annonces publiées. Le lien est partageable.</p>
                     <p class="compte-lien-ligne"><a id="lien-profil-public" href="/membre/" target="_blank" rel="noopener noreferrer">Voir mon profil public</a></p>
                     <button type="button" class="compte-btn discret" id="btn-copier-profil">Copier le lien de mon profil</button>
                     <p class="compte-succes" id="succes-copie-profil" role="status" hidden></p>
@@ -446,9 +446,9 @@
 <script src="/page-commune.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=2"></script>
+<script src="/comptes-commun.js?v=3"></script>
 <script src="/notifications.js?v=1"></script>
-<script src="/compte.js?v=2"></script>
-<script src="/pwa.js?v=7"></script>
+<script src="/compte.js?v=4"></script>
+<script src="/pwa.js?v=10"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@
         viderExtra();
         const badge = carte ? carte.querySelector('.role-badge') : null;
         const roleOfficiel = compte.fiche && badge ? badge.textContent.trim() : '';
-        const roleSite = LIBELLE_ROLE[compte.role] || 'Membre';
+        const roleSite = LIBELLE_ROLE[compte.role] || 'Visiteur';
         // On n'écrit pas deux fois le même rôle (ex. « Député » sur la fiche et « Député » sur le site).
         const memeRole = roleOfficiel && roleOfficiel.toLowerCase() === roleSite.toLowerCase();
         const roleAffiche = !roleOfficiel ? roleSite : (memeRole ? roleSite : roleOfficiel + ' · ' + roleSite);
@@ -51,7 +51,7 @@
         if (!extra) return;
         extra.hidden = false;
         extra.textContent = '';
-        extra.append(el('p', 'modal-compte-ligne', 'Compte du site · Membre depuis le ' + dateFr(compte.creeLe)));
+        extra.append(el('p', 'modal-compte-ligne', 'Compte du site · Inscrit depuis le ' + dateFr(compte.creeLe)));
         const lienProfil = el('a', 'modal-compte-lien', 'Voir le profil complet');
         lienProfil.href = '/membre/?id=' + encodeURIComponent(compte.id);
         extra.append(lienProfil);
@@ -71,7 +71,7 @@
         if (compte.role === 'moderateur' || compte.role === 'president') avatar.classList.add('president');
         else if (compte.role === 'bureau' || compte.role === 'depute') avatar.classList.add('bureau');
         avatar.textContent = initiales(compte.nom);
-        carte.append(avatar, el('h4', '', compte.nom), el('div', 'badge-compte role-' + compte.role, LIBELLE_ROLE[compte.role] || 'Membre'));
+        carte.append(avatar, el('h4', '', compte.nom), el('div', 'badge-compte role-' + compte.role, LIBELLE_ROLE[compte.role] || 'Visiteur'));
         carte.addEventListener('click', () => ouvrirProfil(compte, carte));
         carte.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -342,7 +342,7 @@
             if (a.archivee) tete.append(el('span', 'annonce-tag annonce-tag-archive', 'Archivée'));
             tete.append(
                 el('strong', '', a.auteurNom || 'Compte supprimé'),
-                el('span', 'badge-compte role-' + (a.auteurRole || 'membre'), LIBELLE_ROLE[a.auteurRole] || 'Membre'),
+                el('span', 'badge-compte role-' + (a.auteurRole || 'visiteur'), LIBELLE_ROLE[a.auteurRole] || 'Visiteur'),
                 el('time', 'annonce-date', dateFr(a.creeLe))
             );
             const texteAnnonce = el('p', 'annonce-texte');
@@ -931,7 +931,7 @@
 
         // Boutons « Mon compte » de la barre de navigation (ordinateur et mobile)
         if (monCompte) {
-            const titreCompte = 'Mon compte : ' + monCompte.nom + ' (' + (LIBELLE_ROLE[monCompte.role] || 'Membre') + ')';
+            const titreCompte = 'Mon compte : ' + monCompte.nom + ' (' + (LIBELLE_ROLE[monCompte.role] || 'Visiteur') + ')';
             ['lienCompte', 'lienCompteBarre'].forEach(id => {
                 const lien = document.getElementById(id);
                 if (!lien) return;
