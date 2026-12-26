@@ -2,8 +2,8 @@
   "source": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
   "nom": "Fédération Socialiste et Ecologiste",
   "sigle": "FSE",
-  "adherents": 613,
-  "deputes": 6,
+  "adherents": 611,
+  "deputes": 5,
   "page": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
   "statuts": {
     "nom": "Statuts_FSE (2).pdf",
@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1003,
+      "adherents": 1004,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -42,7 +42,7 @@
     {
       "sigle": "FSE",
       "nom": "Fédération Socialiste et Ecologiste",
-      "adherents": 613,
+      "adherents": 611,
       "couleur": "#ff3549",
       "nous": true
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-26T23:23:16.199Z"
+  "genere": "2026-12-26T23:53:29.128Z"
 }
