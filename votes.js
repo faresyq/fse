@@ -490,11 +490,17 @@
                     if (groupe && Array.isArray(groupe.membres)) {
                         groupe.membres.forEach(m => { if (m && m.nom) noms.set(m.nom, { nom: m.nom, president: !!m.president }); });
                     }
+                    // Si la composition officielle du groupe est connue (groupe.json), seuls ses membres actuels
+                    // sont comptés : les votes passés d'un ancien député restent dans l'historique, pas ici.
+                    const membresConnus = noms.size > 0;
                     avecSec.forEach(s => {
                         const vus = new Set();
                         s.sec.votes.forEach(v => {
                             if (!v || !v.nom) return;
-                            if (!noms.has(v.nom)) noms.set(v.nom, { nom: v.nom, president: false });
+                            if (!noms.has(v.nom)) {
+                                if (membresConnus) return;
+                                noms.set(v.nom, { nom: v.nom, president: false });
+                            }
                             if (vus.has(v.nom)) return;
                             vus.add(v.nom);
                             comptes.set(v.nom, (comptes.get(v.nom) || 0) + 1);

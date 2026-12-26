@@ -146,13 +146,25 @@
     const pageGroupe = document.getElementById('groupe-page');
     const nbGroupe = document.getElementById('groupe-nb');
     const presGroupe = document.getElementById('groupe-president');
+    const blocPresGroupe = document.getElementById('groupe-president-bloc');
+    const badgePresGroupe = document.getElementById('groupe-president-badge');
+    const metaGroupe = document.getElementById('groupe-meta');
     if (blocMembres || pageGroupe || nbGroupe || presGroupe) {
         fetch('/groupe.json')
             .then(rep => { if (!rep.ok) throw new Error('HTTP ' + rep.status); return rep.json(); })
             .then(d => {
                 if (pageGroupe && estUrl(d.page)) pageGroupe.href = d.page;
-                if (nbGroupe && Number.isFinite(d.nb)) nbGroupe.textContent = d.nb + (d.nb > 1 ? ' députés' : ' député');
-                if (presGroupe && d.president) presGroupe.textContent = d.president;
+                const nb = Number.isFinite(d.nb) ? d.nb + (d.nb > 1 ? ' députés' : ' député') : '';
+                if (nbGroupe && nb) nbGroupe.textContent = nb;
+                // Le groupe peut ne pas avoir de président (aucun élu pour l'instant) : rien n'est affiché.
+                const president = typeof d.president === 'string' ? d.president.trim() : '';
+                if (presGroupe) presGroupe.textContent = president;
+                if (blocPresGroupe) blocPresGroupe.hidden = !president;
+                if (badgePresGroupe) {
+                    badgePresGroupe.textContent = president ? 'Président : ' + president : '';
+                    badgePresGroupe.hidden = !president;
+                }
+                if (metaGroupe && nb) metaGroupe.textContent = nb + (president ? ' · Prés. : ' + president : '');
                 const membres = (Array.isArray(d.membres) ? d.membres : []).filter(m => m && m.nom && estUrl(m.url));
                 if (blocMembres && membres.length) {
                     blocMembres.textContent = '';

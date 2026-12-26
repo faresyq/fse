@@ -21,7 +21,6 @@ create table if not exists public.fiches_officielles (
 
 insert into public.fiches_officielles (fiche, discord_id) values
     ('TryptoBuball',        '1421101019537866762'),
-    ('Farmer',              '1383886410724933766'),
     ('Lay',                 '1170840004600266833'),
     ('Clem',                '1566579627848245269'),
     ('Tom C.',              '365124713623846913'),
