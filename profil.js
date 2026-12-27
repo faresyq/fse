@@ -34,6 +34,26 @@
     let zoneAnnoncesProfil = null;
     let zoneListeAnnonces = null;
     let zoneStatsProfil = null;
+    let presidentGroupe = null; // nom du président du groupe SEC (groupe.json), chargé une seule fois
+
+    // Président du groupe SEC : même source que l'accueil et l'annuaire (groupe.json).
+    async function chargerPresidentGroupe() {
+        if (presidentGroupe !== null) return presidentGroupe;
+        try {
+            const rep = await fetch('/groupe.json');
+            const d = rep.ok ? await rep.json() : {};
+            presidentGroupe = typeof d.president === 'string' ? d.president.trim() : '';
+        } catch (e) { presidentGroupe = ''; }
+        return presidentGroupe;
+    }
+
+    function normaliserNom(texte) {
+        return String(texte || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function estPresidentGroupe(p) {
+        return !!(p && p.fiche && presidentGroupe && normaliserNom(p.fiche) === normaliserNom(presidentGroupe));
+    }
 
     function afficherErreur(titre, message) {
         if (zoneChargement) zoneChargement.hidden = true;
@@ -230,6 +250,7 @@
         }
         const p = r.profil;
         profilAffiche = p;
+        await chargerPresidentGroupe();
         // Adresse canonique : /profil/?id=<identifiant> (même après /profil/<nom> ou /profil/?nom=<nom>).
         if (idDemande !== p.id) {
             try { history.replaceState(null, '', '/profil/?id=' + encodeURIComponent(p.id)); } catch (e) {}
@@ -242,9 +263,10 @@
         const metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc) metaDesc.setAttribute('content', 'Profil public de ' + p.nom + ' sur le site de la Fédération Socialiste et Écologiste (FSE) : photo, rôle, bio et annonces publiées.');
 
+        const presidentDuGroupe = estPresidentGroupe(p) && p.role !== 'president';
         const roleTxt = LIBELLE_ROLE[p.role] || 'Visiteur';
         if (titrePage) titrePage.textContent = p.nom;
-        if (sousTitrePage) sousTitrePage.textContent = roleTxt + ' · Inscrit depuis le ' + dateFr(p.creeLe);
+        if (sousTitrePage) sousTitrePage.textContent = (presidentDuGroupe ? 'Président du groupe SEC · ' : '') + roleTxt + ' · Inscrit depuis le ' + dateFr(p.creeLe);
 
         zoneProfil.textContent = '';
         const carte = el('article', 'compte-carte profil-carte');
@@ -274,6 +296,7 @@
         infos.append(el('h2', '', p.nom));
         const meta = el('div', 'compte-meta');
         meta.append(el('span', 'badge-compte role-' + p.role, roleTxt));
+        if (presidentDuGroupe) meta.append(el('span', 'badge-compte role-president', 'Président du groupe SEC'));
         if (p.fiche) meta.append(el('span', 'compte-puce-fiche', 'Fiche : ' + p.fiche));
         meta.append(el('span', '', 'Inscrit depuis le ' + dateFr(p.creeLe)));
         infos.append(meta);
