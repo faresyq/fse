@@ -1,6 +1,6 @@
 {
   "source": "https://assemblee.hemicycle.org",
-  "genere": "2026-12-22T16:41:47.029Z",
+  "genere": "2026-12-27T16:06:03.893Z",
   "groupes": [
     {
       "id": 20,
@@ -53,6 +53,1094 @@
     }
   ],
   "scrutins": [
+    {
+      "id": 37,
+      "date": "2026-12-27T17:03:41.460+01:00",
+      "seance": "Séance plénière du 27 décembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-46",
+      "objet": "Proposition de loi N°2026-46 visant à instaurer un impôt plancher sur le patrimoine des foyers fiscaux les plus fortunés",
+      "texte": {
+        "id": 78,
+        "numero": "2026-46",
+        "titre": "Proposition de loi N°2026-46 visant à instaurer un impôt plancher sur le patrimoine des foyers fiscaux les plus fortunés"
+      },
+      "resultat": {
+        "pour": 10,
+        "contre": 15,
+        "abstentions": 1,
+        "votants": 26,
+        "inscrits": 49,
+        "exprimes": 25,
+        "requis": 13,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 1,
+          "absents": 3
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 1
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Baguette",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "NI",
+          "vote": "pour"
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 0,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": true,
+            "par": "Farès"
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "pour",
+            "procuration": true,
+            "par": "TheRealSpaghetti824"
+          }
+        ]
+      }
+    },
+    {
+      "id": 36,
+      "date": "2026-12-27T16:52:01.274+01:00",
+      "seance": "Séance plénière du 27 décembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-43",
+      "objet": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires",
+      "texte": {
+        "id": 73,
+        "numero": "2026-43",
+        "titre": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires"
+      },
+      "resultat": {
+        "pour": 11,
+        "contre": 15,
+        "abstentions": 1,
+        "votants": 27,
+        "inscrits": 49,
+        "exprimes": 26,
+        "requis": 14,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 1,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 1,
+          "absents": 1
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 3
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 2,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 3,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 3
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 1
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Baguette",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "sp00ga",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "NI",
+          "vote": "contre"
+        }
+      ],
+      "sec": {
+        "pour": 4,
+        "contre": 0,
+        "abstention": 1,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": true,
+            "par": "Farès"
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "pour",
+            "procuration": true,
+            "par": "TheRealSpaghetti824"
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "abstention",
+            "procuration": false,
+            "par": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "date": "2026-12-27T16:39:02.730+01:00",
+      "seance": "Séance plénière du 27 décembre 2026",
+      "type": "amendement",
+      "titre": "Amendement n°2026-43-01",
+      "objet": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires",
+      "texte": {
+        "id": 73,
+        "numero": "2026-43",
+        "titre": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires"
+      },
+      "resultat": {
+        "pour": 12,
+        "contre": 11,
+        "abstentions": 4,
+        "votants": 27,
+        "inscrits": 49,
+        "exprimes": 23,
+        "requis": 12,
+        "adopte": true,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 3
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 4,
+          "absents": 2
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 1
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Julien_k",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "pour"
+        },
+        {
+          "nom": "Baguette",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "pour"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "contre"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "NI",
+          "vote": "contre"
+        }
+      ],
+      "sec": {
+        "pour": 5,
+        "contre": 0,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "pour",
+            "procuration": true,
+            "par": "Farès"
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "pour",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "pour",
+            "procuration": true,
+            "par": "TheRealSpaghetti824"
+          }
+        ]
+      }
+    },
+    {
+      "id": 34,
+      "date": "2026-12-27T16:21:22.135+01:00",
+      "seance": "Séance plénière du 27 décembre 2026",
+      "type": "texte",
+      "titre": "Vote sur l’ensemble — PPL n°2026-40",
+      "objet": "Proposition de loi N°2026-40 visant à réformer le système des retraites",
+      "texte": {
+        "id": 59,
+        "numero": "2026-40",
+        "titre": "Proposition de loi N°2026-40 visant à réformer le système des retraites"
+      },
+      "resultat": {
+        "pour": 3,
+        "contre": 15,
+        "abstentions": 10,
+        "votants": 28,
+        "inscrits": 49,
+        "exprimes": 18,
+        "requis": 10,
+        "adopte": false,
+        "regle": "Majorité des suffrages exprimés"
+      },
+      "groupes": [
+        {
+          "id": 20,
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 6
+        },
+        {
+          "id": 18,
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 19,
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 2,
+          "absents": 3
+        },
+        {
+          "id": 14,
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 1,
+          "absents": 5
+        },
+        {
+          "id": 15,
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 7,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "id": 17,
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 0,
+          "abstention": 7,
+          "absents": 0
+        },
+        {
+          "id": 16,
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 2,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "id": null,
+          "sigle": "NI",
+          "nom": "Non inscrits",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 1
+        }
+      ],
+      "bulletins": [
+        {
+          "nom": "Morganovich",
+          "sigle": "IC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Farès",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "nyxy.doll",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "TheRealSpaghetti824",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Ur lover R.zd ✗0",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Xaltoy",
+          "sigle": "SEC",
+          "vote": "contre"
+        },
+        {
+          "nom": "Vincere",
+          "sigle": "DH",
+          "vote": "contre"
+        },
+        {
+          "nom": "Baguette",
+          "sigle": "DH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Tom",
+          "sigle": "DH",
+          "vote": "abstention"
+        },
+        {
+          "nom": "lechat",
+          "sigle": "LA",
+          "vote": "pour"
+        },
+        {
+          "nom": "Kagami",
+          "sigle": "LA",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Ash'Ken",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Jackie69",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "jean Lassalle",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Lilac",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "MPS Nathan",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "quelqu'un",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "RPF Vianney",
+          "sigle": "RPF",
+          "vote": "contre"
+        },
+        {
+          "nom": "Helldiver n*16354",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "M. LIVESEY M.",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "M. Marion",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Master_lk",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Nathan_Bloom",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Nolan",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Poulet Méchant",
+          "sigle": "IRL",
+          "vote": "abstention"
+        },
+        {
+          "nom": "Duda",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "Tywin",
+          "sigle": "UM",
+          "vote": "pour"
+        },
+        {
+          "nom": "Farmer",
+          "sigle": "NI",
+          "vote": "contre"
+        }
+      ],
+      "sec": {
+        "pour": 0,
+        "contre": 5,
+        "abstention": 0,
+        "votes": [
+          {
+            "nom": "Farès",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "nyxy.doll",
+            "vote": "contre",
+            "procuration": true,
+            "par": "Farès"
+          },
+          {
+            "nom": "TheRealSpaghetti824",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Ur lover R.zd ✗0",
+            "vote": "contre",
+            "procuration": false,
+            "par": null
+          },
+          {
+            "nom": "Xaltoy",
+            "vote": "contre",
+            "procuration": true,
+            "par": "TheRealSpaghetti824"
+          }
+        ]
+      }
+    },
     {
       "id": 33,
       "date": "2026-12-13T18:06:27.424+01:00",
