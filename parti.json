@@ -21,14 +21,14 @@
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 955,
+      "adherents": 956,
       "couleur": "#161556",
       "nous": false
     },
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 784,
+      "adherents": 785,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -63,10 +63,10 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 203,
+      "adherents": 202,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-27T00:25:01.860Z"
+  "genere": "2026-12-27T01:32:02.970Z"
 }
