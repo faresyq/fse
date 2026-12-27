@@ -1,5 +1,10 @@
 {
   "source": "https://assemblee.hemicycle.org/seances",
-  "seances": [],
-  "genere": "2026-12-22T14:31:04.281Z"
+  "seances": [
+    {
+      "titre": "Séance plénière du 27 décembre 2026",
+      "url": "https://assemblee.hemicycle.org/conference/829df285-016e-4fcb-8eae-9055276d1047"
+    }
+  ],
+  "genere": "2026-12-27T15:09:07.677Z"
 }
