@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+
+# Captures d'écran de test (gardées en local, pas dans le dépôt)
+/apercu-*.png
+/test-*.png
+
+# Base de données locale du serveur bêta (comptes et sessions) : ne jamais publier
+/beta/donnees.json
+/beta/donnees.json.tmp
