@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>FSE - Fédération Socialiste et Écologiste | Groupe SEC</title>
-    <meta name="description" content="Site officiel de la Fédération Socialiste et Écologiste (FSE) et du groupe Socialistes, Écologistes et Communalistes (SEC).">
+    <title>FSE — Fédération Socialiste et Écologiste | Groupe SEC à L’Hémicycle</title>
+    <meta name="description" content="Fédération Socialiste et Écologiste (FSE) et groupe Socialistes, Écologistes et Communalistes (SEC) à L’Hémicycle : programme, membres, textes, votes et agenda.">
     <!-- Aperçu réseaux sociaux -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fse.my.to/">
@@ -28,6 +28,7 @@
     <meta name="twitter:title" content="FSE — Fédération Socialiste et Écologiste">
     <meta name="twitter:description" content="Pour une République socialiste, écologique et universelle.">
     <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
+    <meta name="twitter:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
     <!-- Icônes : favicon et icône pour mobile -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -42,13 +43,77 @@
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Fédération Socialiste et Écologiste",
-        "alternateName": "FSE",
-        "url": "https://fse.my.to/",
-        "logo": "https://fse.my.to/apple-touch-icon.png",
-        "description": "Fédération Socialiste et Écologiste (FSE) et groupe Socialistes, Écologistes et Communalistes (SEC) à l’Hémicycle : un projet socialiste, écologique et universel.",
-        "sameAs": ["https://discord.gg/Z5XBs6MRvn"]
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://fse.my.to/#organization",
+                "name": "Fédération Socialiste et Écologiste",
+                "alternateName": "FSE",
+                "url": "https://fse.my.to/",
+                "logo": "https://fse.my.to/apple-touch-icon.png",
+                "description": "Fédération Socialiste et Écologiste (FSE) et groupe Socialistes, Écologistes et Communalistes (SEC) à l’Hémicycle : un projet socialiste, écologique et universel.",
+                "sameAs": ["https://discord.gg/Z5XBs6MRvn"]
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://fse.my.to/#website",
+                "name": "FSE — Fédération Socialiste et Écologiste",
+                "alternateName": "FSE",
+                "url": "https://fse.my.to/",
+                "inLanguage": "fr-FR",
+                "publisher": { "@id": "https://fse.my.to/#organization" }
+            }
+        ]
+    }
+    </script>
+
+    <!-- Questions fréquentes : mêmes textes que la section FAQ ci-dessous -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "C’est quoi la FSE ?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "La Fédération Socialiste et Écologiste réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent, sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "C’est quoi le groupe SEC ?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Socialistes, Écologistes et Communalistes : la force parlementaire de la FSE à l’Hémicycle. Il compte 6 députés."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Que propose le Manifeste ?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Huit axes : une économie pour une planète finie, le travail libéré et protégé, des services publics et un patrimoine commun, une justice qui répare, la démocratie partout, une Constitution pour le peuple souverain, l’égalité, et l’humanité pour horizon. Le détail est dans la section Manifeste."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Qui dirige la FSE ?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Le Directeur est TryptoBuball. Le Bureau compte aussi Lay (1er Secrétaire adjoint), Tom C. (Secrétaire général), Clem (relations extérieures) et Farès (Renouveau). Retrouve-les dans les sections Bureau et Membres."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Comment rejoindre la FSE ?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Tout se passe sur le serveur Discord de la simulation parlementaire L’Hémicycle. Rejoindre le Discord : https://discord.gg/Z5XBs6MRvn"
+                }
+            }
+        ]
     }
     </script>
 
@@ -82,7 +147,7 @@
         <a href="#bureau">Bureau</a>
         <a href="#assemblee">Assemblée & SEC</a>
         <a href="#textes">Textes</a>
-        <a href="agenda">Agenda</a>
+        <a href="/agenda/">Agenda</a>
         <a href="#manifeste">Manifeste</a>
         <a href="#faq">FAQ</a>
         <a href="#membres">Membres</a>
@@ -398,7 +463,7 @@
     </div>
     <div class="votes-liste" id="votes-apercu"><p class="votes-vide">Chargement des votes…</p></div>
     <div class="reveal" style="text-align:center;margin-top:18px;">
-        <a class="agenda-plus" href="votes/">Voir tous les votes →</a>
+        <a class="agenda-plus" href="/votes/">Voir tous les votes →</a>
     </div>
 </section>
 
@@ -411,7 +476,7 @@
     <div class="direct-bandeau" id="direct-bandeau" hidden></div>
     <div class="agenda-liste reveal" id="agenda-apercu"></div>
     <div class="reveal" style="text-align:center;margin-top:18px;">
-        <a class="agenda-plus" href="agenda">Voir tout l’agenda →</a>
+        <a class="agenda-plus" href="/agenda/">Voir tout l’agenda →</a>
     </div>
 </section>
 
@@ -437,8 +502,8 @@
                 </div>
             </div>
             <div class="pdf-buttons">
-                <a href="manifeste-fse.pdf" target="_blank" rel="noopener noreferrer" class="btn-pdf btn-pdf-view">👁️ Lire</a>
-                <a href="manifeste-fse.pdf" download class="btn-pdf btn-pdf-download">⬇️ PDF</a>
+                <a href="/manifeste-fse.pdf" target="_blank" rel="noopener noreferrer" class="btn-pdf btn-pdf-view">👁️ Lire</a>
+                <a href="/manifeste-fse.pdf" download class="btn-pdf btn-pdf-download">⬇️ PDF</a>
             </div>
         </div>
     </div>
@@ -775,7 +840,7 @@
 <footer>
     <div class="footer-content">
         <div class="footer-brand">
-            <img src="logo-fse-160.webp" alt="Logo FSE" width="35" height="35" onerror="this.onerror=null;this.src='logo-fse-160.jpg'">
+            <img src="logo-fse-160.webp" alt="Logo FSE" width="35" height="35" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='logo-fse-160.jpg'">
             <div>
                 <span>FSE</span>
                 <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
@@ -786,13 +851,13 @@
             <a href="#bureau">Bureau</a>
             <a href="#assemblee">Assemblée</a>
             <a href="#textes">Textes</a>
-            <a href="agenda">Agenda</a>
+            <a href="/agenda/">Agenda</a>
             <a href="#manifeste">Manifeste</a>
             <a href="#faq">FAQ</a>
             <a href="#membres">Membres</a>
             <a href="/membre/">Annuaire</a>
             <a href="#presse">Presse</a>
-            <a href="votes/">Votes</a>
+            <a href="/votes/">Votes</a>
             <a href="/compte/">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
