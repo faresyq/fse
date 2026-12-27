@@ -1266,6 +1266,8 @@
 <script>
 // ===== TEXTES DÉPOSÉS =====
 // Pour ajouter une proposition : copier un bloc { ... } ci-dessous, le coller au-dessus, puis changer les valeurs.
+// Champs facultatifs : statutClasse ('rejetee' = badge rouge) et seance.resultat (phrase affichée à la place
+// du nom de la séance et du compte à rebours une fois le vote fait).
 (function () {
     const TEXTES = [
         {
@@ -1277,7 +1279,7 @@
             statut: 'Rejetée',
             statutClasse: 'rejetee',
             soumise: '5 décembre 2026',
-            seance: { libelle: 'Séance plénière du 27 décembre 2026', date: '2026-12-27' },
+            seance: { libelle: 'Séance plénière du 27 décembre 2026', date: '2026-12-27', resultat: 'Rejetée lors de la séance plénière du 27 décembre 2026' },
             resume: [
                 'Les plus grandes fortunes paient, en proportion de leurs revenus, près de deux fois moins d’impôts et de prélèvements que la moyenne des Français.',
                 'Le texte institue un <strong>impôt plancher</strong> tiré de la taxe dite Zucman : aucun foyer fiscal dont le patrimoine dépasse <strong>100 millions d’euros</strong> ne pourra s’acquitter d’un impôt inférieur à <strong>2 % de son patrimoine</strong>, impôt déjà payé déduit.'
@@ -1316,11 +1318,16 @@
 
         if (t.seance) {
             const bloc = el('div', 'texte-seance');
-            bloc.append(el('span', '', '🗓️ ' + t.seance.libelle));
-            const j = joursRestants(t.seance.date);
-            if (j > 1) bloc.append(el('em', '', 'dans ' + j + ' jours'));
-            else if (j === 1) bloc.append(el('em', '', 'demain'));
-            else if (j === 0) bloc.append(el('em', '', 'aujourd’hui'));
+            if (t.seance.resultat) {
+                // Vote déjà fait : la ligne donne le résultat, sans compte à rebours.
+                bloc.append(el('span', '', '🗓️ ' + t.seance.resultat));
+            } else {
+                bloc.append(el('span', '', '🗓️ ' + t.seance.libelle));
+                const j = joursRestants(t.seance.date);
+                if (j > 1) bloc.append(el('em', '', 'dans ' + j + ' jours'));
+                else if (j === 1) bloc.append(el('em', '', 'demain'));
+                else if (j === 0) bloc.append(el('em', '', 'aujourd’hui'));
+            }
             carte.append(bloc);
         }
 
