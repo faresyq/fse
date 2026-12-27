@@ -56,17 +56,17 @@
     {
       "sigle": "RD",
       "nom": "Renouveau Démocrates",
-      "adherents": 315,
+      "adherents": 316,
       "couleur": "#ff6400",
       "nous": false
     },
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 204,
+      "adherents": 203,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-26T23:53:29.128Z"
+  "genere": "2026-12-27T00:25:01.860Z"
 }
