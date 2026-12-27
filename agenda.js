@@ -13,7 +13,7 @@
             date: '2026-12-27',
             titre: 'Séance plénière : proposition de loi N°2026-46',
             lieu: 'L’Hémicycle (Discord)',
-            description: 'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.',
+            description: 'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés a été rejeté : 10 voix pour, 15 contre et 1 abstention.',
             liens: [
                 { texte: 'Voir la séance sur L’Hémicycle', href: 'https://assemblee.hemicycle.org/seances/2026-12-27' },
                 { texte: 'Lire le texte', href: '#textes' }

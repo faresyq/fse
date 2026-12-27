@@ -165,7 +165,7 @@ select v.id, v.date, v.titre, v.lieu, v.description, v.liens
 from (values
     ('6f0c7a11-2b1e-4c5d-9a01-202612270001'::uuid, '2026-12-27'::date,
      'Séance plénière : proposition de loi N°2026-46', 'L’Hémicycle (Discord)',
-     'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés est inscrit à l’ordre du jour.',
+     'Notre texte sur l’impôt plancher sur le patrimoine des foyers les plus fortunés a été rejeté : 10 voix pour, 15 contre et 1 abstention.',
      '[{"texte":"Voir la séance sur L’Hémicycle","href":"https://assemblee.hemicycle.org/seances/2026-12-27"},{"texte":"Lire le texte","href":"#textes"}]'::jsonb),
     ('6f0c7a12-2b1e-4c5d-9a02-202701030002'::uuid, '2027-01-03'::date,
      'Élections directoriales du parti', null,
