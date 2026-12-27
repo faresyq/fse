@@ -36,7 +36,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=26">
+    <link rel="stylesheet" href="style.css?v=27">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -1274,7 +1274,8 @@
             auteur: 'Farès',
             groupe: 'Socialistes, Écologistes et Communalistes',
             signataires: ['TheRealSpaghetti824', 'nyxy.doll', 'Farmer', 'Manfoo', 'Xaltoy'],
-            statut: 'Inscrite à l’ordre du jour',
+            statut: 'Rejetée',
+            statutClasse: 'rejetee',
             soumise: '5 décembre 2026',
             seance: { libelle: 'Séance plénière du 27 décembre 2026', date: '2026-12-27' },
             resume: [
@@ -1298,7 +1299,7 @@
     TEXTES.forEach(t => {
         const carte = el('article', 'texte-card');
         const haut = el('div', 'texte-top');
-        haut.append(el('span', 'texte-badge', 'N°' + t.numero), el('span', 'texte-badge statut', t.statut));
+        haut.append(el('span', 'texte-badge', 'N°' + t.numero), el('span', 'texte-badge statut' + (t.statutClasse ? ' ' + t.statutClasse : ''), t.statut));
         carte.append(haut, el('h3', '', t.titre));
 
         const meta = el('p', 'texte-meta');
