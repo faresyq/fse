@@ -3,13 +3,13 @@
   "nom": "Socialistes, Écologistes et Communalistes",
   "sigle": "SEC",
   "nb": 6,
-  "president": null,
+  "president": "Farès",
   "page": "https://assemblee.hemicycle.org/groupes/7e1ade3e-55a9-4893-ba28-2599127e94c3",
   "membres": [
     {
       "nom": "Farès",
       "url": "https://assemblee.hemicycle.org/deputes/117",
-      "president": false
+      "president": true
     },
     {
       "nom": "Manfoo",
@@ -37,5 +37,5 @@
       "president": false
     }
   ],
-  "genere": "2026-12-26T21:35:29.207Z"
+  "genere": "2026-12-27T15:09:07.572Z"
 }
