@@ -7,7 +7,7 @@
     if (!section || !window.FSEComptes) return;
 
     const {
-        LIBELLE_ROLE, REACTIONS, el, dateFr, remplirAvatar, remplirTexteAvecLiens, sb,
+        LIBELLE_ROLE, REACTIONS, el, dateFr, adresseProfil, estUrlAvatar, remplirAvatar, copierTexte, remplirTexteAvecLiens, sb,
         chargerProfilPublic, chargerProfilPublicParNom, chargerAnnonces, chargerReactions, chargerReponsesAnnonces,
         zoneReponsesAnnonce, chargerMoi, estModerateur, tableDisponible
     } = window.FSEComptes;
@@ -32,6 +32,8 @@
     let profilAffiche = null;
     let annoncesProfil = [];
     let zoneAnnoncesProfil = null;
+    let zoneListeAnnonces = null;
+    let zoneStatsProfil = null;
 
     function afficherErreur(titre, message) {
         if (zoneChargement) zoneChargement.hidden = true;
@@ -46,15 +48,101 @@
         if (lien) lien.href = 'https://fse.my.to/profil/?id=' + encodeURIComponent(id);
     }
 
+    // ===== Résumé d'activité : annonces, réactions et réponses reçues =====
+    function accorde(nombre, singulier, pluriel) {
+        return nombre > 1 ? pluriel : singulier;
+    }
+
+    function majStatsProfil(zone, annonces) {
+        if (!zone) return;
+        let reactionsRecues = 0;
+        let reponsesRecues = 0;
+        annonces.forEach(a => {
+            const compte = (reactions.compte && reactions.compte[a.id]) || {};
+            Object.keys(compte).forEach(cle => { reactionsRecues += Number(compte[cle]) || 0; });
+            reponsesRecues += (reponses[a.id] || []).length;
+        });
+        const stats = [
+            [annonces.length, 'annonce publiée', 'annonces publiées'],
+            [reactionsRecues, 'réaction reçue', 'réactions reçues'],
+            [reponsesRecues, 'réponse reçue', 'réponses reçues']
+        ];
+        zone.textContent = '';
+        stats.forEach(([nombre, singulier, pluriel]) => {
+            const puce = el('span', 'profil-stat');
+            puce.append(el('strong', '', String(nombre)), document.createTextNode(' ' + accorde(nombre, singulier, pluriel)));
+            zone.append(puce);
+        });
+        zone.hidden = false;
+    }
+
+    // ===== Partage du profil =====
+    let minuteurPartage = null;
+
+    function direPartage(zone, texte, erreur) {
+        if (!zone) return;
+        zone.textContent = texte;
+        zone.classList.toggle('est-erreur', !!erreur);
+        zone.hidden = false;
+        clearTimeout(minuteurPartage);
+        minuteurPartage = setTimeout(() => { zone.hidden = true; }, 7000);
+    }
+
+    // Feuille de partage du téléphone ou du navigateur si elle existe ; sinon copie du lien.
+    async function partagerProfil(p, zoneEtat) {
+        const url = location.origin + adresseProfil(p.id);
+        const titre = p.nom + ' — Profil — FSE';
+        const texte = 'Le profil de ' + p.nom + ' sur le site de la FSE';
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: titre, text: texte, url });
+                return;
+            } catch (e) {
+                if (e && e.name === 'AbortError') return; // partage annulé par la personne
+            }
+        }
+        const ok = await copierTexte(url);
+        direPartage(zoneEtat, ok ? 'Lien du profil copié.' : 'Copie impossible. Le lien est : ' + url, !ok);
+    }
+
+    // ===== Visionneuse de la photo de profil =====
+    function ouvrirVisionneuse(p) {
+        const dialogue = document.getElementById('profil-visionneuse');
+        const img = document.getElementById('profil-visionneuse-img');
+        if (!dialogue || !img) return;
+        img.src = p.avatarUrl;
+        img.alt = 'Photo de profil de ' + p.nom;
+        if (typeof dialogue.showModal === 'function') {
+            if (!dialogue.open) dialogue.showModal();
+        } else {
+            window.open(p.avatarUrl, '_blank', 'noopener');
+        }
+    }
+
+    function brancherVisionneuse() {
+        const dialogue = document.getElementById('profil-visionneuse');
+        if (!dialogue) return;
+        const img = document.getElementById('profil-visionneuse-img');
+        const fermer = document.getElementById('profil-visionneuse-fermer');
+        if (fermer) fermer.addEventListener('click', () => dialogue.close());
+        dialogue.addEventListener('click', e => {
+            if (e.target === dialogue) dialogue.close();
+        });
+        dialogue.addEventListener('close', () => {
+            if (img) img.removeAttribute('src');
+        });
+    }
+
     // ===== Annonces publiées par le membre =====
     function afficherAnnoncesProfil() {
-        if (!zoneAnnoncesProfil || !profilAffiche) return;
-        zoneAnnoncesProfil.textContent = '';
+        if (!zoneListeAnnonces || !profilAffiche) return;
+        zoneListeAnnonces.textContent = '';
         if (!annoncesProfil.length) {
-            zoneAnnoncesProfil.append(el('p', 'compte-vide', 'Aucune annonce publiée pour le moment.'));
-            return;
+            zoneListeAnnonces.append(el('p', 'compte-vide', 'Aucune annonce publiée pour le moment.'));
+        } else {
+            annoncesProfil.forEach(a => zoneListeAnnonces.append(carteAnnoncePublique(a)));
         }
-        annoncesProfil.forEach(a => zoneAnnoncesProfil.append(carteAnnoncePublique(a)));
+        majStatsProfil(zoneStatsProfil, annoncesProfil);
     }
 
     function carteAnnoncePublique(a) {
@@ -164,6 +252,24 @@
         const avatar = el('div', 'compte-avatar compte-avatar-grand role-' + p.role);
         avatar.setAttribute('aria-hidden', 'true');
         remplirAvatar(avatar, p.nom, p.avatarUrl);
+        if (estUrlAvatar(p.avatarUrl)) {
+            const boutonAvatar = el('button', 'profil-avatar-btn');
+            boutonAvatar.type = 'button';
+            boutonAvatar.title = 'Agrandir la photo';
+            boutonAvatar.setAttribute('aria-label', 'Agrandir la photo de profil de ' + p.nom);
+            boutonAvatar.append(avatar);
+            const imgAvatar = avatar.querySelector('img');
+            if (imgAvatar) {
+                // Photo indisponible : l'avatar retombe sur les initiales, sans agrandissement.
+                imgAvatar.addEventListener('error', () => {
+                    if (boutonAvatar.parentNode) boutonAvatar.replaceWith(avatar);
+                }, { once: true });
+            }
+            boutonAvatar.addEventListener('click', () => ouvrirVisionneuse(p));
+            entete.append(boutonAvatar);
+        } else {
+            entete.append(avatar);
+        }
         const infos = el('div', 'profil-infos');
         infos.append(el('h2', '', p.nom));
         const meta = el('div', 'compte-meta');
@@ -176,17 +282,27 @@
             p.rolesDiscord.forEach(rd => tags.append(el('span', 'profil-tag', rd)));
             infos.append(tags);
         }
-        entete.append(avatar, infos);
+        entete.append(infos);
         carte.append(entete);
         carte.append(el('h3', '', 'Bio'));
         const bio = el('p', 'annonce-texte');
         if (p.bio) remplirTexteAvecLiens(bio, p.bio);
         else bio.textContent = 'Ce membre n’a pas encore écrit de bio.';
         carte.append(bio);
+        zoneStatsProfil = el('div', 'profil-stats');
+        zoneStatsProfil.hidden = true;
+        carte.append(zoneStatsProfil);
         const actions = el('div', 'profil-actions');
         const retour = el('a', 'compte-btn discret', '← Tous les membres');
         retour.href = '/membre/';
-        actions.append(retour);
+        const etatPartage = el('p', 'compte-succes profil-partage-etat');
+        etatPartage.setAttribute('role', 'status');
+        etatPartage.hidden = true;
+        const partager = el('button', 'compte-btn discret', 'Partager');
+        partager.type = 'button';
+        partager.title = 'Partager le lien de ce profil';
+        partager.addEventListener('click', () => partagerProfil(p, etatPartage));
+        actions.append(retour, partager);
         if (monCompte && monCompte.id === p.id) {
             const modif = el('a', 'compte-btn primaire', 'Modifier mon profil');
             modif.href = '/compte/#profil';
@@ -195,16 +311,18 @@
             compte.href = '/compte/';
             actions.append(compte);
         }
-        carte.append(actions);
+        carte.append(actions, etatPartage);
         zoneProfil.append(carte);
 
         zoneAnnoncesProfil = el('div', 'profil-annonces');
         zoneAnnoncesProfil.append(el('h3', 'profil-section-titre', 'Annonces publiées'));
+        zoneListeAnnonces = el('div', 'profil-annonces-liste');
+        zoneAnnoncesProfil.append(zoneListeAnnonces);
         zoneProfil.append(zoneAnnoncesProfil);
         const annonces = await chargerAnnonces();
         if (!Array.isArray(annonces)) {
             annoncesProfil = [];
-            zoneAnnoncesProfil.append(el('p', 'compte-vide', 'Lecture des annonces impossible pour le moment.'));
+            zoneListeAnnonces.append(el('p', 'compte-vide', 'Lecture des annonces impossible pour le moment.'));
         } else {
             annoncesProfil = annonces.filter(a => a.auteurId === p.id && !a.brouillon && !a.archivee);
             afficherAnnoncesProfil();
@@ -215,6 +333,7 @@
 
     // ===== Démarrage =====
     (async function init() {
+        brancherVisionneuse();
         if (!idDemande && !nomDemande) {
             location.replace('/membre/');
             return;

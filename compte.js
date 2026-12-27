@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, copierTexte, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -626,26 +626,7 @@
         if (!ETAT.compte) return;
         const url = location.origin + adresseProfil(ETAT.compte.id);
         const succes = $('succes-copie-profil');
-        let ok = false;
-        try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(url);
-                ok = true;
-            }
-        } catch (e) { ok = false; }
-        if (!ok) {
-            try {
-                const champ = document.createElement('textarea');
-                champ.value = url;
-                champ.setAttribute('readonly', '');
-                champ.style.position = 'fixed';
-                champ.style.opacity = '0';
-                document.body.append(champ);
-                champ.select();
-                ok = document.execCommand('copy');
-                champ.remove();
-            } catch (e) { ok = false; }
-        }
+        const ok = await copierTexte(url);
         succes.textContent = ok ? 'Lien copié : ' + url : 'Copie impossible. Le lien est : ' + url;
         succes.hidden = false;
         marquerParcours('profil');
@@ -894,7 +875,7 @@
         if (a.archivee && !a.brouillon) tete.append(el('span', 'annonce-tag annonce-tag-archive', 'Archivée'));
         if (avecAuteur) {
             tete.append(
-                el('strong', '', a.auteurNom || 'Compte supprimé'),
+                nomAuteur(a.auteurId, a.auteurNom),
                 el('span', 'badge-compte role-' + (a.auteurRole || 'visiteur'), LIBELLE_ROLE[a.auteurRole] || 'Visiteur'),
                 el('time', 'annonce-date', dateFr(a.creeLe))
             );

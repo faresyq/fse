@@ -6,7 +6,7 @@
     if (!grille || !window.FSEComptes) return;
 
     // Aides partagées avec la page /compte/ (comptes-commun.js).
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, remplirAvatar, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, remplirAvatar, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
     let monCompte = null;
 
     // ----- Fenêtre de profil (on réutilise la modale existante #memberModal) -----
@@ -18,7 +18,7 @@
             extra = el('div', 'modal-compte');
             extra.id = 'modalCompte';
             extra.hidden = true;
-            // Sous le bouton « Voir profil » (lui-même sous la bio).
+            // Sous le bouton « Voir le profil » (lui-même sous la description).
             const blocProfil = document.getElementById('modalProfil');
             const apres = blocProfil && blocProfil.parentElement === desc.parentElement ? blocProfil.nextSibling : desc.nextSibling;
             desc.parentElement.insertBefore(extra, apres);
@@ -40,6 +40,29 @@
         if (desc) desc.classList.remove('a-bio');
     }
 
+    // Bouton « Voir le profil » de la modale : proposé pour chaque compte du site, avec ou sans bio.
+    function afficherLienProfil(compte) {
+        const blocProfil = document.getElementById('modalProfil');
+        const lienProfil = document.getElementById('modalProfilLien');
+        if (!blocProfil || !lienProfil) return;
+        lienProfil.href = adresseProfil(compte.id);
+        lienProfil.setAttribute('aria-label', 'Voir le profil de ' + compte.nom);
+        blocProfil.hidden = false;
+    }
+
+    // Ligne « Compte du site » et, pour son propre compte, le lien « Modifier ma bio ».
+    function afficherInfosCompte(compte) {
+        const extra = obtenirExtra();
+        if (!extra) return;
+        extra.hidden = false;
+        extra.textContent = '';
+        extra.append(el('p', 'modal-compte-ligne', 'Compte du site · Inscrit depuis le ' + dateFr(compte.creeLe)));
+        if (monCompte && monCompte.id === compte.id) {
+            const lien = el('a', 'modal-compte-lien', 'Modifier ma bio');
+            lien.href = '/compte/#profil';
+            extra.append(lien);
+        }
+    }
 
     function ouvrirProfil(compte, carte) {
         if (typeof window.openModal !== 'function') return;
@@ -55,29 +78,8 @@
 
         const desc = document.getElementById('modalDesc');
         if (desc && compte.bio) desc.classList.add('a-bio');
-        // Bouton « Voir profil » (couleur GitHub) en bas de la bio, seulement s'il y a une bio.
-        const blocProfil = document.getElementById('modalProfil');
-        const lienProfil = document.getElementById('modalProfilLien');
-        if (blocProfil && lienProfil) {
-            if (compte.bio) {
-                lienProfil.href = adresseProfil(compte.id);
-                lienProfil.setAttribute('aria-label', 'Voir le profil de ' + compte.nom);
-                blocProfil.hidden = false;
-            } else {
-                blocProfil.hidden = true;
-                lienProfil.removeAttribute('href');
-            }
-        }
-        const extra = obtenirExtra();
-        if (!extra) return;
-        extra.hidden = false;
-        extra.textContent = '';
-        extra.append(el('p', 'modal-compte-ligne', 'Compte du site · Inscrit depuis le ' + dateFr(compte.creeLe)));
-        if (monCompte && monCompte.id === compte.id) {
-            const lien = el('a', 'modal-compte-lien', 'Modifier ma bio');
-            lien.href = '/compte/#profil';
-            extra.append(lien);
-        }
+        afficherLienProfil(compte);
+        afficherInfosCompte(compte);
     }
 
     // Photo de profil : remplace l'image d'une carte de membre officielle (l'ancienne image revient si la photo ne charge pas).
@@ -405,7 +407,7 @@
             }
             if (a.archivee) tete.append(el('span', 'annonce-tag annonce-tag-archive', 'Archivée'));
             tete.append(
-                el('strong', '', a.auteurNom || 'Compte supprimé'),
+                nomAuteur(a.auteurId, a.auteurNom),
                 el('span', 'badge-compte role-' + (a.auteurRole || 'visiteur'), LIBELLE_ROLE[a.auteurRole] || 'Visiteur'),
                 el('time', 'annonce-date', dateFr(a.creeLe))
             );
@@ -1029,7 +1031,7 @@
         // Lien vers l’annuaire complet des membres (page /membre/).
         const enteteMembres = document.querySelector('#membres .section-header');
         if (enteteMembres && !document.getElementById('lien-annuaire')) {
-            const lienAnnuaire = el('a', 'compte-btn discret membres-annuaire-lien', 'Voir l’annuaire et les profils');
+            const lienAnnuaire = el('a', 'compte-btn primaire membres-annuaire-lien', 'Voir tous les profils');
             lienAnnuaire.id = 'lien-annuaire';
             lienAnnuaire.href = '/membre/';
             enteteMembres.append(lienAnnuaire);
@@ -1049,6 +1051,18 @@
                     appliquerAvatarSiege(carte, compte);
                 }
             }
+        });
+
+        // Cartes du Bureau reliées à un compte : le bouton « Voir le profil » et les infos du compte
+        // s'ajoutent à leur modale native (le onclick de la carte ouvre d'abord la modale).
+        document.querySelectorAll('.bureau-mini[data-fiche]').forEach(carte => {
+            const compte = comptes.find(c => c.fiche === carte.getAttribute('data-fiche'));
+            if (!compte) return;
+            carte.title = 'Compte relié : ' + compte.nom;
+            carte.addEventListener('click', () => {
+                afficherLienProfil(compte);
+                afficherInfosCompte(compte);
+            });
         });
 
         // Barre d'appel à l'action sous la grille officielle : pour les visiteurs seulement

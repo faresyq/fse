@@ -1,19 +1,8 @@
-// ===== HIVER : neige, yétis et musique (accueil + page /agenda/) =====
-// Dépend du canvas #snow-canvas et des éléments #winter-music / #winter-music-controls.
-// Fonctions globales : startSnow(), stopSnow(), startWinterMusic(), stopWinterMusic().
-// ===== NEIGE + CONGÈRES + PERSONNAGE AMÉLIORÉ =====
-const snowCanvas = document.getElementById('snow-canvas');
-const snowCtx = snowCanvas.getContext('2d');
-
-let W = 0, H = 0;
-let flakes = [];
-let pile = [];
-let pileCols = 180;
-let colWidth = 1;
-let maxPile = 150;
-
-let snowAnimationId = null;
-let lastTime = 0;
+// ===== HIVER — YÉTIS : pelle, brouette et déneigement de chaque bande de l'écran =====
+// Dépend de hiver-neige.js chargé avant (snowCtx, pile, clearedMask, solY, W, colWidth, pileCols, spawnPuff, pileHeightAt).
+// Fournit à la neige : yetis, character, chunks, yetisAuTravail(), majYetis(), majApparitionYetis(),
+// reinitialiserYetis(), redimensionnerYetis(), drawYetis(), drawChunks().
+const SEUIL_YETIS = 13;  // hauteur moyenne (px) à partir de laquelle les yétis viennent déblayer
 
 const PAL = {
     dad: { hat: '#0284C7', hat2: '#0369A1', sc: '#DC2626', sc2: '#FCA5A5', sc3: '#B91C1C', sc4: '#7F1D1D', tubA: '#FB923C', tubB: '#C2410C', tubS: '#7C2D12', blade: '#EF4444', bladeL: '#FCA5A5', bladeS: '#7F1D1D' },
@@ -24,7 +13,7 @@ function newYeti(sc, lane, pal, cap) {
     return {
         active: false, x: -150, dir: 1, walkPhase: 0, onSnow: false, st: 'enter', t: 0, bx: 0, gap: 34,
         wheel: 0, lastBx: 0, walking: false, hands: true, ang: -0.12, bt: -0.2, crouch: 0, carry: 0,
-        load: 0, loadShown: 0, scoops: 0, workX: 0, pendingLoad: 0, bitten: false, pellets: false,
+        load: 0, loadShown: 0, scoops: 0, workX: 0, finX: 0, maxScoops: 0, pendingLoad: 0, bitten: false, pellets: false,
         loaded: false, wait: 0, sc, lane, pal, cap
     };
 }
@@ -34,253 +23,76 @@ const kids = [newYeti(0.62, -9, PAL.k1, 5), newYeti(0.58, -17, PAL.k2, 5)];
 const yetis = [character, ...kids];
 let chunks = [];
 
-let puffs = [];
-let clearedMask = [];
-
-function resizeSnowCanvas() {
-    W = window.innerWidth;
-    H = window.innerHeight;
-    snowCanvas.width = W;
-    snowCanvas.height = H;
-    colWidth = W / pileCols;
-
-    const newPile = new Array(pileCols).fill(0);
-    const newMask = new Array(pileCols).fill(0);
-    const oldLen = pile.length;
-    for (let i = 0; i < pileCols; i++) {
-        const src = Math.floor(i * oldLen / pileCols);
-        newPile[i] = oldLen ? pile[src] : 0;
-        if (clearedMask.length) {
-            const msrc = Math.floor(i * clearedMask.length / pileCols);
-            newMask[i] = clearedMask[msrc] || 0;
-        }
-    }
-    pile = newPile;
-    clearedMask = newMask;
-}
-// Perf : le canvas n'est alloué que quand la neige tourne, et le redimensionnement est groupé
-let resizeTimer = null;
-window.addEventListener('resize', () => {
-    if (!snowAnimationId) return;
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-        if (snowCanvas.width === window.innerWidth && snowCanvas.height === window.innerHeight) return;
-        resizeSnowCanvas();
-        pileGradient = null;
-    }, 120);
-});
-
-function createSnowflakes() {
-    flakes = [];
-    const count = Math.floor((W * H) / 6500);
-    for (let i = 0; i < Math.min(Math.max(count, 110), 320); i++) {
-        flakes.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: Math.random() * 2.9 + 1.0,
-            vy: Math.random() * 1.8 + 0.8,
-            vx: Math.random() * 0.8 - 0.4,
-            opacity: Math.random() * 0.6 + 0.35
-        });
-    }
-}
-
-function pileHeightAt(x) {
-    const idx = Math.max(0, Math.min(pileCols - 1, Math.floor(x / colWidth)));
-    return pile[idx];
-}
-
-const kernel = [
-    { d: 0, w: 1.0 },
-    { d: -1, w: 0.65 },
-    { d: 1, w: 0.65 },
-    { d: -2, w: 0.35 },
-    { d: 2, w: 0.35 },
-    { d: -3, w: 0.15 },
-    { d: 3, w: 0.15 }
-];
-let pileGradient = null;
-
-function addSnowAt(x, amount) {
-    const idx = Math.max(0, Math.min(pileCols - 1, Math.floor(x / colWidth)));
-    for (const k of kernel) {
-        const j = idx + k.d;
-        if (j < 0 || j >= pileCols) continue;
-        const cap = maxPile * (0.85 + 0.15 * Math.sin(j * 0.12));
-        pile[j] = Math.min(cap, pile[j] + amount * k.w);
-    }
-}
-
-function relaxPile() {
-    for (let c = 1; c < pileCols - 1; c++) {
-        const diffR = pile[c] - pile[c + 1];
-        if (Math.abs(diffR) > 1.2) {
-            const flow = diffR * 0.16;
-            pile[c] -= flow;
-            pile[c + 1] += flow;
-        }
-        const diffL = pile[c] - pile[c - 1];
-        if (Math.abs(diffL) > 1.2) {
-            const flow = diffL * 0.16;
-            pile[c] -= flow;
-            pile[c - 1] += flow;
-        }
-    }
-}
-
-const puffPool = [];
-function spawnPuff(x, y, big) {
-    const p = puffPool.pop() || {};
-    p.x = x;
-    p.y = y;
-    p.vx = (Math.random() - 0.5) * 140;
-    p.vy = -Math.random() * 110 - 30;
-    p.r = big ? Math.random() * 3.5 + 2 : Math.random() * 2.6 + 1.2;
-    p.life = 0.55 + Math.random() * 0.6;
-    puffs.push(p);
-}
-
-function averagePile() {
-    let sum = 0;
-    for (let i = 0; i < pileCols; i++) sum += pile[i];
-    return sum / pileCols;
-}
-
-function updateSnow(dt) {
-    for (let i = flakes.length - 1; i >= 0; i--) {
-        const f = flakes[i];
-        f.y += f.vy * dt * 60;
-        f.x += f.vx * dt * 60;
-
-        if (f.x < -10) f.x = W + 10;
-        if (f.x > W + 10) f.x = -10;
-
-        const groundY = H - pileHeightAt(f.x);
-        if (f.y >= groundY) {
-            addSnowAt(f.x, 0.85 + f.r * 0.18);
-            f.y = -10;
-            f.x = Math.random() * W;
-        }
-    }
-
-    relaxPile();
-
-    const avg = averagePile();
-    if (!yetis.some(y => y.active)) {
-        character.spawnTimer += dt * 1000;
-        if (character.spawnTimer >= character.nextSpawn && avg > 38) startShift(avg);
-    } else {
-        for (const y of yetis) if (y.active) updateYeti(y, dt);
-    }
-
-    for (let i = chunks.length - 1; i >= 0; i--) {
-        const k = chunks[i];
-        k.vy += 520 * dt;
-        k.x += k.vx * dt;
-        k.y += k.vy * dt;
-        if (k.y >= k.ty) { spawnPuff(k.x, k.ty, false); chunks.splice(i, 1); }
-    }
-
-    for (let i = puffs.length - 1; i >= 0; i--) {
-        const p = puffs[i];
-        p.life -= dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 210 * dt;
-        if (p.life <= 0) {
-            puffs[i] = puffs[puffs.length - 1];
-            puffs.pop();
-            if (puffPool.length < 300) puffPool.push(p);
-        }
-    }
-}
-
-function drawPile() {
-    for (let c = 0; c < pileCols; c++) {
-        if (clearedMask[c] > 0) {
-            clearedMask[c] = Math.max(0, clearedMask[c] - 0.002);
-        }
-    }
-
-    snowCtx.beginPath();
-    snowCtx.moveTo(0, H);
-    for (let c = 0; c < pileCols; c++) {
-        const x = c * colWidth + colWidth / 2;
-        const y = H - pile[c];
-        snowCtx.lineTo(x, y);
-    }
-    snowCtx.lineTo(W, H);
-    snowCtx.closePath();
-
-    if (!pileGradient) {
-        pileGradient = snowCtx.createLinearGradient(0, H - maxPile, 0, H);
-        pileGradient.addColorStop(0, 'rgba(248, 250, 252, 0.97)');
-        pileGradient.addColorStop(0.55, 'rgba(226, 232, 240, 0.95)');
-        pileGradient.addColorStop(1, 'rgba(186, 230, 253, 0.92)');
-    }
-    snowCtx.fillStyle = pileGradient;
-    snowCtx.fill();
-
-    snowCtx.beginPath();
-    for (let c = 0; c < pileCols; c++) {
-        const x = c * colWidth + colWidth / 2;
-        const y = H - pile[c];
-        if (c === 0) snowCtx.moveTo(x, y);
-        else snowCtx.lineTo(x, y);
-    }
-    snowCtx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
-    snowCtx.lineWidth = 2.2;
-    snowCtx.lineJoin = 'round';
-    snowCtx.stroke();
-
-    snowCtx.beginPath();
-    let drawing = false;
-    for (let c = 0; c < pileCols; c++) {
-        const x = c * colWidth + colWidth / 2;
-        if (clearedMask[c] > 0.15) {
-            const y = H - pile[c] + 1;
-            if (!drawing) {
-                snowCtx.moveTo(x, y);
-                drawing = true;
-            } else {
-                snowCtx.lineTo(x, y);
-            }
-        } else {
-            drawing = false;
-        }
-    }
-    snowCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-    snowCtx.lineWidth = 3;
-    snowCtx.stroke();
-}
-
-// ===== PERSONNAGE AMÉLIORÉ (visuel uniquement, pas agrandi) =====
-// ===== YÉTI : pelle + brouette (le père + ses enfants) =====
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t);
+// Durées d'un coup de pelle (secondes), partagées par la machine à états et la pose des bras.
+const T_SETUP = 0.45, T_DIG = 0.6, T_LIFT = 0.4, T_DUMP = 0.5, T_STEP = 0.5, T_GRAB = 0.5;
 
 function setSt(c, name) {
     c.st = name; c.t = 0; c.bitten = false; c.pellets = false; c.loaded = false;
 }
 
-// Beaucoup de neige => les enfants viennent aider. Chacun travaille dans sa propre bande de l'écran.
-function startShift(avg) {
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const bandes = Math.max(1, Math.floor(W / 340));
-    const n = 1 + Math.min(avg > 85 ? 2 : (avg > 58 ? 1 : 0), bandes - 1);
+// ----- Suivi d'une équipe, appelé par la neige à chaque image -----
+function yetisAuTravail() {
+    return yetis.some(y => y.active);
+}
+function majYetis(dt) {
+    for (const y of yetis) if (y.active) updateYeti(y, dt);
+}
+// Quand aucune équipe ne travaille (et que le camion ne passe pas) : décide de l'arrivée des yétis.
+function majApparitionYetis(dt, avg, camionRoule) {
+    if (camionRoule) return;
+    character.spawnTimer += dt * 1000;
+    if (character.spawnTimer >= character.nextSpawn && avg > SEUIL_YETIS) startShift();
+}
+// Fin du thème Hiver : tout le monde rentre.
+function reinitialiserYetis() {
     chunks.length = 0;
+    yetis.forEach(y => { y.active = false; });
+    character.active = false;
     character.spawnTimer = 0;
-    for (let i = 0; i < n; i++) {
-        const c = yetis[i], j = n - 1 - i;
-        const off = 40 + j * 340 + Math.random() * 30;
-        startYeti(c, dir, dir === 1 ? off : W - off, i * 2.6);
-    }
+}
+// Après un redimensionnement : un yéti en plein travail garde la même portion d'écran.
+function redimensionnerYetis(r) {
+    yetis.forEach(y => {
+        if (!y.active) return;
+        y.x *= r; y.workX *= r; y.finX *= r; y.bx *= r; y.lastBx *= r;
+    });
 }
 
-function startYeti(c, dir, workX, wait) {
+// Chaque yéti déblaie toute sa bande, jusqu'au bout, bords de l'écran compris : la neige ne s'accumule plus.
+// Un seul yéti sur mobile, deux sur écran moyen, trois sur grand écran.
+function startShift() {
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const souhaites = W > 1100 ? 3 : (W > 620 ? 2 : 1);
+    const n = Math.max(1, Math.min(yetis.length, souhaites));
+    const actifs = yetis.slice(0, n);
+    const total = actifs.reduce((s, c) => s + c.sc, 0);
+    // Bandes proportionnelles à la taille de chaque yéti, avec un léger chevauchement.
+    let depuis = 0;
+    const bandes = actifs.map(c => { const l = W * c.sc / total; const b = { c, debut: depuis, fin: depuis + l }; depuis += l; return b; });
+    chunks.length = 0;
+    character.spawnTimer = 0;
+    let rang = 0;
+    for (let i = n - 1; i >= 0; i--) { // les plus éloignés (les enfants) partent d'abord
+        const b = bandes[i], c = b.c;
+        const d0 = Math.max(0, b.debut - (b.debut > 0 ? 28 : 0));
+        const f0 = Math.min(W, b.fin + (b.fin < W ? 28 : 0));
+        const marge = 6 + Math.random() * 14;
+        const workX = dir === 1 ? d0 + marge : W - d0 - marge;
+        const finX = dir === 1 ? f0 : W - f0;
+        startYeti(c, dir, workX, finX, rang * 2.2, Math.max(10, Math.ceil((f0 - d0) / (60 * c.sc)) + 5));
+        rang++;
+    }
+    for (let i = n; i < yetis.length; i++) yetis[i].active = false;
+}
+
+function startYeti(c, dir, workX, finX, wait, maxScoops) {
     c.dir = dir;
     c.x = dir === 1 ? -150 : W + 150;
     c.workX = workX;
+    c.finX = finX;
+    c.maxScoops = maxScoops;
     c.bx = c.x + dir * 34 * c.sc;
     c.lastBx = c.bx;
     c.load = 0; c.loadShown = 0; c.scoops = 0; c.carry = 0; c.crouch = 0; c.wheel = 0;
@@ -291,27 +103,36 @@ function startYeti(c, dir, workX, wait) {
 function yetiBite(c) {
     const sc = c.sc, centre = c.x + c.dir * 66 * sc;
     let area = 0;
+    // Premier coup de pelle près du bord de l'écran : on déblaie jusqu'au bord.
+    if (c.scoops === 0 && ((c.dir === 1 && c.x < 100) || (c.dir === -1 && c.x > W - 100))) {
+        const i0 = c.dir === 1 ? 0 : Math.max(0, Math.floor(centre / colWidth));
+        const i1 = c.dir === 1 ? Math.min(pileCols - 1, Math.floor(centre / colWidth)) : pileCols - 1;
+        for (let i = i0; i <= i1; i++) {
+            if (pile[i] > 0) { area += pile[i] * colWidth; pile[i] = 0; clearedMask[i] = 1; }
+        }
+    }
     for (let i = 0; i < pileCols; i++) {
         const cx = i * colWidth + colWidth / 2, dx = Math.abs(cx - centre);
-        if (dx > 26 * sc || pile[i] <= 0) continue;
-        const f = dx <= 16 * sc ? 1 : (26 * sc - dx) / (10 * sc);
-        const rem = pile[i] * f * 0.96;
+        if (dx > 48 * sc || pile[i] <= 0) continue;
+        const f = dx <= 36 * sc ? 1 : (48 * sc - dx) / (12 * sc);
+        const rem = pile[i] * f;
         area += rem * colWidth;
         pile[i] -= rem;
+        if (pile[i] < 0.6) pile[i] = 0;
         clearedMask[i] = 1;
-        if (Math.random() < 0.5) spawnPuff(cx, H - pile[i] - 6, Math.random() < 0.4);
+        if (Math.random() < 0.5) spawnPuff(cx, solY - pile[i] - 6, Math.random() < 0.4);
     }
-    c.pendingLoad = Math.min(1.1, Math.max(0.35, area / (2200 * sc * sc))) / c.cap;
+    c.pendingLoad = Math.min(1.1, Math.max(0.35, area / (1000 * sc * sc))) / c.cap; // brouette bien pleine en fin de bande
     c.bitten = true;
 }
 
 function yetiPellets(c) {
-    const d = c.dir, sc = c.sc, by = H - 2 - c.lane;
+    const d = c.dir, sc = c.sc, by = solY - 2 - c.lane;
     for (let i = 0; i < 9; i++) {
         chunks.push({
             x: c.x + d * (72 + Math.random() * 16) * sc, y: by - (50 - Math.random() * 6) * sc,
             vx: d * (8 + Math.random() * 30) * sc, vy: -20 + Math.random() * 30,
-            r: (2 + Math.random() * 2.6) * Math.max(0.7, sc), ty: by - (30 + c.loadShown * 10) * sc
+                            r: (2 + Math.random() * 2.6) * Math.max(0.7, sc), ty: by - (30 + Math.min(1, c.loadShown) * 10) * sc
         });
     }
     c.pellets = true;
@@ -325,41 +146,42 @@ function updateYeti(c, dt) {
     c.onSnow = pileHeightAt(c.x) > 8;
     switch (c.st) {
         case 'enter':
-            c.x += d * 95 * dt; c.bx = c.x + d * 34 * sc; c.walking = true;
+            c.x += d * 110 * dt; c.bx = c.x + d * 34 * sc; c.walking = true;
             if (d === 1 ? c.x >= c.workX : c.x <= c.workX) setSt(c, 'setup');
             break;
         case 'setup': {
-            const p = Math.min(1, c.t / 0.6);
+            const p = Math.min(1, c.t / T_SETUP);
             c.bx = c.x + d * (34 + 22 * ease(p)) * sc;
             if (p >= 1) setSt(c, 'dig');
             break;
         }
         case 'dig':
-            if (!c.bitten && c.t >= 0.7) yetiBite(c);
-            if (c.t >= 0.85) setSt(c, 'lift');
+            if (!c.bitten && c.t >= T_DIG * 0.75) yetiBite(c);
+            if (c.t >= T_DIG) setSt(c, 'lift');
             break;
         case 'lift':
-            if (c.t >= 0.6) setSt(c, 'dump');
+            if (c.t >= T_LIFT) setSt(c, 'dump');
             break;
         case 'dump':
-            if (!c.pellets && c.t >= 0.12) yetiPellets(c);
-            if (!c.loaded && c.t >= 0.45) { c.load += c.pendingLoad; c.loaded = true; }
-            if (c.t >= 0.7) {
+            if (!c.pellets && c.t >= T_DUMP * 0.16) yetiPellets(c);
+            if (!c.loaded && c.t >= T_DUMP * 0.6) { c.load += c.pendingLoad; c.loaded = true; }
+            if (c.t >= T_DUMP) {
                 c.scoops++;
-                const bord = d === 1 ? c.x > W * 0.86 : c.x < W * 0.14;
-                setSt(c, c.load >= 1 || c.scoops >= 9 || bord ? 'grab' : 'step');
+                const centre = c.x + d * 66 * sc;
+                const fini = (d === 1 ? centre >= c.finX - 6 : centre <= c.finX + 6) || c.scoops >= c.maxScoops;
+                setSt(c, fini ? 'grab' : 'step');
             }
             break;
         case 'step':
-            c.x += d * (44 * sc / 0.7) * dt; c.bx = c.x + d * 56 * sc; c.walking = true;
-            if (c.t >= 0.7) setSt(c, 'dig');
+            c.x += d * (60 * sc / T_STEP) * dt; c.bx = c.x + d * 60 * sc; c.walking = true;
+            if (c.t >= T_STEP) setSt(c, 'dig');
             break;
         case 'grab':
-            c.x += d * (22 * sc / 0.6) * dt; c.walking = true;
-            if (c.t >= 0.6) setSt(c, 'exit');
+            c.x += d * (22 * sc / T_GRAB) * dt; c.walking = true;
+            if (c.t >= T_GRAB) setSt(c, 'exit');
             break;
         case 'exit':
-            c.x += d * 80 * dt; c.bx = c.x + d * 34 * sc; c.walking = true;
+            c.x += d * 130 * dt; c.bx = c.x + d * 34 * sc; c.walking = true;
             if ((d === 1 && c.x > W + 150) || (d === -1 && c.x < -150)) {
                 c.active = false;
                 if (!yetis.some(y => y.active)) {
@@ -380,17 +202,17 @@ function updateYeti(c, dt) {
     c.hands = false;
     const t = c.t;
     if (c.st === 'dig') {
-        const p = Math.min(1, t / 0.85);
+        const p = Math.min(1, t / T_DIG);
         if (p < 0.45) { const q = ease(p / 0.45); a = lerp(-0.12, 0.74, q); b = lerp(-0.2, -0.62, q); cr = lerp(0, 5, q); }
         else { const q = ease((p - 0.45) / 0.55); a = 0.74 + 0.1 * q; b = lerp(-0.62, -0.12, q); cr = lerp(5, 3, q); if (p > 0.8) ca = 1; }
     } else if (c.st === 'lift') {
-        const q = ease(Math.min(1, t / 0.6)); a = lerp(0.84, -0.1, q); b = lerp(-0.12, -0.05, q); cr = lerp(3, 0, q); ca = 1;
+        const q = ease(Math.min(1, t / T_LIFT)); a = lerp(0.84, -0.1, q); b = lerp(-0.12, -0.05, q); cr = lerp(3, 0, q); ca = 1;
     } else if (c.st === 'dump') {
-        const p = Math.min(1, t / 0.7); a = -0.1;
+        const p = Math.min(1, t / T_DUMP); a = -0.1;
         if (p < 0.5) { const q = ease(p / 0.5); b = lerp(-0.05, 0.95, q); ca = q < 0.35 ? 1 : Math.max(0, 1 - (q - 0.35) / 0.4); }
         else { b = lerp(0.95, -0.2, ease((p - 0.5) / 0.5)); }
     } else if (c.st === 'setup') {
-        a = lerp(0.9, -0.12, ease(Math.min(1, t / 0.6)));
+        a = lerp(0.9, -0.12, ease(Math.min(1, t / T_SETUP)));
     } else if (c.st !== 'step') {
         c.hands = true;
     }
@@ -398,7 +220,7 @@ function updateYeti(c, dt) {
 }
 
 function drawBarrow(c, baseY) {
-    const lf = Math.max(0, c.loadShown), p = c.pal;
+    const lf = Math.max(0, Math.min(1.04, c.loadShown)), p = c.pal;
     const hop = c.walking ? Math.abs(Math.sin(c.walkPhase)) * 1.4 * c.sc : 0;
     const g = snowCtx;
     g.save();
@@ -526,7 +348,7 @@ function drawCharacter(c) {
     if (!c.active) return;
 
     const x = c.x;
-    const baseY = H - 2 - c.lane;
+    const baseY = solY - 2 - c.lane;
     const phase = c.walkPhase;
     drawBarrow(c, baseY);
 
@@ -792,174 +614,3 @@ function drawCharacter(c) {
 
     snowCtx.restore();
 }
-
-function drawSnow() {
-    snowCtx.clearRect(0, 0, W, H);
-
-    snowCtx.fillStyle = '#ffffff';
-    for (const f of flakes) {
-        snowCtx.globalAlpha = f.opacity;
-        snowCtx.beginPath();
-        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fill();
-    }
-    snowCtx.globalAlpha = 1;
-
-    drawPile();
-
-    for (const p of puffs) {
-        snowCtx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
-        snowCtx.fillStyle = '#E2E8F0';
-        snowCtx.beginPath();
-        snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        snowCtx.fill();
-    }
-    snowCtx.globalAlpha = 1;
-
-    drawYetis();
-    drawChunks();
-}
-
-function loopSnow(time) {
-    if (!lastTime) lastTime = time;
-    const dt = Math.min((time - lastTime) / 1000, 0.05);
-    lastTime = time;
-
-    updateSnow(dt);
-    drawSnow();
-
-    snowAnimationId = requestAnimationFrame(loopSnow);
-}
-
-function startSnow() {
-    if (!W || !H || !snowCanvas.width || !snowCanvas.height) { resizeSnowCanvas(); pileGradient = null; }
-    if (!flakes.length) createSnowflakes();
-    if (!pile.length) pile = new Array(pileCols).fill(0);
-    if (!clearedMask.length) clearedMask = new Array(pileCols).fill(0);
-    if (!snowAnimationId) {
-        lastTime = 0;
-        snowAnimationId = requestAnimationFrame(loopSnow);
-    }
-}
-
-function stopSnow() {
-    if (snowAnimationId) {
-        cancelAnimationFrame(snowAnimationId);
-        snowAnimationId = null;
-    }
-    snowCtx.clearRect(0, 0, W, H);
-    flakes = [];
-    pile = [];
-    clearedMask = [];
-    puffs = [];
-    chunks.length = 0;
-    yetis.forEach(y => { y.active = false; });
-    character.active = false;
-    character.spawnTimer = 0;
-    // Perf : libère la mémoire du canvas plein écran
-    snowCanvas.width = 0;
-    snowCanvas.height = 0;
-    pileGradient = null;
-}
-
-// Perf : met la neige en pause quand l'onglet est caché, puis la reprend au retour
-let neigeEnPause = false;
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        if (snowAnimationId) {
-            cancelAnimationFrame(snowAnimationId);
-            snowAnimationId = null;
-            neigeEnPause = true;
-        }
-    } else if (neigeEnPause) {
-        neigeEnPause = false;
-        if (document.documentElement.getAttribute('data-theme') === 'winter') startSnow();
-    }
-});
-
-// ===== MUSIQUE D'HIVER (fichier local + 3 boutons) =====
-(function () {
-    const audio = document.getElementById('winter-music');
-    const muteBtn = document.getElementById('music-mute');
-    const volDownBtn = document.getElementById('music-vol-down');
-    const volUpBtn = document.getElementById('music-vol-up');
-    const volLabel = document.getElementById('music-vol-label');
-
-    const state = { muted: true, volume: 0.7, wanted: false };
-
-    function updateUI() {
-        if (!muteBtn || !volLabel) return;
-        if (state.muted || state.volume === 0) {
-            muteBtn.textContent = '🔇';
-            volLabel.textContent = 'Muet';
-        } else {
-            muteBtn.textContent = '🔊';
-            volLabel.textContent = Math.round(state.volume * 100) + '%';
-        }
-    }
-
-    function applyAudio() {
-        if (!audio) return;
-        audio.volume = state.volume;
-        audio.muted = state.muted;
-        if (!state.muted && state.wanted && audio.paused) {
-            audio.play().catch(() => {});
-        }
-        updateUI();
-    }
-
-    function startMusic() {
-        state.wanted = true;
-        state.muted = true;
-        if (audio) {
-            audio.muted = true;
-            audio.volume = state.volume;
-            audio.play().catch(() => {});
-        }
-        updateUI();
-    }
-
-    function stopMusic() {
-        state.wanted = false;
-        if (!audio) return;
-        audio.pause();
-        try { audio.currentTime = 0; } catch (e) {}
-    }
-
-    window.startWinterMusic = startMusic;
-    window.stopWinterMusic = stopMusic;
-
-    if (muteBtn) {
-        muteBtn.addEventListener('click', function () {
-            state.muted = !state.muted;
-            if (!state.muted && state.volume === 0) state.volume = 0.5;
-            applyAudio();
-        });
-    }
-
-    if (volDownBtn) {
-        volDownBtn.addEventListener('click', function () {
-            state.volume = Math.max(0, Math.round((state.volume - 0.1) * 10) / 10);
-            if (state.volume === 0) state.muted = true;
-            applyAudio();
-        });
-    }
-
-    if (volUpBtn) {
-        volUpBtn.addEventListener('click', function () {
-            if (state.muted && state.volume === 0) {
-                state.volume = 0.5;
-            } else {
-                state.volume = Math.min(1, Math.round((state.volume + 0.1) * 10) / 10);
-            }
-            state.muted = false;
-            applyAudio();
-        });
-    }
-
-    if (document.documentElement.getAttribute('data-theme') === 'winter') {
-        startMusic();
-    }
-
-    updateUI();
-})();
