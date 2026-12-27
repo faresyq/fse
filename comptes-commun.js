@@ -77,6 +77,43 @@ window.FSEComptes = (function () {
         }
     }
 
+    // Copie un texte dans le presse-papiers (API moderne, puis repli textarea). Renvoie true si copié.
+    async function copierTexte(texte) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(texte);
+                return true;
+            }
+        } catch (e) {}
+        try {
+            const champ = document.createElement('textarea');
+            champ.value = texte;
+            champ.setAttribute('readonly', '');
+            champ.style.position = 'fixed';
+            champ.style.opacity = '0';
+            document.body.append(champ);
+            champ.select();
+            const ok = document.execCommand('copy');
+            champ.remove();
+            return ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // Nom d'un auteur avec un lien vers son profil public (/profil/?id=…).
+    // Sans identifiant (compte supprimé), le nom reste un texte simple.
+    function nomAuteur(id, nom) {
+        const texte = nom || 'Compte supprimé';
+        if (!id || texte === 'Compte supprimé') return el('strong', '', texte);
+        const strong = el('strong', '');
+        const lien = el('a', 'auteur-lien', texte);
+        lien.href = adresseProfil(id);
+        lien.title = 'Voir le profil de ' + texte;
+        strong.append(lien);
+        return strong;
+    }
+
     // Remplit un élément avec un texte où les adresses http(s) deviennent des liens cliquables.
     // Le reste du texte est inséré comme texte simple (jamais de HTML).
     function remplirTexteAvecLiens(conteneur, texte) {
@@ -556,7 +593,7 @@ window.FSEComptes = (function () {
                     const li = el('li', 'annonce-reponse');
                     const tete = el('div', 'annonce-reponse-tete');
                     tete.append(
-                        el('strong', '', rep.auteurNom || 'Compte supprimé'),
+                        nomAuteur(rep.auteurId, rep.auteurNom),
                         el('span', 'badge-compte role-' + (rep.auteurRole || 'visiteur'), LIBELLE_ROLE[rep.auteurRole] || 'Visiteur'),
                         el('time', 'annonce-date', dateFr(rep.creeLe))
                     );
@@ -756,5 +793,5 @@ window.FSEComptes = (function () {
         } catch (e) { return null; }
     }
 
-    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
+    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
 })();

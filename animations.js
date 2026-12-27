@@ -1,5 +1,5 @@
 // ===== ANIMATIONS : bouton Animations, barre de progression, retour en haut, sièges SEC (accueil + page /agenda/) =====
-// Dépend de hiver.js (startSnow / stopSnow) chargé avant ce fichier.
+// Dépend de hiver-neige.js (startSnow / stopSnow) chargé avant ce fichier.
 (function () {
 // Animations : activées par défaut, désactivables avec le bouton
 const racine = document.documentElement;

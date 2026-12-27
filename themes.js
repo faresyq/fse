@@ -1,6 +1,6 @@
 // ===== THÈMES : Clair (principal), Sombre, Hiver =====
 // Un seul fichier pour toutes les pages (accueil et pages secondaires).
-// Dépend de hiver.js (startSnow / stopSnow / musique d'hiver) et animations.js, chargés avant.
+// Dépend de hiver-neige.js et hiver-musique.js (neige, musique d'hiver) et animations.js, chargés avant.
 (function () {
     // Pour ajouter un thème : l'ajouter ici (couleur de la barre du navigateur) et dans BOUTONS,
     // créer son bouton dans les pages, ses styles [data-theme="..."] dans style.css et l'ajouter
