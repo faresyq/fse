@@ -67,6 +67,7 @@
         btnToutLu.addEventListener('click', toutMarquerLu);
         btnFiltre.addEventListener('click', () => {
             filtreNonLues = !filtreNonLues;
+            btnFiltre.setAttribute('aria-pressed', String(filtreNonLues));
             rendre();
         });
         document.addEventListener('click', e => {
