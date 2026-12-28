@@ -59,6 +59,9 @@
     function ancreTexte(cle) {
         const k = String(cle || '');
         if (/^hero($|_)/.test(k)) return '/';
+        if (/^(cta_|bouton_|accueil_)/.test(k)) return '/';
+        if (/^annonces?_/.test(k)) return '/#annonces';
+        if (/^sondages?_/.test(k)) return '/#sondages';
         if (/^(presentation|about_|stat_|groupe_sec|parti)/.test(k)) return '/#parti';
         if (/^bureau_/.test(k)) return '/#bureau';
         if (/^assemblee_/.test(k)) return '/#assemblee';
@@ -101,7 +104,7 @@
                 liste.forEach(c => {
                     if (!c || !c.texte || !texteBrut(c.texte)) return;
                     if (c.type === 'faq') {
-                        elements.push({ groupe: 'FAQ', titre: c.titre || 'Question fréquente', texte: c.texte, url: '/#faq', mots: '' });
+                        elements.push({ groupe: 'FAQ', titre: c.titre || 'Question fréquente', texte: c.texte, url: '/#faq-' + encodeURIComponent(c.id), mots: '' });
                     } else {
                         elements.push({ groupe: 'Textes et FAQ', titre: c.titre || 'Texte de l’accueil', texte: c.texte, url: ancreTexte(c.cle), mots: String(c.cle || '').replace(/_/g, ' ') });
                     }
@@ -140,13 +143,22 @@
             scrutins.forEach(s => {
                 if (!s || !s.titre) return;
                 const texte = [s.seance, s.date, s.type].filter(Boolean).join(' · ');
-                elements.push({ groupe: 'Votes', titre: s.titre, texte, url: '/votes/', mots: 'vote scrutin hemicycle ' + (s.seance || '') });
+                // Lien direct vers la séance du scrutin (« /votes/#seance-AAAA-MM-JJ »), sinon la page des votes.
+                const jour = String(s.date || '').slice(0, 10);
+                const url = /^\d{4}-\d{2}-\d{2}$/.test(jour) ? '/votes/#seance-' + jour : '/votes/';
+                elements.push({ groupe: 'Votes', titre: s.titre, texte, url, mots: 'vote scrutin hemicycle ' + (s.seance || '') });
             });
         }).catch(() => {}));
 
-        // Sondages internes : seulement pour un compte connecté (la base masque le reste).
-        if (typeof fc.chargerSondages === 'function') {
-            taches.push(Promise.resolve().then(() => fc.chargerSondages()).then(liste => {
+        // Sondages internes : seulement pour un compte connecté (la base refuse la lecture aux visiteurs sans session).
+        if (typeof fc.chargerSondages === 'function' && typeof fc.sb === 'function') {
+            taches.push(Promise.resolve().then(async () => {
+                const c = fc.sb();
+                if (!c) return;
+                let session = null;
+                try { session = (await c.auth.getSession()).data.session || null; } catch (e) { session = null; }
+                if (!session) return;
+                const liste = await fc.chargerSondages();
                 if (!Array.isArray(liste)) return;
                 liste.forEach(s => {
                     if (!s || !s.question) return;

@@ -1,0 +1,7 @@
+# Réglages des Edge Functions du site FSE (déployés avec : supabase functions deploy push).
+#
+# La fonction « push » vérifie elle-même la session du compte pour les actions « cle » et « test ».
+# L'action « notifier » est appelée par le déclencheur de la base (sans jeton de compte) :
+# on désactive donc la vérification automatique du jeton par la passerelle Supabase.
+[functions.push]
+verify_jwt = false

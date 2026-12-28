@@ -173,8 +173,9 @@
         liste.textContent = '';
         const visibles = sondages.filter(filtrer);
         if (!sondages.length) {
-            const p = el('p', 'compte-vide', 'Aucun sondage pour le moment.');
-            if (peutParticiperSondages(monCompte)) p.append(document.createTextNode(' Tu peux en créer un depuis l’accueil, bouton « Créer un sondage ».'));
+            const peutGerer = peutParticiperSondages(monCompte);
+            const p = el('p', 'compte-vide', peutGerer ? 'Aucun sondage pour le moment.' : 'Aucun sondage n’est ouvert à ton rôle pour le moment.');
+            if (peutGerer) p.append(document.createTextNode(' Tu peux en créer un depuis l’accueil, bouton « Créer un sondage ».'));
             liste.append(p);
             return;
         }

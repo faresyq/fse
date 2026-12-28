@@ -788,8 +788,6 @@
             }
             remplirIdees();
             majNbMod();
-            const bloc = $('idee-nouvelle');
-            if (bloc) bloc.open = false;
         });
     });
 

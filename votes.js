@@ -478,6 +478,18 @@
 
                 const blocs = [...liste.querySelectorAll('.vote-seance-bloc')];
 
+                // Lien direct vers une séance (« /votes/#seance-AAAA-MM-JJ », depuis la recherche) : on ouvre la séance et on y défile.
+                const ouvrirSeanceHash = () => {
+                    const h = decodeURIComponent((location.hash || '').slice(1));
+                    if (h.indexOf('seance-') !== 0) return;
+                    const cible = document.getElementById(h);
+                    if (!cible || !cible.classList.contains('vote-seance-bloc')) return;
+                    cible.open = true;
+                    window.setTimeout(() => { try { cible.scrollIntoView({ block: 'start' }); } catch (e) {} }, 80);
+                };
+                ouvrirSeanceHash();
+                window.addEventListener('hashchange', ouvrirSeanceHash);
+
                 // ----- Participation des députés SEC (page /votes/ seulement) -----
                 // On ne compte que les scrutins où le groupe SEC a pris part (au moins un vote SEC).
                 // Un vote par procuration compte comme une participation.

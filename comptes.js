@@ -471,8 +471,10 @@
         // dans un bloc « Voir les annonces plus anciennes » (ouvert si le lien vise une de ces annonces).
         const ancre = (location.hash.match(/^#annonce-(.+)$/) || [])[1];
         const replier = !filtre && !montrerArchives && cartes.length > MAX_ANNONCES_VISIBLES;
+        const defilerVers = cible => { if (cible) window.setTimeout(() => { try { cible.scrollIntoView({ block: 'start' }); } catch (e) {} }, 120); };
         if (!replier) {
             cartes.forEach(c => zone.append(c));
+            if (ancre) defilerVers(cartes.find(c => c.id === 'annonce-' + ancre));
             return;
         }
         const recentes = cartes.slice(0, MAX_ANNONCES_VISIBLES);
@@ -494,6 +496,7 @@
         bloc.append(resume, listePlus);
         recentes.forEach(c => zone.append(c));
         zone.append(bloc);
+        if (viseAncienne) defilerVers(anciennes.find(c => c.id === 'annonce-' + ancre));
         // Un lien vers une annonce repliée (recherche, notification) ouvre le bloc et fait défiler jusqu'à elle.
         if (!hashAnnonceBranche) {
             hashAnnonceBranche = true;
@@ -1149,6 +1152,7 @@
         }
         faq.forEach((q, i) => {
             const carte = el('div', 'projet-card');
+            carte.id = 'faq-' + q.id;
             const tete = el('div', 'projet-header');
             tete.setAttribute('role', 'button');
             tete.setAttribute('tabindex', '0');
@@ -1194,7 +1198,21 @@
                 ld.textContent = JSON.stringify(donnees, null, 4);
             } catch (e) {}
         }
+        // Lien direct vers une question (recherche) : on l'ouvre et on y défile une fois la FAQ affichée.
+        if (/^#faq-/.test(location.hash)) window.setTimeout(ouvrirQuestionFaqHash, 80);
     }
+
+    // Lien direct « /#faq-<id> » (résultat de recherche) : ouvre la question repliée et fait défiler jusqu'à elle.
+    function ouvrirQuestionFaqHash() {
+        const h = decodeURIComponent((location.hash || '').slice(1));
+        if (!h || h.indexOf('faq-') !== 0) return;
+        const cible = document.getElementById(h);
+        if (!cible || !cible.classList.contains('projet-card')) return;
+        const tete = cible.querySelector('.projet-header');
+        if (tete && !cible.classList.contains('active')) tete.click();
+        window.setTimeout(() => { try { cible.scrollIntoView({ block: 'start' }); } catch (e) {} }, 80);
+    }
+    window.addEventListener('hashchange', ouvrirQuestionFaqHash);
 
     // Un clic sur une carte de membre officielle : on vide l'extra de la modale.
     // Si la fiche est reliée à un compte, on ouvre notre propre vue (capture : avant le onclick natif).
