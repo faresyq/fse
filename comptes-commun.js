@@ -264,7 +264,7 @@ window.FSEComptes = (function () {
         const c = sb();
         if (!c) return null;
         const [rS, rO, rR, rV] = await Promise.all([
-            c.from('sondages').select('id, question, clos, cloture_le, roles_vote, resultats_avant_cloture').order('cree_le', { ascending: false }),
+            c.from('sondages').select('id, question, clos, cloture_le, roles_vote, resultats_avant_cloture, cree_par').order('cree_le', { ascending: false }),
             c.from('sondage_options').select('id, sondage_id, texte, ordre').order('ordre', { ascending: true }),
             c.from('sondages_resultats').select('sondage_id, option_id, nb_votes'),
             c.from('sondage_votes').select('sondage_id, option_id, abstention')
@@ -302,6 +302,7 @@ window.FSEComptes = (function () {
                 clos,
                 clotureLe: s.cloture_le || null,
                 cloturePassee,
+                creePar: s.cree_par || null,
                 rolesVote: Array.isArray(s.roles_vote) ? s.roles_vote : [],
                 resultatsVisibles,
                 options,
@@ -686,11 +687,11 @@ window.FSEComptes = (function () {
         return zone;
     }
 
-    // Notifications du compte connecté (les 40 plus récentes). Renvoie null si la table n'existe pas encore.
-    async function chargerNotifications() {
+    // Notifications du compte connecté (60 plus récentes par défaut). Renvoie null si la table n'existe pas encore.
+    async function chargerNotifications(limite) {
         const c = sb();
         if (!c) return null;
-        const r = await c.from('notifications').select('id, type, titre, texte, lien, lu, cree_le').order('cree_le', { ascending: false }).limit(40);
+        const r = await c.from('notifications').select('id, type, titre, texte, lien, lu, cree_le').order('cree_le', { ascending: false }).limit(limite || 60);
         if (r.error || !Array.isArray(r.data)) return null;
         return r.data.map(n => ({ id: n.id, type: n.type, titre: n.titre, texte: n.texte || '', lien: n.lien || null, lu: !!n.lu, creeLe: n.cree_le }));
     }
@@ -704,6 +705,18 @@ window.FSEComptes = (function () {
         return r.data.map(d => ({
             id: d.id, userId: d.user_id, type: d.type, valeur: d.valeur, message: d.message || '',
             statut: d.statut, reponse: d.reponse || '', traitePar: d.traite_par, traiteLe: d.traite_le, creeLe: d.cree_le
+        }));
+    }
+
+    // Boîte à idées : les siennes (ou toutes pour un modérateur, la base filtre). Renvoie null si la table n'existe pas encore.
+    async function chargerIdees() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('idees').select('id, auteur_id, texte, statut, reponse, traite_par, traite_le, cree_le').order('cree_le', { ascending: false });
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(i => ({
+            id: i.id, auteurId: i.auteur_id, texte: i.texte, statut: i.statut || 'nouvelle',
+            reponse: i.reponse || '', traitePar: i.traite_par, traiteLe: i.traite_le, creeLe: i.cree_le
         }));
     }
 
@@ -831,5 +844,5 @@ window.FSEComptes = (function () {
         } catch (e) { return null; }
     }
 
-    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMembresOfficiels, chargerContenus, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
+    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerIdees, chargerFiches, chargerMembresOfficiels, chargerContenus, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
 })();

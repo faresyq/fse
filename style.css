@@ -2273,3 +2273,130 @@ body.install-ouverte { overflow: hidden; }
     .app-tab { padding-left: 0; padding-right: 0; font-size: 0.62rem; letter-spacing: 0; }
     .app-tab-ico { width: 46px; height: 28px; }
 }
+
+/* ============================================================================
+   Ajouts : recherche, notifications (filtre + téléphone), rôles, boîte à idées,
+   annonces repliées, séance en direct en haut de l'accueil, page Sondages.
+   ============================================================================ */
+
+/* --- Loupe de recherche dans la barre de navigation --- */
+.recherche-btn-nav {
+    background: none; border: 2px solid var(--border-color); border-radius: 50%;
+    width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-main); transition: var(--transition);
+}
+.recherche-btn-nav:hover { background: var(--bg-alt); border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.recherche-btn-nav:focus-visible { outline: 2px solid var(--rouge-fse); outline-offset: 2px; }
+.recherche-btn-nav svg { width: 20px; height: 20px; display: block; }
+/* Bouton « Rechercher sur le site » dans le menu mobile */
+.nav-links .recherche-lien-mobile { display: none; }
+@media (max-width: 1100px) {
+    .nav-links button.recherche-lien-mobile {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 9px 20px; border-radius: 30px; border: 2px solid var(--border-color);
+        background: var(--bg-alt); color: var(--text-main); font: inherit; font-size: 1.05rem;
+        font-weight: 700; line-height: 1.2; cursor: pointer; transition: var(--transition);
+    }
+    .nav-links button.recherche-lien-mobile:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+}
+
+/* --- Boîte de dialogue de recherche --- */
+.recherche-dialogue {
+    width: min(680px, calc(100vw - 24px)); max-height: min(82vh, 720px); margin: auto; padding: 0;
+    border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-card);
+    color: var(--text-main); box-shadow: var(--ombre-forte); overflow: hidden;
+}
+.recherche-dialogue[open] { display: flex; flex-direction: column; }
+.recherche-dialogue::backdrop { background: rgba(15, 23, 42, 0.55); }
+.recherche-tete { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--border-color); background: var(--bg-alt); }
+.recherche-loupe { flex: none; display: inline-flex; color: var(--text-muted); }
+.recherche-loupe svg { width: 20px; height: 20px; display: block; }
+.recherche-champ { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--text-main); font: inherit; font-size: 1rem; padding: 8px 4px; outline: none; }
+.recherche-champ::placeholder { color: var(--text-muted); }
+.recherche-fermer { flex: none; width: 36px; height: 36px; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-main); font-size: 0.9rem; cursor: pointer; }
+.recherche-fermer:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.recherche-etat { margin: 0; padding: 12px 16px 0; font-size: 0.82rem; color: var(--text-muted); }
+.recherche-etat:empty { display: none; }
+.recherche-resultats { overflow-y: auto; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.recherche-groupe { display: flex; flex-direction: column; gap: 2px; }
+.recherche-groupe-titre { margin: 10px 6px 4px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); }
+.recherche-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.recherche-lien { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 10px; color: inherit; text-decoration: none; transition: background 0.15s ease; }
+.recherche-lien:hover, .recherche-lien:focus-visible { background: var(--bg-alt); outline: none; }
+.recherche-lien:focus-visible { box-shadow: inset 0 0 0 2px var(--rouge-fse); }
+.recherche-item-titre { font-size: 0.9rem; font-weight: 800; color: var(--text-main); overflow-wrap: anywhere; }
+.recherche-item-texte { font-size: 0.8rem; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
+
+/* --- Séance en direct : bandeau tout en haut de l'accueil --- */
+.direct-bandeau-haut { max-width: 900px; padding: 0 16px; margin: 18px auto 0; }
+@media (max-width: 600px) { .direct-bandeau-haut { padding: 0 12px; margin-top: 14px; } }
+
+/* --- Cloche de notifications : filtre « Non lues » et lien « Tout voir » --- */
+.notif-outils { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-card); }
+.notif-filtre { padding: 4px 10px; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-card); color: var(--text-main); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+.notif-filtre:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.notif-filtre[aria-pressed="true"] { background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
+.notif-filtre[hidden] { display: none; }
+.notif-voir-tout { margin-left: auto; font-size: 0.76rem; font-weight: 800; color: var(--rouge-fse); text-decoration: none; }
+.notif-voir-tout:hover { text-decoration: underline; }
+
+/* --- Notifications dans « Mon compte » : filtre et notifications sur le téléphone --- */
+.notif-compte-outils { display: flex; flex-wrap: wrap; gap: 8px; }
+.notif-compte-outils .compte-btn[hidden] { display: none; }
+.notif-compte-outils .compte-btn { padding: 6px 14px; font-size: 0.8rem; }
+.notif-compte-outils .compte-btn.actif { background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
+.push-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.push-actions .compte-btn[hidden] { display: none; }
+.push-actions .compte-btn { padding: 7px 14px; font-size: 0.82rem; }
+
+/* --- Carte « Mon rôle » : rôles du site et demande en un clic --- */
+.roles-titre, .idees-titre { margin: 14px 0 2px; font-size: 0.86rem; font-weight: 800; color: var(--text-main); }
+.roles-liste { display: flex; flex-direction: column; gap: 8px; }
+.role-carte { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-alt); }
+.role-carte.role-actuel { border-color: var(--rouge-fse); }
+.role-carte-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.role-marque { padding: 1px 8px; border-radius: 10px; background: var(--rouge-fse); color: #fff; font-size: 0.68rem; font-weight: 800; }
+.role-resume { margin: 0; font-size: 0.86rem; line-height: 1.4; color: var(--text-main); }
+.role-details > summary { cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--rouge-fse); }
+.role-droits { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
+.role-demande-en-cours { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+.role-demander { padding: 6px 12px; font-size: 0.8rem; }
+
+/* --- Boîte à idées --- */
+.idees-liste { display: flex; flex-direction: column; gap: 8px; }
+.idee-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-alt); }
+.idee-item-tete, .mod-idee-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.idee-statut { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); }
+.idee-statut-nouvelle { background: #B45309; border-color: #B45309; color: #fff; }
+.idee-statut-etudiee { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
+.idee-statut-acceptee { background: var(--vert-fonce); border-color: var(--vert-fonce); color: #fff; }
+.idee-statut-refusee { background: #6B7280; border-color: #6B7280; color: #fff; }
+.idee-texte { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-main); white-space: pre-wrap; overflow-wrap: anywhere; }
+.idee-reponse { margin: 0; padding: 8px 10px; border-left: 3px solid var(--vert-fonce); border-radius: 8px; background: var(--bg-card); font-size: 0.84rem; line-height: 1.4; color: var(--text-main); }
+.idee-actions { display: flex; gap: 8px; }
+.idee-retirer { padding: 4px 10px; font-size: 0.76rem; }
+.mod-idee { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-alt); }
+details.mod-idee-repliee { display: block; padding: 0; }
+details.mod-idee-repliee > summary { list-style: none; cursor: pointer; padding: 11px 14px; }
+details.mod-idee-repliee > summary::-webkit-details-marker { display: none; }
+details.mod-idee-repliee[open] > summary { border-bottom: 1px solid var(--border-color); }
+.mod-idee-repliee .mod-idee-corps { padding: 10px 14px 12px; }
+.mod-idee-corps { display: flex; flex-direction: column; gap: 8px; }
+.mod-idee-auteur { font-size: 0.86rem; color: var(--text-main); }
+.mod-idee-champs { display: flex; flex-direction: column; gap: 8px; }
+.mod-idee-champs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.mod-idee-champs select, .mod-idee-champs textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-main); font: inherit; font-size: 0.86rem; }
+.mod-idee-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mod-idee-actions .compte-btn { padding: 6px 14px; font-size: 0.8rem; }
+.mod-idees-titre { margin: 16px 0 8px; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+
+/* --- Annonces de l'accueil : bloc replié « Voir les annonces plus anciennes » --- */
+.annonces-plus { grid-column: 1 / -1; min-width: 0; }
+.annonces-plus-resume { cursor: pointer; display: block; padding: 10px 4px; text-align: center; font-size: 0.86rem; font-weight: 800; color: var(--rouge-fse); }
+.annonces-plus-resume:hover { text-decoration: underline; }
+.annonces-plus-liste { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+/* --- Page /sondages/ --- */
+.sondages-page { max-width: 860px; margin: 0 auto; }
+.sondages-connexion { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 22px 18px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-card); }
+.sondages-connexion .compte-vide { margin: 0; }

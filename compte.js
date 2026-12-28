@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, copierTexte, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, copierTexte, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerIdees, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -24,6 +24,17 @@
         moderation: 'Gérer les comptes : rôles, permissions, fiches et bios ; membres officiels, FAQ et textes ; archiver et supprimer les annonces'
     };
 
+    // Les rôles du site expliqués dans la carte « Mon rôle » : qui ils concernent et ce qu’ils permettent en plus.
+    const ROLES_SITE = [
+        { role: 'visiteur', libelle: 'Visiteur', resume: 'Compte de base, ouvert à toute personne inscrite : profil, annonces, agenda.', droits: ['Écrire ta bio, modifier ton nom affiché et choisir ta photo de profil', 'Figurer dans « Nos membres »', 'Lire les annonces du groupe, y réagir et y répondre', 'Indiquer ta présence aux événements de l’agenda', 'Demander un rôle ou une fiche au modérateur', 'Supprimer ton compte toi-même'] },
+        { role: 'membre', libelle: 'Membre', resume: 'Membre de la FSE : les droits du visiteur et le vote aux sondages internes.', droits: ['Tout ce que peut faire un visiteur', 'Voter aux sondages internes quand un sondage autorise ton rôle', 'Changer ton vote tant que le sondage est ouvert'] },
+        { role: 'depute', libelle: 'Député', resume: 'Député du groupe SEC : les droits du membre et la publication des annonces.', droits: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces'] },
+        { role: 'bureau', libelle: 'Bureau', resume: 'Membre du bureau : annonces, agenda et sondages.', droits: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES] },
+        { role: 'president', libelle: 'Président du groupe SEC', resume: 'Président du groupe SEC : les mêmes droits que le bureau (annonces, agenda et sondages).', droits: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES] },
+        { role: 'moderateur', libelle: 'Modérateur', resume: 'Modérateur du site : tous les droits, dont la gestion des comptes, des textes et des idées.', droits: ['Tout ce que peut faire un membre', 'Publier des annonces, archiver ou supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, permissions, fiches et bios', 'Gérer les membres officiels, la FAQ et les textes de l’accueil', 'Lire et traiter les demandes de rôle ou de fiche et les idées', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte'] }
+    ];
+    const LIBELLE_STATUT_IDEE = { nouvelle: 'Nouvelle', etudiee: 'À l’étude', acceptee: 'Acceptée', refusee: 'Refusée' };
+
     // Connexion Discord : fournisseur OIDC personnalisé « custom:discord » configuré dans Supabase
     // (émetteur https://discord.com). Il ne demande à Discord que l'identité et les rôles du serveur
     // de l'Hémicycle (openid, identify, guilds.members.read), jamais l'adresse e-mail
@@ -40,6 +51,8 @@
         reponses: {}, reponsesDispo: false,
         notifications: [], notificationsDispo: false,
         demandes: [], demandesDispo: false,
+        idees: [], ideesDispo: false,
+        notifsNonLuesSeulement: false,
         mesEvenements: null,
         membresOfficiels: [], membresOk: true, contenus: [], contenusOk: true,
         journal: [], journalOk: true,
@@ -164,6 +177,15 @@
         });
         window.addEventListener('hashchange', () => {
             const h = (location.hash || '').replace('#', '');
+            if (h === 'notifications' || h === 'carte-notifs-tel') {
+                activerOnglet('profil', { sansHash: true });
+                const cible = $(h === 'notifications' ? 'carte-notifications-compte' : 'carte-notifs-tel');
+                if (cible) {
+                    if (cible.tagName === 'DETAILS') cible.open = true;
+                    window.setTimeout(() => cible.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+                }
+                return;
+            }
             if (ONGLETS.includes(h)) activerOnglet(h, { sansHash: true });
         });
     }
@@ -214,6 +236,7 @@
             n.classList.toggle('alerte', !!alerte && nb > 0);
         };
         poser('mod-nb-demandes', (ETAT.demandes || []).filter(d => d.statut === 'en_attente').length, true);
+        poser('mod-nb-idees', (ETAT.idees || []).filter(i => i.statut === 'nouvelle').length, true);
         poser('mod-nb-membres', (ETAT.membresOfficiels || []).length, false);
         poser('mod-nb-contenus', (ETAT.contenus || []).length, false);
         poser('mod-nb-comptes', (ETAT.comptesMod || []).length, false);
@@ -329,8 +352,16 @@
     // ===== Notifications du compte =====
     function majBtnNotifsToutLu() {
         const btn = $('btn-notifs-tout-lu');
-        if (!btn) return;
         const nonLues = ETAT.notifications.filter(n => !n.lu).length;
+        if (ETAT.notifsNonLuesSeulement && nonLues === 0) ETAT.notifsNonLuesSeulement = false;
+        const filtre = $('btn-notifs-non-lues');
+        if (filtre) {
+            filtre.hidden = nonLues === 0;
+            filtre.textContent = 'Non lues seulement (' + nonLues + ')';
+            filtre.setAttribute('aria-pressed', String(!!ETAT.notifsNonLuesSeulement));
+            filtre.classList.toggle('actif', !!ETAT.notifsNonLuesSeulement);
+        }
+        if (!btn) return;
         btn.hidden = nonLues === 0;
         btn.textContent = 'Tout marquer comme lu (' + nonLues + ')';
     }
@@ -379,8 +410,16 @@
             });
             return item;
         };
+        // Filtre « Non lues seulement » : toutes les non lues sont affichées à plat.
+        const nonLues = ETAT.notifications.filter(n => !n.lu);
+        if (ETAT.notifsNonLuesSeulement && !nonLues.length) ETAT.notifsNonLuesSeulement = false;
+        if (ETAT.notifsNonLuesSeulement) {
+            nonLues.forEach(n => zone.append(creerItem(n)));
+            majBtnNotifsToutLu();
+            return;
+        }
         // Les 4 notifications les plus récentes restent visibles ; les autres sont repliées pour garder la page courte.
-        const toutes = ETAT.notifications.slice(0, 12);
+        const toutes = ETAT.notifications;
         toutes.slice(0, 4).forEach(n => zone.append(creerItem(n)));
         const reste = toutes.slice(4);
         if (reste.length) {
@@ -407,6 +446,12 @@
         ETAT.notifications.forEach(n => { if (ids.includes(n.id)) n.lu = true; });
         remplirNotificationsCompte();
         window.dispatchEvent(new CustomEvent('fse-notifications-change'));
+    });
+
+    const btnNotifsNonLues = $('btn-notifs-non-lues');
+    if (btnNotifsNonLues) btnNotifsNonLues.addEventListener('click', () => {
+        ETAT.notifsNonLuesSeulement = !ETAT.notifsNonLuesSeulement;
+        remplirNotificationsCompte();
     });
 
     // La cloche (notifications.js) ou un autre onglet a changé les notifications : on recharge la liste.
@@ -523,6 +568,7 @@
         const form = $('form-demande');
         const c = ETAT.compte;
         if (!form) return;
+        remplirRoles();
         if (!c || !ETAT.demandesDispo) {
             form.hidden = true;
             return;
@@ -605,6 +651,148 @@
         });
     });
 
+    // ===== Comprendre les rôles et demander un rôle en un clic =====
+    // Liste des rôles du site : résumé, droits détaillés et bouton « Demander ce rôle » qui pré-remplit
+    // le formulaire de demande ci-dessus (type « Rôle sur le site », rôle choisi, message à compléter).
+    function remplirRoles() {
+        const zone = $('liste-roles');
+        const c = ETAT.compte;
+        if (!zone) return;
+        zone.textContent = '';
+        if (!c) return;
+        const enAttente = (ETAT.demandes || []).filter(d => d.userId === c.id && d.statut === 'en_attente' && d.type === 'role');
+        ROLES_SITE.forEach(r => {
+            const carte = el('div', 'role-carte' + (r.role === c.role ? ' role-actuel' : ''));
+            const tete = el('div', 'role-carte-tete');
+            tete.append(el('span', 'badge-compte role-' + r.role, r.libelle));
+            if (r.role === c.role) tete.append(el('span', 'role-marque', 'Ton rôle actuel'));
+            const resume = el('p', 'role-resume', r.resume);
+            const details = el('details', 'role-details');
+            const summary = el('summary', '', 'Voir les droits');
+            const ul = el('ul', 'role-droits');
+            r.droits.forEach(d => ul.append(el('li', '', d)));
+            details.append(summary, ul);
+            carte.append(tete, resume, details);
+            if (r.role !== c.role) {
+                if (enAttente.some(d => d.valeur === r.role)) {
+                    carte.append(el('span', 'role-demande-en-cours', 'Demande en attente'));
+                } else {
+                    const btn = el('button', 'compte-btn discret role-demander', 'Demander ce rôle');
+                    btn.type = 'button';
+                    btn.addEventListener('click', () => demanderRole(r.role));
+                    carte.append(btn);
+                }
+            }
+            zone.append(carte);
+        });
+    }
+
+    function demanderRole(role) {
+        const form = $('form-demande');
+        const bloc = $('demande-nouvelle');
+        if (!form || form.hidden) return;
+        const type = $('demande-type');
+        if (type) type.value = 'role';
+        const sel = $('demande-role');
+        if (sel) sel.value = role;
+        majTypeDemande();
+        if (bloc) {
+            bloc.open = true;
+            bloc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        const msg = $('demande-message');
+        if (msg) window.setTimeout(() => { try { msg.focus({ preventScroll: true }); } catch (e) {} }, 280);
+    }
+
+    // ===== Boîte à idées : proposer une idée et suivre ses idées =====
+    function remplirIdees() {
+        const carte = $('carte-idees');
+        const zone = $('idees-liste');
+        const c = ETAT.compte;
+        if (!carte || !zone) return;
+        if (!c || !ETAT.ideesDispo) {
+            carte.hidden = true;
+            zone.textContent = '';
+            return;
+        }
+        carte.hidden = false;
+        zone.textContent = '';
+        const miennes = ETAT.idees.filter(i => i.auteurId === c.id);
+        if (!miennes.length) {
+            zone.append(el('p', 'compte-vide', 'Aucune idée envoyée pour le moment. Ouvre « Proposer une idée » pour commencer.'));
+            return;
+        }
+        miennes.forEach(i => {
+            const item = el('article', 'idee-item idee-item-' + i.statut);
+            const tete = el('div', 'idee-item-tete');
+            tete.append(el('span', 'idee-statut idee-statut-' + i.statut, LIBELLE_STATUT_IDEE[i.statut] || i.statut));
+            tete.append(el('time', 'annonce-date', dateFr(i.creeLe)));
+            item.append(tete, el('p', 'idee-texte', i.texte));
+            if (i.reponse) {
+                const rep = el('p', 'idee-reponse');
+                rep.append(el('strong', '', 'Réponse du modérateur : '), document.createTextNode(i.reponse));
+                item.append(rep);
+            }
+            const actions = el('div', 'idee-actions');
+            const retirer = el('button', 'compte-btn discret idee-retirer', 'Retirer');
+            retirer.type = 'button';
+            retirer.addEventListener('click', async () => {
+                if (!window.confirm('Retirer cette idée ?')) return;
+                retirer.disabled = true;
+                const sc = sb();
+                const r = sc ? await sc.from('idees').delete().eq('id', i.id) : { error: true };
+                retirer.disabled = false;
+                if (r.error) { window.alert('Retrait impossible pour le moment.'); return; }
+                ETAT.idees = ETAT.idees.filter(x => x.id !== i.id);
+                remplirIdees();
+                majNbMod();
+                if (ETAT.compte && estModerateur(ETAT.compte)) rendreIdeesModeration();
+            });
+            actions.append(retirer);
+            item.append(actions);
+            zone.append(item);
+        });
+    }
+
+    const champIdee = $('idee-texte');
+    if (champIdee) {
+        const compteurIdee = $('idee-compteur');
+        champIdee.addEventListener('input', () => {
+            if (compteurIdee) compteurIdee.textContent = String(champIdee.value.length);
+        });
+    }
+    const formIdee = $('form-idee');
+    if (formIdee) formIdee.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!ETAT.compte || !ETAT.ideesDispo) return;
+        const erreurZone = $('erreur-idee');
+        const succesZone = $('succes-idee');
+        masquer(erreurZone);
+        masquer(succesZone);
+        const texte = champIdee ? champIdee.value.trim() : '';
+        if (texte.length < 10) return afficherErreur(erreurZone, 'Écris au moins 10 caractères pour expliquer ton idée.');
+        if (texte.length > 1000) return afficherErreur(erreurZone, 'L’idée ne doit pas dépasser 1000 caractères.');
+        await avecBouton($('btn-idee'), 'Envoi…', async () => {
+            const c = sb();
+            if (!c) return afficherErreur(erreurZone, 'Envoi impossible. Réessaie dans un instant.');
+            const r = await c.from('idees').insert({ auteur_id: ETAT.compte.id, texte });
+            if (r.error) return afficherErreur(erreurZone, 'Envoi impossible. Réessaie dans un instant.');
+            if (champIdee) champIdee.value = '';
+            if ($('idee-compteur')) $('idee-compteur').textContent = '0';
+            succesZone.textContent = 'Idée envoyée. Tu verras ici son statut et la réponse du modérateur.';
+            succesZone.hidden = false;
+            const liste = await chargerIdees();
+            if (Array.isArray(liste)) {
+                ETAT.idees = liste;
+                ETAT.ideesDispo = true;
+            }
+            remplirIdees();
+            majNbMod();
+            const bloc = $('idee-nouvelle');
+            if (bloc) bloc.open = false;
+        });
+    });
+
     // ===== Export de mes données (JSON côté navigateur) =====
     function telechargerJson(nomFichier, donnees) {
         const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
@@ -632,7 +820,8 @@
             c.from('demandes_roles').select('id, type, valeur, message, statut, reponse, cree_le, traite_le').eq('user_id', uid).order('cree_le', { ascending: false }),
             c.from('annonce_reponses').select('id, annonce_id, texte, cree_le').eq('auteur_id', uid).order('cree_le', { ascending: false }),
             c.from('notifications').select('id, type, titre, texte, lien, lu, cree_le').eq('user_id', uid).order('cree_le', { ascending: false }),
-            c.auth.getUser()
+            c.auth.getUser(),
+            c.from('idees').select('id, texte, statut, reponse, cree_le, traite_le').eq('auteur_id', uid).order('cree_le', { ascending: false })
         ]);
         const donnee = i => (res[i].status === 'fulfilled' && res[i].value && !res[i].value.error) ? res[i].value.data : null;
         // Colonne « abstention » ou table « annonce_reponses » pas encore créées : on réessaie sans elles.
@@ -669,7 +858,8 @@
             votes_aux_sondages: votes || [],
             presences_aux_evenements: donnee(5) || [],
             demandes_de_role_ou_de_fiche: donnee(6) || [],
-            notifications: donnee(8) || []
+            notifications: donnee(8) || [],
+            idees: donnee(10) || []
         };
     }
 
@@ -695,6 +885,7 @@
             if (donnees.presences_aux_evenements.length) parts.push(donnees.presences_aux_evenements.length + ' présence' + (donnees.presences_aux_evenements.length > 1 ? 's' : ''));
             if (donnees.reactions_aux_annonces.length) parts.push(donnees.reactions_aux_annonces.length + ' réaction' + (donnees.reactions_aux_annonces.length > 1 ? 's' : ''));
             if (donnees.notifications && donnees.notifications.length) parts.push(donnees.notifications.length + ' notification' + (donnees.notifications.length > 1 ? 's' : ''));
+            if (donnees.idees && donnees.idees.length) parts.push(donnees.idees.length + ' idée' + (donnees.idees.length > 1 ? 's' : ''));
             succesZone.textContent = 'Fichier téléchargé' + (parts.length ? ' : ' + parts.join(', ') + '.' : '.');
             succesZone.hidden = false;
         });
@@ -795,6 +986,9 @@
             ETAT.membresOk = true;
             ETAT.contenus = [];
             ETAT.contenusOk = true;
+            ETAT.idees = [];
+            ETAT.ideesDispo = false;
+            ETAT.notifsNonLuesSeulement = false;
             return 'anonyme';
         }
         ETAT.compte = r.compte;
@@ -806,7 +1000,8 @@
             chargerNotifications(),
             chargerDemandes(),
             chargerMesEvenements(),
-            chargerFiches()
+            chargerFiches(),
+            chargerIdees()
         ]);
         const valeur = i => (res[i].status === 'fulfilled' ? res[i].value : null);
         const annonces = valeur(0);
@@ -824,6 +1019,9 @@
         ETAT.mesEvenements = Array.isArray(evts) ? evts : null;
         const fiches = valeur(5);
         ETAT.fiches = Array.isArray(fiches) ? fiches : [];
+        const idees = valeur(6);
+        ETAT.ideesDispo = Array.isArray(idees);
+        ETAT.idees = Array.isArray(idees) ? idees : [];
 
         ETAT.comptesMod = [];
         ETAT.comptesModOk = true;
@@ -947,9 +1145,14 @@
         remplirNotificationsCompte();
         remplirMesEvenements();
         remplirDemandes();
+        remplirIdees();
         remplirSessions();
         majOngletModeration();
         majParcours();
+        // Notifications sur le téléphone : la carte se met à jour pour le compte connecté.
+        if (window.FSEPush && typeof window.FSEPush.rafraichir === 'function') {
+            try { window.FSEPush.rafraichir(); } catch (e) {}
+        }
     }
 
     // ===== Cartes d'annonces =====
@@ -1489,6 +1692,7 @@
         }
 
         rendreDemandesModeration();
+        rendreIdeesModeration();
         rendreMembresModeration();
         rendreContenusModeration();
         rendreJournalModeration();
@@ -2095,6 +2299,99 @@
         }
         return morceaux.join(' · ');
     }
+    // ===== Modération : boîte à idées =====
+    // Les idées nouvelles sont ouvertes en haut ; les idées traitées sont repliées.
+    // Chaque idée : statut, réponse visible par l’auteur, enregistrement et suppression.
+    function rendreIdeesModeration() {
+        const zone = $('moderation-idees');
+        if (!zone) return;
+        zone.textContent = '';
+        if (!ETAT.ideesDispo) {
+            zone.append(el('p', 'compte-vide', 'Boîte à idées indisponible : relance le script SQL du site (table idees).'));
+            return;
+        }
+        if (!ETAT.idees.length) {
+            zone.append(el('p', 'compte-vide', 'Aucune idée envoyée pour le moment.'));
+            return;
+        }
+        const creerCarte = i => {
+            const repliee = i.statut !== 'nouvelle';
+            const bloc = el(repliee ? 'details' : 'article', 'mod-idee' + (repliee ? ' mod-idee-repliee' : ''));
+            bloc.dataset.id = i.id;
+            const tete = el(repliee ? 'summary' : 'div', 'mod-idee-tete');
+            tete.append(el('span', 'idee-statut idee-statut-' + i.statut, LIBELLE_STATUT_IDEE[i.statut] || i.statut));
+            tete.append(el('strong', 'mod-idee-auteur', i.auteurId ? nomCompte(i.auteurId) : 'Auteur supprimé'));
+            tete.append(el('time', 'annonce-date', dateHeureFr(i.creeLe)));
+            const corps = el('div', 'mod-idee-corps');
+            corps.append(el('p', 'idee-texte', i.texte));
+            const champs = el('div', 'mod-idee-champs');
+            const labStatut = document.createElement('label');
+            labStatut.append(document.createTextNode('Statut '));
+            const sel = el('select', 'mod-idee-statut');
+            [['nouvelle', 'Nouvelle'], ['etudiee', 'À l’étude'], ['acceptee', 'Acceptée'], ['refusee', 'Refusée']].forEach(([v, l]) => {
+                const o = el('option', '', l);
+                o.value = v;
+                sel.append(o);
+            });
+            sel.value = LIBELLE_STATUT_IDEE[i.statut] ? i.statut : 'nouvelle';
+            labStatut.append(sel);
+            const labRep = document.createElement('label');
+            labRep.append(document.createTextNode('Réponse (facultative, visible par l’auteur)'));
+            const rep = el('textarea', 'mod-idee-reponse');
+            rep.rows = 2;
+            rep.maxLength = 600;
+            rep.placeholder = 'Explique la décision ou donne une suite à l’idée…';
+            rep.value = i.reponse || '';
+            labRep.append(rep);
+            champs.append(labStatut, labRep);
+            const actions = el('div', 'mod-idee-actions');
+            const btnEnr = el('button', 'compte-btn primaire', 'Enregistrer');
+            btnEnr.type = 'button';
+            btnEnr.addEventListener('click', async () => {
+                const texteRep = rep.value.trim();
+                if (texteRep.length > 600) return messageMod('La réponse ne doit pas dépasser 600 caractères.', true);
+                const statut = sel.value;
+                const c = sb();
+                if (!c) return messageMod('Enregistrement impossible.', true);
+                btnEnr.disabled = true;
+                const r = await c.from('idees').update({
+                    statut,
+                    reponse: texteRep || null,
+                    traite_par: ETAT.compte ? ETAT.compte.id : null,
+                    traite_le: new Date().toISOString()
+                }).eq('id', i.id);
+                btnEnr.disabled = false;
+                if (r.error) return messageMod('Enregistrement impossible : relance le script SQL du site (table idees).', true);
+                await rafraichirEtRemplir();
+                if (statut !== 'nouvelle') rouvrirBlocMod('#moderation-idees details.mod-idee-repliee', i.id);
+                messageMod('Idée enregistrée.');
+            });
+            const btnSuppr = el('button', 'compte-btn discret', 'Supprimer');
+            btnSuppr.type = 'button';
+            btnSuppr.addEventListener('click', async () => {
+                if (!window.confirm('Supprimer définitivement cette idée ?')) return;
+                const c = sb();
+                if (!c) return messageMod('Suppression impossible.', true);
+                btnSuppr.disabled = true;
+                const r = await c.from('idees').delete().eq('id', i.id);
+                btnSuppr.disabled = false;
+                if (r.error) return messageMod('Suppression impossible : relance le script SQL du site (table idees).', true);
+                await rafraichirEtRemplir();
+                messageMod('Idée supprimée.');
+            });
+            actions.append(btnEnr, btnSuppr);
+            corps.append(champs, actions);
+            bloc.append(tete, corps);
+            return bloc;
+        };
+        ETAT.idees.filter(i => i.statut === 'nouvelle').forEach(i => zone.append(creerCarte(i)));
+        const traitees = ETAT.idees.filter(i => i.statut !== 'nouvelle');
+        if (traitees.length) {
+            zone.append(el('h4', 'mod-idees-titre', 'Idées traitées (' + traitees.length + ')'));
+            traitees.forEach(i => zone.append(creerCarte(i)));
+        }
+    }
+
     function rendreJournalModeration() {
         const zone = $('journal-moderation');
         if (!zone) return;
@@ -2737,6 +3034,12 @@
         if (hash === 'profil') {
             $('form-profil').scrollIntoView({ block: 'start', behavior: 'smooth' });
             try { $('profil-nom').focus({ preventScroll: true }); } catch (e) {}
+        } else if (hash === 'notifications' || hash === 'carte-notifs-tel') {
+            const cible = $(hash === 'notifications' ? 'carte-notifications-compte' : 'carte-notifs-tel');
+            if (cible) {
+                if (cible.tagName === 'DETAILS') cible.open = true;
+                setTimeout(() => cible.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
+            }
         } else if (ongletDepart !== 'profil' && hash) {
             const cible = document.getElementById(hash) || $('panneau-' + ongletDepart);
             if (cible && !cible.classList.contains('compte-panneau')) {

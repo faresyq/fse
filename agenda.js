@@ -503,37 +503,47 @@
 
     // ===== BANDEAU « SÉANCE EN DIRECT » =====
     // Affiché seulement si une séance est ouverte à l'Assemblée (données de direct.json,
-    // mises à jour par scripts/maj-hemicycle.mjs). Sinon, l'agenda reste normal.
-    const bandeau = document.getElementById('direct-bandeau');
-    if (bandeau) {
-        fetch('/direct.json')
-            .then(rep => { if (!rep.ok) throw new Error('HTTP ' + rep.status); return rep.json(); })
-            .then(donnees => {
-                const seances = (Array.isArray(donnees.seances) ? donnees.seances : [])
+    // mises à jour par scripts/maj-hemicycle.mjs). Sinon, les bandeaux restent cachés et l'agenda est normal.
+    // Le bandeau du haut de l'accueil et celui de l'agenda sont remplis ensemble, puis vérifiés toutes les 2 minutes.
+    const DELAI_DIRECT = 120000;
+    async function chargerDirect() {
+        const bandeaux = Array.from(document.querySelectorAll('.direct-bandeau'));
+        if (!bandeaux.length) return;
+        let seances = [];
+        try {
+            const rep = await fetch('/direct.json', { cache: 'no-store' });
+            if (rep.ok) {
+                const donnees = await rep.json();
+                seances = (Array.isArray(donnees.seances) ? donnees.seances : [])
                     .filter(s => s && s.titre && /^https:\/\//.test(s.url || ''));
-                if (!seances.length) return;
-                bandeau.textContent = '';
-                seances.forEach(s => {
-                    const ligne = el('div', 'direct-ligne');
-                    const texte = el('div', 'direct-texte');
-                    const badge = el('span', 'direct-badge');
-                    const point = el('span', 'direct-point');
-                    point.setAttribute('aria-hidden', 'true');
-                    badge.append(point, document.createTextNode('En direct'));
-                    texte.append(badge, el('strong', 'direct-titre', s.titre));
-                    texte.append(el('span', 'direct-aide', 'La séance est ouverte : suivez les débats et les votes.'));
-                    const lien = el('a', 'direct-lien', 'Suivre la séance');
-                    lien.href = s.url;
-                    lien.target = '_blank';
-                    lien.rel = 'noopener noreferrer';
-                    lien.append(el('span', 'sr-only', ' (nouvelle fenêtre)'));
-                    ligne.append(texte, lien);
-                    bandeau.append(ligne);
-                });
-                bandeau.hidden = false;
-            })
-            .catch(() => { /* pas de bandeau : l'agenda reste normal */ });
+            }
+        } catch (e) { seances = []; }
+        bandeaux.forEach(bandeau => {
+            bandeau.textContent = '';
+            if (!seances.length) { bandeau.hidden = true; return; }
+            seances.forEach(s => {
+                const ligne = el('div', 'direct-ligne');
+                const texte = el('div', 'direct-texte');
+                const badge = el('span', 'direct-badge');
+                const point = el('span', 'direct-point');
+                point.setAttribute('aria-hidden', 'true');
+                badge.append(point, document.createTextNode('En direct'));
+                texte.append(badge, el('strong', 'direct-titre', s.titre));
+                texte.append(el('span', 'direct-aide', 'La séance est ouverte : suivez les débats et les votes.'));
+                const lien = el('a', 'direct-lien', 'Suivre la séance');
+                lien.href = s.url;
+                lien.target = '_blank';
+                lien.rel = 'noopener noreferrer';
+                lien.append(el('span', 'sr-only', ' (nouvelle fenêtre)'));
+                ligne.append(texte, lien);
+                bandeau.append(ligne);
+            });
+            bandeau.hidden = false;
+        });
     }
+    chargerDirect();
+    window.setInterval(() => { if (!document.hidden) chargerDirect(); }, DELAI_DIRECT);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) chargerDirect(); });
 
     // ===== DÉMARRAGE : lire les dates sur Supabase, puis les droits du compte connecté =====
     async function demarrer() {

@@ -355,6 +355,11 @@
         }
     }
 
+    // Les annonces publiées au-delà de ce nombre sont repliées sous « Voir les annonces plus anciennes ».
+    const MAX_ANNONCES_VISIBLES = 3;
+    let annoncesPlusOuvert = false;
+    let hashAnnonceBranche = false;
+
     function afficherAnnonces() {
         const section = document.getElementById('annonces');
         const zone = document.getElementById('annonces-liste');
@@ -394,7 +399,7 @@
             zone.append(el('p', 'compte-vide annonces-vide', message));
             return;
         }
-        visibles.forEach(a => {
+        const creerCarte = a => {
             const carte = el('article', 'annonce-card' + (a.epingle ? ' epinglee' : '') + (a.archivee ? ' archivee' : ''));
             carte.id = 'annonce-' + a.id;
             const tete = el('div', 'annonce-tete');
@@ -459,8 +464,50 @@
                 });
                 if (monCompte || listeRep.length) carte.append(zoneRep);
             }
-            zone.append(carte);
-        });
+            return carte;
+        };
+        const cartes = visibles.map(creerCarte);
+        // Repli : hors recherche et hors archives, les annonces au-delà des 3 plus récentes sont rangées
+        // dans un bloc « Voir les annonces plus anciennes » (ouvert si le lien vise une de ces annonces).
+        const ancre = (location.hash.match(/^#annonce-(.+)$/) || [])[1];
+        const replier = !filtre && !montrerArchives && cartes.length > MAX_ANNONCES_VISIBLES;
+        if (!replier) {
+            cartes.forEach(c => zone.append(c));
+            return;
+        }
+        const recentes = cartes.slice(0, MAX_ANNONCES_VISIBLES);
+        const anciennes = cartes.slice(MAX_ANNONCES_VISIBLES);
+        const viseAncienne = !!ancre && anciennes.some(c => c.id === 'annonce-' + ancre);
+        const bloc = el('details', 'annonces-plus');
+        bloc.id = 'annonces-plus';
+        if (annoncesPlusOuvert || viseAncienne) bloc.open = true;
+        const resume = el('summary', 'annonces-plus-resume');
+        const majResume = () => {
+            resume.textContent = bloc.open
+                ? 'Masquer les annonces plus anciennes'
+                : 'Voir les annonces plus anciennes (' + anciennes.length + ')';
+        };
+        majResume();
+        bloc.addEventListener('toggle', () => { annoncesPlusOuvert = bloc.open; majResume(); });
+        const listePlus = el('div', 'annonces-plus-liste');
+        anciennes.forEach(c => listePlus.append(c));
+        bloc.append(resume, listePlus);
+        recentes.forEach(c => zone.append(c));
+        zone.append(bloc);
+        // Un lien vers une annonce repliée (recherche, notification) ouvre le bloc et fait défiler jusqu'à elle.
+        if (!hashAnnonceBranche) {
+            hashAnnonceBranche = true;
+            window.addEventListener('hashchange', () => {
+                const m = location.hash.match(/^#annonce-(.+)$/);
+                if (!m) return;
+                const cible = document.getElementById('annonce-' + m[1]);
+                const plus = document.getElementById('annonces-plus');
+                if (cible && plus && plus.contains(cible)) {
+                    plus.open = true;
+                    cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
     }
 
     // ----- Actions rapides de l'accueil : publier une annonce, créer un sondage -----

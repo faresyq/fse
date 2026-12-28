@@ -1332,3 +1332,121 @@ grant select on public.contenus to anon, authenticated;
 drop policy if exists "contenus lecture publique" on public.contenus;
 create policy "contenus lecture publique" on public.contenus
     for select to anon, authenticated using (not brouillon);
+
+-- ============================================================================
+-- 20) Boîte à idées : propositions des membres, lues et traitées par les modérateurs.
+--     - Chaque compte propose une idée (10 à 1000 caractères) et ne voit que les siennes.
+--     - Les modérateurs voient toutes les idées, changent leur statut et répondent.
+--     - Une idée peut être retirée par son auteur ou par un modérateur.
+--     Le script peut être relancé sans danger.
+-- ============================================================================
+create table if not exists public.idees (
+    id         uuid primary key default gen_random_uuid(),
+    auteur_id  uuid not null references auth.users(id) on delete cascade,
+    texte      text not null check (char_length(texte) between 10 and 1000),
+    statut     text not null default 'nouvelle' check (statut in ('nouvelle', 'etudiee', 'acceptee', 'refusee')),
+    reponse    text check (reponse is null or char_length(reponse) <= 600),
+    traite_par uuid references auth.users(id) on delete set null,
+    traite_le  timestamptz,
+    cree_le    timestamptz not null default now()
+);
+create index if not exists idees_cree_le_idx on public.idees (cree_le desc);
+
+alter table public.idees enable row level security;
+revoke all on public.idees from anon, authenticated;
+grant select, delete on public.idees to authenticated;
+grant insert (auteur_id, texte) on public.idees to authenticated;
+grant update (statut, reponse, traite_par, traite_le) on public.idees to authenticated;
+grant all on public.idees to service_role;
+drop policy if exists "idees voir les miennes ou tout (moderateur)" on public.idees;
+create policy "idees voir les miennes ou tout (moderateur)" on public.idees
+    for select to authenticated
+    using (auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
+drop policy if exists "idee creer la mienne" on public.idees;
+create policy "idee creer la mienne" on public.idees
+    for insert to authenticated
+    with check (auteur_id = (select auth.uid()));
+drop policy if exists "idee traiter (moderateur)" on public.idees;
+create policy "idee traiter (moderateur)" on public.idees
+    for update to authenticated
+    using ((select prive.est_moderateur()))
+    with check ((select prive.est_moderateur()));
+drop policy if exists "idee supprimer (auteur ou moderateur)" on public.idees;
+create policy "idee supprimer (auteur ou moderateur)" on public.idees
+    for delete to authenticated
+    using (auteur_id = (select auth.uid()) or (select prive.est_moderateur()));
+
+-- ============================================================================
+-- 21) Notifications sur le téléphone (Web Push).
+--     - Chaque appareil qui active les notifications range ici son abonnement (une ligne par compte et par appareil).
+--     - Chacun ne lit, n'ajoute et ne supprime que ses propres abonnements.
+--     - L'Edge Function « push » (clé secrète) lit les abonnements pour envoyer les notifications.
+--     - La colonne notifications.push_envoye_le évite d'envoyer deux fois la même notification sur le téléphone.
+--     Le script peut être relancé sans danger.
+-- ============================================================================
+create table if not exists public.push_abonnements (
+    id       uuid primary key default gen_random_uuid(),
+    user_id  uuid not null references auth.users(id) on delete cascade,
+    endpoint text not null,
+    p256dh   text not null,
+    auth     text not null,
+    appareil text not null default '' check (char_length(appareil) <= 200),
+    cree_le  timestamptz not null default now(),
+    maj_le   timestamptz not null default now(),
+    unique (user_id, endpoint)
+);
+create index if not exists push_abonnements_user_idx on public.push_abonnements (user_id);
+
+alter table public.push_abonnements enable row level security;
+revoke all on public.push_abonnements from anon, authenticated;
+grant select, delete on public.push_abonnements to authenticated;
+grant insert (user_id, endpoint, p256dh, auth, appareil) on public.push_abonnements to authenticated;
+grant update (p256dh, auth, appareil, maj_le) on public.push_abonnements to authenticated;
+grant all on public.push_abonnements to service_role;
+drop policy if exists "push voir les miens" on public.push_abonnements;
+create policy "push voir les miens" on public.push_abonnements
+    for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "push ajouter les miens" on public.push_abonnements;
+create policy "push ajouter les miens" on public.push_abonnements
+    for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "push modifier les miens" on public.push_abonnements;
+create policy "push modifier les miens" on public.push_abonnements
+    for update to authenticated
+    using (user_id = (select auth.uid()))
+    with check (user_id = (select auth.uid()));
+drop policy if exists "push supprimer les miens" on public.push_abonnements;
+create policy "push supprimer les miens" on public.push_abonnements
+    for delete to authenticated using (user_id = (select auth.uid()));
+
+alter table public.notifications add column if not exists push_envoye_le timestamptz;
+
+-- Déclencheur : à chaque notification créée, on prévient l'Edge Function « push » (en arrière-plan, sans bloquer).
+-- Sans l'extension pg_net ou sans la fonction déployée, l'appel est simplement ignoré : le site continue de marcher.
+create or replace function prive.notifier_push()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    begin
+        perform net.http_post(
+            url := 'https://rpfohfimibbgxnjnksut.supabase.co/functions/v1/push',
+            headers := jsonb_build_object(
+                'Content-Type', 'application/json',
+                'Authorization', 'Bearer sb_publishable_CdnBjF22-cvLW3qQR_QeOA_ECsevyNP'
+            ),
+            body := jsonb_build_object('action', 'notifier', 'notification_id', new.id),
+            timeout_milliseconds := 5000
+        );
+    exception when others then
+        null;
+    end;
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_push() from public, anon, authenticated;
+drop trigger if exists notifier_push on public.notifications;
+create trigger notifier_push
+    after insert on public.notifications
+    for each row execute function prive.notifier_push();

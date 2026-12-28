@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=36">
+    <link rel="stylesheet" href="/style.css?v=37">
 
     <!-- Anti-FOUC -->
     <script>
@@ -48,6 +48,7 @@
         <a href="/#assemblee">Assemblée &amp; SEC</a>
         <a href="/#textes">Textes</a>
         <a href="/agenda/">Agenda</a>
+        <a href="/sondages/">Sondages</a>
         <a href="/#manifeste">Manifeste</a>
         <a href="/#faq">FAQ</a>
         <a href="/#membres">Membres</a>
@@ -222,6 +223,9 @@
                     <summary><h3>Mon rôle : <span id="role-titre">Visiteur</span></h3><span class="compte-replie-nb" id="nb-droits"></span></summary>
                     <div class="compte-replie-corps">
                         <ul class="compte-droits" id="liste-droits"></ul>
+                        <h4 class="roles-titre">Les rôles du site et leurs droits</h4>
+                        <p class="compte-aide">Choisis un rôle pour voir ce qu’il permet, puis demande-le en un clic.</p>
+                        <div class="roles-liste" id="liste-roles"></div>
                     </div>
                 </details>
 
@@ -239,9 +243,27 @@
             <div class="compte-carte compte-bloc" id="carte-notifications-compte" hidden>
                 <h3>Mes notifications</h3>
                 <p class="compte-aide">Annonces, sondages, réponses, mentions, réactions et demandes : tout ce qui te concerne arrive ici et dans la cloche en bas à droite.</p>
+                <div class="notif-compte-outils">
+                    <button type="button" class="compte-btn discret" id="btn-notifs-non-lues" aria-pressed="false" hidden>Non lues seulement</button>
+                    <button type="button" class="compte-btn discret" id="btn-notifs-tout-lu" hidden>Tout marquer comme lu</button>
+                </div>
                 <div class="notif-compte-liste" id="compte-notifications"></div>
-                <button type="button" class="compte-btn discret" id="btn-notifs-tout-lu" hidden>Tout marquer comme lu</button>
             </div>
+
+            <!-- Notifications sur le téléphone (Web Push) -->
+            <details class="compte-carte compte-bloc compte-replie" id="carte-notifs-tel" hidden>
+                <summary><h3>Notifications sur le téléphone</h3><span class="compte-replie-nb" id="push-etat">…</span></summary>
+                <div class="compte-replie-corps">
+                    <p class="compte-aide">Reçois les annonces, mentions, réponses et sondages directement sur cet appareil, même quand le site est fermé. Tu peux désactiver à tout moment.</p>
+                    <div class="push-actions">
+                        <button type="button" class="compte-btn primaire" id="btn-push-activer" hidden>Activer sur cet appareil</button>
+                        <button type="button" class="compte-btn discret" id="btn-push-test" hidden>Envoyer une notification de test</button>
+                        <button type="button" class="compte-btn discret" id="btn-push-desactiver" hidden>Désactiver sur cet appareil</button>
+                    </div>
+                    <p class="compte-erreur" id="erreur-push" role="alert" hidden></p>
+                    <p class="compte-succes" id="succes-push" role="status" hidden></p>
+                </div>
+            </details>
 
             <!-- Rappel des événements où je suis présent -->
             <details class="compte-carte compte-bloc compte-replie" id="carte-mes-evenements" hidden>
@@ -287,6 +309,28 @@
                 </details>
                 <div id="demandes-liste" class="demandes-liste"></div>
             </form>
+
+            <!-- Boîte à idées -->
+            <div class="compte-carte compte-bloc" id="carte-idees" hidden>
+                <h3>Boîte à idées</h3>
+                <p class="compte-aide">Une idée pour améliorer le site ou le groupe ? Écris-la ici : les modérateurs la lisent et peuvent répondre. Tu suis l’avancement de tes idées ci-dessous.</p>
+                <form id="form-idee" novalidate>
+                    <details class="compte-ajout" id="idee-nouvelle">
+                        <summary>+ Proposer une idée</summary>
+                        <div class="compte-ajout-corps">
+                            <label>Ton idée
+                                <textarea id="idee-texte" rows="4" minlength="10" maxlength="1000" placeholder="Décris ton idée en quelques phrases (10 caractères minimum)…" required></textarea>
+                            </label>
+                            <div class="compte-compteur"><span id="idee-compteur">0</span> / 1000 caractères</div>
+                            <p class="compte-erreur" id="erreur-idee" role="alert" hidden></p>
+                            <p class="compte-succes" id="succes-idee" role="status" hidden></p>
+                            <button class="compte-btn primaire" type="submit" id="btn-idee">Envoyer mon idée</button>
+                        </div>
+                    </details>
+                </form>
+                <h4 class="idees-titre">Mes idées</h4>
+                <div id="idees-liste" class="idees-liste"></div>
+            </div>
         </div>
 
         <!-- Onglet 2 : Sécurité & appareils -->
@@ -374,7 +418,7 @@
             <!-- Export des données -->
             <div class="compte-carte compte-bloc" id="carte-export">
                 <h3>Exporter mes données</h3>
-                <p class="compte-aide">Télécharge un fichier JSON avec ton profil, ton rôle, tes annonces, tes réponses aux annonces, tes réactions, tes votes et abstentions, tes présences aux événements, tes notifications et tes demandes de rôle ou de fiche.</p>
+                <p class="compte-aide">Télécharge un fichier JSON avec ton profil, ton rôle, tes annonces, tes réponses aux annonces, tes réactions, tes votes et abstentions, tes présences aux événements, tes notifications, tes demandes de rôle ou de fiche et tes idées.</p>
                 <p class="compte-erreur" id="erreur-export" role="alert" hidden></p>
                 <p class="compte-succes" id="succes-export" role="status" hidden></p>
                 <button type="button" class="compte-btn primaire" id="btn-export-donnees">Télécharger mes données (JSON)</button>
@@ -389,6 +433,7 @@
                 <p class="compte-aide">Choisis une section ci-dessous. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
                 <div class="mod-onglets" role="tablist" aria-label="Sections de la modération">
                     <button type="button" class="mod-onglet actif" role="tab" id="mod-onglet-demandes" aria-selected="true" aria-controls="mod-panneau-demandes" data-mod-onglet="demandes">Demandes<span class="mod-onglet-nb" id="mod-nb-demandes" hidden></span></button>
+                    <button type="button" class="mod-onglet" role="tab" id="mod-onglet-idees" aria-selected="false" aria-controls="mod-panneau-idees" data-mod-onglet="idees" tabindex="-1">Idées<span class="mod-onglet-nb" id="mod-nb-idees" hidden></span></button>
                     <button type="button" class="mod-onglet" role="tab" id="mod-onglet-membres" aria-selected="false" aria-controls="mod-panneau-membres" data-mod-onglet="membres" tabindex="-1" aria-label="Membres officiels"><span class="mod-onglet-long">Membres officiels</span><span class="mod-onglet-court">Membres</span><span class="mod-onglet-nb" id="mod-nb-membres" hidden></span></button>
                     <button type="button" class="mod-onglet" role="tab" id="mod-onglet-contenus" aria-selected="false" aria-controls="mod-panneau-contenus" data-mod-onglet="contenus" tabindex="-1">Textes et FAQ<span class="mod-onglet-nb" id="mod-nb-contenus" hidden></span></button>
                     <button type="button" class="mod-onglet" role="tab" id="mod-onglet-comptes" aria-selected="false" aria-controls="mod-panneau-comptes" data-mod-onglet="comptes" tabindex="-1">Comptes<span class="mod-onglet-nb" id="mod-nb-comptes" hidden></span></button>
@@ -398,6 +443,10 @@
                 <div class="mod-panneau" id="mod-panneau-demandes" role="tabpanel" aria-labelledby="mod-onglet-demandes" data-mod-panneau="demandes">
                     <p class="compte-aide">Demandes de rôle ou de fiche envoyées par les membres : accepte pour appliquer le rôle ou la fiche tout de suite, ou refuse.</p>
                     <div id="moderation-demandes"></div>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-idees" role="tabpanel" aria-labelledby="mod-onglet-idees" data-mod-panneau="idees" hidden>
+                    <p class="compte-aide">Idées envoyées par les membres dans leur compte. Les nouvelles sont en haut : choisis un statut, écris une réponse si utile, puis enregistre. L’auteur voit le statut et la réponse dans « Mon compte ».</p>
+                    <div id="moderation-idees"></div>
                 </div>
                 <div class="mod-panneau" id="mod-panneau-membres" role="tabpanel" aria-labelledby="mod-onglet-membres" data-mod-panneau="membres" hidden>
                     <p class="compte-aide">Cartes des sections « Le Bureau » et « Nos membres » de l’accueil. Clique sur un membre pour l’ouvrir et le modifier. Un membre masqué n’apparaît plus sur le site. Relie une carte à une fiche « Nos membres » pour que la photo et le profil d’un compte du site s’affichent dessus.</p>
@@ -420,7 +469,7 @@
             </div>
         </div>
 
-        <p class="compte-note compte-bloc">Tes données (nom, bio, photo, Discord, adresse e-mail, réponses, notifications, présences et demandes) sont traitées comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
+        <p class="compte-note compte-bloc">Tes données (nom, bio, photo, Discord, adresse e-mail, réponses, notifications, abonnement aux notifications du téléphone, présences, demandes et idées) sont traitées comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
     </div>
 </section>
 
@@ -473,6 +522,7 @@
             <a href="/membre/">Annuaire</a>
             <a href="/#presse">Presse</a>
             <a href="/votes/">Votes</a>
+            <a href="/sondages/">Sondages</a>
             <a href="/compte/" aria-current="page">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
@@ -499,9 +549,11 @@
 <script src="/page-commune.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=6"></script>
-<script src="/notifications.js?v=1"></script>
-<script src="/compte.js?v=13"></script>
-<script src="/pwa.js?v=29"></script>
+<script src="/comptes-commun.js?v=7"></script>
+<script src="/notifications.js?v=2"></script>
+<script src="/push-notifications.js?v=1"></script>
+<script src="/compte.js?v=14"></script>
+<script src="/recherche.js?v=1"></script>
+<script src="/pwa.js?v=30"></script>
 </body>
 </html>

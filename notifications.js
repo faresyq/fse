@@ -9,9 +9,10 @@
     const { el, dateHeureFr, sb, chargerNotifications, tableDisponible } = fc;
     const ICONES = { annonce: '📣', sondage: '📊', role: '🏅', reaction: '💬', reponse: '💬', mention: '🔔', demande: '📝', agenda: '📅', systeme: '🔔' };
 
-    let boite = null, panneau = null, bouton = null, badge = null, liste = null, btnToutLu = null;
+    let boite = null, panneau = null, bouton = null, badge = null, liste = null, btnToutLu = null, btnFiltre = null;
     let notifications = [];
     let ouvert = false;
+    let filtreNonLues = false;
 
     function construire() {
         boite = el('div', 'notif-boite');
@@ -41,9 +42,20 @@
         btnToutLu.type = 'button';
         btnToutLu.id = 'notif-tout-lu';
         tete.append(btnToutLu);
+        // Filtre « Non lues seulement » et lien vers la liste complète dans « Mon compte ».
+        const outils = el('div', 'notif-outils');
+        btnFiltre = el('button', 'notif-filtre', 'Non lues seulement');
+        btnFiltre.type = 'button';
+        btnFiltre.id = 'notif-filtre';
+        btnFiltre.setAttribute('aria-pressed', 'false');
+        btnFiltre.hidden = true;
+        const lienTout = el('a', 'notif-voir-tout', 'Tout voir');
+        lienTout.href = '/compte/#notifications';
+        lienTout.addEventListener('click', () => { ouvert = false; majOuverture(); });
+        outils.append(btnFiltre, lienTout);
         liste = el('div', 'notif-liste');
         liste.id = 'notif-liste';
-        panneau.append(tete, liste);
+        panneau.append(tete, outils, liste);
         boite.append(bouton, panneau);
         document.body.append(boite);
 
@@ -53,6 +65,10 @@
             if (ouvert) charger();
         });
         btnToutLu.addEventListener('click', toutMarquerLu);
+        btnFiltre.addEventListener('click', () => {
+            filtreNonLues = !filtreNonLues;
+            rendre();
+        });
         document.addEventListener('click', e => {
             if (ouvert && !boite.contains(e.target)) { ouvert = false; majOuverture(); }
         });
@@ -75,6 +91,12 @@
             ? 'Notifications (' + nonLues + ' non lue' + (nonLues > 1 ? 's' : '') + ')'
             : 'Notifications');
         if (btnToutLu) btnToutLu.hidden = nonLues === 0;
+        if (btnFiltre) {
+            if (nonLues === 0) filtreNonLues = false;
+            btnFiltre.hidden = nonLues === 0;
+            btnFiltre.textContent = 'Non lues (' + nonLues + ')';
+            btnFiltre.setAttribute('aria-pressed', String(filtreNonLues));
+        }
     }
 
     function rendre() {
@@ -84,7 +106,12 @@
             liste.append(el('p', 'notif-vide', 'Aucune notification pour le moment.'));
             return;
         }
-        notifications.forEach(n => {
+        const visibles = filtreNonLues ? notifications.filter(n => !n.lu) : notifications;
+        if (!visibles.length) {
+            liste.append(el('p', 'notif-vide', 'Aucune notification non lue.'));
+            return;
+        }
+        visibles.forEach(n => {
             const item = el('a', 'notif-item' + (n.lu ? '' : ' non-lue'));
             item.href = n.lien || '#';
             item.dataset.id = n.id;

@@ -6,7 +6,7 @@
 // Pour une nouvelle version : changer VERSION ci-dessous, passer les ?v= des pages à la nouvelle
 // valeur, puis mettre à jour la liste A_METTRE_EN_CACHE (et ?v= dans pwa.js).
 
-const VERSION = 'v39';
+const VERSION = 'v40';
 const CACHE = 'fse-' + VERSION;
 const PAGE_HORS_LIGNE = '/hors-ligne.html';
 
@@ -15,6 +15,7 @@ const A_METTRE_EN_CACHE = [
     '/',
     '/agenda/',
     '/votes/',
+    '/sondages/',
     '/compte/',
     '/membre/',
     '/profil/',
@@ -23,22 +24,25 @@ const A_METTRE_EN_CACHE = [
     '/404.html',
     PAGE_HORS_LIGNE,
     // Feuille de style, scripts et polices
-    '/style.css?v=36',
+    '/style.css?v=37',
     '/animations.js?v=11',
     '/themes.js?v=2',
     '/page-commune.js?v=10',
     '/parti.js?v=11',
-    '/pwa.js?v=29',
+    '/pwa.js?v=30',
     '/hiver-neige.js?v=2',
     '/hiver-yetis.js?v=2',
     '/hiver-camion.js?v=2',
     '/hiver-musique.js?v=2',
     '/votes.js',
-    '/agenda.js?v=3',
-    '/comptes.js?v=12',
-    '/comptes-commun.js?v=6',
-    '/compte.js?v=13',
-    '/notifications.js?v=1',
+    '/agenda.js?v=4',
+    '/comptes.js?v=13',
+    '/comptes-commun.js?v=7',
+    '/compte.js?v=14',
+    '/notifications.js?v=2',
+    '/push-notifications.js?v=1',
+    '/recherche.js?v=1',
+    '/sondages.js?v=1',
     '/membre.js?v=5',
     '/profil.js?v=4',
     '/config-supabase.js',
@@ -157,6 +161,46 @@ async function repondreFichier(evenement) {
     if (reponse) return reponse;
     return new Response('', { status: 504, statusText: 'Hors ligne' });
 }
+
+// ----- Notifications sur le téléphone (Web Push) -----
+// Payload envoyé par l'Edge Function « push » : { titre, texte, lien, tag }.
+self.addEventListener('push', (evenement) => {
+    let donnees = {};
+    try {
+        const brut = evenement.data ? evenement.data.text() : '';
+        try { donnees = JSON.parse(brut) || {}; } catch (e) { donnees = { texte: brut }; }
+    } catch (e) { donnees = {}; }
+    const titre = donnees.titre || 'FSE';
+    const options = {
+        body: donnees.texte || '',
+        icon: '/icone-192.png',
+        badge: '/favicon-96.png',
+        data: { url: donnees.lien || '/compte/' },
+        tag: donnees.tag || 'fse-notification',
+        renotify: false
+    };
+    evenement.waitUntil(self.registration.showNotification(titre, options));
+});
+
+// Clic sur la notification : ouvre la page concernée (ou ramène l'onglet déjà ouvert au premier plan).
+self.addEventListener('notificationclick', (evenement) => {
+    evenement.notification.close();
+    const cible = (evenement.notification.data && evenement.notification.data.url) || '/compte/';
+    let url = self.location.origin + '/compte/';
+    try { url = new URL(cible, self.location.origin).href; } catch (e) {}
+    evenement.waitUntil((async () => {
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clients) {
+            if (client.url === url && 'focus' in client) return client.focus();
+        }
+        for (const client of clients) {
+            if ('focus' in client && 'navigate' in client) {
+                try { await client.navigate(url); return client.focus(); } catch (e) {}
+            }
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(url);
+    })());
+});
 
 // ----- Réception des requêtes -----
 self.addEventListener('fetch', (evenement) => {
