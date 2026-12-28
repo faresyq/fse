@@ -2,7 +2,7 @@
   "source": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
   "nom": "Fédération Socialiste et Ecologiste",
   "sigle": "FSE",
-  "adherents": 612,
+  "adherents": 613,
   "deputes": 7,
   "page": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
   "statuts": {
@@ -28,28 +28,28 @@
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 784,
+      "adherents": 785,
       "couleur": "#b4061a",
       "nous": false
     },
     {
       "sigle": "FR",
       "nom": "Forces Républicaines",
-      "adherents": 623,
+      "adherents": 626,
       "couleur": "#021a70",
       "nous": false
     },
     {
       "sigle": "FSE",
       "nom": "Fédération Socialiste et Ecologiste",
-      "adherents": 612,
+      "adherents": 613,
       "couleur": "#ff3549",
       "nous": true
     },
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 488,
+      "adherents": 487,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -63,10 +63,10 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 202,
+      "adherents": 206,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-28T16:52:28.237Z"
+  "genere": "2026-12-28T20:25:08.444Z"
 }
