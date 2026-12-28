@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1009,
+      "adherents": 1012,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -63,10 +63,10 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 205,
+      "adherents": 202,
       "couleur": "#380363",
       "nous": false
     }
   ],
-  "genere": "2026-12-28T15:12:20.636Z"
+  "genere": "2026-12-28T16:52:28.237Z"
 }
