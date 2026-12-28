@@ -64,8 +64,8 @@ const ROLES_PARTI_DISCORD = new Set([
 // Le rôle Discord « Député » donne « député » sur le site, même si FSE_DISCORD_ROLES_DEPUTE ne contient pas son identifiant.
 const ROLE_DISCORD_DEPUTE = '1430082966654029921';
 
-// Les 5 membres du Bureau de la FSE (section « Bureau » de l'accueil) : leur fiche donne le rôle « bureau ».
-const BUREAU_FICHES = new Set(['TryptoBuball', 'Lay', 'Tom C.', 'Clem', 'Farès']);
+// Les 4 membres du Bureau de la FSE (section « Bureau » de l'accueil) : leur fiche donne le rôle « bureau ».
+const BUREAU_FICHES = new Set(['TryptoBuball', 'Lay', 'Tom C.', 'Farès']);
 
 // Députés du groupe SEC (groupe.json) : leur fiche donne le rôle « député ».
 const nomNormalise = (s: string): string =>
@@ -343,7 +343,7 @@ export default {
     }
     if (!ROLES.includes(nouveauRole)) nouveauRole = 'visiteur';
 
-    // Le nom affiché par défaut est remplacé par le nom de la fiche (ex. « Clem »).
+    // Le nom affiché par défaut est remplacé par le nom de la fiche (ex. « TryptoBuball »).
     const nomDefaut = nomParDefaut(utilisateur);
     const nouveauNom = (ficheNouvelle && profilActuel.nom === nomDefaut) ? String(fiche).slice(0, 30) : profilActuel.nom;
 

@@ -25,7 +25,7 @@ const ROLES = ['membre', 'bureau', 'depute', 'moderateur'];
 const MEMBRES_OFFICIELS = [
     { fiche: 'TryptoBuball', discordId: '1421101019537866762' },
     { fiche: 'Lay', discordId: '1170840004600266833' },
-    { fiche: 'Clem', discordId: '1566579627848245269' },
+    { fiche: 'Farmer', discordId: null }, // identifiant Discord à compléter
     { fiche: 'Tom C.', discordId: '365124713623846913' },
     { fiche: 'Farès', discordId: '1317895820414029895' },
     { fiche: 'Manfoo', discordId: '327414679213441037' },
@@ -50,7 +50,7 @@ const DEPUTES_GROUPE = (() => {
 
 // Membres du Bureau de la FSE (section « Bureau » de l'accueil, index.html).
 // Leur fiche donne automatiquement le rôle « bureau » sur le site (droit de publier des annonces).
-const BUREAU_FICHES = new Set(['TryptoBuball', 'Lay', 'Tom C.', 'Clem', 'Farès']);
+const BUREAU_FICHES = new Set(['TryptoBuball', 'Lay', 'Tom C.', 'Farès']);
 
 // ===== Base de données : un simple fichier JSON local =====
 const baseVide = () => ({ comptes: [], sessions: [], annonces: [] });
@@ -330,7 +330,6 @@ const TABLE_ROLES_DISCORD = construireTableRoles();
 
 // Comptes Discord de démonstration : mêmes identifiants que les vraies fiches, pour montrer la liaison.
 const IDENTITES_DEMO = [
-    { code: 'clem', id: '1566579627848245269', nom: 'Clem', username: 'clem', roles: [], titre: 'Clem — membre du bureau (relations extérieures)' },
     { code: 'fares', id: '1317895820414029895', nom: 'Farès', username: 'fares', roles: [ROLE_DEMO_DEPUTE, ROLE_DEMO_SECRETAIRE, ROLE_DEMO_MEMBRE], titre: 'Farès — secrétaire du Renouveau, député SEC' },
     { code: 'manfoo', id: '327414679213441037', nom: 'Manfoo', username: 'manfoo', roles: [ROLE_DEMO_DEPUTE], titre: 'Manfoo — député SEC' },
     { code: 'camille', id: '900000000000000001', nom: 'Camille Test', username: 'camille_test', roles: [ROLE_DEMO_DEPUTE], titre: 'Camille — députée, mais sans fiche officielle' },
@@ -338,7 +337,7 @@ const IDENTITES_DEMO = [
 ];
 
 function ficheDuDiscord(discordId) {
-    const membre = MEMBRES_OFFICIELS.find(m => m.discordId === discordId);
+    const membre = MEMBRES_OFFICIELS.find(m => m.discordId && m.discordId === discordId);
     return membre ? membre.fiche : null;
 }
 

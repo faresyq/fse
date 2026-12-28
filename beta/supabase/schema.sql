@@ -14,23 +14,29 @@
 
 -- 1) Les fiches officielles « Nos membres » et leur identifiant Discord.
 --    Un identifiant Discord = une fiche (un compte = un membre).
+--    L'identifiant Discord peut rester vide (null) tant que la fiche n'est pas reliée à un compte Discord.
 create table if not exists public.fiches_officielles (
     fiche      text primary key,
-    discord_id text not null unique
+    discord_id text unique
 );
+alter table public.fiches_officielles alter column discord_id drop not null;
 
 insert into public.fiches_officielles (fiche, discord_id) values
     ('TryptoBuball',        '1421101019537866762'),
     ('Lay',                 '1170840004600266833'),
-    ('Clem',                '1566579627848245269'),
     ('Tom C.',              '365124713623846913'),
     ('Farès',               '1317895820414029895'),
     ('Manfoo',              '327414679213441037'),
     ('nyxy.doll',           '851878644799373332'),
     ('TheRealSpaghetti824', '1167876821208006748'),
     ('Ur lover R.zd X0',    '1017167151905378415'),
-    ('Xaltoy',              '1470175498045886586')
-on conflict (fiche) do update set discord_id = excluded.discord_id;
+    ('Xaltoy',              '1470175498045886586'),
+    ('Farmer',              null)
+on conflict (fiche) do update set discord_id = coalesce(excluded.discord_id, fiches_officielles.discord_id);
+
+-- Nettoyage ponctuel sur une base existante : Clem a quitté le Bureau et la FSE, sa fiche est retirée
+-- (le profil relié est détaché automatiquement). À exécuter une fois dans le SQL Editor :
+-- delete from public.fiches_officielles where fiche = 'Clem' and discord_id = '1566579627848245269';
 
 -- 2) Profil public : une ligne par compte, créée automatiquement à l'inscription.
 create table if not exists public.profils (
