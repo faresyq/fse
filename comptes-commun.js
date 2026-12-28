@@ -114,6 +114,11 @@ window.FSEComptes = (function () {
         return strong;
     }
 
+    // Découpe un texte en paragraphes : une ligne vide sépare deux paragraphes ; un retour à la ligne simple reste dans le paragraphe.
+    function paragraphesTexte(texte) {
+        return String(texte || '').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+    }
+
     // Remplit un élément avec un texte où les adresses http(s) deviennent des liens cliquables.
     // Le reste du texte est inséré comme texte simple (jamais de HTML).
     function remplirTexteAvecLiens(conteneur, texte) {
@@ -711,6 +716,39 @@ window.FSEComptes = (function () {
         return r.data.map(x => x.fiche);
     }
 
+    // Cartes du Bureau et de « Nos membres » (lecture publique). Renvoie null si la table n'existe pas encore.
+    async function chargerMembresOfficiels() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('membres_officiels')
+            .select('id, nom, fiche, badge, titre, description, style, photo_url, est_bureau, depuis, ordre')
+            .eq('actif', true)
+            .order('ordre', { ascending: true })
+            .order('cree_le', { ascending: true });
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(m => ({
+            id: m.id, nom: m.nom || '', fiche: m.fiche || null, badge: m.badge || '', titre: m.titre || '',
+            description: m.description || '', style: m.style || 'normal', photoUrl: m.photo_url || '',
+            estBureau: !!m.est_bureau, depuis: m.depuis || '', ordre: Number(m.ordre) || 0
+        }));
+    }
+
+    // Questions fréquentes et textes simples publiés (lecture publique). Renvoie null si la table n'existe pas encore.
+    async function chargerContenus() {
+        const c = sb();
+        if (!c) return null;
+        const r = await c.from('contenus')
+            .select('id, type, cle, titre, texte, icone, ordre')
+            .eq('brouillon', false)
+            .order('ordre', { ascending: true })
+            .order('cree_le', { ascending: true });
+        if (r.error || !Array.isArray(r.data)) return null;
+        return r.data.map(x => ({
+            id: x.id, type: x.type === 'faq' ? 'faq' : 'texte', cle: x.cle || null, titre: x.titre || '',
+            texte: x.texte || '', icone: x.icone || '', ordre: Number(x.ordre) || 0
+        }));
+    }
+
     // Prochains événements où le compte connecté a donné sa présence.
     async function chargerMesEvenements() {
         const c = sb();
@@ -793,5 +831,5 @@ window.FSEComptes = (function () {
         } catch (e) { return null; }
     }
 
-    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
+    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMembresOfficiels, chargerContenus, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
 })();

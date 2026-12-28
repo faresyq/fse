@@ -1173,3 +1173,108 @@ drop policy if exists "avatar supprimer le sien" on storage.objects;
 create policy "avatar supprimer le sien" on storage.objects
     for delete to authenticated
     using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- ============================================================================
+-- 19) Bureau, membres officiels et contenus éditables depuis « Mon compte → Modération ».
+--     - membres_officiels : cartes du Bureau et de « Nos membres » sur l'accueil (ajout, retrait, masquage).
+--     - contenus : questions fréquentes (FAQ) et textes simples de l'accueil (accroche, présentation,
+--       Groupe SEC, citation du Manifeste). Un brouillon reste caché sur le site.
+--     Lecture publique ; aucune écriture directe : seules les fonctions serveur (Edge Function moderation,
+--     avec le rôle service_role) modifient ces tables.
+-- ============================================================================
+
+create table if not exists public.membres_officiels (
+    id          uuid primary key default gen_random_uuid(),
+    nom         text not null check (char_length(nom) between 1 and 40),
+    fiche       text unique references public.fiches_officielles(fiche) on delete set null,
+    badge       text not null default 'Membre' check (char_length(badge) between 1 and 30),
+    titre       text not null default '' check (char_length(titre) <= 80),
+    description text not null default '' check (char_length(description) <= 400),
+    style       text not null default 'normal' check (style in ('normal', 'bureau', 'president')),
+    photo_url   text,
+    est_bureau  boolean not null default false,
+    depuis      text not null default '' check (char_length(depuis) <= 30),
+    actif       boolean not null default true,
+    ordre       integer not null default 0,
+    cree_le     timestamptz not null default now(),
+    maj_le      timestamptz not null default now()
+);
+
+-- Photo : adresse https seulement (même règle que la photo de profil d'un compte).
+alter table public.membres_officiels drop constraint if exists membres_officiels_photo_url_valide;
+alter table public.membres_officiels add constraint membres_officiels_photo_url_valide
+    check (photo_url is null or (photo_url ~ '^https://' and char_length(photo_url) <= 500));
+
+create table if not exists public.contenus (
+    id        uuid primary key default gen_random_uuid(),
+    type      text not null default 'texte' check (type in ('faq', 'texte')),
+    cle       text check (cle is null or cle ~ '^[a-z0-9_]{1,40}$'),
+    titre     text not null check (char_length(titre) between 1 and 200),
+    texte     text not null default '' check (char_length(texte) <= 4000),
+    icone     text not null default '' check (char_length(icone) <= 12),
+    ordre     integer not null default 0,
+    brouillon boolean not null default false,
+    cree_le   timestamptz not null default now(),
+    maj_le    timestamptz not null default now()
+);
+create unique index if not exists contenus_cle_unique on public.contenus (cle) where cle is not null;
+
+-- Cartes affichées au départ (Bureau + membres FSE, dont Farmer, membre de la FSE hors groupe SEC).
+-- Insérées seulement si la table est vide : les modifications faites depuis le site ne sont jamais écrasées.
+insert into public.membres_officiels (nom, fiche, badge, titre, description, style, photo_url, est_bureau, depuis, ordre)
+select * from (values
+    ('TryptoBuball', 'TryptoBuball', 'Directeur', 'Directeur de la Fédération Socialiste et Écologiste', 'Chef de file de la FSE, définit la ligne politique du parti et coordonne l’ensemble des instances.', 'bureau', 'https://cdn.discordapp.com/avatars/1421101019537866762/d46e84b0c450143bd86380e5ff98c309.webp?size=256', true, '1er nov. 2026', 1),
+    ('Lay', 'Lay', '1er Sec. Adjoint', 'Premier Secrétaire Adjoint', 'Second du Bureau de la FSE, assiste le Directeur et assure la continuité de la direction.', 'bureau', 'https://cdn.discordapp.com/avatars/1170840004600266833/1a79ad86c08defd2fa8b6aff5f8eb2ff.webp?size=256', true, '4 nov. 2026', 2),
+    ('Tom C.', 'Tom C.', 'Sec. Général', 'Secrétaire Général', 'Garant du fonctionnement interne du parti et de l’organisation de la FSE.', 'bureau', 'https://cdn.discordapp.com/avatars/365124713623846913/9eaa755b127971f03bdb789a5d123469.webp?size=256', true, '4 nov. 2026', 3),
+    ('Farès', 'Farès', 'Prés. groupe SEC', 'Président du groupe SEC et Secrétaire du Renouveau', 'Préside le groupe Socialistes, Écologistes et Communalistes (SEC) à l’Hémicycle. Chargé du renouveau militant, de l’accueil des nouveaux membres et du renouvellement des idées au sein de la FSE.', 'president', 'https://cdn.discordapp.com/avatars/1317895820414029895/a9d6b928208b756366610a19e406f3ad.webp?size=256', true, '4 nov. 2026', 4),
+    ('Manfoo', 'Manfoo', 'Député', 'Député', 'Membre du groupe SEC.', 'normal', 'https://cdn.discordapp.com/avatars/327414679213441037/fd630e7f36ad15c644091de3f840e957.webp?size=256', false, '', 5),
+    ('nyxy.doll', 'nyxy.doll', 'Député', 'Député', 'Membre du groupe SEC.', 'normal', 'https://cdn.discordapp.com/avatars/851878644799373332/1b68a1f28633fb882235747592cac60b.webp?size=256', false, '', 6),
+    ('TheRealSpaghetti824', 'TheRealSpaghetti824', 'Député', 'Député', 'Membre du groupe SEC.', 'normal', 'https://cdn.discordapp.com/avatars/1167876821208006748/73d22794fba115ddb7841ed168920350.webp?size=256', false, '', 7),
+    ('Ur lover R.zd X0', 'Ur lover R.zd X0', 'Député', 'Député', 'Membre du groupe SEC.', 'normal', 'https://cdn.discordapp.com/avatars/1017167151905378415/7a8d27ea2a15a95e09683350a2fc1138.webp?size=256', false, '', 8),
+    ('Xaltoy', 'Xaltoy', 'Député', 'Député', 'Membre du groupe SEC.', 'normal', 'https://cdn.discordapp.com/avatars/1470175498045886586/c412e394a5abbe2220f312bad693cd81.webp?size=256', false, '', 9),
+    ('Farmer', 'Farmer', 'Membre', 'Membre', 'Membre de la FSE.', 'normal', null, false, '', 10)
+) as v(nom, fiche, badge, titre, description, style, photo_url, est_bureau, depuis, ordre)
+where not exists (select 1 from public.membres_officiels);
+
+-- Contenus affichés au départ : textes simples de l'accueil et questions fréquentes.
+-- Insérés seulement si la table est vide : les modifications faites depuis le site ne sont jamais écrasées.
+insert into public.contenus (type, cle, titre, texte, icone, ordre, brouillon)
+select * from (values
+    ('texte', 'hero', 'Accroche de l’accueil', 'Pour une République socialiste, écologique et universelle. Reprendre en commun la maîtrise de nos vies.', '', 1, false),
+    ('texte', 'presentation', 'Présentation — Qui sommes-nous ?', 'La FSE réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme.', '', 2, false),
+    ('texte', 'groupe_sec', 'Présentation — Le Groupe SEC', 'Socialistes, Écologistes et Communalistes — force parlementaire de la FSE à l’Hémicycle. 6 députés engagés pour porter nos textes et défendre nos convictions.', '', 3, false),
+    ('texte', 'manifeste_citation', 'Citation du Manifeste', '« Les crises que nous traversons sont les effets d’un même système, le capitalisme. Abolir ce système ouvre la voie à une vie plus large, plus libre, plus sûre et plus belle. »', '', 4, false),
+    ('faq', null, 'C’est quoi la FSE ?', 'La Fédération Socialiste et Écologiste réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent, sur une planète aux ressources limitées.
+
+Nous portons un projet de rupture avec le capitalisme.', '🌹', 1, false),
+    ('faq', null, 'C’est quoi le groupe SEC ?', 'Socialistes, Écologistes et Communalistes : la force parlementaire de la FSE à l’Hémicycle.
+
+Il compte 6 députés.', '🏛️', 2, false),
+    ('faq', null, 'Que propose le Manifeste ?', 'Huit axes : une économie pour une planète finie, le travail libéré et protégé, des services publics et un patrimoine commun, une justice qui répare, la démocratie partout, une Constitution pour le peuple souverain, l’égalité, et l’humanité pour horizon.
+
+Le détail est dans la section Manifeste.', '📜', 3, false),
+    ('faq', null, 'Qui dirige la FSE ?', 'Le Directeur est TryptoBuball. Le Bureau compte aussi Lay (1er Secrétaire adjoint), Tom C. (Secrétaire général) et Farès (Renouveau), président du groupe SEC.
+
+Retrouve-les dans les sections Bureau et Membres.', '👥', 4, false),
+    ('faq', null, 'Comment rejoindre la FSE ?', 'Tout se passe sur le serveur Discord de la simulation parlementaire L’Hémicycle.
+
+Rejoindre le Discord : https://discord.gg/Z5XBs6MRvn', '💬', 5, false)
+) as v(type, cle, titre, texte, icone, ordre, brouillon)
+where not exists (select 1 from public.contenus);
+
+-- Sécurité par ligne : lecture publique seulement (membres visibles, contenus publiés).
+alter table public.membres_officiels enable row level security;
+alter table public.contenus           enable row level security;
+revoke all on public.membres_officiels from anon, authenticated;
+revoke all on public.contenus          from anon, authenticated;
+grant all on public.membres_officiels, public.contenus to service_role;
+
+grant select on public.membres_officiels to anon, authenticated;
+drop policy if exists "membres officiels lecture publique" on public.membres_officiels;
+create policy "membres officiels lecture publique" on public.membres_officiels
+    for select to anon, authenticated using (actif);
+
+grant select on public.contenus to anon, authenticated;
+drop policy if exists "contenus lecture publique" on public.contenus;
+create policy "contenus lecture publique" on public.contenus
+    for select to anon, authenticated using (not brouillon);

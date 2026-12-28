@@ -6,7 +6,7 @@
     if (!grille || !window.FSEComptes) return;
 
     // Aides partagées avec la page /compte/ (comptes-commun.js).
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, remplirAvatar, remplirTexteAvecLiens, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, remplirAvatar, remplirTexteAvecLiens, paragraphesTexte, sb, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerMoi, estModerateur, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerMembresOfficiels, chargerContenus, chargerParticipationSondages, chargerReacteursAnnonce } = window.FSEComptes;
     let monCompte = null;
 
     // ----- Fenêtre de profil (on réutilise la modale existante #memberModal) -----
@@ -962,6 +962,167 @@
         rendreSondages();
     }
 
+    // ----- Bureau, membres officiels, FAQ et textes venant de la base (tables membres_officiels et contenus) -----
+    // Sans table (ou sans ligne), le HTML statique de la page reste affiché tel quel.
+    function rendreBureauOfficiel(officiels) {
+        const section = document.getElementById('bureau');
+        const strip = document.querySelector('#bureau .bureau-strip');
+        if (!strip) return;
+        const bureau = officiels.filter(m => m.estBureau);
+        strip.textContent = '';
+        if (!bureau.length) {
+            // Plus aucun membre du Bureau : la section est masquée sur le site.
+            if (section) section.hidden = true;
+            return;
+        }
+        bureau.forEach(m => {
+            const carte = el('div', 'bureau-mini');
+            if (m.fiche) carte.setAttribute('data-fiche', m.fiche);
+            carte.setAttribute('role', 'button');
+            carte.setAttribute('tabindex', '0');
+            carte.append(el('div', 'role', m.badge || m.titre || 'Membre du Bureau'), el('div', 'name', m.nom));
+            if (m.depuis) carte.append(el('div', 'date', m.depuis));
+            carte.addEventListener('click', () => {
+                if (typeof window.openModal === 'function') window.openModal(m.nom, m.titre || m.badge, m.description, carte);
+            });
+            carte.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    carte.click();
+                }
+            });
+            strip.append(carte);
+        });
+    }
+
+    function rendreMembresOfficiels(officiels) {
+        grille.textContent = '';
+        if (!officiels.length) {
+            grille.append(el('p', 'compte-vide membres-vide', 'Aucun membre officiel pour le moment.'));
+            return;
+        }
+        officiels.forEach(m => {
+            const carte = el('div', 'membre-mini');
+            if (m.fiche) carte.setAttribute('data-fiche', m.fiche);
+            carte.setAttribute('role', 'button');
+            carte.setAttribute('tabindex', '0');
+            const avatar = el('div', 'avatar');
+            if (m.style === 'bureau' || m.style === 'president') avatar.classList.add(m.style);
+            remplirAvatar(avatar, m.nom, m.photoUrl);
+            const badge = el('div', 'role-badge' + (m.style === 'bureau' || m.style === 'president' ? ' ' + m.style : ''), m.badge || 'Membre');
+            carte.append(avatar, el('h4', '', m.nom), badge);
+            carte.addEventListener('click', () => {
+                if (typeof window.openModal === 'function') window.openModal(m.nom, m.titre || m.badge, m.description, carte);
+            });
+            carte.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    carte.click();
+                }
+            });
+            grille.append(carte);
+        });
+    }
+
+    // Remplace un texte simple de l'accueil (accroche, présentation, Groupe SEC, citation) par le texte publié.
+    // Les adresses http(s) deviennent des liens ; tout le reste est inséré comme texte simple (jamais de HTML).
+    function remplirTexteContenu(cible, texte) {
+        if (!cible) return;
+        const morceaux = paragraphesTexte(texte);
+        if (!morceaux.length) return;
+        if (cible.tagName === 'DIV') {
+            cible.textContent = '';
+            morceaux.forEach(t => {
+                const p = el('p');
+                remplirTexteAvecLiens(p, t);
+                cible.append(p);
+            });
+            return;
+        }
+        const parent = cible.parentElement;
+        [...parent.querySelectorAll('[data-contenu-suite]')].forEach(n => n.remove());
+        cible.textContent = '';
+        remplirTexteAvecLiens(cible, morceaux[0]);
+        let apres = cible;
+        morceaux.slice(1).forEach(t => {
+            const p = el('p');
+            p.setAttribute('data-contenu-suite', '1');
+            remplirTexteAvecLiens(p, t);
+            apres.after(p);
+            apres = p;
+        });
+    }
+
+    function rendreTextesContenus(contenus) {
+        contenus.filter(c => c.type === 'texte' && c.cle).forEach(c => {
+            if (!String(c.texte || '').trim()) return;
+            const cible = [...document.querySelectorAll('[data-contenu]')].find(n => n.getAttribute('data-contenu') === c.cle);
+            if (cible) remplirTexteContenu(cible, c.texte);
+        });
+    }
+
+    function rendreFaq(contenus) {
+        const faq = contenus.filter(c => c.type === 'faq' && String(c.titre || '').trim());
+        const section = document.querySelector('#faq');
+        const grilleFaq = section ? section.querySelector('.projet-grid') : null;
+        if (!grilleFaq) return;
+        grilleFaq.textContent = '';
+        const ld = document.getElementById('faq-jsonld');
+        if (!faq.length) {
+            // Plus aucune question publiée : la section et ses données pour les moteurs de recherche disparaissent.
+            if (section) section.hidden = true;
+            if (ld) ld.remove();
+            return;
+        }
+        faq.forEach((q, i) => {
+            const carte = el('div', 'projet-card');
+            const tete = el('div', 'projet-header');
+            tete.setAttribute('role', 'button');
+            tete.setAttribute('tabindex', '0');
+            tete.setAttribute('aria-expanded', 'false');
+            const titreWrap = el('div', 'projet-title-wrap');
+            titreWrap.append(el('span', 'projet-num', 'Q' + (i + 1)));
+            if (q.icone) titreWrap.append(el('span', 'projet-ico', q.icone));
+            titreWrap.append(el('span', 'projet-title-text', q.titre));
+            const fleche = el('span', 'icon', '▼');
+            fleche.setAttribute('aria-hidden', 'true');
+            tete.append(titreWrap, fleche);
+            const corpsWrap = el('div', 'projet-body-wrap');
+            const corps = el('div', 'projet-body');
+            paragraphesTexte(q.texte).forEach(t => {
+                const p = el('p');
+                remplirTexteAvecLiens(p, t);
+                corps.append(p);
+            });
+            corpsWrap.append(corps);
+            carte.append(tete, corpsWrap);
+            const basculer = () => {
+                const actif = carte.classList.toggle('active');
+                tete.setAttribute('aria-expanded', actif ? 'true' : 'false');
+            };
+            tete.addEventListener('click', basculer);
+            tete.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    basculer();
+                }
+            });
+            grilleFaq.append(carte);
+        });
+        // Questions fréquentes pour les moteurs de recherche (JSON-LD), avec les textes publiés.
+        if (ld) {
+            try {
+                const donnees = JSON.parse(ld.textContent);
+                donnees.mainEntity = faq.map(q => ({
+                    '@type': 'Question',
+                    name: q.titre,
+                    acceptedAnswer: { '@type': 'Answer', text: paragraphesTexte(q.texte).join(' ') }
+                }));
+                ld.textContent = JSON.stringify(donnees, null, 4);
+            } catch (e) {}
+        }
+    }
+
     // Un clic sur une carte de membre officielle : on vide l'extra de la modale.
     // Si la fiche est reliée à un compte, on ouvre notre propre vue (capture : avant le onclick natif).
     grille.addEventListener('click', e => {
@@ -981,11 +1142,13 @@
     // ----- Chargement -----
     (async function init() {
         if (!sb()) return; // Supabase non configuré : la page reste telle quelle
-        let comptes = null, annonces = null, moi = null, reactions = null, reponses = null;
+        let comptes = null, annonces = null, moi = null, reactions = null, reponses = null, officiels = null, contenus = null;
         try {
-            [comptes, annonces, moi, reactions, reponses] = await Promise.all([
+            [comptes, annonces, moi, reactions, reponses, officiels, contenus] = await Promise.all([
                 chargerMembres(), chargerAnnonces(), chargerMoi(), chargerReactions(),
-                chargerReponsesAnnonces().catch(() => null)
+                chargerReponsesAnnonces().catch(() => null),
+                chargerMembresOfficiels().catch(() => null),
+                chargerContenus().catch(() => null)
             ]);
         } catch (e) {
             return;
@@ -994,6 +1157,16 @@
         monCompte = moi && moi.etat === 'connecte' ? moi.compte : null;
         reponsesDispo = reponses !== null;
         reponsesAnnonces = reponses || {};
+
+        // Cartes du Bureau et de « Nos membres », FAQ et textes éditables depuis « Mon compte → Modération ».
+        if (Array.isArray(officiels)) {
+            rendreBureauOfficiel(officiels);
+            rendreMembresOfficiels(officiels);
+        }
+        if (Array.isArray(contenus)) {
+            rendreFaq(contenus);
+            rendreTextesContenus(contenus);
+        }
 
         // Boutons « Mon compte » de la barre de navigation (ordinateur et mobile)
         if (monCompte) {

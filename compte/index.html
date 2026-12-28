@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=28">
+    <link rel="stylesheet" href="/style.css?v=29">
 
     <!-- Anti-FOUC -->
     <script>
@@ -372,9 +372,16 @@
         <div class="compte-panneau" id="panneau-moderation" role="tabpanel" aria-labelledby="onglet-moderation" hidden>
             <div id="bloc-moderation" class="compte-carte compte-bloc" hidden>
                 <h3>Modération</h3>
-                <p class="compte-aide">Tu peux modérer le site : change le rôle d’un compte, coche-lui des droits en plus (agenda, sondages, annonces, modération), relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, traite les demandes de rôle ou de fiche, archive ou supprime une annonce, supprime un compte. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
+                <p class="compte-succes" id="mod-message-global" role="status" hidden></p>
+                <p class="compte-aide">Tu peux modérer le site : change le rôle d’un compte, coche-lui des droits en plus (agenda, sondages, annonces, modération), relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, traite les demandes de rôle ou de fiche, gère les membres officiels du Bureau et de « Nos membres », la FAQ et les textes de l’accueil, archive ou supprime une annonce, supprime un compte. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
                 <h3 class="mod-sous-titre">Demandes de rôle ou de fiche</h3>
                 <div id="moderation-demandes"></div>
+                <h3 class="mod-sous-titre">Bureau et membres officiels</h3>
+                <p class="compte-aide">Cartes des sections « Le Bureau » et « Nos membres » de l’accueil. Ajoute, modifie, masque ou retire un membre. Un membre masqué n’apparaît plus sur le site. Relie une carte à une fiche « Nos membres » pour que la photo et le profil d’un compte du site s’affichent dessus.</p>
+                <div id="moderation-membres"></div>
+                <h3 class="mod-sous-titre">FAQ et textes de l’accueil</h3>
+                <p class="compte-aide">Questions fréquentes et textes simples (accroche, présentation, Groupe SEC, citation du Manifeste). Une ligne vide sépare deux paragraphes ; les adresses http(s) deviennent des liens. Un brouillon reste caché sur le site. Les textes de l’accueil ne peuvent pas être supprimés : modifie-les ou mets-les en brouillon.</p>
+                <div id="moderation-contenus"></div>
                 <h3 class="mod-sous-titre">Comptes</h3>
                 <div id="moderation-comptes"></div>
                 <h3 class="mod-sous-titre">Toutes les annonces</h3>
@@ -463,9 +470,9 @@
 <script src="/page-commune.js?v=10"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=5"></script>
+<script src="/comptes-commun.js?v=6"></script>
 <script src="/notifications.js?v=1"></script>
-<script src="/compte.js?v=7"></script>
-<script src="/pwa.js?v=21"></script>
+<script src="/compte.js?v=8"></script>
+<script src="/pwa.js?v=22"></script>
 </body>
 </html>

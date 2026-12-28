@@ -16,6 +16,13 @@
 //   { action: 'mot_de_passe', userId }               → donne un mot de passe temporaire au compte (renvoyé au modérateur)
 //   { action: 'supprimer_moi', motDePasse }          → supprime son propre compte (tout compte connecté, mot de passe vérifié)
 //   { action: 'ajouter_email', email }               → ajoute une adresse e-mail à un compte qui n'en a pas (tout compte connecté)
+//   { action: 'membre_creer' | 'membre_maj', id?, nom, fiche?, badge, titre?, description?, style?, photoUrl?, estBureau?, actif?, depuis?, ordre? }
+//                                                    → ajoute ou modifie une carte du Bureau / « Nos membres » (modérateur)
+//   { action: 'membre_supprimer', id }               → retire une carte du Bureau / « Nos membres » (modérateur)
+//   { action: 'contenu_creer' | 'contenu_maj', id?, titre, texte, icone?, ordre?, brouillon? }
+//                                                    → ajoute une question fréquente ou modifie une question / un texte du site (modérateur)
+//   { action: 'contenu_supprimer', id }              → supprime une question fréquente (modérateur)
+//   La liste « liste » renvoie aussi les membres officiels et les contenus (modérateur).
 // Sortie : { ok: true } ou { erreur: "<code>", message } (et { ok: true, motDePasse } pour 'mot_de_passe')
 // Les actions de modération sont notées dans le journal de modération (table journal_moderation), jamais avec un mot de passe.
 
@@ -52,6 +59,67 @@ function motDePasseTemporaire(): string {
 
 type LigneRole = { role: string; permissions: string[] | null; role_manuel: boolean; role_discord: string | null; discord_id: string | null };
 type LigneProfil = { nom: string; bio: string; fiche: string | null };
+type LigneMembre = {
+  id: string; nom: string; fiche: string | null; badge: string; titre: string; description: string;
+  style: string; photo_url: string | null; est_bureau: boolean; depuis: string; actif: boolean; ordre: number;
+};
+type LigneContenu = { id: string; type: string; cle: string | null; titre: string; texte: string; icone: string; ordre: number; brouillon: boolean };
+
+const versMembre = (m: any) => ({
+  id: m.id, nom: m.nom ?? '', fiche: m.fiche ?? null, badge: m.badge ?? '', titre: m.titre ?? '', description: m.description ?? '',
+  style: m.style ?? 'normal', photoUrl: m.photo_url ?? '', estBureau: !!m.est_bureau, depuis: m.depuis ?? '',
+  actif: !!m.actif, ordre: Number.isFinite(Number(m.ordre)) ? Number(m.ordre) : 0,
+});
+const versContenu = (c: any) => ({
+  id: c.id, type: c.type === 'faq' ? 'faq' : 'texte', cle: c.cle ?? null, titre: c.titre ?? '', texte: c.texte ?? '',
+  icone: c.icone ?? '', ordre: Number.isFinite(Number(c.ordre)) ? Number(c.ordre) : 0, brouillon: !!c.brouillon,
+});
+
+// Champs d'une carte officielle (Bureau ou « Nos membres ») : tout est validé avant l'écriture.
+type ChampsMembre = {
+  nom: string; fiche: string | null; badge: string; titre: string; description: string; style: string;
+  photo_url: string | null; est_bureau: boolean; depuis: string; actif: boolean; ordre: number;
+};
+function validerMembre(corps: Record<string, unknown>): { valeur?: ChampsMembre; erreur?: string } {
+  const ligne = (v: unknown): string => (typeof v === 'string' ? texte(v).replace(/\s+/g, ' ') : '');
+  const nom = ligne(corps.nom);
+  if (nom.length < 1 || nom.length > 40) return { erreur: 'Le nom doit faire entre 1 et 40 caractères.' };
+  if (CARACTERES_INTERDITS.test(nom)) return { erreur: 'Le nom contient des caractères interdits.' };
+  let fiche: string | null = null;
+  if (corps.fiche !== undefined && corps.fiche !== null && corps.fiche !== '') {
+    if (typeof corps.fiche !== 'string') return { erreur: 'Fiche invalide.' };
+    fiche = ligne(corps.fiche);
+    if (fiche.length > 40) return { erreur: 'La fiche doit faire 40 caractères maximum.' };
+    if (CARACTERES_INTERDITS.test(fiche)) return { erreur: 'La fiche contient des caractères interdits.' };
+  }
+  const badge = ligne(corps.badge);
+  if (badge.length < 1 || badge.length > 30) return { erreur: 'Le badge doit faire entre 1 et 30 caractères.' };
+  if (CARACTERES_INTERDITS.test(badge)) return { erreur: 'Le badge contient des caractères interdits.' };
+  const titreMembre = ligne(corps.titre);
+  if (titreMembre.length > 80) return { erreur: 'Le rôle détaillé doit faire 80 caractères maximum.' };
+  if (CARACTERES_INTERDITS.test(titreMembre)) return { erreur: 'Le rôle détaillé contient des caractères interdits.' };
+  const description = typeof corps.description === 'string' ? texte(corps.description) : '';
+  if (description.length > 400) return { erreur: 'La description doit faire 400 caractères maximum.' };
+  if (CARACTERES_INTERDITS.test(description)) return { erreur: 'La description contient des caractères interdits.' };
+  const style = typeof corps.style === 'string' && corps.style ? corps.style : 'normal';
+  if (!['normal', 'bureau', 'president'].includes(style)) return { erreur: 'Style de badge inconnu.' };
+  let photoUrl: string | null = null;
+  if (corps.photoUrl !== undefined && corps.photoUrl !== null && corps.photoUrl !== '') {
+    if (typeof corps.photoUrl !== 'string') return { erreur: 'Adresse de photo invalide.' };
+    const u = corps.photoUrl.trim();
+    if (!/^https:\/\//.test(u) || u.length > 500) return { erreur: 'L’adresse de la photo doit commencer par https:// (500 caractères maximum).' };
+    photoUrl = u;
+  }
+  const depuis = ligne(corps.depuis);
+  if (depuis.length > 30) return { erreur: 'La date « depuis » doit faire 30 caractères maximum.' };
+  if (CARACTERES_INTERDITS.test(depuis)) return { erreur: 'La date « depuis » contient des caractères interdits.' };
+  const ordre = corps.ordre === undefined ? 0 : corps.ordre;
+  if (!Number.isInteger(ordre) || (ordre as number) < 0 || (ordre as number) > 9999) return { erreur: 'L’ordre doit être un nombre entre 0 et 9999.' };
+  return { valeur: {
+    nom, fiche, badge, titre: titreMembre, description, style, photo_url: photoUrl,
+    est_bureau: !!corps.estBureau, depuis, actif: corps.actif === undefined ? true : !!corps.actif, ordre: ordre as number,
+  } };
+}
 
 // Un compte peut modérer avec le rôle « moderateur » ou avec la permission « moderation ».
 const aPouvoirModeration = (role: unknown, permissions: unknown): boolean =>
@@ -80,6 +148,17 @@ export default {
     const userId = ctx.userClaims?.id;
     if (!userId) return erreur(401, 'connexion_requise', 'Connexion requise.');
     const admin = ctx.supabaseAdmin;
+
+    // Note une action de modération dans le journal (jamais de mot de passe).
+    const journaliser = async (action: string, cible: string, details: Record<string, unknown>): Promise<void> => {
+      const { error } = await admin.from('journal_moderation').insert({
+        moderateur_id: userId,
+        action,
+        cible: String(cible).slice(0, 80),
+        details,
+      });
+      if (error) console.error('moderation : journal impossible :', error.message);
+    };
 
     // Comptes qui peuvent modérer : rôle « moderateur » ou permission « moderation ».
     // Avec « sauf », on ne compte que les autres comptes (pour la règle du dernier modérateur).
@@ -228,11 +307,16 @@ export default {
     if (!moi || !aPouvoirModeration(moi.role, moi.permissions)) return erreur(403, 'interdit', 'Réservé au modérateur.');
     // ----- Lister les comptes (page Modération) -----
     if (corps.action === 'liste') {
-      const [resProfils, resRoles, resFiches] = await Promise.all([
+      const [resProfils, resRoles, resFiches, resMembres, resContenus] = await Promise.all([
         admin.from('profils').select('id, nom, bio, fiche, cree_le'),
         admin.from('roles_site').select('user_id, role, permissions, role_manuel, role_discord, discord_nom, discord_roles, discord_roles_lus'),
         admin.from('fiches_officielles').select('fiche').order('fiche'),
+        admin.from('membres_officiels').select('id, nom, fiche, badge, titre, description, style, photo_url, est_bureau, depuis, actif, ordre').order('ordre', { ascending: true }).order('cree_le', { ascending: true }),
+        admin.from('contenus').select('id, type, cle, titre, texte, icone, ordre, brouillon').order('ordre', { ascending: true }).order('cree_le', { ascending: true }),
       ]);
+      // Tables pas encore installées (script SQL pas relancé) : listes vides, sans bloquer les comptes.
+      if (resMembres.error) console.warn('moderation : membres officiels illisibles :', resMembres.error.message);
+      if (resContenus.error) console.warn('moderation : contenus illisibles :', resContenus.error.message);
       if (resProfils.error || resRoles.error || resFiches.error) {
         console.error('moderation : lecture des comptes impossible :', resProfils.error?.message || resRoles.error?.message || resFiches.error?.message);
         return erreur(500, 'serveur', 'Lecture des comptes impossible.');
@@ -265,7 +349,130 @@ export default {
           discordRolesLus: !!r?.discord_roles_lus,
         };
       }).sort((a, b) => String(a.creeLe).localeCompare(String(b.creeLe)));
-      return json({ comptes, fiches: (resFiches.data ?? []).map((f) => f.fiche) });
+      return json({
+        comptes,
+        fiches: (resFiches.data ?? []).map((f) => f.fiche),
+        membres: resMembres.error ? [] : (resMembres.data ?? []).map(versMembre),
+        membresOk: !resMembres.error,
+        contenus: resContenus.error ? [] : (resContenus.data ?? []).map(versContenu),
+        contenusOk: !resContenus.error,
+      });
+    }
+
+    // ----- Bureau et membres officiels (cartes de l'accueil) -----
+    if (corps.action === 'membre_creer' || corps.action === 'membre_maj') {
+      const estMaj = corps.action === 'membre_maj';
+      const lecture = validerMembre(corps);
+      if (lecture.erreur || !lecture.valeur) return erreur(400, 'donnees_invalides', lecture.erreur || 'Données invalides.');
+      const v = lecture.valeur;
+      const idMembre = corps.id;
+      if (estMaj && !estUuid(idMembre)) return erreur(400, 'donnees_invalides', 'Membre officiel inconnu.');
+      let ancien: LigneMembre | null = null;
+      if (estMaj) {
+        const { data, error } = await admin.from('membres_officiels').select('*').eq('id', idMembre).maybeSingle();
+        if (error) { console.error('moderation : lecture du membre officiel impossible :', error.message); return erreur(500, 'serveur', 'Lecture impossible.'); }
+        if (!data) return erreur(404, 'introuvable', 'Membre officiel introuvable.');
+        ancien = data as LigneMembre;
+      }
+      // La fiche « Nos membres » doit exister pour relier un compte : on la crée si besoin, sans écraser son identifiant Discord.
+      if (v.fiche) {
+        const { error: errFiche } = await admin.from('fiches_officielles').upsert({ fiche: v.fiche }, { onConflict: 'fiche', ignoreDuplicates: true });
+        if (errFiche) { console.error('moderation : création de la fiche impossible :', errFiche.message); return erreur(500, 'serveur', 'Enregistrement impossible.'); }
+      }
+      const champsMembre = {
+        nom: v.nom, fiche: v.fiche, badge: v.badge, titre: v.titre, description: v.description, style: v.style,
+        photo_url: v.photo_url, est_bureau: v.est_bureau, depuis: v.depuis, actif: v.actif, ordre: v.ordre,
+        maj_le: new Date().toISOString(),
+      };
+      let membreId: string;
+      if (estMaj) {
+        const { error } = await admin.from('membres_officiels').update(champsMembre).eq('id', idMembre);
+        if (error) {
+          if ((error as { code?: string }).code === '23505') return erreur(409, 'fiche_prise', 'Cette fiche est déjà utilisée par un autre membre officiel.');
+          console.error('moderation : mise à jour du membre officiel impossible :', error.message);
+          return erreur(500, 'serveur', 'Enregistrement impossible.');
+        }
+        membreId = String(idMembre);
+        await journaliser('membre_officiel_modifie', membreId, { avant: ancien, apres: champsMembre });
+      } else {
+        const { data, error } = await admin.from('membres_officiels').insert(champsMembre).select('id').maybeSingle();
+        if (error || !data) {
+          if (error && (error as { code?: string }).code === '23505') return erreur(409, 'fiche_prise', 'Cette fiche est déjà utilisée par un autre membre officiel.');
+          console.error('moderation : ajout du membre officiel impossible :', error?.message || 'identifiant absent');
+          return erreur(500, 'serveur', 'Enregistrement impossible.');
+        }
+        membreId = String(data.id);
+        await journaliser('membre_officiel_cree', membreId, { apres: champsMembre });
+      }
+      return json({ ok: true, id: membreId });
+    }
+
+    if (corps.action === 'membre_supprimer') {
+      if (!estUuid(corps.id)) return erreur(400, 'donnees_invalides', 'Membre officiel inconnu.');
+      const { data: ancien, error: errLire } = await admin.from('membres_officiels').select('*').eq('id', corps.id).maybeSingle();
+      if (errLire) { console.error('moderation : lecture du membre officiel impossible :', errLire.message); return erreur(500, 'serveur', 'Lecture impossible.'); }
+      if (!ancien) return erreur(404, 'introuvable', 'Membre officiel introuvable.');
+      const { error } = await admin.from('membres_officiels').delete().eq('id', corps.id);
+      if (error) { console.error('moderation : suppression du membre officiel impossible :', error.message); return erreur(500, 'serveur', 'Suppression impossible.'); }
+      await journaliser('membre_officiel_supprime', String(corps.id), { avant: ancien });
+      return json({ ok: true });
+    }
+
+    // ----- FAQ et textes simples (table « contenus ») -----
+    if (corps.action === 'contenu_creer' || corps.action === 'contenu_maj') {
+      const estMaj = corps.action === 'contenu_maj';
+      let existant: LigneContenu | null = null;
+      if (estMaj) {
+        if (!estUuid(corps.id)) return erreur(400, 'donnees_invalides', 'Contenu inconnu.');
+        const { data, error } = await admin.from('contenus').select('*').eq('id', corps.id).maybeSingle();
+        if (error) { console.error('moderation : lecture du contenu impossible :', error.message); return erreur(500, 'serveur', 'Lecture impossible.'); }
+        if (!data) return erreur(404, 'introuvable', 'Contenu introuvable.');
+        existant = data as LigneContenu;
+      } else if (corps.type !== undefined && corps.type !== 'faq') {
+        return erreur(400, 'type_inconnu', 'Seules les questions fréquentes peuvent être ajoutées ici.');
+      }
+      const type = estMaj ? existant!.type : 'faq';
+      const titreContenu = typeof corps.titre === 'string' ? texte(corps.titre).replace(/\s+/g, ' ') : '';
+      if (titreContenu.length < 1 || titreContenu.length > 200) return erreur(400, 'titre_invalide', 'Le titre doit faire entre 1 et 200 caractères.');
+      if (CARACTERES_INTERDITS.test(titreContenu)) return erreur(400, 'titre_invalide', 'Le titre contient des caractères interdits.');
+      const texteContenu = typeof corps.texte === 'string' ? texte(corps.texte) : '';
+      if (texteContenu.length < 1 || texteContenu.length > 4000) return erreur(400, 'texte_invalide', 'Le texte doit faire entre 1 et 4000 caractères.');
+      if (CARACTERES_INTERDITS.test(texteContenu)) return erreur(400, 'texte_invalide', 'Le texte contient des caractères interdits.');
+      let icone = type === 'faq' && typeof corps.icone === 'string' ? texte(corps.icone) : '';
+      if (icone.length > 12) return erreur(400, 'icone_invalide', 'L’icône doit faire 12 caractères maximum.');
+      if (CARACTERES_INTERDITS.test(icone)) return erreur(400, 'icone_invalide', 'L’icône contient des caractères interdits.');
+      if (type !== 'faq') icone = '';
+      const ordre = corps.ordre === undefined ? (existant ? Number(existant.ordre) || 0 : 0) : corps.ordre;
+      if (!Number.isInteger(ordre) || (ordre as number) < 0 || (ordre as number) > 9999) return erreur(400, 'ordre_invalide', 'L’ordre doit être un nombre entre 0 et 9999.');
+      const brouillon = !!corps.brouillon;
+      if (estMaj) {
+        const champsContenu = { titre: titreContenu, texte: texteContenu, icone, ordre: ordre as number, brouillon, maj_le: new Date().toISOString() };
+        const { error } = await admin.from('contenus').update(champsContenu).eq('id', corps.id);
+        if (error) { console.error('moderation : mise à jour du contenu impossible :', error.message); return erreur(500, 'serveur', 'Enregistrement impossible.'); }
+        await journaliser('contenu_modifie', String(corps.id), {
+          type, cle: existant!.cle ?? null,
+          avant: { titre: existant!.titre, texte: existant!.texte, icone: existant!.icone, ordre: existant!.ordre, brouillon: existant!.brouillon },
+          apres: champsContenu,
+        });
+        return json({ ok: true, id: String(corps.id) });
+      }
+      const champsContenu = { type: 'faq', cle: null, titre: titreContenu, texte: texteContenu, icone, ordre: ordre as number, brouillon };
+      const { data, error } = await admin.from('contenus').insert(champsContenu).select('id').maybeSingle();
+      if (error || !data) { console.error('moderation : ajout du contenu impossible :', error?.message || 'identifiant absent'); return erreur(500, 'serveur', 'Enregistrement impossible.'); }
+      await journaliser('contenu_cree', String(data.id), { type: 'faq', cle: null, apres: champsContenu });
+      return json({ ok: true, id: String(data.id) });
+    }
+
+    if (corps.action === 'contenu_supprimer') {
+      if (!estUuid(corps.id)) return erreur(400, 'donnees_invalides', 'Contenu inconnu.');
+      const { data: ancien, error: errLire } = await admin.from('contenus').select('*').eq('id', corps.id).maybeSingle();
+      if (errLire) { console.error('moderation : lecture du contenu impossible :', errLire.message); return erreur(500, 'serveur', 'Lecture impossible.'); }
+      if (!ancien) return erreur(404, 'introuvable', 'Contenu introuvable.');
+      if (ancien.type === 'texte') return erreur(400, 'texte_protege', 'Les textes du site ne peuvent pas être supprimés : modifie-les ou mets-les en brouillon.');
+      const { error } = await admin.from('contenus').delete().eq('id', corps.id);
+      if (error) { console.error('moderation : suppression du contenu impossible :', error.message); return erreur(500, 'serveur', 'Suppression impossible.'); }
+      await journaliser('contenu_supprime', String(corps.id), { avant: ancien });
+      return json({ ok: true });
     }
 
     const cibleId = corps.userId;

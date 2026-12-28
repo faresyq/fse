@@ -1648,6 +1648,29 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .mod-mdp { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--vert-eco) 11%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--vert-eco) 30%, var(--bg-card)); font-size: 0.86rem; line-height: 1.55; color: var(--text-main); }
 .mod-mdp strong { font-weight: 800; }
 .mod-mdp-code { display: inline-block; margin: 0 2px; padding: 2px 9px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-color); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.98rem; font-weight: 700; letter-spacing: 0.8px; color: var(--text-main); user-select: all; overflow-wrap: anywhere; }
+/* Page /compte/ : membres officiels, FAQ et textes (modération) */
+.mod-champs .mod-champ-large, .mod-champs .mod-cases { grid-column: 1 / -1; }
+.mod-champs .mod-cases { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 2px 0; }
+.mod-ajout { margin-top: 10px; padding: 10px 14px; background: var(--bg-alt); border: 1px dashed var(--border-color); border-radius: 14px; }
+.mod-ajout summary { cursor: pointer; font-size: 0.9rem; font-weight: 800; color: var(--rouge-fse); }
+.mod-ajout[open] summary { margin-bottom: 10px; }
+.mod-ajout .mod-compte { margin-top: 0; background: var(--bg-card); }
+.mod-ajout > .compte-btn { margin-top: 10px; }
+.mod-contenus-titre { margin: 12px 0 2px; font-size: 0.92rem; font-weight: 800; color: var(--text-main); }
+.mod-apercu { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+.mod-apercu-titre { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+.mod-apercu-zone { font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+.mod-apercu-zone p { margin: 0 0 6px; }
+.mod-apercu-zone p:last-child { margin-bottom: 0; }
+.mod-apercu-vide { margin: 0; font-style: italic; }
+/* Textes de l'accueil venant de la base : paragraphes de la citation du Manifeste */
+.manifesto-quote p { margin: 0 0 8px; }
+.manifesto-quote p:last-child { margin-bottom: 0; }
+/* Liens dans l'accroche (fond sombre) : couleur claire pour rester lisibles */
+.hero-content p .annonce-lien { color: #fff; }
+/* Accueil : section du Bureau ou FAQ masquée quand il n'y a plus aucune carte / question publiée */
+#bureau[hidden], #faq[hidden] { display: none; }
+.membres-vide { grid-column: 1 / -1; }
 
 /* Page /compte/ : responsive */
 @media (max-width: 820px) {

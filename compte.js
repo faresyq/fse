@@ -5,7 +5,7 @@
     if (!app || !window.FSEComptes) return;
 
     // Aides partagées avec l'accueil (comptes-commun.js) et droits affichés dans la carte « Mon rôle ».
-    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, copierTexte, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
+    const { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, adresseProfil, nomAuteur, copierTexte, estUrlAvatar, remplirAvatar, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMoi, chargerAnnonces, PERMISSIONS, estModerateur, aPermission, peutPublierAnnonces, brancherFormulaireAnnonce, chargerNotifications, chargerDemandes, chargerFiches, chargerMesEvenements, chargerJournalModeration, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerReacteursAnnonce } = window.FSEComptes;
     const GERER_AGENDA = 'Gérer l’agenda : ajouter, modifier et supprimer des dates';
     const SONDAGES = 'Lancer des sondages internes et y voter';
     const DROITS = {
@@ -14,14 +14,14 @@
         bureau: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
         depute: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces'],
         president: ['Tout ce que peut faire un membre', 'Publier des annonces du groupe', 'Épingler une annonce importante', 'Archiver ou supprimer tes propres annonces', GERER_AGENDA, SONDAGES],
-        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces, archiver ou supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, permissions, fiches et bios', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
+        moderateur: ['Tout ce que peut faire un membre', 'Publier des annonces, archiver ou supprimer n’importe laquelle', 'Épingler une annonce importante', GERER_AGENDA, SONDAGES, 'Gérer les comptes : rôles, permissions, fiches et bios', 'Gérer les membres officiels, la FAQ et les textes de l’accueil', 'Réinitialiser le mot de passe d’un compte', 'Supprimer un compte']
     };
     // Droits affichés en plus quand le modérateur a coché une permission qui n'est pas déjà donnée par le rôle.
     const DROITS_PERMISSION = {
         agenda: GERER_AGENDA,
         sondages: SONDAGES,
         annonces: 'Publier des annonces du groupe, les épingler et archiver les tiennes',
-        moderation: 'Gérer les comptes : rôles, permissions, fiches et bios ; archiver et supprimer les annonces'
+        moderation: 'Gérer les comptes : rôles, permissions, fiches et bios ; membres officiels, FAQ et textes ; archiver et supprimer les annonces'
     };
 
     // Connexion Discord : fournisseur OIDC personnalisé « custom:discord » configuré dans Supabase
@@ -41,6 +41,7 @@
         notifications: [], notificationsDispo: false,
         demandes: [], demandesDispo: false,
         mesEvenements: null,
+        membresOfficiels: [], membresOk: true, contenus: [], contenusOk: true,
         journal: [], journalOk: true,
         derniereConnexion: null,
         onglet: 'profil'
@@ -713,6 +714,10 @@
             ETAT.compte = null;
             ETAT.annonces = [];
             ETAT.comptesMod = [];
+            ETAT.membresOfficiels = [];
+            ETAT.membresOk = true;
+            ETAT.contenus = [];
+            ETAT.contenusOk = true;
             return 'anonyme';
         }
         ETAT.compte = r.compte;
@@ -745,6 +750,10 @@
 
         ETAT.comptesMod = [];
         ETAT.comptesModOk = true;
+        ETAT.membresOfficiels = [];
+        ETAT.membresOk = true;
+        ETAT.contenus = [];
+        ETAT.contenusOk = true;
         ETAT.journal = [];
         ETAT.journalOk = true;
         if (estModerateur(ETAT.compte)) {
@@ -753,8 +762,13 @@
                 chargerJournalModeration().catch(() => null)
             ]);
             ETAT.comptesModOk = !!(rMod.ok && rMod.donnees);
+            // Listes des membres officiels et des contenus : absentes si la fonction moderation n’a pas encore été redéployée.
+            ETAT.membresOk = !!(rMod.ok && rMod.donnees && rMod.donnees.membresOk === true);
+            ETAT.contenusOk = !!(rMod.ok && rMod.donnees && rMod.donnees.contenusOk === true);
             if (rMod.ok && rMod.donnees) {
                 ETAT.comptesMod = Array.isArray(rMod.donnees.comptes) ? rMod.donnees.comptes : [];
+                ETAT.membresOfficiels = Array.isArray(rMod.donnees.membres) ? rMod.donnees.membres : [];
+                ETAT.contenus = Array.isArray(rMod.donnees.contenus) ? rMod.donnees.contenus : [];
                 if (Array.isArray(rMod.donnees.fiches) && rMod.donnees.fiches.length) ETAT.fiches = rMod.donnees.fiches;
             }
             ETAT.journalOk = Array.isArray(journal);
@@ -1130,11 +1144,13 @@
         if (!zone) {
             zone = el('p', 'compte-succes', '');
             zone.id = 'mod-message-global';
-            zone.setAttribute('role', 'status');
             zone.hidden = true;
-            $('bloc-moderation').insertBefore(zone, $('moderation-comptes'));
+            const bloc = $('bloc-moderation');
+            if (!bloc) return;
+            bloc.insertBefore(zone, bloc.children[1] || null);
         }
         clearTimeout(minuteurMod);
+        zone.setAttribute('role', estErreur ? 'alert' : 'status');
         zone.classList.toggle('est-erreur', !!estErreur);
         if (estErreur) {
             zone.textContent = texte;
@@ -1142,6 +1158,8 @@
         } else {
             minuteurMod = afficherSucces(zone, texte, minuteurMod);
         }
+        // Le message est en tête du bloc : on le fait apparaître à l'écran après une action faite plus bas dans la page.
+        try { zone.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
 
     // Texte d'erreur renvoyé par une Edge Function ({ erreur, message }).
@@ -1343,7 +1361,322 @@
         }
 
         rendreDemandesModeration();
+        rendreMembresModeration();
+        rendreContenusModeration();
         rendreJournalModeration();
+    }
+
+    // ===== Modération : membres officiels (Bureau et « Nos membres ») =====
+    function lireEntier(valeur, defaut) {
+        const n = parseInt(String(valeur).trim(), 10);
+        return Number.isFinite(n) && n >= 0 && n <= 9999 ? n : defaut;
+    }
+
+    // Champs d'une carte officielle (création ou modification).
+    function champsMembre(m) {
+        const champs = el('div', 'mod-champs');
+        const ajouter = (libelle, valeur, options) => {
+            const o = options || {};
+            const lab = el('label', o.large ? 'mod-champ-large' : '', libelle);
+            let champ;
+            if (o.select) {
+                champ = el('select');
+                o.select.forEach(choix => {
+                    const option = el('option', '', choix.libelle);
+                    option.value = choix.valeur;
+                    if (choix.valeur === valeur) option.selected = true;
+                    champ.append(option);
+                });
+            } else if (o.zone) {
+                champ = el('textarea');
+                champ.rows = o.rows || 3;
+                if (o.max) champ.maxLength = o.max;
+                champ.value = valeur || '';
+            } else {
+                champ = el('input');
+                champ.type = 'text';
+                if (o.max) champ.maxLength = o.max;
+                champ.value = valeur || '';
+            }
+            if (o.placeholder) champ.placeholder = o.placeholder;
+            lab.append(champ);
+            champs.append(lab);
+            return champ;
+        };
+        const nom = ajouter('Nom affiché', m.nom, { max: 40 });
+        const badge = ajouter('Badge (rôle court)', m.badge, { max: 30, placeholder: 'Exemple : Député' });
+        const titre = ajouter('Rôle détaillé (modale)', m.titre, { max: 80, large: true });
+        const fiche = ajouter('Fiche « Nos membres » reliée (facultative)', m.fiche || '', { max: 40, placeholder: 'Exemple : Manfoo' });
+        const style = ajouter('Style du badge', m.style || 'normal', { select: [
+            { valeur: 'normal', libelle: 'Normal (rouge clair)' },
+            { valeur: 'bureau', libelle: 'Bureau (vert)' },
+            { valeur: 'president', libelle: 'Président du groupe SEC (rouge)' }
+        ] });
+        const ordre = ajouter('Ordre d’affichage', String(m.ordre === undefined ? 0 : m.ordre), { max: 4 });
+        ordre.inputMode = 'numeric';
+        const depuis = ajouter('Date « depuis » (Bureau seulement)', m.depuis || '', { max: 30, placeholder: 'Exemple : 4 nov. 2026' });
+        const photoUrl = ajouter('Adresse de la photo (https://, facultative)', m.photoUrl || '', { max: 500, large: true, placeholder: 'https://…' });
+        const description = ajouter('Description (modale)', m.description, { zone: true, rows: 3, max: 400, large: true });
+        const cases = el('div', 'mod-cases mod-champ-large');
+        const labBureau = el('label', 'compte-case');
+        const caseBureau = el('input');
+        caseBureau.type = 'checkbox';
+        caseBureau.checked = !!m.estBureau;
+        labBureau.append(caseBureau, document.createTextNode('Membre du Bureau (section « Le Bureau »)'));
+        const labActif = el('label', 'compte-case');
+        const caseActif = el('input');
+        caseActif.type = 'checkbox';
+        caseActif.checked = m.actif === undefined ? true : !!m.actif;
+        labActif.append(caseActif, document.createTextNode('Visible sur le site (décoche pour masquer)'));
+        cases.append(labBureau, labActif);
+        champs.append(cases);
+        return {
+            champs,
+            lire: () => ({
+                nom: nom.value,
+                fiche: fiche.value.trim() || null,
+                badge: badge.value,
+                titre: titre.value,
+                description: description.value,
+                style: style.value,
+                photoUrl: photoUrl.value.trim(),
+                estBureau: caseBureau.checked,
+                actif: caseActif.checked,
+                depuis: depuis.value,
+                ordre: lireEntier(ordre.value, 0)
+            })
+        };
+    }
+
+    function rendreMembresModeration() {
+        const zone = $('moderation-membres');
+        if (!zone) return;
+        zone.textContent = '';
+        if (!ETAT.membresOk) {
+            zone.append(el('p', 'compte-vide', 'Liste des membres officiels indisponible. Vérifie que la fonction « moderation » a été redéployée et que le script beta/supabase/schema.sql a été relancé dans Supabase.'));
+            return;
+        }
+        const liste = ETAT.membresOfficiels || [];
+        if (!liste.length) zone.append(el('p', 'compte-vide', 'Aucune carte enregistrée : la section « Le Bureau » est masquée et « Nos membres » n’affiche que les membres du site. Ajoute une carte ci-dessous.'));
+        liste.forEach(m => {
+            const bloc = el('div', 'mod-compte');
+            bloc.dataset.id = m.id;
+            const tete = el('div', 'mod-compte-tete');
+            tete.append(el('strong', '', m.nom), el('span', 'badge-compte role-' + (m.estBureau ? 'bureau' : 'membre'), m.badge || 'Membre'));
+            if (m.estBureau) tete.append(el('span', 'mod-moi', 'Bureau'));
+            if (!m.actif) tete.append(el('span', 'mod-email', 'Masqué'));
+            const btnSupprimer = el('button', 'compte-btn danger', 'Retirer');
+            btnSupprimer.type = 'button';
+            tete.append(btnSupprimer);
+
+            const formulaire = champsMembre(m);
+            const actions = el('div', 'mod-actions');
+            const btnEnregistrer = el('button', 'compte-btn primaire', 'Enregistrer');
+            btnEnregistrer.type = 'button';
+            actions.append(btnEnregistrer);
+
+            btnEnregistrer.addEventListener('click', async () => {
+                btnEnregistrer.disabled = true;
+                const valeurs = formulaire.lire();
+                const r = await appelFonction('moderation', Object.assign({ action: 'membre_maj', id: m.id }, valeurs));
+                btnEnregistrer.disabled = false;
+                if (!r.ok) return messageMod(erreurFonction(r, 'Enregistrement impossible.'), true);
+                await rafraichirEtRemplir();
+                messageMod('Membre officiel « ' + (valeurs.nom || m.nom) + ' » enregistré.');
+            });
+
+            btnSupprimer.addEventListener('click', async () => {
+                if (!window.confirm('Retirer « ' + m.nom + ' » des membres officiels ?' + (m.estBureau ? ' Sa carte du Bureau sera aussi retirée du site.' : ''))) return;
+                btnSupprimer.disabled = true;
+                const r = await appelFonction('moderation', { action: 'membre_supprimer', id: m.id });
+                btnSupprimer.disabled = false;
+                if (!r.ok) return messageMod(erreurFonction(r, 'Suppression impossible.'), true);
+                await rafraichirEtRemplir();
+                messageMod('Membre officiel « ' + m.nom + ' » retiré.');
+            });
+
+            bloc.append(tete, formulaire.champs, actions);
+            zone.append(bloc);
+        });
+
+        // Ajout d'un membre officiel
+        const details = el('details', 'mod-ajout');
+        details.append(el('summary', '', '+ Ajouter un membre officiel'));
+        const ordreSuivant = liste.length ? Math.max(...liste.map(x => Number(x.ordre) || 0)) + 1 : 1;
+        const formulaireAjout = champsMembre({ nom: '', badge: 'Membre', style: 'normal', ordre: ordreSuivant, actif: true });
+        const btnAjouter = el('button', 'compte-btn primaire', 'Ajouter');
+        btnAjouter.type = 'button';
+        btnAjouter.addEventListener('click', async () => {
+            btnAjouter.disabled = true;
+            const valeurs = formulaireAjout.lire();
+            const r = await appelFonction('moderation', Object.assign({ action: 'membre_creer' }, valeurs));
+            btnAjouter.disabled = false;
+            if (!r.ok) return messageMod(erreurFonction(r, 'Ajout impossible.'), true);
+            await rafraichirEtRemplir();
+            messageMod('Membre officiel « ' + (valeurs.nom || '') + ' » ajouté.');
+        });
+        details.append(formulaireAjout.champs, btnAjouter);
+        zone.append(details);
+    }
+
+    // ===== Modération : FAQ et textes de l'accueil (table contenus) =====
+    const LIBELLES_TEXTES = {
+        hero: 'Accroche de l’accueil',
+        presentation: 'Présentation — Qui sommes-nous ?',
+        groupe_sec: 'Présentation — Le Groupe SEC',
+        manifeste_citation: 'Citation du Manifeste'
+    };
+
+    // Aperçu du rendu sur le site : un paragraphe par bloc, adresses http(s) cliquables.
+    function apercuContenu(texte, zone) {
+        zone.textContent = '';
+        const morceaux = paragraphesTexte(texte);
+        if (!morceaux.length) {
+            zone.append(el('p', 'mod-apercu-vide', 'Aperçu vide.'));
+            return;
+        }
+        morceaux.forEach(t => {
+            const p = el('p');
+            remplirTexteAvecLiens(p, t);
+            zone.append(p);
+        });
+    }
+
+    // Carte d'un contenu : question fréquente (modifiable, supprimable) ou texte de l'accueil (sans suppression).
+    function carteContenu(c, nouveau) {
+        const estFaq = c.type === 'faq';
+        const estNouveau = !!nouveau;
+        const bloc = el('div', 'mod-compte');
+        if (!estNouveau) {
+            const tete = el('div', 'mod-compte-tete');
+            tete.append(el('strong', '', estFaq ? (c.titre || 'Question') : (c.cle && LIBELLES_TEXTES[c.cle] ? LIBELLES_TEXTES[c.cle] : c.titre)));
+            tete.append(el('span', 'mod-email', estFaq ? 'Question fréquente' : 'Texte de l’accueil'));
+            if (c.brouillon) tete.append(el('span', 'mod-moi', 'Brouillon'));
+            bloc.append(tete);
+        }
+
+        const champs = el('div', 'mod-champs');
+        const labTitre = el('label', 'mod-champ-large', estFaq ? 'Question' : 'Titre (réservé aux modérateurs)');
+        const champTitre = el('input');
+        champTitre.type = 'text';
+        champTitre.maxLength = 200;
+        champTitre.value = c.titre || '';
+        labTitre.append(champTitre);
+
+        const labTexte = el('label', 'mod-champ-large', 'Texte (une ligne vide sépare deux paragraphes)');
+        const champTexte = el('textarea');
+        champTexte.rows = estFaq ? 4 : 3;
+        champTexte.maxLength = 4000;
+        champTexte.value = c.texte || '';
+        const compteur = el('span', 'compte-indice', (c.texte || '').length + ' / 4000 caractères');
+        champTexte.addEventListener('input', () => { compteur.textContent = champTexte.value.length + ' / 4000 caractères'; });
+        labTexte.append(champTexte, compteur);
+        champs.append(labTitre, labTexte);
+
+        let champIcone = null, champOrdre = null;
+        if (estFaq) {
+            const labIcone = el('label', '', 'Icône (emoji, facultative)');
+            champIcone = el('input');
+            champIcone.type = 'text';
+            champIcone.maxLength = 12;
+            champIcone.value = c.icone || '';
+            labIcone.append(champIcone);
+            const labOrdre = el('label', '', 'Ordre d’affichage');
+            champOrdre = el('input');
+            champOrdre.type = 'text';
+            champOrdre.maxLength = 4;
+            champOrdre.inputMode = 'numeric';
+            champOrdre.value = String(c.ordre === undefined ? 0 : c.ordre);
+            labOrdre.append(champOrdre);
+            champs.append(labIcone, labOrdre);
+        }
+
+        const cases = el('div', 'mod-cases mod-champ-large');
+        const labBrouillon = el('label', 'compte-case');
+        const caseBrouillon = el('input');
+        caseBrouillon.type = 'checkbox';
+        caseBrouillon.checked = !!c.brouillon;
+        labBrouillon.append(caseBrouillon, document.createTextNode('Brouillon (caché sur le site)')) ;
+        cases.append(labBrouillon);
+        champs.append(cases);
+
+        const apercu = el('div', 'mod-apercu');
+        apercu.append(el('span', 'mod-apercu-titre', 'Aperçu sur le site'));
+        const apercuZone = el('div', 'mod-apercu-zone');
+        apercu.append(apercuZone);
+        apercuContenu(c.texte, apercuZone);
+        champTexte.addEventListener('input', () => apercuContenu(champTexte.value, apercuZone));
+
+        const actions = el('div', 'mod-actions');
+        const btnEnregistrer = el('button', 'compte-btn primaire', estNouveau ? 'Ajouter' : 'Enregistrer');
+        btnEnregistrer.type = 'button';
+        actions.append(btnEnregistrer);
+        let btnSupprimer = null;
+        if (estFaq && !estNouveau) {
+            btnSupprimer = el('button', 'compte-btn danger', 'Supprimer');
+            btnSupprimer.type = 'button';
+            actions.append(btnSupprimer);
+        }
+
+        btnEnregistrer.addEventListener('click', async () => {
+            btnEnregistrer.disabled = true;
+            const corps = {
+                action: estNouveau ? 'contenu_creer' : 'contenu_maj',
+                titre: champTitre.value,
+                texte: champTexte.value,
+                brouillon: caseBrouillon.checked
+            };
+            if (!estNouveau) corps.id = c.id;
+            if (estFaq) {
+                corps.icone = champIcone.value;
+                corps.ordre = lireEntier(champOrdre.value, Number(c.ordre) || 0);
+            }
+            const r = await appelFonction('moderation', corps);
+            btnEnregistrer.disabled = false;
+            if (!r.ok) return messageMod(erreurFonction(r, 'Enregistrement impossible.'), true);
+            await rafraichirEtRemplir();
+            messageMod(estNouveau ? 'Question fréquente ajoutée.' : (estFaq ? 'Question fréquente enregistrée.' : 'Texte enregistré.'));
+        });
+
+        if (btnSupprimer) {
+            btnSupprimer.addEventListener('click', async () => {
+                if (!window.confirm('Supprimer la question « ' + c.titre + ' » ?')) return;
+                btnSupprimer.disabled = true;
+                const r = await appelFonction('moderation', { action: 'contenu_supprimer', id: c.id });
+                btnSupprimer.disabled = false;
+                if (!r.ok) return messageMod(erreurFonction(r, 'Suppression impossible.'), true);
+                await rafraichirEtRemplir();
+                messageMod('Question fréquente supprimée.');
+            });
+        }
+
+        bloc.append(champs, apercu, actions);
+        return bloc;
+    }
+
+    function rendreContenusModeration() {
+        const zone = $('moderation-contenus');
+        if (!zone) return;
+        zone.textContent = '';
+        if (!ETAT.contenusOk) {
+            zone.append(el('p', 'compte-vide', 'Liste de la FAQ et des textes indisponible. Vérifie que la fonction « moderation » a été redéployée et que le script beta/supabase/schema.sql a été relancé dans Supabase.'));
+            return;
+        }
+        const liste = ETAT.contenus || [];
+        const textes = liste.filter(c => c.type === 'texte');
+        const faq = liste.filter(c => c.type === 'faq');
+        zone.append(el('h4', 'mod-contenus-titre', 'Textes de l’accueil'));
+        if (!textes.length) zone.append(el('p', 'compte-vide', 'Aucun texte enregistré.'));
+        textes.forEach(c => zone.append(carteContenu(c, false)));
+        zone.append(el('h4', 'mod-contenus-titre', 'Questions fréquentes'));
+        if (!faq.length) zone.append(el('p', 'compte-vide', 'Aucune question fréquente : la section FAQ est masquée sur le site.'));
+        faq.forEach(c => zone.append(carteContenu(c, false)));
+
+        const details = el('details', 'mod-ajout');
+        details.append(el('summary', '', '+ Ajouter une question fréquente'));
+        const ordreSuivant = faq.length ? Math.max(...faq.map(x => Number(x.ordre) || 0)) + 1 : 1;
+        details.append(carteContenu({ type: 'faq', titre: '', texte: '', icone: '', ordre: ordreSuivant, brouillon: false }, true));
+        zone.append(details);
     }
 
     // ===== Modération : demandes de rôle ou de fiche =====
@@ -1495,7 +1828,11 @@
     }
 
     // ===== Modération : journal =====
-    const ACTIONS_JOURNAL = { compte_modifie: 'Compte modifié', compte_supprime: 'Compte supprimé' };
+    const ACTIONS_JOURNAL = {
+        compte_modifie: 'Compte modifié', compte_supprime: 'Compte supprimé',
+        membre_officiel_cree: 'Membre officiel ajouté', membre_officiel_modifie: 'Membre officiel modifié', membre_officiel_supprime: 'Membre officiel retiré',
+        contenu_cree: 'FAQ ajoutée', contenu_modifie: 'Contenu modifié', contenu_supprime: 'FAQ supprimée'
+    };
     function resumeJournal(j) {
         const d = j.details && typeof j.details === 'object' ? j.details : {};
         const morceaux = [];
@@ -1507,6 +1844,20 @@
         if (d.fiche && typeof d.fiche === 'object') morceaux.push('fiche : ' + (d.fiche.avant || 'aucune') + ' → ' + (d.fiche.apres || 'aucune'));
         if (d.bio) morceaux.push('bio modifiée');
         if (d.mot_de_passe === 'reinitialise') morceaux.push('mot de passe réinitialisé');
+        // Membres officiels et contenus : l'ancien et le nouveau contenu sont gardés dans details.avant / details.apres.
+        const apresBloc = d.apres && typeof d.apres === 'object' ? d.apres : null;
+        const avantBloc = d.avant && typeof d.avant === 'object' ? d.avant : null;
+        const nomMembre = (apresBloc && apresBloc.nom) || (avantBloc && avantBloc.nom);
+        if (nomMembre) {
+            morceaux.push('membre : ' + nomMembre + (apresBloc && apresBloc.est_bureau ? ' (Bureau)' : ''));
+            if (apresBloc) morceaux.push(apresBloc.actif === false ? 'masqué sur le site' : 'visible sur le site');
+        } else {
+            const titreContenu = (apresBloc && apresBloc.titre) || (avantBloc && avantBloc.titre);
+            if (titreContenu) {
+                morceaux.push((d.type === 'faq' ? 'question : ' : 'texte : ') + titreContenu);
+                if (apresBloc) morceaux.push(apresBloc.brouillon ? 'brouillon' : 'publié');
+            }
+        }
         return morceaux.join(' · ');
     }
     function rendreJournalModeration() {
@@ -1527,8 +1878,9 @@
             const tete = el('div', 'journal-tete');
             tete.append(el('strong', '', ACTIONS_JOURNAL[j.action] || j.action), el('time', 'annonce-date', dateHeureFr(j.creeLe)));
             li.append(tete);
-            const cible = j.cible ? nomCompte(j.cible) : '';
-            if (cible) li.append(el('p', 'journal-cible', 'Compte : ' + cible));
+            // La cible n'est un compte que si elle correspond à un compte encore existant (sinon : membre officiel ou contenu).
+            const cibleConnue = j.cible && (ETAT.comptesMod || []).some(x => x.id === j.cible);
+            if (cibleConnue) li.append(el('p', 'journal-cible', 'Compte : ' + nomCompte(j.cible)));
             const resume = resumeJournal(j);
             if (resume) li.append(el('p', 'journal-details', resume));
             ul.append(li);

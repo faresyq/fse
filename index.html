@@ -37,7 +37,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=28">
+    <link rel="stylesheet" href="style.css?v=29">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -67,8 +67,8 @@
     }
     </script>
 
-    <!-- Questions fréquentes : mêmes textes que la section FAQ ci-dessous -->
-    <script type="application/ld+json">
+    <!-- Questions fréquentes : mêmes textes que la section FAQ ci-dessous (relié par id pour la mise à jour depuis la base) -->
+    <script type="application/ld+json" id="faq-jsonld">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -191,7 +191,7 @@
 <header>
     <div class="hero-content reveal">
         <h1>Fédération Socialiste<br>et Écologiste</h1>
-        <p>Pour une République socialiste, écologique et universelle. Reprendre en commun la maîtrise de nos vies.</p>
+        <p data-contenu="hero">Pour une République socialiste, écologique et universelle. Reprendre en commun la maîtrise de nos vies.</p>
         <div class="hero-tags">
             <span class="tag">Anticapitalisme</span>
             <span class="tag">Bifurcation Écologique</span>
@@ -296,7 +296,7 @@
         <div class="overview-gauche">
             <div class="about-card">
                 <h2>Qui sommes-nous ?</h2>
-                <p>La FSE réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme.</p>
+                <p data-contenu="presentation">La FSE réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme.</p>
             </div>
             <!-- Les 5 chiffres clés, juste sous le texte de présentation -->
             <div class="stats-row" aria-label="La FSE en chiffres">
@@ -309,7 +309,7 @@
         </div>
         <div class="about-card" style="display:flex;flex-direction:column;justify-content:center;">
             <h2 style="font-size:1.2rem;color:var(--rouge-fse);margin-bottom:7px;">Le Groupe SEC</h2>
-            <p style="margin-bottom:0;">Socialistes, Écologistes et Communalistes — force parlementaire de la FSE à l’Hémicycle. 6 députés engagés pour porter nos textes et défendre nos convictions.</p>
+            <p style="margin-bottom:0;" data-contenu="groupe_sec">Socialistes, Écologistes et Communalistes — force parlementaire de la FSE à l’Hémicycle. 6 députés engagés pour porter nos textes et défendre nos convictions.</p>
             <div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap;">
                 <span class="sec-badge" id="groupe-president-badge" hidden></span>
                 <span class="sec-badge">Directeur FSE : TryptoBuball</span>
@@ -484,7 +484,7 @@
 
     <div class="manifesto-top reveal">
         <div class="manifesto-quote">
-            <div>
+            <div data-contenu="manifeste_citation">
                 « Les crises que nous traversons sont les effets d’un même système, le capitalisme. <strong>Abolir ce système ouvre la voie à une vie plus large</strong>, plus libre, plus sûre et plus belle. »
             </div>
         </div>
@@ -1414,10 +1414,10 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 <script src="parti.js?v=11"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=5"></script>
+<script src="/comptes-commun.js?v=6"></script>
 <script src="/notifications.js?v=1"></script>
 <script src="agenda.js?v=3"></script>
-<script src="/comptes.js?v=9"></script>
-<script src="/pwa.js?v=21"></script>
+<script src="/comptes.js?v=10"></script>
+<script src="/pwa.js?v=22"></script>
 </body>
 </html>
