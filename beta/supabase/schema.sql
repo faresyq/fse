@@ -1423,7 +1423,7 @@ alter table public.notifications add column if not exists push_envoye_le timesta
 -- Déclencheur : à chaque notification créée, on prévient l'Edge Function « push » (en arrière-plan, sans bloquer).
 -- Sans l'extension pg_net ou sans la fonction déployée, l'appel est simplement ignoré : le site continue de marcher.
 -- La passerelle Supabase demande l'en-tête « apikey » (clé publiable) en plus de « Authorization ».
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema "extensions";
 create or replace function prive.notifier_push()
 returns trigger
 language plpgsql
