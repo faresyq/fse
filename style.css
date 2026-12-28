@@ -2413,3 +2413,6 @@ details.mod-idee-repliee[open] > summary { border-bottom: 1px solid var(--border
     .nav-right-actions .compte-nav-texte, .btn-discord-texte { display: none; }
     .btn-discord-nav { padding: 9px 11px; }
 }
+@media (min-width: 1101px) and (max-width: 1160px) {
+    .nav-links a { padding: 0.4rem 0.3rem; font-size: 0.86rem; }
+}
