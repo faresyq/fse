@@ -1663,6 +1663,21 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .mod-apercu-zone p { margin: 0 0 6px; }
 .mod-apercu-zone p:last-child { margin-bottom: 0; }
 .mod-apercu-vide { margin: 0; font-style: italic; }
+.mod-apercu-zone strong { font-weight: 800; color: var(--rouge-fse); }
+/* Page /compte/ : textes courts de l’accueil, repliés par défaut dans « Modération » */
+.mod-texte { margin-top: 8px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }
+.mod-texte summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; padding: 10px 32px 10px 14px; cursor: pointer; list-style: none; }
+.mod-texte summary::-webkit-details-marker { display: none; }
+.mod-texte summary::after { content: '▾'; position: absolute; right: 13px; top: 11px; color: var(--text-muted); font-size: 0.8rem; }
+.mod-texte[open] summary::after { content: '▴'; }
+.mod-texte summary strong { font-size: 0.9rem; font-weight: 800; color: var(--text-main); }
+.mod-texte summary .mod-moi { align-self: center; }
+.mod-texte-extrait { flex: 1 1 200px; min-width: 0; font-size: 0.82rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mod-texte[open] summary { border-bottom: 1px solid var(--border-color); }
+.mod-texte > .mod-compte { margin-top: 0; background: var(--bg-card); border: 0; border-radius: 0 0 14px 14px; }
+.mod-texte .mod-apercu { background: var(--bg-alt); }
+/* Message de modération : collant en haut de l'écran pour rester visible pendant qu'on modifie un texte plus bas */
+#mod-message-global { position: sticky; top: 72px; z-index: 4; }
 /* Textes de l'accueil venant de la base : paragraphes de la citation du Manifeste */
 .manifesto-quote p { margin: 0 0 8px; }
 .manifesto-quote p:last-child { margin-bottom: 0; }

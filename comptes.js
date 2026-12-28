@@ -1024,8 +1024,8 @@
         });
     }
 
-    // Remplace un texte simple de l'accueil (accroche, présentation, Groupe SEC, citation) par le texte publié.
-    // Les adresses http(s) deviennent des liens ; tout le reste est inséré comme texte simple (jamais de HTML).
+    // Remplace un texte court de l'accueil (accroche, titres, sous-titres, badges, libellés, liens, citation)
+    // par le texte publié. Les adresses http(s) deviennent des liens ; tout le reste est inséré comme texte simple (jamais de HTML).
     function remplirTexteContenu(cible, texte) {
         if (!cible) return;
         const morceaux = paragraphesTexte(texte);
@@ -1039,13 +1039,24 @@
             });
             return;
         }
+        if (cible.tagName === 'H2') {
+            remplirTitreContenu(cible, morceaux.join(' '));
+            return;
+        }
+        if (cible.tagName !== 'P') {
+            // Badge, petit titre ou lien : le texte reste dans l'élément, sur une seule ligne.
+            cible.textContent = morceaux.join(' ');
+            return;
+        }
         const parent = cible.parentElement;
         [...parent.querySelectorAll('[data-contenu-suite]')].forEach(n => n.remove());
         cible.textContent = '';
         remplirTexteAvecLiens(cible, morceaux[0]);
         let apres = cible;
         morceaux.slice(1).forEach(t => {
-            const p = el('p');
+            // Le paragraphe ajouté reprend la classe et le style du paragraphe d'origine (sous-titre, texte de présentation…).
+            const p = el('p', cible.className);
+            if (cible.getAttribute('style')) p.setAttribute('style', cible.getAttribute('style'));
             p.setAttribute('data-contenu-suite', '1');
             remplirTexteAvecLiens(p, t);
             apres.after(p);
@@ -1053,11 +1064,26 @@
         });
     }
 
+    // Titre de section : le mot entre deux astérisques (*Bureau*) devient un <span> mis en couleur par le CSS.
+    // Tout le reste est inséré comme texte simple (jamais de HTML).
+    function remplirTitreContenu(cible, ligne) {
+        cible.textContent = '';
+        ligne.split(/(\*[^*]+\*)/).forEach(morceau => {
+            if (!morceau) return;
+            if (morceau.length > 2 && morceau[0] === '*' && morceau[morceau.length - 1] === '*') {
+                cible.append(el('span', '', morceau.slice(1, -1)));
+            } else {
+                cible.append(document.createTextNode(morceau));
+            }
+        });
+    }
+
     function rendreTextesContenus(contenus) {
+        const cibles = [...document.querySelectorAll('[data-contenu]')];
         contenus.filter(c => c.type === 'texte' && c.cle).forEach(c => {
             if (!String(c.texte || '').trim()) return;
-            const cible = [...document.querySelectorAll('[data-contenu]')].find(n => n.getAttribute('data-contenu') === c.cle);
-            if (cible) remplirTexteContenu(cible, c.texte);
+            // Une même clé peut piloter plusieurs éléments de la page.
+            cibles.filter(n => n.getAttribute('data-contenu') === c.cle).forEach(n => remplirTexteContenu(n, c.texte));
         });
     }
 

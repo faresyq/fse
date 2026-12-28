@@ -1158,8 +1158,7 @@
         } else {
             minuteurMod = afficherSucces(zone, texte, minuteurMod);
         }
-        // Le message est en tête du bloc : on le fait apparaître à l'écran après une action faite plus bas dans la page.
-        try { zone.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        // Le message est collant en tête du bloc (CSS) : il reste visible pendant qu'on modifie plus bas, sans faire sauter la page.
     }
 
     // Texte d'erreur renvoyé par une Edge Function ({ erreur, message }).
@@ -1520,12 +1519,10 @@
     }
 
     // ===== Modération : FAQ et textes de l'accueil (table contenus) =====
-    const LIBELLES_TEXTES = {
-        hero: 'Accroche de l’accueil',
-        presentation: 'Présentation — Qui sommes-nous ?',
-        groupe_sec: 'Présentation — Le Groupe SEC',
-        manifeste_citation: 'Citation du Manifeste'
-    };
+    // Libellé d'un contenu dans « Modération » : la question, ou le titre admin du texte.
+    function libelleContenu(c) {
+        return c.titre || c.cle || (c.type === 'faq' ? 'Question' : 'Texte');
+    }
 
     // Aperçu du rendu sur le site : un paragraphe par bloc, adresses http(s) cliquables.
     function apercuContenu(texte, zone) {
@@ -1537,26 +1534,32 @@
         }
         morceaux.forEach(t => {
             const p = el('p');
-            remplirTexteAvecLiens(p, t);
+            // *mot* : dans un titre de section, le mot entre astérisques est mis en couleur sur le site.
+            t.split(/(\*[^*]+\*)/).forEach(m => {
+                if (!m) return;
+                if (m.length > 2 && m[0] === '*' && m[m.length - 1] === '*') p.append(el('strong', '', m.slice(1, -1)));
+                else remplirTexteAvecLiens(p, m);
+            });
             zone.append(p);
         });
     }
 
     // Carte d'un contenu : question fréquente (modifiable, supprimable) ou texte de l'accueil (sans suppression).
-    function carteContenu(c, nouveau) {
+    // sansTete : le texte est dans un bloc replié, le résumé du bloc sert d'en-tête.
+    function carteContenu(c, nouveau, sansTete) {
         const estFaq = c.type === 'faq';
         const estNouveau = !!nouveau;
         const bloc = el('div', 'mod-compte');
-        if (!estNouveau) {
+        if (!estNouveau && !sansTete) {
             const tete = el('div', 'mod-compte-tete');
-            tete.append(el('strong', '', estFaq ? (c.titre || 'Question') : (c.cle && LIBELLES_TEXTES[c.cle] ? LIBELLES_TEXTES[c.cle] : c.titre)));
+            tete.append(el('strong', '', libelleContenu(c)));
             tete.append(el('span', 'mod-email', estFaq ? 'Question fréquente' : 'Texte de l’accueil'));
             if (c.brouillon) tete.append(el('span', 'mod-moi', 'Brouillon'));
             bloc.append(tete);
         }
 
         const champs = el('div', 'mod-champs');
-        const labTitre = el('label', 'mod-champ-large', estFaq ? 'Question' : 'Titre (réservé aux modérateurs)');
+        const labTitre = el('label', 'mod-champ-large', estFaq ? 'Question' : 'Libellé dans « Modération » (réservé aux modérateurs)');
         const champTitre = el('input');
         champTitre.type = 'text';
         champTitre.maxLength = 200;
@@ -1635,6 +1638,14 @@
             btnEnregistrer.disabled = false;
             if (!r.ok) return messageMod(erreurFonction(r, 'Enregistrement impossible.'), true);
             await rafraichirEtRemplir();
+            if (!estFaq) {
+                // Rouvre le texte qui vient d'être enregistré et le remet au milieu de l'écran.
+                const blocTexte = [...document.querySelectorAll('#moderation-contenus details.mod-texte')].find(d => d.dataset.id === c.id);
+                if (blocTexte) {
+                    blocTexte.open = true;
+                    try { blocTexte.scrollIntoView({ block: 'center' }); } catch (e) {}
+                }
+            }
             messageMod(estNouveau ? 'Question fréquente ajoutée.' : (estFaq ? 'Question fréquente enregistrée.' : 'Texte enregistré.'));
         });
 
@@ -1666,8 +1677,19 @@
         const textes = liste.filter(c => c.type === 'texte');
         const faq = liste.filter(c => c.type === 'faq');
         zone.append(el('h4', 'mod-contenus-titre', 'Textes de l’accueil'));
+        if (textes.length) zone.append(el('p', 'compte-indice', 'Clique sur un texte pour l’ouvrir et le modifier. Chaque texte est replié pour garder la liste courte.'));
         if (!textes.length) zone.append(el('p', 'compte-vide', 'Aucun texte enregistré.'));
-        textes.forEach(c => zone.append(carteContenu(c, false)));
+        textes.forEach(c => {
+            const details = el('details', 'mod-texte');
+            details.dataset.id = c.id || '';
+            const resume = el('summary', '');
+            resume.append(el('strong', '', libelleContenu(c)));
+            if (c.brouillon) resume.append(el('span', 'mod-moi', 'Brouillon'));
+            const extrait = paragraphesTexte(c.texte).join(' ');
+            if (extrait) resume.append(el('span', 'mod-texte-extrait', extrait.length > 90 ? extrait.slice(0, 90) + '…' : extrait));
+            details.append(resume, carteContenu(c, false, true));
+            zone.append(details);
+        });
         zone.append(el('h4', 'mod-contenus-titre', 'Questions fréquentes'));
         if (!faq.length) zone.append(el('p', 'compte-vide', 'Aucune question fréquente : la section FAQ est masquée sur le site.'));
         faq.forEach(c => zone.append(carteContenu(c, false)));

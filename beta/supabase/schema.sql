@@ -1236,14 +1236,10 @@ select * from (values
 ) as v(nom, fiche, badge, titre, description, style, photo_url, est_bureau, depuis, ordre)
 where not exists (select 1 from public.membres_officiels);
 
--- Contenus affichés au départ : textes simples de l'accueil et questions fréquentes.
--- Insérés seulement si la table est vide : les modifications faites depuis le site ne sont jamais écrasées.
+-- Contenus affichés au départ : questions fréquentes, puis textes courts de l'accueil (plus bas).
+-- FAQ : insérées seulement si la table est vide (une FAQ supprimée depuis le site ne revient pas).
 insert into public.contenus (type, cle, titre, texte, icone, ordre, brouillon)
 select * from (values
-    ('texte', 'hero', 'Accroche de l’accueil', 'Pour une République socialiste, écologique et universelle. Reprendre en commun la maîtrise de nos vies.', '', 1, false),
-    ('texte', 'presentation', 'Présentation — Qui sommes-nous ?', 'La FSE réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme.', '', 2, false),
-    ('texte', 'groupe_sec', 'Présentation — Le Groupe SEC', 'Socialistes, Écologistes et Communalistes — force parlementaire de la FSE à l’Hémicycle. 6 députés engagés pour porter nos textes et défendre nos convictions.', '', 3, false),
-    ('texte', 'manifeste_citation', 'Citation du Manifeste', '« Les crises que nous traversons sont les effets d’un même système, le capitalisme. Abolir ce système ouvre la voie à une vie plus large, plus libre, plus sûre et plus belle. »', '', 4, false),
     ('faq', null, 'C’est quoi la FSE ?', 'La Fédération Socialiste et Écologiste réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent, sur une planète aux ressources limitées.
 
 Nous portons un projet de rupture avec le capitalisme.', '🌹', 1, false),
@@ -1261,6 +1257,64 @@ Retrouve-les dans les sections Bureau et Membres.', '👥', 4, false),
 Rejoindre le Discord : https://discord.gg/Z5XBs6MRvn', '💬', 5, false)
 ) as v(type, cle, titre, texte, icone, ordre, brouillon)
 where not exists (select 1 from public.contenus);
+
+-- Textes courts de l'accueil (accroche, titres et sous-titres de sections, badges, libellés des chiffres clés,
+-- liens et bas de page) : chaque clé absente est ajoutée. Un texte déjà présent, même modifié ou en brouillon,
+-- n'est jamais écrasé. Les clés correspondent aux attributs data-contenu de index.html.
+-- Dans un titre de section, le mot entre deux astérisques (*Bureau*) est mis en couleur sur le site.
+insert into public.contenus (type, cle, titre, texte, icone, ordre, brouillon)
+select 'texte', v.cle, v.titre, v.texte, '', v.ordre, false
+from (values
+    ('hero', 'Accroche de l’accueil', 'Pour une République socialiste, écologique et universelle. Reprendre en commun la maîtrise de nos vies.', 1),
+    ('presentation', 'Présentation — Qui sommes-nous ?', 'La FSE réunit socialisme et écologie politique : rendre aux travailleurs la maîtrise de ce qu’ils produisent sur une planète aux ressources limitées. Nous portons un projet de rupture avec le capitalisme.', 2),
+    ('groupe_sec', 'Présentation — Le Groupe SEC', 'Socialistes, Écologistes et Communalistes — force parlementaire de la FSE à l’Hémicycle. 6 députés engagés pour porter nos textes et défendre nos convictions.', 3),
+    ('manifeste_citation', 'Citation du Manifeste', '« Les crises que nous traversons sont les effets d’un même système, le capitalisme. Abolir ce système ouvre la voie à une vie plus large, plus libre, plus sûre et plus belle. »', 4),
+    ('hero_tag_1', 'Accueil — badge 1', 'Anticapitalisme', 10),
+    ('hero_tag_2', 'Accueil — badge 2', 'Bifurcation Écologique', 11),
+    ('hero_tag_3', 'Accueil — badge 3', 'Démocratie Réelle', 12),
+    ('about_titre', 'Présentation — titre « Qui sommes-nous ? »', 'Qui sommes-nous ?', 13),
+    ('stat_1_label', 'Chiffres clés — libellé 1', 'Limites dépassées', 14),
+    ('stat_2_label', 'Chiffres clés — libellé 2', 'Patrimoine hérité', 15),
+    ('stat_3_label', 'Chiffres clés — libellé 3', 'Députés SEC', 16),
+    ('stat_4_label', 'Chiffres clés — libellé 4', 'Adhérents', 17),
+    ('stat_5_label', 'Chiffres clés — libellé 5', 'Rupture', 18),
+    ('groupe_sec_titre', 'Présentation — titre « Le Groupe SEC »', 'Le Groupe SEC', 19),
+    ('groupe_sec_badge', 'Présentation — badge « Directeur FSE »', 'Directeur FSE : TryptoBuball', 20),
+    ('bureau_kicker', 'Bureau — petit titre', 'Direction', 21),
+    ('bureau_sous_titre', 'Bureau — sous-titre', 'Cliquez sur un membre du Bureau pour découvrir son rôle et sa mission.', 22),
+    ('assemblee_kicker', 'Assemblée — petit titre', 'IIIe Législature', 23),
+    ('assemblee_sous_titre', 'Assemblée — sous-titre', '49 députés, 7 groupes parlementaires.', 24),
+    ('textes_kicker', 'Textes déposés — petit titre', 'Initiative parlementaire', 25),
+    ('textes_sous_titre', 'Textes déposés — sous-titre', 'Les propositions de loi portées par notre groupe à l’Hémicycle.', 26),
+    ('votes_kicker', 'Votes — petit titre', 'Scrutins publics', 27),
+    ('votes_sous_titre', 'Votes — sous-titre', 'Les derniers scrutins à l’Hémicycle et le vote du groupe SEC.', 28),
+    ('agenda_kicker', 'Agenda — petit titre', 'Agenda', 29),
+    ('agenda_sous_titre', 'Agenda — sous-titre', 'Les séances et les temps forts de la FSE et du groupe SEC.', 30),
+    ('manifeste_kicker', 'Manifeste — petit titre', 'Programme 2026', 31),
+    ('manifeste_sous_titre', 'Manifeste — sous-titre', 'Pour une République socialiste, écologique et universelle.', 32),
+    ('faq_kicker', 'FAQ — petit titre', 'Pour comprendre', 33),
+    ('faq_sous_titre', 'FAQ — sous-titre', 'Les réponses essentielles en quelques lignes.', 34),
+    ('membres_kicker', 'Membres — petit titre', 'Équipe', 35),
+    ('membres_sous_titre', 'Membres — sous-titre', 'Cliquez sur un membre pour découvrir sa fiche et son profil.', 36),
+    ('presse_kicker', 'Presse — petit titre', 'Dans les journaux', 37),
+    ('presse_sous_titre', 'Presse — sous-titre', 'Les journaux de gauche de l’Hémicycle, à lire sur Hémicycle Presse.', 38),
+    ('votes_lien', 'Votes — texte du lien', 'Voir tous les votes →', 39),
+    ('agenda_lien', 'Agenda — texte du lien', 'Voir tout l’agenda →', 40),
+    ('cta_titre', 'Bas de page — titre', 'Prêt à faire entendre votre voix ?', 41),
+    ('cta_texte', 'Bas de page — texte', 'Rejoignez la simulation parlementaire L’Hémicycle avec la FSE et le groupe SEC.', 42),
+    ('annonces_titre', 'Annonces — titre de section', 'Annonces', 43),
+    ('sondages_titre', 'Sondages — titre de section', 'Sondages', 44),
+    ('bureau_titre', 'Bureau — titre', 'Le *Bureau* de la FSE', 45),
+    ('assemblee_titre', 'Assemblée — titre', 'Assemblée *& Groupe SEC*', 46),
+    ('textes_titre', 'Textes déposés — titre', 'Textes *déposés* par la SEC', 47),
+    ('votes_titre', 'Votes — titre', 'Derniers *votes*', 48),
+    ('agenda_titre', 'Agenda — titre', 'Prochains *rendez-vous*', 49),
+    ('manifeste_titre', 'Manifeste — titre', 'Le *Manifeste*', 50),
+    ('faq_titre', 'FAQ — titre', 'Questions *fréquentes*', 51),
+    ('membres_titre', 'Membres — titre', 'Nos *Membres*', 52),
+    ('presse_titre', 'Presse — titre', 'La *Presse*', 53)
+) as v(cle, titre, texte, ordre)
+where not exists (select 1 from public.contenus c where c.cle = v.cle);
 
 -- Sécurité par ligne : lecture publique seulement (membres visibles, contenus publiés).
 alter table public.membres_officiels enable row level security;
