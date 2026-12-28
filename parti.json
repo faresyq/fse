@@ -56,7 +56,7 @@
     {
       "sigle": "RD",
       "nom": "Renouveau Démocrates",
-      "adherents": 314,
+      "adherents": 313,
       "couleur": "#ff6400",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-28T08:39:36.706Z"
+  "genere": "2026-12-28T09:41:15.276Z"
 }
