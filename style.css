@@ -1590,7 +1590,6 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 
 /* Page /compte/ : listes d'annonces (les miennes + modération) */
 #mes-annonces, #moderation-annonces { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
-.mod-sous-titre { margin-top: 8px !important; padding-top: 14px; border-top: 1px solid var(--border-color); }
 
 /* Sondages (accueil) */
 #sondages, #annonces { scroll-margin-top: 84px; }
@@ -1628,11 +1627,8 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 
 /* Page /compte/ : modération des comptes */
 .mod-compte { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 12px 14px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }
-.mod-compte-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.mod-compte-tete strong { font-size: 0.95rem; font-weight: 800; color: var(--text-main); overflow-wrap: anywhere; }
 .mod-email { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
 .mod-moi { padding: 2px 7px; border-radius: 10px; background: var(--rouge-fse); color: #fff; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
-.mod-compte-tete .compte-btn.danger { margin-left: auto; }
 .mod-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .mod-champs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 700; color: var(--text-main); }
 .mod-champs .mod-bio-bloc { grid-column: 1 / -1; }
@@ -1644,7 +1640,7 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .mod-perms label.mod-perms-case { flex-direction: row; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 600; color: var(--text-main); cursor: pointer; }
 .mod-champs input, .mod-champs select, .mod-champs textarea { background: var(--bg-card); }
 .mod-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 10px; }
-.mod-actions .mod-btn-mdp { margin-right: auto; }
+.mod-actions .mod-btn-gauche { margin-right: auto; }
 .mod-mdp { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--vert-eco) 11%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--vert-eco) 30%, var(--bg-card)); font-size: 0.86rem; line-height: 1.55; color: var(--text-main); }
 .mod-mdp strong { font-weight: 800; }
 .mod-mdp-code { display: inline-block; margin: 0 2px; padding: 2px 9px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-color); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.98rem; font-weight: 700; letter-spacing: 0.8px; color: var(--text-main); user-select: all; overflow-wrap: anywhere; }
@@ -1664,18 +1660,44 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 .mod-apercu-zone p:last-child { margin-bottom: 0; }
 .mod-apercu-vide { margin: 0; font-style: italic; }
 .mod-apercu-zone strong { font-weight: 800; color: var(--rouge-fse); }
-/* Page /compte/ : textes courts de l’accueil, repliés par défaut dans « Modération » */
-.mod-texte { margin-top: 8px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }
-.mod-texte summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; padding: 10px 32px 10px 14px; cursor: pointer; list-style: none; }
-.mod-texte summary::-webkit-details-marker { display: none; }
-.mod-texte summary::after { content: '▾'; position: absolute; right: 13px; top: 11px; color: var(--text-muted); font-size: 0.8rem; }
-.mod-texte[open] summary::after { content: '▴'; }
-.mod-texte summary strong { font-size: 0.9rem; font-weight: 800; color: var(--text-main); }
-.mod-texte summary .mod-moi { align-self: center; }
+/* Page /compte/ : blocs repliés de la modération (textes, FAQ, groupes, comptes, membres officiels) */
+.mod-texte, .mod-groupe, details.mod-compte-replie { margin-top: 8px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 14px; }
+.mod-texte summary, .mod-groupe > summary, details.mod-compte-replie > summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; padding: 10px 32px 10px 14px; cursor: pointer; list-style: none; }
+.mod-texte summary::-webkit-details-marker, .mod-groupe > summary::-webkit-details-marker, details.mod-compte-replie > summary::-webkit-details-marker { display: none; }
+.mod-texte summary::after, .mod-groupe > summary::after, details.mod-compte-replie > summary::after { content: '▾'; position: absolute; right: 13px; top: 11px; color: var(--text-muted); font-size: 0.8rem; }
+.mod-texte[open] > summary::after, .mod-groupe[open] > summary::after, details.mod-compte-replie[open] > summary::after { content: '▴'; }
+.mod-texte summary strong, .mod-groupe > summary strong, details.mod-compte-replie > summary strong { font-size: 0.9rem; font-weight: 800; color: var(--text-main); overflow-wrap: anywhere; }
+.mod-texte summary .mod-moi, details.mod-compte-replie > summary .mod-moi { align-self: center; }
 .mod-texte-extrait { flex: 1 1 200px; min-width: 0; font-size: 0.82rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mod-texte[open] summary { border-bottom: 1px solid var(--border-color); }
+.mod-groupe-nb { flex: 0 0 auto; align-self: center; padding: 1px 8px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); font-size: 0.74rem; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+.mod-texte[open] > summary, .mod-groupe[open] > summary, details.mod-compte-replie[open] > summary { border-bottom: 1px solid var(--border-color); }
 .mod-texte > .mod-compte { margin-top: 0; background: var(--bg-card); border: 0; border-radius: 0 0 14px 14px; }
 .mod-texte .mod-apercu { background: var(--bg-alt); }
+/* Un texte dans un groupe : encadré plus discret, aligné dans le groupe */
+.mod-groupe > .mod-texte { margin: 6px 8px; background: var(--bg-card); }
+.mod-groupe > .mod-texte:first-of-type { margin-top: 8px; }
+.mod-groupe > .mod-texte:last-child { margin-bottom: 8px; }
+/* Comptes et membres officiels repliés : résumé sur une ligne, fiche complète au clic */
+details.mod-compte-replie { display: block; margin-top: 10px; padding: 0; }
+.mod-compte-replie > summary .mod-email, .mod-compte-replie > summary .mod-discord { align-self: center; }
+.mod-compte-corps { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+/* Barre de recherche des textes de l'accueil */
+.mod-recherche { margin-top: 8px; }
+.mod-recherche input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-main); font: inherit; font-size: 0.88rem; }
+.mod-recherche input:focus-visible { outline: 2px solid var(--rouge-fse); outline-offset: 1px; }
+/* Page /compte/ : sous-onglets de la modération (un seul bloc à l'écran) */
+.mod-onglets { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-top: 2px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 12px; }
+.mod-onglet { display: inline-flex; align-items: center; gap: 5px; padding: 8px 9px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.8rem; font-weight: 800; line-height: 1.2; cursor: pointer; transition: var(--transition); }
+/* Libellé court de l'onglet « Membres officiels » sur petit écran, pour tenir sur deux rangées */
+.mod-onglet-court { display: none; }
+.mod-onglet:hover { background: var(--bg-card); color: var(--text-main); }
+.mod-onglet.actif { background: var(--rouge-fse); color: #fff; }
+.mod-onglet-nb { display: inline-block; padding: 1px 7px; border-radius: 10px; background: var(--bg-card); color: var(--text-main); font-size: 0.7rem; font-weight: 800; line-height: 1.5; }
+.mod-onglet-nb[hidden] { display: none; }
+.mod-onglet.actif .mod-onglet-nb { background: rgba(255, 255, 255, 0.25); color: #fff; }
+.mod-onglet-nb.alerte, .mod-onglet.actif .mod-onglet-nb.alerte { background: #B45309; color: #fff; }
+.mod-panneau { margin-top: 4px; }
+.mod-panneau[hidden] { display: none; }
 /* Message de modération : collant en haut de l'écran pour rester visible pendant qu'on modifie un texte plus bas */
 #mod-message-global { position: sticky; top: 72px; z-index: 4; }
 /* Textes de l'accueil venant de la base : paragraphes de la citation du Manifeste */
@@ -1700,7 +1722,11 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
     .mod-champs { grid-template-columns: minmax(0, 1fr); }
     .mdp-champs { grid-template-columns: minmax(0, 1fr); }
     #form-mot-de-passe .compte-btn { align-self: stretch; }
-    .mod-compte-tete .compte-btn.danger { margin-left: 0; }
+    .mod-onglets { gap: 3px; padding: 3px; }
+    .mod-onglet { padding: 7px 7px; gap: 4px; font-size: 0.76rem; }
+    .mod-onglet-nb { padding: 1px 5px; font-size: 0.66rem; }
+    .mod-onglet-long { display: none; }
+    .mod-onglet-court { display: inline; }
     #annonces-liste { grid-template-columns: minmax(0, 1fr); }
     .membres-bar { padding: 13px 14px; }
     .membres-bar .compte-btn { width: 100%; }

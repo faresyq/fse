@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=31">
+    <link rel="stylesheet" href="/style.css?v=35">
 
     <!-- Anti-FOUC -->
     <script>
@@ -373,21 +373,37 @@
             <div id="bloc-moderation" class="compte-carte compte-bloc" hidden>
                 <h3>Modération</h3>
                 <p class="compte-succes" id="mod-message-global" role="status" hidden></p>
-                <p class="compte-aide">Tu peux modérer le site : change le rôle d’un compte, coche-lui des droits en plus (agenda, sondages, annonces, modération), relie-le à une fiche de « Nos membres », modifie ou efface sa bio, réinitialise le mot de passe d’un compte, traite les demandes de rôle ou de fiche, gère les membres officiels du Bureau et de « Nos membres », la FAQ et les textes de l’accueil, archive ou supprime une annonce, supprime un compte. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
-                <h3 class="mod-sous-titre">Demandes de rôle ou de fiche</h3>
-                <div id="moderation-demandes"></div>
-                <h3 class="mod-sous-titre">Bureau et membres officiels</h3>
-                <p class="compte-aide">Cartes des sections « Le Bureau » et « Nos membres » de l’accueil. Ajoute, modifie, masque ou retire un membre. Un membre masqué n’apparaît plus sur le site. Relie une carte à une fiche « Nos membres » pour que la photo et le profil d’un compte du site s’affichent dessus.</p>
-                <div id="moderation-membres"></div>
-                <h3 class="mod-sous-titre">FAQ et textes de l’accueil</h3>
-                <p class="compte-aide">Questions fréquentes et textes courts de l’accueil : accroche, titres, sous-titres de sections, badges, libellés des chiffres clés, liens et bas de page. Clique sur un texte pour l’ouvrir et le modifier. Une ligne vide sépare deux paragraphes ; les adresses http(s) deviennent des liens ; dans un titre de section, entoure de * un mot pour le mettre en couleur (exemple : Le *Bureau* de la FSE). Un brouillon reste caché sur le site. Les textes de l’accueil ne peuvent pas être supprimés : modifie-les ou mets-les en brouillon.</p>
-                <div id="moderation-contenus"></div>
-                <h3 class="mod-sous-titre">Comptes</h3>
-                <div id="moderation-comptes"></div>
-                <h3 class="mod-sous-titre">Toutes les annonces</h3>
-                <div id="moderation-annonces"></div>
-                <h3 class="mod-sous-titre">Journal de modération</h3>
-                <div id="journal-moderation"></div>
+                <p class="compte-aide">Choisis une section ci-dessous. Le rôle « Automatique » suit Discord ; un rôle choisi à la main reste en place.</p>
+                <div class="mod-onglets" role="tablist" aria-label="Sections de la modération">
+                    <button type="button" class="mod-onglet actif" role="tab" id="mod-onglet-demandes" aria-selected="true" aria-controls="mod-panneau-demandes" data-mod-onglet="demandes">Demandes<span class="mod-onglet-nb" id="mod-nb-demandes" hidden></span></button>
+                    <button type="button" class="mod-onglet" role="tab" id="mod-onglet-membres" aria-selected="false" aria-controls="mod-panneau-membres" data-mod-onglet="membres" tabindex="-1" aria-label="Membres officiels"><span class="mod-onglet-long">Membres officiels</span><span class="mod-onglet-court">Membres</span><span class="mod-onglet-nb" id="mod-nb-membres" hidden></span></button>
+                    <button type="button" class="mod-onglet" role="tab" id="mod-onglet-contenus" aria-selected="false" aria-controls="mod-panneau-contenus" data-mod-onglet="contenus" tabindex="-1">Textes et FAQ<span class="mod-onglet-nb" id="mod-nb-contenus" hidden></span></button>
+                    <button type="button" class="mod-onglet" role="tab" id="mod-onglet-comptes" aria-selected="false" aria-controls="mod-panneau-comptes" data-mod-onglet="comptes" tabindex="-1">Comptes<span class="mod-onglet-nb" id="mod-nb-comptes" hidden></span></button>
+                    <button type="button" class="mod-onglet" role="tab" id="mod-onglet-annonces" aria-selected="false" aria-controls="mod-panneau-annonces" data-mod-onglet="annonces" tabindex="-1">Annonces<span class="mod-onglet-nb" id="mod-nb-annonces" hidden></span></button>
+                    <button type="button" class="mod-onglet" role="tab" id="mod-onglet-journal" aria-selected="false" aria-controls="mod-panneau-journal" data-mod-onglet="journal" tabindex="-1">Journal<span class="mod-onglet-nb" id="mod-nb-journal" hidden></span></button>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-demandes" role="tabpanel" aria-labelledby="mod-onglet-demandes" data-mod-panneau="demandes">
+                    <p class="compte-aide">Demandes de rôle ou de fiche envoyées par les membres : accepte pour appliquer le rôle ou la fiche tout de suite, ou refuse.</p>
+                    <div id="moderation-demandes"></div>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-membres" role="tabpanel" aria-labelledby="mod-onglet-membres" data-mod-panneau="membres" hidden>
+                    <p class="compte-aide">Cartes des sections « Le Bureau » et « Nos membres » de l’accueil. Clique sur un membre pour l’ouvrir et le modifier. Un membre masqué n’apparaît plus sur le site. Relie une carte à une fiche « Nos membres » pour que la photo et le profil d’un compte du site s’affichent dessus.</p>
+                    <div id="moderation-membres"></div>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-contenus" role="tabpanel" aria-labelledby="mod-onglet-contenus" data-mod-panneau="contenus" hidden>
+                    <p class="compte-aide">Questions fréquentes et textes courts de l’accueil : accroche, titres, sous-titres de sections, badges, libellés des chiffres clés, liens et bas de page. Clique sur un texte pour l’ouvrir et le modifier. Une ligne vide sépare deux paragraphes ; les adresses http(s) deviennent des liens ; dans un titre de section, entoure de * un mot pour le mettre en couleur (exemple : Le *Bureau* de la FSE). Un brouillon reste caché sur le site. Les textes de l’accueil ne peuvent pas être supprimés : modifie-les ou mets-les en brouillon.</p>
+                    <div id="moderation-contenus"></div>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-comptes" role="tabpanel" aria-labelledby="mod-onglet-comptes" data-mod-panneau="comptes" hidden>
+                    <p class="compte-aide">Clique sur un compte pour changer son rôle, ses droits en plus, sa fiche ou sa bio, réinitialiser son mot de passe ou le supprimer.</p>
+                    <div id="moderation-comptes"></div>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-annonces" role="tabpanel" aria-labelledby="mod-onglet-annonces" data-mod-panneau="annonces" hidden>
+                    <div id="moderation-annonces"></div>
+                </div>
+                <div class="mod-panneau" id="mod-panneau-journal" role="tabpanel" aria-labelledby="mod-onglet-journal" data-mod-panneau="journal" hidden>
+                    <div id="journal-moderation"></div>
+                </div>
             </div>
         </div>
 
@@ -472,7 +488,7 @@
 <script src="/config-supabase.js"></script>
 <script src="/comptes-commun.js?v=6"></script>
 <script src="/notifications.js?v=1"></script>
-<script src="/compte.js?v=10"></script>
-<script src="/pwa.js?v=24"></script>
+<script src="/compte.js?v=12"></script>
+<script src="/pwa.js?v=28"></script>
 </body>
 </html>

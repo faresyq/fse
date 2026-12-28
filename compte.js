@@ -44,7 +44,8 @@
         membresOfficiels: [], membresOk: true, contenus: [], contenusOk: true,
         journal: [], journalOk: true,
         derniereConnexion: null,
-        onglet: 'profil'
+        onglet: 'profil',
+        sousOngletMod: 'demandes'
     };
 
     // Messages affichés après un retour de Discord ou une erreur de synchronisation.
@@ -164,6 +165,59 @@
             const h = (location.hash || '').replace('#', '');
             if (ONGLETS.includes(h)) activerOnglet(h, { sansHash: true });
         });
+    }
+
+    // ===== Modération : sous-onglets (un seul bloc affiché à la fois) =====
+    // Affiche une section de la modération : un seul panneau reste visible, les autres sont masqués.
+    function activerSousOngletMod(nom) {
+        const onglets = [...document.querySelectorAll('.mod-onglet')];
+        if (!onglets.length) return;
+        if (!onglets.some(b => b.dataset.modOnglet === nom)) nom = onglets[0].dataset.modOnglet;
+        ETAT.sousOngletMod = nom;
+        onglets.forEach(b => {
+            const actif = b.dataset.modOnglet === nom;
+            b.classList.toggle('actif', actif);
+            b.setAttribute('aria-selected', actif ? 'true' : 'false');
+            b.tabIndex = actif ? 0 : -1;
+        });
+        document.querySelectorAll('.mod-panneau').forEach(p => { p.hidden = p.dataset.modPanneau !== nom; });
+    }
+
+    function brancherSousOngletsMod() {
+        const onglets = [...document.querySelectorAll('.mod-onglet')];
+        if (!onglets.length) return;
+        onglets.forEach((b, i) => {
+            b.addEventListener('click', () => activerSousOngletMod(b.dataset.modOnglet));
+            b.addEventListener('keydown', e => {
+                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                e.preventDefault();
+                let j = i;
+                if (e.key === 'ArrowRight') j = (i + 1) % onglets.length;
+                else if (e.key === 'ArrowLeft') j = (i - 1 + onglets.length) % onglets.length;
+                else if (e.key === 'Home') j = 0;
+                else j = onglets.length - 1;
+                onglets[j].focus();
+                activerSousOngletMod(onglets[j].dataset.modOnglet);
+            });
+        });
+        activerSousOngletMod(ETAT.sousOngletMod || 'demandes');
+    }
+
+    // Nombre d'éléments dans chaque section de la modération (petit badge à côté du nom de l'onglet).
+    function majNbMod() {
+        const poser = (id, nb, alerte) => {
+            const n = $(id);
+            if (!n) return;
+            n.textContent = nb > 99 ? '99+' : String(nb);
+            n.hidden = !nb;
+            n.classList.toggle('alerte', !!alerte && nb > 0);
+        };
+        poser('mod-nb-demandes', (ETAT.demandes || []).filter(d => d.statut === 'en_attente').length, true);
+        poser('mod-nb-membres', (ETAT.membresOfficiels || []).length, false);
+        poser('mod-nb-contenus', (ETAT.contenus || []).length, false);
+        poser('mod-nb-comptes', (ETAT.comptesMod || []).length, false);
+        poser('mod-nb-annonces', (ETAT.annonces || []).length, false);
+        poser('mod-nb-journal', (ETAT.journal || []).length, false);
     }
 
     // ===== Parcours d’arrivée (localStorage, par compte) =====
@@ -1169,6 +1223,17 @@
         return defaut;
     }
 
+    // Rouvre un bloc replié de la modération (texte, FAQ, compte, membre officiel) après un enregistrement
+    // et le ramène à l'écran sans faire sauter la page.
+    function rouvrirBlocMod(selecteur, id) {
+        const bloc = [...document.querySelectorAll(selecteur)].find(x => x.dataset.id === id);
+        if (!bloc) return;
+        const groupe = bloc.closest('details.mod-groupe');
+        if (groupe) groupe.open = true;
+        bloc.open = true;
+        try { bloc.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+
     function rendreModeration() {
         const zone = $('moderation-comptes');
         if (!zone) return;
@@ -1179,20 +1244,25 @@
             zone.append(el('p', 'compte-vide', 'Aucun compte pour le moment.'));
         }
         ETAT.comptesMod.forEach(c => {
-            const bloc = el('div', 'mod-compte');
+            const bloc = el('details', 'mod-compte mod-compte-replie');
             bloc.dataset.id = c.id;
 
-            const tete = el('div', 'mod-compte-tete');
-            tete.append(el('strong', '', c.nom), el('span', 'badge-compte role-' + c.role, LIBELLE_ROLE[c.role] || c.role));
-            if (c.email) tete.append(el('span', 'mod-email', c.email));
+            // En-tête replié : nom, rôle, e-mail, Discord. Un clic ouvre la fiche complète du compte.
+            const resume = el('summary', '');
+            resume.append(el('strong', '', c.nom), el('span', 'badge-compte role-' + c.role, LIBELLE_ROLE[c.role] || c.role));
+            if (c.email) resume.append(el('span', 'mod-email', c.email));
             if (c.discordNom) {
                 const rolesDiscord = Array.isArray(c.discordRoles) ? c.discordRoles : [];
-                tete.append(el('span', 'mod-discord', 'Discord : @' + c.discordNom + (rolesDiscord.length ? ' · ' + rolesDiscord.join(', ') : '')));
+                resume.append(el('span', 'mod-discord', 'Discord : @' + c.discordNom + (rolesDiscord.length ? ' · ' + rolesDiscord.join(', ') : '')));
             }
-            if (ETAT.compte && c.id === ETAT.compte.id) tete.append(el('span', 'mod-moi', 'toi'));
-            const btnSupprimer = el('button', 'compte-btn danger', 'Supprimer le compte');
+            if (Array.isArray(c.permissions) && c.permissions.length) {
+                resume.append(el('span', 'mod-email', 'Droits en plus : ' + c.permissions.map(p => (PERMISSIONS.find(x => x.cle === p) || {}).libelle || p).join(', ')));
+            }
+            if (ETAT.compte && c.id === ETAT.compte.id) resume.append(el('span', 'mod-moi', 'toi'));
+            const btnSupprimer = el('button', 'compte-btn danger mod-btn-gauche', 'Supprimer le compte');
             btnSupprimer.type = 'button';
-            tete.append(btnSupprimer);
+            const corps = el('div', 'mod-compte-corps');
+            bloc.append(resume);
 
             const champs = el('div', 'mod-champs');
 
@@ -1263,7 +1333,7 @@
             zoneMdp.hidden = true;
 
             const actions = el('div', 'mod-actions');
-            const btnMdp = el('button', 'compte-btn discret mod-btn-mdp', 'Réinitialiser le mot de passe');
+            const btnMdp = el('button', 'compte-btn discret', 'Réinitialiser le mot de passe');
             btnMdp.type = 'button';
             // Sans adresse e-mail (compte Discord qui n'a pas encore ajouté la sienne), un mot de passe ne permet pas de se connecter : bouton inutile.
             if (!c.email) btnMdp.hidden = true;
@@ -1303,6 +1373,7 @@
                 btnEnregistrer.disabled = false;
                 if (!r.ok) return messageMod(erreurFonction(r, 'Enregistrement impossible.'), true);
                 await rafraichirEtRemplir();
+                rouvrirBlocMod('#moderation-comptes details.mod-compte-replie', c.id);
                 messageMod('Compte « ' + c.nom + ' » enregistré.');
             });
 
@@ -1332,7 +1403,9 @@
                 messageMod('Compte « ' + c.nom + ' » supprimé.');
             });
 
-            bloc.append(tete, champs, actions, zoneMdp);
+            actions.prepend(btnSupprimer);
+            corps.append(champs, actions, zoneMdp);
+            bloc.append(corps);
             zone.append(bloc);
         });
 
@@ -1363,6 +1436,7 @@
         rendreMembresModeration();
         rendreContenusModeration();
         rendreJournalModeration();
+        majNbMod();
     }
 
     // ===== Modération : membres officiels (Bureau et « Nos membres ») =====
@@ -1458,21 +1532,25 @@
         const liste = ETAT.membresOfficiels || [];
         if (!liste.length) zone.append(el('p', 'compte-vide', 'Aucune carte enregistrée : la section « Le Bureau » est masquée et « Nos membres » n’affiche que les membres du site. Ajoute une carte ci-dessous.'));
         liste.forEach(m => {
-            const bloc = el('div', 'mod-compte');
+            const bloc = el('details', 'mod-compte mod-compte-replie');
             bloc.dataset.id = m.id;
-            const tete = el('div', 'mod-compte-tete');
-            tete.append(el('strong', '', m.nom), el('span', 'badge-compte role-' + (m.estBureau ? 'bureau' : 'membre'), m.badge || 'Membre'));
-            if (m.estBureau) tete.append(el('span', 'mod-moi', 'Bureau'));
-            if (!m.actif) tete.append(el('span', 'mod-email', 'Masqué'));
-            const btnSupprimer = el('button', 'compte-btn danger', 'Retirer');
+            // En-tête replié : nom, badge, statut. Un clic ouvre la fiche complète du membre.
+            const resume = el('summary', '');
+            resume.append(el('strong', '', m.nom), el('span', 'badge-compte role-' + (m.estBureau ? 'bureau' : 'membre'), m.badge || 'Membre'));
+            if (m.estBureau) resume.append(el('span', 'mod-moi', 'Bureau'));
+            if (!m.actif) resume.append(el('span', 'mod-email', 'Masqué'));
+            resume.append(el('span', 'mod-email', 'Ordre ' + (Number(m.ordre) || 0) + (m.fiche ? ' · Fiche : ' + m.fiche : ' · sans fiche')));
+            bloc.append(resume);
+
+            const btnSupprimer = el('button', 'compte-btn danger mod-btn-gauche', 'Retirer');
             btnSupprimer.type = 'button';
-            tete.append(btnSupprimer);
+            const corps = el('div', 'mod-compte-corps');
 
             const formulaire = champsMembre(m);
             const actions = el('div', 'mod-actions');
             const btnEnregistrer = el('button', 'compte-btn primaire', 'Enregistrer');
             btnEnregistrer.type = 'button';
-            actions.append(btnEnregistrer);
+            actions.append(btnSupprimer, btnEnregistrer);
 
             btnEnregistrer.addEventListener('click', async () => {
                 btnEnregistrer.disabled = true;
@@ -1481,6 +1559,7 @@
                 btnEnregistrer.disabled = false;
                 if (!r.ok) return messageMod(erreurFonction(r, 'Enregistrement impossible.'), true);
                 await rafraichirEtRemplir();
+                rouvrirBlocMod('#moderation-membres details.mod-compte-replie', m.id);
                 messageMod('Membre officiel « ' + (valeurs.nom || m.nom) + ' » enregistré.');
             });
 
@@ -1494,7 +1573,8 @@
                 messageMod('Membre officiel « ' + m.nom + ' » retiré.');
             });
 
-            bloc.append(tete, formulaire.champs, actions);
+            corps.append(formulaire.champs, actions);
+            bloc.append(corps);
             zone.append(bloc);
         });
 
@@ -1545,18 +1625,11 @@
     }
 
     // Carte d'un contenu : question fréquente (modifiable, supprimable) ou texte de l'accueil (sans suppression).
-    // sansTete : le texte est dans un bloc replié, le résumé du bloc sert d'en-tête.
-    function carteContenu(c, nouveau, sansTete) {
+    // Le bloc est toujours dans un <details> replié : le résumé du bloc sert d'en-tête.
+    function carteContenu(c, nouveau) {
         const estFaq = c.type === 'faq';
         const estNouveau = !!nouveau;
         const bloc = el('div', 'mod-compte');
-        if (!estNouveau && !sansTete) {
-            const tete = el('div', 'mod-compte-tete');
-            tete.append(el('strong', '', libelleContenu(c)));
-            tete.append(el('span', 'mod-email', estFaq ? 'Question fréquente' : 'Texte de l’accueil'));
-            if (c.brouillon) tete.append(el('span', 'mod-moi', 'Brouillon'));
-            bloc.append(tete);
-        }
 
         const champs = el('div', 'mod-champs');
         const labTitre = el('label', 'mod-champ-large', estFaq ? 'Question' : 'Libellé dans « Modération » (réservé aux modérateurs)');
@@ -1638,14 +1711,7 @@
             btnEnregistrer.disabled = false;
             if (!r.ok) return messageMod(erreurFonction(r, 'Enregistrement impossible.'), true);
             await rafraichirEtRemplir();
-            if (!estFaq) {
-                // Rouvre le texte qui vient d'être enregistré et le remet au milieu de l'écran.
-                const blocTexte = [...document.querySelectorAll('#moderation-contenus details.mod-texte')].find(d => d.dataset.id === c.id);
-                if (blocTexte) {
-                    blocTexte.open = true;
-                    try { blocTexte.scrollIntoView({ block: 'center' }); } catch (e) {}
-                }
-            }
+            if (!estNouveau) rouvrirBlocMod('#moderation-contenus details.mod-texte', c.id);
             messageMod(estNouveau ? 'Question fréquente ajoutée.' : (estFaq ? 'Question fréquente enregistrée.' : 'Texte enregistré.'));
         });
 
@@ -1665,6 +1731,46 @@
         return bloc;
     }
 
+    // Texte comparable pour la recherche : minuscules et sans accents.
+    function texteSansAccents(texte) {
+        return String(texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    // Regroupement des textes de l'accueil par zone de la page (d'après le début de la clé).
+    const GROUPES_TEXTES = [
+        { test: /^hero($|_)/, libelle: 'Accueil (haut de page)' },
+        { test: /^(presentation|about_titre|stat_|groupe_sec)/, libelle: 'Présentation et chiffres clés' },
+        { test: /^bureau_/, libelle: 'Section « Le Bureau »' },
+        { test: /^assemblee_/, libelle: 'Section « Assemblée »' },
+        { test: /^textes_/, libelle: 'Section « Textes déposés »' },
+        { test: /^votes_/, libelle: 'Section « Votes »' },
+        { test: /^agenda_/, libelle: 'Section « Agenda »' },
+        { test: /^manifeste_/, libelle: 'Section « Manifeste »' },
+        { test: /^faq_/, libelle: 'Section « FAQ »' },
+        { test: /^membres_/, libelle: 'Section « Membres »' },
+        { test: /^presse_/, libelle: 'Section « Presse »' },
+        { test: /^(annonces|sondages)_/, libelle: 'Annonces et sondages' },
+        { test: /^cta_/, libelle: 'Bas de page' }
+    ];
+    function groupeTexte(c) {
+        const cle = String(c.cle || '');
+        const groupe = GROUPES_TEXTES.find(g => g.test.test(cle));
+        return groupe ? groupe.libelle : 'Autres textes';
+    }
+
+    // Bloc replié d'un texte ou d'une question FAQ : résumé (libellé, pastille, extrait) et fiche complète.
+    function blocContenuReplie(c) {
+        const details = el('details', 'mod-texte');
+        details.dataset.id = c.id || '';
+        const resume = el('summary', '');
+        resume.append(el('strong', '', libelleContenu(c)));
+        if (c.brouillon) resume.append(el('span', 'mod-moi', 'Brouillon'));
+        const extrait = paragraphesTexte(c.texte).join(' ');
+        if (extrait) resume.append(el('span', 'mod-texte-extrait', extrait.length > 90 ? extrait.slice(0, 90) + '…' : extrait));
+        details.append(resume, carteContenu(c, false));
+        return details;
+    }
+
     function rendreContenusModeration() {
         const zone = $('moderation-contenus');
         if (!zone) return;
@@ -1676,23 +1782,74 @@
         const liste = ETAT.contenus || [];
         const textes = liste.filter(c => c.type === 'texte');
         const faq = liste.filter(c => c.type === 'faq');
-        zone.append(el('h4', 'mod-contenus-titre', 'Textes de l’accueil'));
-        if (textes.length) zone.append(el('p', 'compte-indice', 'Clique sur un texte pour l’ouvrir et le modifier. Chaque texte est replié pour garder la liste courte.'));
-        if (!textes.length) zone.append(el('p', 'compte-vide', 'Aucun texte enregistré.'));
-        textes.forEach(c => {
-            const details = el('details', 'mod-texte');
-            details.dataset.id = c.id || '';
-            const resume = el('summary', '');
-            resume.append(el('strong', '', libelleContenu(c)));
-            if (c.brouillon) resume.append(el('span', 'mod-moi', 'Brouillon'));
-            const extrait = paragraphesTexte(c.texte).join(' ');
-            if (extrait) resume.append(el('span', 'mod-texte-extrait', extrait.length > 90 ? extrait.slice(0, 90) + '…' : extrait));
-            details.append(resume, carteContenu(c, false, true));
-            zone.append(details);
-        });
-        zone.append(el('h4', 'mod-contenus-titre', 'Questions fréquentes'));
+
+        // --- Textes de l'accueil : recherche + groupes repliés par zone de la page ---
+        zone.append(el('h4', 'mod-contenus-titre', 'Textes de l’accueil (' + textes.length + ')'));
+        if (!textes.length) {
+            zone.append(el('p', 'compte-vide', 'Aucun texte enregistré.'));
+        } else {
+            const barre = el('div', 'mod-recherche');
+            const champRecherche = el('input');
+            champRecherche.type = 'search';
+            champRecherche.placeholder = 'Rechercher un texte (libellé ou contenu)';
+            champRecherche.setAttribute('aria-label', 'Rechercher un texte de l’accueil');
+            barre.append(champRecherche);
+            zone.append(barre);
+            const aucun = el('p', 'compte-vide', 'Aucun texte ne correspond à la recherche.');
+            aucun.hidden = true;
+            zone.append(aucun);
+
+            const groupes = new Map();
+            textes.forEach(c => {
+                const nom = groupeTexte(c);
+                if (!groupes.has(nom)) groupes.set(nom, []);
+                groupes.get(nom).push(c);
+            });
+            const ordre = GROUPES_TEXTES.map(g => g.libelle).concat(['Autres textes']);
+            const blocsGroupes = [];
+            ordre.forEach(nom => {
+                const items = groupes.get(nom);
+                if (!items || !items.length) return;
+                const groupe = el('details', 'mod-groupe');
+                groupe.dataset.groupe = nom;
+                const resume = el('summary', '');
+                resume.append(el('strong', '', nom), el('span', 'mod-groupe-nb', items.length + (items.length > 1 ? ' textes' : ' texte')));
+                groupe.append(resume);
+                items.forEach(c => {
+                    const bloc = blocContenuReplie(c);
+                    bloc.dataset.recherche = texteSansAccents(libelleContenu(c) + ' ' + c.cle + ' ' + c.texte);
+                    groupe.append(bloc);
+                });
+                blocsGroupes.push(groupe);
+                zone.append(groupe);
+            });
+
+            // Recherche : ouvre les groupes qui contiennent un résultat et masque les autres textes.
+            champRecherche.addEventListener('input', () => {
+                const q = texteSansAccents(champRecherche.value.trim());
+                let total = 0;
+                blocsGroupes.forEach(groupe => {
+                    let visibles = 0;
+                    groupe.querySelectorAll('details.mod-texte').forEach(bloc => {
+                        const trouve = !q || bloc.dataset.recherche.indexOf(q) !== -1;
+                        bloc.hidden = !trouve;
+                        if (!trouve) bloc.open = false;
+                        if (trouve) visibles++;
+                    });
+                    groupe.hidden = !visibles;
+                    groupe.open = !!q && visibles > 0;
+                    const nb = groupe.querySelector('.mod-groupe-nb');
+                    if (nb) nb.textContent = visibles + (visibles > 1 ? ' textes' : ' texte');
+                    total += visibles;
+                });
+                aucun.hidden = total > 0;
+            });
+        }
+
+        // --- Questions fréquentes : blocs repliés + ajout ---
+        zone.append(el('h4', 'mod-contenus-titre', 'Questions fréquentes (' + faq.length + ')'));
         if (!faq.length) zone.append(el('p', 'compte-vide', 'Aucune question fréquente : la section FAQ est masquée sur le site.'));
-        faq.forEach(c => zone.append(carteContenu(c, false)));
+        faq.forEach(c => zone.append(blocContenuReplie(c)));
 
         const details = el('details', 'mod-ajout');
         details.append(el('summary', '', '+ Ajouter une question fréquente'));
@@ -2445,6 +2602,7 @@
         if (e.target && e.target.closest && e.target.closest('#notif-cloche')) marquerParcours('notifs');
     });
     brancherOnglets();
+    brancherSousOngletsMod();
 
     // ===== Démarrage =====
     (async function demarrer() {
