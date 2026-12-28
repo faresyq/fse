@@ -45,7 +45,8 @@
         journal: [], journalOk: true,
         derniereConnexion: null,
         onglet: 'profil',
-        sousOngletMod: 'demandes'
+        sousOngletMod: 'demandes',
+        demandeFormInit: false
     };
 
     // Messages affichés après un retour de Discord ou une erreur de synchronisation.
@@ -344,13 +345,15 @@
             return;
         }
         carte.hidden = false;
+        // On mémorise le dépli des anciennes notifications pour le garder après un nouveau rendu (clic, « tout marquer comme lu »…).
+        const plusOuvert = !!zone.querySelector('details.notif-plus[open]');
         zone.textContent = '';
         if (!ETAT.notifications.length) {
             zone.append(el('p', 'compte-vide', 'Aucune notification pour le moment.'));
             majBtnNotifsToutLu();
             return;
         }
-        ETAT.notifications.slice(0, 12).forEach(n => {
+        const creerItem = n => {
             const item = document.createElement(n.lien ? 'a' : 'div');
             item.className = 'notif-compte-item' + (n.lu ? '' : ' non-lue');
             if (n.lien) item.href = n.lien;
@@ -374,8 +377,19 @@
                 }
                 if (n.lien) window.location.href = n.lien;
             });
-            zone.append(item);
-        });
+            return item;
+        };
+        // Les 4 notifications les plus récentes restent visibles ; les autres sont repliées pour garder la page courte.
+        const toutes = ETAT.notifications.slice(0, 12);
+        toutes.slice(0, 4).forEach(n => zone.append(creerItem(n)));
+        const reste = toutes.slice(4);
+        if (reste.length) {
+            const plus = el('details', 'notif-plus');
+            if (plusOuvert) plus.open = true;
+            plus.append(el('summary', '', 'Afficher les ' + reste.length + ' autres notifications'));
+            reste.forEach(n => plus.append(creerItem(n)));
+            zone.append(plus);
+        }
         majBtnNotifsToutLu();
     }
 
@@ -475,7 +489,10 @@
         }
         carte.hidden = false;
         zone.textContent = '';
-        ETAT.mesEvenements.slice(0, 5).forEach(evt => {
+        const listeEvts = ETAT.mesEvenements.slice(0, 5);
+        const nbEvts = $('nb-mes-evenements');
+        if (nbEvts) nbEvts.textContent = String(listeEvts.length);
+        listeEvts.forEach(evt => {
             const ligne = el('a', 'mes-evenement');
             ligne.href = '/agenda/';
             const corps = el('span', 'mes-evenement-corps');
@@ -533,6 +550,12 @@
         if (!zone) return;
         zone.textContent = '';
         const miennes = (ETAT.demandes || []).filter(d => d.userId === c.id);
+        // Premier affichage : le formulaire de demande n'est ouvert que s'il n'y a encore aucune demande.
+        const blocNouvelle = $('demande-nouvelle');
+        if (blocNouvelle && !ETAT.demandeFormInit) {
+            ETAT.demandeFormInit = true;
+            blocNouvelle.open = !miennes.length;
+        }
         if (!miennes.length) return;
         zone.append(el('h3', 'demandes-titre', 'Mes demandes'));
         miennes.forEach(d => {
@@ -904,6 +927,8 @@
             if ((c.permissions || []).includes(p.cle) && !aPermission(roleSeul, p.cle)) droits.push(DROITS_PERMISSION[p.cle]);
         });
         droits.forEach(d => liste.append(el('li', '', d)));
+        const nbDroits = $('nb-droits');
+        if (nbDroits) nbDroits.textContent = droits.length + (droits.length > 1 ? ' droits' : ' droit');
 
         // Blocs réservés aux rôles et permissions
         const peutPublier = peutPublierAnnonces(c);
@@ -1125,6 +1150,14 @@
         return details;
     }
 
+    // Rouvre une annonce repliée de « Mes annonces » après une action (épingler, archiver, réponse, modification…).
+    function rouvrirMonAnnonce(id) {
+        const carte = [...document.querySelectorAll('#mes-annonces details.annonce-replie')].find(x => x.dataset.id === id);
+        if (!carte) return;
+        carte.open = true;
+        try { carte.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+
     function rendreMesAnnonces() {
         const zone = $('mes-annonces');
         if (!zone || !ETAT.compte) return;
@@ -1136,30 +1169,50 @@
             return;
         }
         miennes.forEach(a => {
-            const carte = carteAnnonce(a, false);
+            // Carte repliée : titre, statut et date sur une ligne ; le texte, les actions et les réponses s'ouvrent au clic.
+            const carte = el('details', 'annonce-card annonce-replie' + (a.epingle && !a.brouillon ? ' epinglee' : '') + (a.brouillon ? ' brouillon' : '') + (a.archivee ? ' archivee' : ''));
+            carte.dataset.id = a.id;
+            const resume = el('summary', '');
+            if (a.brouillon) {
+                resume.append(el('span', 'annonce-tag annonce-tag-brouillon', 'Brouillon'));
+            } else if (a.epingle) {
+                const tag = el('span', 'annonce-epingle-tag');
+                const epingle = el('span', '', '📌');
+                epingle.setAttribute('aria-hidden', 'true');
+                tag.append(epingle, document.createTextNode(' Épinglée'));
+                resume.append(tag);
+            }
+            if (a.archivee && !a.brouillon) resume.append(el('span', 'annonce-tag annonce-tag-archive', 'Archivée'));
+            resume.append(el('span', 'annonce-replie-titre', a.titre), el('time', 'annonce-date', dateFr(a.creeLe)));
+            const corps = el('div', 'annonce-replie-corps');
+            const texteAnnonce = el('p', 'annonce-texte');
+            remplirTexteAvecLiens(texteAnnonce, a.texte);
+            corps.append(texteAnnonce);
+
             const actions = el('div', 'annonce-actions');
             // Publier, épingler, archiver et modifier demandent le droit de publier (même règle côté base).
             // Supprimer ses propres annonces reste possible à tout auteur.
+            const apresAction = async () => { await rafraichirEtRemplir(); rouvrirMonAnnonce(a.id); };
             if (peutPublier) {
                 if (a.brouillon) {
-                    actions.append(boutonPublierAnnonce(a, rafraichirEtRemplir));
+                    actions.append(boutonPublierAnnonce(a, apresAction));
                 } else {
-                    actions.append(boutonEpinglerAnnonce(a, rafraichirEtRemplir));
-                    actions.append(boutonArchiverAnnonce(a, rafraichirEtRemplir));
+                    actions.append(boutonEpinglerAnnonce(a, apresAction));
+                    actions.append(boutonArchiverAnnonce(a, apresAction));
                 }
                 const btnEditer = el('button', 'compte-btn discret annonce-editer', 'Modifier');
                 btnEditer.type = 'button';
-                btnEditer.addEventListener('click', () => activerEditionAnnonce(carte, a, rafraichirEtRemplir));
+                btnEditer.addEventListener('click', () => activerEditionAnnonce(carte, a, apresAction));
                 actions.append(btnEditer);
             }
             actions.append(boutonSupprimerAnnonce(a, rafraichirEtRemplir));
-            carte.append(actions);
+            corps.append(actions);
             // Auteur de l’annonce : liste des membres qui ont réagi (fonction reacteurs_annonce).
-            carte.append(zoneReacteursCompte(a));
+            corps.append(zoneReacteursCompte(a));
             // Réponses reçues et formulaire pour répondre.
             if (ETAT.reponsesDispo) {
                 const listeRep = ETAT.reponses[a.id] || [];
-                carte.append(zoneReponsesAnnonce({
+                corps.append(zoneReponsesAnnonce({
                     annonceId: a.id,
                     reponses: listeRep,
                     connecte: true,
@@ -1170,6 +1223,7 @@
                         const r = await c.from('annonce_reponses').insert({ annonce_id: a.id, auteur_id: ETAT.compte.id, texte });
                         if (r.error) return false;
                         await rafraichirEtRemplir();
+                        rouvrirMonAnnonce(a.id);
                         return true;
                     },
                     onSupprimer: async rep => {
@@ -1178,10 +1232,12 @@
                         const r = await c.from('annonce_reponses').delete().eq('id', rep.id);
                         if (r.error) return false;
                         await rafraichirEtRemplir();
+                        rouvrirMonAnnonce(a.id);
                         return true;
                     }
                 }));
             }
+            carte.append(resume, corps);
             zone.append(carte);
         });
     }
@@ -2197,6 +2253,7 @@
         ETAT.journal = [];
         ETAT.derniereConnexion = null;
         ETAT.onglet = 'profil';
+        ETAT.demandeFormInit = false;
         $('form-profil').reset();
         $('form-email').reset();
         $('form-mot-de-passe').reset();

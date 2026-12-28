@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=35">
+    <link rel="stylesheet" href="/style.css?v=36">
 
     <!-- Anti-FOUC -->
     <script>
@@ -218,10 +218,12 @@
                     </div>
                 </form>
 
-                <aside class="compte-carte" id="carte-droits">
-                    <h3>Mon rôle : <span id="role-titre">Visiteur</span></h3>
-                    <ul class="compte-droits" id="liste-droits"></ul>
-                </aside>
+                <details class="compte-carte compte-replie" id="carte-droits">
+                    <summary><h3>Mon rôle : <span id="role-titre">Visiteur</span></h3><span class="compte-replie-nb" id="nb-droits"></span></summary>
+                    <div class="compte-replie-corps">
+                        <ul class="compte-droits" id="liste-droits"></ul>
+                    </div>
+                </details>
 
                 <!-- Aperçu et partage du profil public -->
                 <div class="compte-carte" id="carte-profil-public">
@@ -242,40 +244,47 @@
             </div>
 
             <!-- Rappel des événements où je suis présent -->
-            <div class="compte-carte compte-bloc" id="carte-mes-evenements" hidden>
-                <h3>Mes événements à venir</h3>
-                <p class="compte-aide">Rappel des dates de l’agenda où tu as indiqué « Je participe » ou « Peut-être ».</p>
-                <div id="mes-evenements"></div>
-            </div>
+            <details class="compte-carte compte-bloc compte-replie" id="carte-mes-evenements" hidden>
+                <summary><h3>Mes événements à venir</h3><span class="compte-replie-nb" id="nb-mes-evenements"></span></summary>
+                <div class="compte-replie-corps">
+                    <p class="compte-aide">Rappel des dates de l’agenda où tu as indiqué « Je participe » ou « Peut-être ».</p>
+                    <div id="mes-evenements"></div>
+                </div>
+            </details>
 
             <!-- Demandes de rôle ou de fiche -->
             <form class="compte-carte compte-bloc" id="form-demande" novalidate hidden>
                 <h3>Demandes de rôle ou de fiche</h3>
                 <p class="compte-aide">Ton rôle sur le site ou ta fiche « Nos membres » ne correspond pas à ce que tu es ? Envoie une demande au modérateur : il la verra dans « Mon compte » et te répondra ici.</p>
-                <label>Type de demande
-                    <select id="demande-type">
-                        <option value="role">Rôle sur le site</option>
-                        <option value="fiche">Fiche « Nos membres »</option>
-                    </select>
-                </label>
-                <label id="demande-role-label">Rôle demandé
-                    <select id="demande-role">
-                        <option value="membre">Membre</option>
-                        <option value="bureau">Bureau</option>
-                        <option value="depute">Député</option>
-                        <option value="president">Président du groupe SEC</option>
-                        <option value="moderateur">Modérateur</option>
-                    </select>
-                </label>
-                <label id="demande-fiche-label" hidden>Fiche demandée
-                    <select id="demande-fiche"></select>
-                </label>
-                <label>Message (facultatif)
-                    <textarea id="demande-message" rows="3" maxlength="400" placeholder="Explique en quelques mots pourquoi tu fais cette demande…"></textarea>
-                </label>
-                <p class="compte-erreur" id="erreur-demande" role="alert" hidden></p>
-                <p class="compte-succes" id="succes-demande" role="status" hidden></p>
-                <button class="compte-btn primaire" type="submit" id="btn-demande">Envoyer ma demande</button>
+                <details class="compte-ajout" id="demande-nouvelle">
+                    <summary>+ Faire une nouvelle demande</summary>
+                    <div class="compte-ajout-corps">
+                        <label>Type de demande
+                            <select id="demande-type">
+                                <option value="role">Rôle sur le site</option>
+                                <option value="fiche">Fiche « Nos membres »</option>
+                            </select>
+                        </label>
+                        <label id="demande-role-label">Rôle demandé
+                            <select id="demande-role">
+                                <option value="membre">Membre</option>
+                                <option value="bureau">Bureau</option>
+                                <option value="depute">Député</option>
+                                <option value="president">Président du groupe SEC</option>
+                                <option value="moderateur">Modérateur</option>
+                            </select>
+                        </label>
+                        <label id="demande-fiche-label" hidden>Fiche demandée
+                            <select id="demande-fiche"></select>
+                        </label>
+                        <label>Message (facultatif)
+                            <textarea id="demande-message" rows="3" maxlength="400" placeholder="Explique en quelques mots pourquoi tu fais cette demande…"></textarea>
+                        </label>
+                        <p class="compte-erreur" id="erreur-demande" role="alert" hidden></p>
+                        <p class="compte-succes" id="succes-demande" role="status" hidden></p>
+                        <button class="compte-btn primaire" type="submit" id="btn-demande">Envoyer ma demande</button>
+                    </div>
+                </details>
                 <div id="demandes-liste" class="demandes-liste"></div>
             </form>
         </div>
@@ -310,15 +319,17 @@
                     <p class="compte-succes" id="succes-mdp" role="status" hidden></p>
                     <button class="compte-btn primaire" type="submit" id="btn-mdp">Enregistrer le mot de passe</button>
 
-                    <div class="compte-suppression" id="bloc-supprimer-compte">
-                        <h3>Supprimer mon compte</h3>
-                        <p class="compte-aide">Ton compte, ta bio, ta photo, tes annonces, tes réponses, tes notifications et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
-                        <label>Ton mot de passe pour confirmer
-                            <input type="password" name="motDePasseSuppression" id="sup-mdp" autocomplete="current-password" maxlength="100" required>
-                        </label>
-                        <p class="compte-erreur" id="erreur-suppression" role="alert" hidden></p>
-                        <button type="button" class="compte-btn danger" id="btn-supprimer-compte">Supprimer mon compte</button>
-                    </div>
+                    <details class="compte-suppression" id="bloc-supprimer-compte">
+                        <summary><h3>Supprimer mon compte</h3></summary>
+                        <div class="compte-suppression-corps">
+                            <p class="compte-aide">Ton compte, ta bio, ta photo, tes annonces, tes réponses, tes notifications et ton lien Discord seront supprimés définitivement. Si tu n’as pas encore de mot de passe (compte créé avec Discord), définis-en un ci-dessus d’abord.</p>
+                            <label>Ton mot de passe pour confirmer
+                                <input type="password" name="motDePasseSuppression" id="sup-mdp" autocomplete="current-password" maxlength="100" required>
+                            </label>
+                            <p class="compte-erreur" id="erreur-suppression" role="alert" hidden></p>
+                            <button type="button" class="compte-btn danger" id="btn-supprimer-compte">Supprimer mon compte</button>
+                        </div>
+                    </details>
                 </form>
 
                 <!-- Sessions et appareils -->
@@ -335,22 +346,24 @@
 
         <!-- Onglet 3 : Contenus & activité -->
         <div class="compte-panneau" id="panneau-contenus" role="tabpanel" aria-labelledby="onglet-contenus" hidden>
-            <div id="bloc-redaction" class="compte-carte compte-bloc" hidden>
-                <h3>Publier une annonce</h3>
-                <p class="compte-aide">Réservé au bureau, aux députés, au président du groupe SEC, aux modérateurs et aux comptes avec la permission « annonces ». Publie une annonce, ou enregistre un brouillon pour la publier plus tard. Les adresses http(s) deviennent des liens cliquables ; @Nom mentionne un membre (il reçoit une notification).</p>
-                <form id="form-annonce" novalidate>
-                    <label>Titre
-                        <input type="text" id="annonce-titre" maxlength="80" minlength="3" required>
-                    </label>
-                    <label>Texte
-                        <textarea id="annonce-texte" rows="3" maxlength="600" minlength="3" required></textarea>
-                    </label>
-                    <label class="compte-case" for="annonce-brouillon"><input type="checkbox" id="annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
-                    <p class="compte-erreur" id="erreur-annonce" role="alert" hidden></p>
-                    <p class="compte-succes" id="succes-annonce" role="status" hidden></p>
-                    <button class="compte-btn primaire" type="submit" id="btn-annonce">Publier l’annonce</button>
-                </form>
-            </div>
+            <details id="bloc-redaction" class="compte-carte compte-bloc compte-replie" hidden>
+                <summary><h3>Publier une annonce</h3></summary>
+                <div class="compte-replie-corps">
+                    <p class="compte-aide">Réservé au bureau, aux députés, au président du groupe SEC, aux modérateurs et aux comptes avec la permission « annonces ». Publie une annonce, ou enregistre un brouillon pour la publier plus tard. Les adresses http(s) deviennent des liens cliquables ; @Nom mentionne un membre (il reçoit une notification).</p>
+                    <form id="form-annonce" novalidate>
+                        <label>Titre
+                            <input type="text" id="annonce-titre" maxlength="80" minlength="3" required>
+                        </label>
+                        <label>Texte
+                            <textarea id="annonce-texte" rows="3" maxlength="600" minlength="3" required></textarea>
+                        </label>
+                        <label class="compte-case" for="annonce-brouillon"><input type="checkbox" id="annonce-brouillon"> Enregistrer comme brouillon (visible par toi et les modérateurs)</label>
+                        <p class="compte-erreur" id="erreur-annonce" role="alert" hidden></p>
+                        <p class="compte-succes" id="succes-annonce" role="status" hidden></p>
+                        <button class="compte-btn primaire" type="submit" id="btn-annonce">Publier l’annonce</button>
+                    </form>
+                </div>
+            </details>
 
             <div id="bloc-mes-annonces" class="compte-carte compte-bloc" hidden>
                 <h3>Mes annonces</h3>
@@ -488,7 +501,7 @@
 <script src="/config-supabase.js"></script>
 <script src="/comptes-commun.js?v=6"></script>
 <script src="/notifications.js?v=1"></script>
-<script src="/compte.js?v=12"></script>
-<script src="/pwa.js?v=28"></script>
+<script src="/compte.js?v=13"></script>
+<script src="/pwa.js?v=29"></script>
 </body>
 </html>

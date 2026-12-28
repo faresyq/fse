@@ -1433,7 +1433,7 @@ html.motion-reduced .v-siege { animation: none; }
 /* Annonces (accueil) */
 #annonces-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; align-items: start; }
 .annonce-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--rouge-fse); border-radius: 14px; box-shadow: var(--ombre-douce); transition: var(--transition); }
-.annonce-card:hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); }
+.annonce-card:not(details):hover, details.annonce-replie:not([open]):hover { transform: translateY(-2px); box-shadow: var(--ombre-forte); }
 .annonce-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; font-size: 0.82rem; color: var(--text-muted); }
 .annonce-tete strong { font-size: 0.9rem; font-weight: 800; color: var(--text-main); }
 .auteur-lien { color: inherit; text-decoration: none; border-radius: 3px; }
@@ -1580,8 +1580,11 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 #form-mot-de-passe { grid-column: 1 / -1; }
 .mdp-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; align-items: start; }
 #form-mot-de-passe .compte-btn { align-self: flex-start; }
-.compte-suppression { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+.compte-suppression { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.compte-suppression > summary { display: flex; align-items: center; padding: 11px 30px 11px 0; }
+.compte-suppression > summary::after { right: 6px; }
 .compte-suppression h3 { color: color-mix(in srgb, var(--rouge-fse) 78%, var(--text-main)); }
+.compte-suppression-corps { display: flex; flex-direction: column; gap: 12px; padding-top: 10px; }
 .compte-suppression .compte-btn.danger { align-self: flex-start; padding: 9px 20px; font-size: 0.9rem; }
 .compte-droits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
 .compte-droits li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.9rem; line-height: 1.4; color: var(--text-main); }
@@ -1647,9 +1650,9 @@ button.reaction-chip:focus-visible { outline: 3px solid var(--text-main); outlin
 /* Page /compte/ : membres officiels, FAQ et textes (modération) */
 .mod-champs .mod-champ-large, .mod-champs .mod-cases { grid-column: 1 / -1; }
 .mod-champs .mod-cases { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 2px 0; }
-.mod-ajout { margin-top: 10px; padding: 10px 14px; background: var(--bg-alt); border: 1px dashed var(--border-color); border-radius: 14px; }
-.mod-ajout summary { cursor: pointer; font-size: 0.9rem; font-weight: 800; color: var(--rouge-fse); }
-.mod-ajout[open] summary { margin-bottom: 10px; }
+.mod-ajout, .compte-ajout { margin-top: 10px; padding: 10px 14px; background: var(--bg-alt); border: 1px dashed var(--border-color); border-radius: 14px; }
+.mod-ajout summary, .compte-ajout > summary { cursor: pointer; font-size: 0.9rem; font-weight: 800; color: var(--rouge-fse); }
+.mod-ajout[open] summary, .compte-ajout[open] > summary { margin-bottom: 10px; }
 .mod-ajout .mod-compte { margin-top: 0; background: var(--bg-card); }
 .mod-ajout > .compte-btn { margin-top: 10px; }
 .mod-contenus-titre { margin: 12px 0 2px; font-size: 0.92rem; font-weight: 800; color: var(--text-main); }
@@ -1698,6 +1701,34 @@ details.mod-compte-replie { display: block; margin-top: 10px; padding: 0; }
 .mod-onglet-nb.alerte, .mod-onglet.actif .mod-onglet-nb.alerte { background: #B45309; color: #fff; }
 .mod-panneau { margin-top: 4px; }
 .mod-panneau[hidden] { display: none; }
+/* Page /compte/ : cartes repliées (droits, événements, publier une annonce, annonces) */
+/* Résumés repliés avec chevron : suppression du compte, cartes du compte, annonces du compte */
+.compte-suppression > summary, details.compte-replie > summary, .annonce-replie > summary { position: relative; cursor: pointer; list-style: none; }
+.compte-suppression > summary::-webkit-details-marker, details.compte-replie > summary::-webkit-details-marker, .annonce-replie > summary::-webkit-details-marker { display: none; }
+.compte-suppression > summary::after, details.compte-replie > summary::after, .annonce-replie > summary::after { content: '▾'; position: absolute; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem; }
+.compte-suppression[open] > summary::after, details.compte-replie[open] > summary::after, .annonce-replie[open] > summary::after { content: '▴'; }
+details.compte-replie { display: block; gap: 0; padding: 0; }
+details.compte-replie > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 14px 40px 14px 18px; }
+details.compte-replie > summary::after { right: 16px; }
+details.compte-replie > summary h3 { margin: 0; font-size: 1.04rem; font-weight: 800; line-height: 1.3; color: var(--text-main); }
+.compte-replie-corps { display: flex; flex-direction: column; gap: 12px; padding: 0 18px 18px; }
+.compte-replie-nb { flex: none; display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--bg-alt); border: 1px solid var(--border-color); font-size: 0.72rem; font-weight: 800; line-height: 1.5; color: var(--text-muted); }
+.compte-replie-nb:empty { display: none; }
+/* Formulaire replié « Faire une nouvelle demande » */
+.compte-ajout { margin-top: 2px; }
+.compte-ajout-corps { display: flex; flex-direction: column; gap: 12px; }
+/* Notifications : les plus anciennes sont repliées */
+.notif-plus { display: flex; flex-direction: column; gap: 8px; }
+.notif-plus > summary { cursor: pointer; padding: 11px 2px; font-size: 0.82rem; font-weight: 800; color: var(--rouge-fse); }
+.notif-plus[open] > summary { margin-bottom: 2px; }
+/* « Mes annonces » : chaque annonce repliée (titre, statut, date) ; le détail s'ouvre au clic */
+details.annonce-replie { display: block; gap: 0; padding: 0; }
+.annonce-replie > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; padding: 12px 36px 12px 14px; }
+.annonce-replie > summary::after { right: 13px; font-size: 0.8rem; }
+.annonce-replie[open] > summary { border-bottom: 1px solid var(--border-color); }
+.annonce-replie-titre { flex: 1 1 140px; min-width: 0; font-size: 0.96rem; font-weight: 800; line-height: 1.3; color: var(--text-main); overflow-wrap: anywhere; }
+.annonce-replie > summary .annonce-date { flex: none; }
+.annonce-replie-corps { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; }
 /* Message de modération : collant en haut de l'écran pour rester visible pendant qu'on modifie un texte plus bas */
 #mod-message-global { position: sticky; top: 72px; z-index: 4; }
 /* Textes de l'accueil venant de la base : paragraphes de la citation du Manifeste */
@@ -1727,6 +1758,9 @@ details.mod-compte-replie { display: block; margin-top: 10px; padding: 0; }
     .mod-onglet-nb { padding: 1px 5px; font-size: 0.66rem; }
     .mod-onglet-long { display: none; }
     .mod-onglet-court { display: inline; }
+    details.compte-replie > summary { padding: 13px 36px 13px 14px; }
+    .compte-replie-corps { padding: 0 14px 14px; }
+    .notif-plus > summary { padding: 13px 2px; }
     #annonces-liste { grid-template-columns: minmax(0, 1fr); }
     .membres-bar { padding: 13px 14px; }
     .membres-bar .compte-btn { width: 100%; }
