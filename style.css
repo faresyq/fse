@@ -2466,3 +2466,8 @@ html.motion-reduced .tuto-cible, html.motion-reduced .tuto-btn, html.motion-redu
     .tuto-boite { animation: none; }
     .tuto-cible, .tuto-btn, .tuto-fermer, .tuto-point { transition: none; }
 }
+
+/* Bouton « Revoir la visite guidée » dans le pied de page (relancé par tutoriel.js) */
+.footer-visite { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.footer-visite:hover { color: #F8FAFC; }
+.footer-visite:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }

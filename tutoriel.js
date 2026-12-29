@@ -5,7 +5,9 @@
 // (ou affiche une carte au centre s’il n’y en a pas).
 // Une seule fois : le choix est gardé dans le stockage local du navigateur (clé « fse_tutoriel_vu »).
 // « Passer la visite », la croix, Échap ou « Terminer » ferment la visite définitivement.
-// Si le stockage local est indisponible (navigation privée stricte), le script ne fait rien.
+// Le bouton « Revoir la visite guidée » du pied de page (attribut data-revoir-visite) la relance
+// à la demande, même si elle a déjà été vue. Si le stockage local est indisponible
+// (navigation privée stricte), la visite ne se lance pas toute seule : seul ce bouton la lance.
 (function () {
     const CLE = 'fse_tutoriel_vu';
     const DELAI_MS = 1200;
@@ -23,8 +25,6 @@
     function marquerVu() {
         try { window.localStorage.setItem(CLE, '1'); } catch (e) {}
     }
-
-    if (vu() || !stockageOk()) return;
 
     const mobile = window.matchMedia('(max-width: 1100px)');
 
@@ -484,6 +484,24 @@
         }, DELAI_MS);
     }
 
-    if (document.readyState === 'complete') planifier();
-    else window.addEventListener('load', planifier, { once: true });
+    // ----- Bouton « Revoir la visite guidée » (pied de page) : relance la visite à la demande, même déjà vue -----
+    function revoir() {
+        if (ouverte) { afficherEtape(0); return; }
+        window.clearTimeout(minuteur);
+        minuteur = null;
+        ouvrir();
+    }
+    const boutonsRevoir = document.querySelectorAll('[data-revoir-visite]');
+    for (let i = 0; i < boutonsRevoir.length; i++) {
+        boutonsRevoir[i].addEventListener('click', function (e) {
+            e.preventDefault();
+            revoir();
+        });
+    }
+
+    // Visite automatique : seulement si elle n’a jamais été vue et que le stockage local fonctionne.
+    if (!vu() && stockageOk()) {
+        if (document.readyState === 'complete') planifier();
+        else window.addEventListener('load', planifier, { once: true });
+    }
 })();
