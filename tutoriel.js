@@ -52,6 +52,8 @@
         const surAccueil = chemin === '/' || chemin === '/index.html';
         const surCompte = chemin === '/compte/' || chemin === '/compte/index.html';
         const petit = mobile.matches;
+        // Téléphone (≤ 900 px) : le site a une barre d’onglets fixe en bas (Accueil, Agenda, Votes, Membres, Compte, Menu).
+        const barreBas = estVisible(document.querySelector('.app-tabbar'));
         const liste = [];
 
         liste.push({
@@ -61,28 +63,47 @@
             bouton: 'Commencer'
         });
 
-        liste.push({
-            titre: 'Tout le site dans le menu',
-            texte: petit
-                ? 'Touche le bouton Menu (les trois traits, en haut à droite) : tu y trouves le Parti, le Bureau, l’Assemblée & SEC, les Textes, l’Agenda, les Sondages, le Manifeste, la FAQ, les Membres et la Presse.'
-                : 'La barre du haut mène à chaque partie du site : Parti, Bureau, Assemblée & SEC, Textes, Agenda, Sondages, Manifeste, FAQ, Membres et Presse.',
-            cible: function () { return premierVisible(petit ? ['#menuToggle'] : ['#navLinks']); },
-            bouton: 'Suivant'
-        });
+        if (barreBas) {
+            liste.push({
+                titre: 'Tout le site dans le menu',
+                texte: 'La barre du bas mène à l’essentiel : Accueil, Agenda, Votes, Membres, Compte et le bouton Menu. Le bouton Menu ouvre aussi le Parti, le Bureau, l’Assemblée & SEC, les Textes, les Sondages, le Manifeste, la FAQ et la Presse.',
+                cible: function () { return premierVisible(['.app-tabbar']); },
+                bouton: 'Suivant'
+            });
+        } else {
+            liste.push({
+                titre: 'Tout le site dans le menu',
+                texte: petit
+                    ? 'Touche le bouton Menu (les trois traits, en haut à droite) : tu y trouves le Parti, le Bureau, l’Assemblée & SEC, les Textes, l’Agenda, les Sondages, le Manifeste, la FAQ, les Membres et la Presse.'
+                    : 'La barre du haut mène à chaque partie du site : Parti, Bureau, Assemblée & SEC, Textes, Agenda, Sondages, Manifeste, FAQ, Membres et Presse.',
+                cible: function () { return premierVisible(petit ? ['#menuToggle'] : ['#navLinks']); },
+                bouton: 'Suivant'
+            });
+        }
 
         if (surAccueil) {
             liste.push({
                 titre: 'L’agenda des événements',
-                texte: 'Retrouve ici les séances et les temps forts. Sur chaque événement, réponds « Je participe », « Peut-être » ou « Absent » : le site te rappelle l’événement la veille au soir et le matin même.',
-                cible: function () { return premierVisible(['#agenda .section-header', '#agenda']); },
+                texte: barreBas
+                    ? 'Touche « Agenda » dans la barre du bas : retrouve les séances et les temps forts. Sur chaque événement, réponds « Je participe », « Peut-être » ou « Absent » : le site te rappelle l’événement la veille au soir et le matin même.'
+                    : 'Retrouve ici les séances et les temps forts. Sur chaque événement, réponds « Je participe », « Peut-être » ou « Absent » : le site te rappelle l’événement la veille au soir et le matin même.',
+                cible: function () {
+                    return barreBas
+                        ? premierVisible(['.app-tabbar a[href="/agenda/"]', '#agenda .section-header'])
+                        : premierVisible(['#agenda .section-header', '#agenda']);
+                },
                 bouton: 'Suivant'
             });
             liste.push({
                 titre: 'Les sondages internes',
-                texte: petit
-                    ? 'Touche Menu en haut, puis « Sondages » : tu peux voter sur les textes et les questions du groupe. Une voix par personne, modifiable tant que le sondage est ouvert.'
-                    : 'Le lien « Sondages » ouvre les votes en cours : tu peux voter sur les textes et les questions du groupe. Une voix par personne, modifiable tant que le sondage est ouvert.',
-                cible: function () { return premierVisible(petit ? ['#menuToggle'] : ['#navLinks a[href="/sondages/"]']); },
+                texte: barreBas
+                    ? 'Touche « Menu » dans la barre du bas, puis « Sondages » : tu peux voter sur les textes et les questions du groupe. Une voix par personne, modifiable tant que le sondage est ouvert.'
+                    : petit
+                        ? 'Touche Menu en haut, puis « Sondages » : tu peux voter sur les textes et les questions du groupe. Une voix par personne, modifiable tant que le sondage est ouvert.'
+                        : 'Le lien « Sondages » ouvre les votes en cours : tu peux voter sur les textes et les questions du groupe. Une voix par personne, modifiable tant que le sondage est ouvert.',
+                cible: function () {
+                    return premierVisible(barreBas ? ['#app-menu-btn', '#menuToggle'] : petit ? ['#menuToggle'] : ['#navLinks a[href="/sondages/"]']);
+                },
                 bouton: 'Suivant'
             });
         }
@@ -99,6 +120,13 @@
                 titre: 'Se connecter',
                 texte: 'Touche « Se connecter avec Discord » (ton compte est relié à ta fiche de membre), ou entre ton adresse e-mail et ton mot de passe. Pas encore de compte ? Le formulaire « Créer un compte » est juste en dessous.',
                 cible: function () { return premierVisible(['#btn-discord', '#form-connexion', '#compte-auth']); },
+                bouton: 'Suivant'
+            });
+        } else if (barreBas) {
+            liste.push({
+                titre: 'Se connecter : l’onglet « Compte »',
+                texte: 'Touche « Compte » dans la barre du bas. Sur la page qui s’ouvre, touche « Se connecter avec Discord », ou entre ton adresse e-mail et ton mot de passe. Avec un compte, tu votes aux sondages, tu réponds à l’agenda, tu proposes des idées et tu reçois les notifications.',
+                cible: function () { return premierVisible(['.app-tabbar a[href="/compte/"]', '#app-tab-compte', '.compte-nav-barre', '#lienCompte']); },
                 bouton: 'Suivant'
             });
         } else {
@@ -301,8 +329,9 @@
         if (c) {
             reveler(c);
             const r = c.getBoundingClientRect();
-            const dansNav = !!c.closest('nav'); // le menu du haut reste toujours visible à l’écran
-            if (!dansNav && (r.top < 76 || r.bottom > window.innerHeight - 60)) {
+            const fixe = !!c.closest('nav') || !!c.closest('.app-tabbar'); // barres fixes, toujours visibles à l’écran
+            const entier = r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+            if (!fixe && !entier) {
                 const y = Math.max(0, Math.round(window.scrollY + r.top - Math.max(12, (window.innerHeight - r.height) / 2)));
                 try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
                 catch (err) { window.scrollTo(0, y); }
