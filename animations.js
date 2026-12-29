@@ -88,26 +88,54 @@ window.addEventListener('scroll', () => { if (!attente) { attente = true; reques
 window.addEventListener('resize', maj);
 maj();
 
-// Sièges SEC : un clic ouvre la fiche du député ; l'avatar est repris de la carte du membre
-document.querySelectorAll('.seat').forEach(seat => {
+// Sièges SEC : un clic ouvre la fiche du député ; l'avatar est repris de la carte du membre.
+// La carte est relue à chaque clic (jamais gardée en mémoire) : comptes.js remplace les cartes de
+// « Nos membres » après le chargement des comptes, avec la photo et la bio reliées au compte.
+function carteDuSiege(nom) {
+    const cartes = [...document.querySelectorAll('.membre-mini')];
+    return cartes.find(c => String(c.getAttribute('data-fiche') || '').trim() === nom)
+        || cartes.find(c => c.querySelector('h4') && c.querySelector('h4').textContent.trim() === nom)
+        || null;
+}
+function montrerPhotoSiege(seat, src) {
+    const zone = seat.querySelector('.seat-pic');
+    if (!zone || !src) return;
+    const actuelle = zone.querySelector('img');
+    // La photo de profil du compte (comptes.js) peut déjà avoir remplacé l'image Discord.
+    if (actuelle && actuelle.getAttribute('src') === src) return;
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.onload = () => {
+        // Une photo plus récente (compte relié) est peut-être arrivée entre-temps.
+        const deja = zone.querySelector('img');
+        if (!deja || deja.getAttribute('src') !== src) {
+            zone.textContent = '';
+            zone.append(img);
+        }
+    };
+    img.src = src;
+}
+function majPhotoSiege(seat) {
+    const carte = carteDuSiege(seat.dataset.name);
+    const photo = carte && carte.querySelector('.avatar img');
+    montrerPhotoSiege(seat, photo && photo.getAttribute('src'));
+}
+const sieges = [...document.querySelectorAll('.seat')];
+sieges.forEach(seat => {
     const nom = seat.dataset.name;
-    const carte = [...document.querySelectorAll('.membre-mini')]
-        .find(c => c.querySelector('h4') && c.querySelector('h4').textContent.trim() === nom);
-    seat.addEventListener('click', () => { if (carte) carte.click(); });
-    const photo = carte && carte.querySelector('img');
-    const src = photo && photo.getAttribute('src');
-    if (src) {
-        const img = new Image();
-        img.alt = '';
-        img.decoding = 'async';
-        img.onload = () => {
-            const zone = seat.querySelector('.seat-pic');
-            // La photo de profil du compte (comptes.js) peut déjà avoir remplacé l'image Discord.
-            if (zone && !zone.querySelector('img')) zone.append(img);
-        };
-        img.src = src;
-    }
+    seat.addEventListener('click', () => {
+        const carte = carteDuSiege(nom);
+        if (carte) carte.click();
+    });
+    majPhotoSiege(seat);
 });
+// comptes.js réécrit la grille « Nos membres » (fiches officielles, puis photo du compte relié) :
+// les photos des sièges suivent ces changements.
+const grilleMembres = document.querySelector('#membres .membres-grid');
+if (sieges.length && grilleMembres) {
+    new MutationObserver(() => sieges.forEach(majPhotoSiege)).observe(grilleMembres, { childList: true });
+}
 
 // Barre d'onglets (mobile) : le bouton « Menu » ouvre le menu, comme le bouton hamburger.
 const ongletMenu = document.getElementById('app-menu-btn');
