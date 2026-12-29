@@ -126,7 +126,7 @@
     let etaitMobile = null;
     let fond = null, anneau = null, boite = null, compteur = null, points = null,
         titreEl = null, texteEl = null, btnPrincipal = null, btnSecondaire = null, btnPasser = null;
-    let dernierFocus = null, ouverte = false, minuteur = null, minuteurRedim = null;
+    let dernierFocus = null, ouverte = false, minuteur = null, minuteurRedim = null, minuteurPlace = null, rAFPlace = null;
 
     function creer(tag, classe) {
         const n = document.createElement(tag);
@@ -199,6 +199,7 @@
 
         document.addEventListener('keydown', surTouche);
         window.addEventListener('resize', surRedimensionnement);
+        window.addEventListener('scroll', surDefilement, { passive: true });
     }
 
     function cibleDeLEtape() {
@@ -218,27 +219,31 @@
         window.requestAnimationFrame(function () { c.style.transition = avant; });
     }
 
-    // Place l’anneau sur la cible et la carte sous (ou au-dessus) d’elle ; sans cible, la carte est au centre.
+    // Carte au centre de l’écran, sans anneau (écran assombri par le voile).
+    function placerAuCentre(vw, vh, marge) {
+        fond.classList.add('tuto-fond--voile');
+        anneau.hidden = true;
+        const w = Math.min(420, vw - 2 * marge);
+        boite.style.width = w + 'px';
+        boite.style.left = Math.round((vw - w) / 2) + 'px';
+        const h = boite.offsetHeight;
+        boite.style.top = Math.round(Math.max(marge, Math.min((vh - h) / 2, vh - h - marge))) + 'px';
+    }
+
+    // Place l’anneau sur la cible et la carte sous (ou au-dessus) d’elle ;
+    // sans cible (ou si la cible n’est pas à l’écran), la carte est au centre.
     function placer() {
         if (!ouverte || !boite) return;
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         const marge = 12;
         const c = cibleDeLEtape();
-
-        if (!c) {
-            fond.classList.add('tuto-fond--voile');
-            anneau.hidden = true;
-            const w = Math.min(420, vw - 2 * marge);
-            boite.style.width = w + 'px';
-            boite.style.left = Math.round((vw - w) / 2) + 'px';
-            const h = boite.offsetHeight;
-            boite.style.top = Math.round(Math.max(marge, (vh - h) / 2)) + 'px';
-            return;
-        }
+        const rc = c ? c.getBoundingClientRect() : null;
+        const surEcran = rc && rc.bottom > 0 && rc.top < vh && rc.right > 0 && rc.left < vw;
+        if (!surEcran) { placerAuCentre(vw, vh, marge); return; }
 
         fond.classList.remove('tuto-fond--voile');
-        const r = c.getBoundingClientRect();
+        const r = rc;
         const pad = 6;
         anneau.hidden = false;
         anneau.style.left = Math.max(2, Math.round(r.left - pad)) + 'px';
@@ -253,11 +258,21 @@
         let top;
         if (r.bottom + pad + ecart + h <= vh - marge) top = r.bottom + pad + ecart;
         else if (r.top - pad - ecart - h >= marge) top = r.top - pad - ecart - h;
-        else top = Math.max(marge, vh - h - marge);
+        else top = vh - h - marge;
+        top = Math.max(marge, Math.min(top, vh - h - marge));
         let left = r.left + r.width / 2 - w / 2;
         left = Math.max(marge, Math.min(left, vw - w - marge));
         boite.style.top = Math.round(top) + 'px';
         boite.style.left = Math.round(left) + 'px';
+    }
+
+    // Pendant un défilement, l’anneau et la carte suivent la cible.
+    function surDefilement() {
+        if (!ouverte || rAFPlace) return;
+        rAFPlace = window.requestAnimationFrame(function () {
+            rAFPlace = null;
+            if (ouverte) placer();
+        });
     }
 
     function estDerniere() {
@@ -281,15 +296,21 @@
         btnPasser.hidden = derniere;
 
         // Amène la cible à l’écran si elle n’y est pas (l’agenda est plus bas dans l’accueil).
+        // Le site utilise le défilement « doux » : on force un déplacement instantané pour placer l’anneau au bon endroit.
         const c = cibleDeLEtape();
         if (c) {
             reveler(c);
             const r = c.getBoundingClientRect();
-            if (r.top < 76 || r.bottom > window.innerHeight - 60) {
-                try { c.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (err) { c.scrollIntoView(); }
+            const dansNav = !!c.closest('nav'); // le menu du haut reste toujours visible à l’écran
+            if (!dansNav && (r.top < 76 || r.bottom > window.innerHeight - 60)) {
+                const y = Math.max(0, Math.round(window.scrollY + r.top - Math.max(12, (window.innerHeight - r.height) / 2)));
+                try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+                catch (err) { window.scrollTo(0, y); }
             }
         }
         placer();
+        window.clearTimeout(minuteurPlace);
+        minuteurPlace = window.setTimeout(function () { if (ouverte) placer(); }, 80);
     }
 
     function surPrincipal() {
