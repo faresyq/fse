@@ -42,6 +42,17 @@ function reglagesVapid(): { publique: string; privee: string; sujet: string } | 
   return { publique, privee, sujet };
 }
 
+// Prépare les clés VAPID pour web-push. Renvoie null si elles sont acceptées, sinon un message d'erreur lisible.
+function preparerVapid(vapid: { publique: string; privee: string; sujet: string }): string | null {
+  try {
+    webpush.setVapidDetails(vapid.sujet, vapid.publique, vapid.privee);
+    return null;
+  } catch (e: unknown) {
+    console.error('push : clés VAPID refusées :', e instanceof Error ? e.message : String(e));
+    return 'Clés VAPID refusées par le serveur. Vérifie VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY et VAPID_SUJET dans les secrets de la fonction.';
+  }
+}
+
 // Envoie une charge JSON à une liste d'abonnements. Renvoie le nombre d'envois réussis.
 // Les abonnements morts (404 ou 410) sont retirés de la table.
 async function envoyer(admin: any, abonnements: any[], charge: Record<string, unknown>): Promise<number> {
@@ -106,7 +117,8 @@ Deno.serve(async (req) => {
       console.error('push : lecture des abonnements impossible :', errAbos.message);
       return erreur(500, 'serveur', 'Lecture impossible.');
     }
-    webpush.setVapidDetails(vapid.sujet, vapid.publique, vapid.privee);
+    const erreurVapid = preparerVapid(vapid);
+    if (erreurVapid) return erreur(503, 'vapid_invalide', erreurVapid);
     let envoyees = 0;
     if (Array.isArray(abonnements) && abonnements.length) {
       envoyees = await envoyer(admin, abonnements, {
@@ -153,14 +165,15 @@ Deno.serve(async (req) => {
     if (!Array.isArray(abonnements) || !abonnements.length) {
       return erreur(400, 'aucun_abonnement', 'Aucun appareil abonné.');
     }
-    webpush.setVapidDetails(vapid.sujet, vapid.publique, vapid.privee);
+    const erreurVapid = preparerVapid(vapid);
+    if (erreurVapid) return erreur(503, 'vapid_invalide', erreurVapid);
     const envoyees = await envoyer(admin, abonnements, {
       titre: 'FSE — notification de test',
       texte: 'Les notifications sur le téléphone fonctionnent. Tu recevras ici les annonces, mentions, réponses et sondages.',
       lien: '/compte/#carte-notifs-tel',
       tag: 'fse-test',
     });
-    if (!envoyees) return erreur(502, 'envoi_impossible', 'Envoi impossible.');
+    if (!envoyees) return erreur(502, 'envoi_impossible', 'Le service de notification a refusé l’envoi. Vérifie les clés VAPID, puis désactive et réactive les notifications sur cet appareil.');
     return json({ ok: true, envoyees });
   }
 

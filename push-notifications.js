@@ -61,6 +61,12 @@
         if (cible && texte) { cible.textContent = texte; cible.hidden = false; }
     }
 
+    function detailErreur(r) {
+        const e = r && r.erreur;
+        const code = e && (e.code || e.message);
+        return code ? ' (code ' + String(code).slice(0, 60) + ')' : '';
+    }
+
     function montrerBoutons(activer, test, desactiver) {
         const bA = $('btn-push-activer'), bT = $('btn-push-test'), bD = $('btn-push-desactiver');
         if (bA) bA.hidden = !activer;
@@ -124,11 +130,16 @@
             return;
         }
         if (abonnement) {
-            etat('Activées');
-            montrerBoutons(false, true, true);
             // Abonnement déjà présent sur cet appareil : on s'assure que la base le connaît pour ce compte.
             const r = await enregistrerAbonnement(abonnement);
-            if (!r.ok) message('Abonnement actif sur cet appareil, mais la base ne l’a pas enregistré : relance le script SQL du site (table push_abonnements).', true);
+            if (r.ok) {
+                etat('Activées');
+                montrerBoutons(false, true, true);
+            } else {
+                etat('Non enregistré');
+                montrerBoutons(false, false, true);
+                message('Abonnement actif sur cet appareil, mais la base ne l’a pas enregistré' + detailErreur(r) + '. Recharge la page pour réessayer.', true);
+            }
             return;
         }
         etat('Désactivées');
@@ -188,12 +199,14 @@
             abonnement = abo;
             const enr = await enregistrerAbonnement(abo);
             if (!enr.ok) {
-                message('Abonnement créé sur l’appareil, mais la base ne l’a pas enregistré : relance le script SQL du site (table push_abonnements).', true);
+                etat('Non enregistré');
+                montrerBoutons(false, false, true);
+                message('Abonnement créé sur l’appareil, mais la base ne l’a pas enregistré' + detailErreur(enr) + '. Recharge la page pour réessayer.', true);
             } else {
+                etat('Activées');
+                montrerBoutons(false, true, true);
                 message('Notifications activées sur cet appareil. Utilise « Envoyer une notification de test » pour vérifier.', false);
             }
-            etat('Activées');
-            montrerBoutons(false, true, true);
         } finally {
             occupe = false;
             if (btn) btn.disabled = false;
@@ -245,6 +258,8 @@
                 message('Les notifications sur le téléphone ne sont pas encore configurées côté site (fonction « push » et clés VAPID).', true);
             } else if (codeErreur === 'aucun_abonnement') {
                 message('Aucun appareil abonné : active d’abord les notifications sur cet appareil.', true);
+            } else if (r && r.donnees && r.donnees.message) {
+                message(r.donnees.message, true);
             } else {
                 message('Envoi impossible pour le moment. Réessaie dans un instant.', true);
             }
