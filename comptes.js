@@ -96,38 +96,6 @@
         av.append(img);
     }
 
-    // Photo de profil : même photo sur le siège du député dans l'hémicycle (si la fiche a un siège).
-    function appliquerAvatarSiege(carte, compte) {
-        const titre = carte.querySelector('h4');
-        const nom = titre ? titre.textContent.trim() : '';
-        if (!nom) return;
-        const siege = [...document.querySelectorAll('.seat')].find(s => String(s.dataset.name || '').trim() === nom);
-        const zone = siege ? siege.querySelector('.seat-pic') : null;
-        if (!zone) return;
-        const ancien = zone.innerHTML;
-        const img = document.createElement('img');
-        img.alt = '';
-        img.decoding = 'async';
-        img.addEventListener('error', () => {
-            // Si la photo échoue, on remet l'image Discord de la carte (l'ancien contenu du siège peut être vide).
-            const repli = carte.querySelector('.avatar img');
-            const repliSrc = repli ? repli.getAttribute('src') : '';
-            if (repliSrc) {
-                const image = document.createElement('img');
-                image.alt = '';
-                image.decoding = 'async';
-                image.src = repliSrc;
-                zone.textContent = '';
-                zone.append(image);
-            } else if (ancien) {
-                zone.innerHTML = ancien;
-            }
-        }, { once: true });
-        img.src = compte.avatarUrl;
-        zone.textContent = '';
-        zone.append(img);
-    }
-
     // Carte d'un membre du site (compte sans fiche officielle)
     function carteCompte(compte) {
         const carte = el('div', 'membre-mini compte-site');
@@ -1309,11 +1277,9 @@
                 carte._compte = compte;
                 carte.classList.add('a-un-compte');
                 carte.title = 'Compte relié : ' + compte.nom;
-                // Photo de profil du compte : elle remplace l'image Discord sur la carte et sur le siège de l'hémicycle.
-                if (compte.avatarUrl) {
-                    appliquerAvatarCarte(carte, compte);
-                    appliquerAvatarSiege(carte, compte);
-                }
+                // Photo de profil du compte : elle remplace l'image Discord sur la carte.
+                // Le siège de l'hémicycle suit la carte (voir animations.js).
+                if (compte.avatarUrl) appliquerAvatarCarte(carte, compte);
             }
         });
 

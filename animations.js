@@ -124,17 +124,19 @@ function majPhotoSiege(seat) {
 const sieges = [...document.querySelectorAll('.seat')];
 sieges.forEach(seat => {
     const nom = seat.dataset.name;
+    // Carte statique de la page : sert de repli si la fiche n'existe plus dans « Nos membres ».
+    const carteInitiale = carteDuSiege(nom);
     seat.addEventListener('click', () => {
-        const carte = carteDuSiege(nom);
+        const carte = carteDuSiege(nom) || carteInitiale;
         if (carte) carte.click();
     });
     majPhotoSiege(seat);
 });
-// comptes.js réécrit la grille « Nos membres » (fiches officielles, puis photo du compte relié) :
-// les photos des sièges suivent ces changements.
+// comptes.js réécrit la grille « Nos membres » (fiches officielles, puis photo du compte relié,
+// avec retour éventuel à la photo d'origine) : les photos des sièges suivent ces changements.
 const grilleMembres = document.querySelector('#membres .membres-grid');
 if (sieges.length && grilleMembres) {
-    new MutationObserver(() => sieges.forEach(majPhotoSiege)).observe(grilleMembres, { childList: true });
+    new MutationObserver(() => sieges.forEach(majPhotoSiege)).observe(grilleMembres, { childList: true, subtree: true });
 }
 
 // Barre d'onglets (mobile) : le bouton « Menu » ouvre le menu, comme le bouton hamburger.
