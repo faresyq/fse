@@ -6,7 +6,7 @@
 // Pour une nouvelle version : changer VERSION ci-dessous, passer les ?v= des pages à la nouvelle
 // valeur, puis mettre à jour la liste A_METTRE_EN_CACHE (et ?v= dans pwa.js).
 
-const VERSION = 'v43';
+const VERSION = 'v44';
 const CACHE = 'fse-' + VERSION;
 const PAGE_HORS_LIGNE = '/hors-ligne.html';
 
@@ -29,7 +29,7 @@ const A_METTRE_EN_CACHE = [
     '/themes.js?v=2',
     '/page-commune.js?v=10',
     '/parti.js?v=11',
-    '/pwa.js?v=33',
+    '/pwa.js?v=34',
     '/hiver-neige.js?v=2',
     '/hiver-yetis.js?v=2',
     '/hiver-camion.js?v=2',
@@ -40,7 +40,7 @@ const A_METTRE_EN_CACHE = [
     '/comptes-commun.js?v=7',
     '/compte.js?v=14',
     '/notifications.js?v=3',
-    '/push-notifications.js?v=1',
+    '/push-notifications.js?v=2',
     '/recherche.js?v=2',
     '/sondages.js?v=2',
     '/membre.js?v=5',

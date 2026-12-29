@@ -83,7 +83,8 @@
         const { endpoint, p256dh, auth } = cleDeAbonnement(abo);
         if (!endpoint || !p256dh || !auth) return { ok: false, silencieux: true };
         const ligne = { p256dh, auth, appareil: nomAppareil(), maj_le: new Date().toISOString() };
-        const ins = await c.from('push_abonnements').insert({ user_id: compteId, endpoint, ...ligne });
+        // Création : la base n'autorise que ces colonnes ; « maj_le » est remplie par la base à la création.
+        const ins = await c.from('push_abonnements').insert({ user_id: compteId, endpoint, p256dh, auth, appareil: ligne.appareil });
         if (!ins.error) return { ok: true };
         const code = String(ins.error.code || '');
         const dejaLa = code === '23505' || /duplicate key|unique constraint/i.test(ins.error.message || '');
