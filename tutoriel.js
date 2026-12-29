@@ -486,7 +486,6 @@
 
     // ----- Bouton « Revoir la visite guidée » (pied de page) : relance la visite à la demande, même déjà vue -----
     function revoir() {
-        if (ouverte) { afficherEtape(0); return; }
         window.clearTimeout(minuteur);
         minuteur = null;
         ouvrir();
