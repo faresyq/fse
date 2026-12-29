@@ -1,6 +1,6 @@
 // ===== NOTIFICATIONS DANS LE SITE =====
 // Cloche flottante en bas à droite pour les comptes connectés : compteur des notifications non lues
-// et panneau avec les dernières notifications (annonce, sondage, rôle, réaction, réponse, mention, demande).
+// et panneau avec les dernières notifications (annonce, sondage, rôle, réaction, réponse, mention, demande, agenda, idée).
 // Les notifications sont créées par la base de données (déclencheurs) ; ce script les lit et les marque
 // comme lues. Sans la table « notifications », la cloche n'apparaît pas.
 (function () {

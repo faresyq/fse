@@ -177,6 +177,7 @@
         });
         window.addEventListener('hashchange', () => {
             const h = (location.hash || '').replace('#', '');
+            if (!h) return;
             if (h === 'notifications' || h === 'carte-notifs-tel') {
                 activerOnglet('profil', { sansHash: true });
                 const cible = $(h === 'notifications' ? 'carte-notifications-compte' : 'carte-notifs-tel');
@@ -186,7 +187,24 @@
                 }
                 return;
             }
-            if (ONGLETS.includes(h)) activerOnglet(h, { sansHash: true });
+            if (ONGLETS.includes(h)) {
+                activerOnglet(h, { sansHash: true });
+                if (h === 'profil') {
+                    const form = $('form-profil');
+                    if (form) form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }
+                return;
+            }
+            // Ancre d’un élément de la page (par exemple #carte-idees depuis une notification d’idée).
+            const onglet = ['securite', 'mot-de-passe', 'adresse-email', 'sessions'].includes(h) ? 'securite'
+                : ['contenus', 'mes-annonces', 'bloc-mes-annonces', 'export'].includes(h) ? 'contenus'
+                : (h === 'moderation' && estModerateur(ETAT.compte)) ? 'moderation' : 'profil';
+            activerOnglet(onglet, { sansHash: true });
+            const cible = document.getElementById(h) || $('panneau-' + onglet);
+            if (cible && !cible.classList.contains('compte-panneau')) {
+                if (cible.tagName === 'DETAILS') cible.open = true;
+                window.setTimeout(() => cible.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+            }
         });
     }
 

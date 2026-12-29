@@ -1633,6 +1633,20 @@ revoke all on function prive.envoyer_rappels_agenda() from public, anon, authent
 alter table public.sondages add column if not exists rappel_envoye_le timestamptz;
 alter table public.sondages add column if not exists resultats_envoyes_le timestamptz;
 
+-- Personnes qui peuvent voter à un sondage : rôles autorisés, bureau, président, modérateur ou permission « sondages ».
+create or replace function prive.eligibles_sondage(p_sondage uuid)
+returns setof uuid
+language sql stable security definer set search_path = ''
+as $$
+    select r.user_id
+    from public.roles_site r
+    join public.sondages s on s.id = p_sondage
+    where r.role = any (s.roles_vote)
+       or r.role in ('bureau', 'president', 'moderateur')
+       or 'sondages' = any (r.permissions);
+$$;
+revoke all on function prive.eligibles_sondage(uuid) from public, anon, authenticated;
+
 create or replace function prive.envoyer_rappels_sondages()
 returns integer
 language plpgsql security definer set search_path = ''
@@ -1658,17 +1672,14 @@ begin
           and s.cloture_le <= now() + interval '24 hours'
     loop
         insert into public.notifications (user_id, type, titre, texte, lien)
-        select r.user_id, 'sondage', 'Dernier jour pour voter',
+        select e.uid, 'sondage', 'Dernier jour pour voter',
                'Le sondage « ' || v_s.question || ' » se termine bientôt et tu n’as pas encore voté.',
                '/sondages/'
-        from public.roles_site r
-        where (r.role = any (v_s.roles_vote)
-               or r.role in ('bureau', 'president', 'moderateur')
-               or 'sondages' = any (r.permissions))
-          and not exists (
-              select 1 from public.sondage_votes v
-              where v.sondage_id = v_s.id and v.user_id = r.user_id
-          );
+        from prive.eligibles_sondage(v_s.id) as e(uid)
+        where not exists (
+            select 1 from public.sondage_votes v
+            where v.sondage_id = v_s.id and v.user_id = e.uid
+        );
         update public.sondages set rappel_envoye_le = now() where id = v_s.id;
         v_nb := v_nb + 1;
     end loop;
@@ -1681,14 +1692,11 @@ begin
           and (s.clos or (s.cloture_le is not null and s.cloture_le <= now()))
     loop
         insert into public.notifications (user_id, type, titre, texte, lien)
-        select r.user_id, 'sondage', 'Sondage clôturé',
+        select e.uid, 'sondage', 'Sondage clôturé',
                'Le sondage « ' || v_s.question || ' » est clôturé.'
                    || case when v_s.resultats_avant_cloture then '' else ' Les résultats sont maintenant visibles.' end,
                '/sondages/'
-        from public.roles_site r
-        where r.role = any (v_s.roles_vote)
-           or r.role in ('bureau', 'president', 'moderateur')
-           or 'sondages' = any (r.permissions);
+        from prive.eligibles_sondage(v_s.id) as e(uid);
         update public.sondages set resultats_envoyes_le = now() where id = v_s.id;
         v_nb := v_nb + 1;
     end loop;
