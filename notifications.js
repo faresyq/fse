@@ -7,7 +7,7 @@
     const fc = window.FSEComptes;
     if (!fc || typeof fc.sb !== 'function') return;
     const { el, dateHeureFr, sb, chargerNotifications, tableDisponible } = fc;
-    const ICONES = { annonce: '📣', sondage: '📊', role: '🏅', reaction: '💬', reponse: '💬', mention: '🔔', demande: '📝', agenda: '📅', systeme: '🔔' };
+    const ICONES = { annonce: '📣', sondage: '📊', role: '🏅', reaction: '💬', reponse: '💬', mention: '🔔', demande: '📝', agenda: '📅', idee: '💡', systeme: '🔔' };
 
     let boite = null, panneau = null, bouton = null, badge = null, liste = null, btnToutLu = null, btnFiltre = null;
     let notifications = [];

@@ -1453,3 +1453,276 @@ drop trigger if exists notifier_push on public.notifications;
 create trigger notifier_push
     after insert on public.notifications
     for each row execute function prive.notifier_push();
+
+-- ============================================================================
+-- 22) Améliorations : un appareil pour un seul compte, préférences de notifications sur le téléphone,
+--     notifications des idées, rappels d'agenda, rappels et résultats des sondages.
+--     Le script peut être relancé sans danger.
+-- ============================================================================
+
+-- 22.1) Un appareil (un navigateur) abonné n'appartient qu'à un seul compte.
+--       Quand un compte enregistre son abonnement, les lignes des autres comptes pour le même appareil
+--       sont retirées : sur un navigateur partagé, personne ne reçoit les notifications d'un autre compte.
+create or replace function prive.appareil_un_seul_compte()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+    delete from public.push_abonnements a
+    where a.endpoint = new.endpoint
+      and a.user_id <> new.user_id;
+    return new;
+end;
+$$;
+revoke all on function prive.appareil_un_seul_compte() from public, anon, authenticated;
+drop trigger if exists appareil_un_seul_compte on public.push_abonnements;
+create trigger appareil_un_seul_compte
+    after insert or update on public.push_abonnements
+    for each row execute function prive.appareil_un_seul_compte();
+
+-- Nettoyage des doublons déjà présents : on garde la ligne la plus récente pour chaque appareil.
+delete from public.push_abonnements a
+using public.push_abonnements b
+where a.endpoint = b.endpoint
+  and a.user_id <> b.user_id
+  and (a.maj_le, a.id) < (b.maj_le, b.id);
+
+-- 22.2) Préférences par compte pour les notifications sur le téléphone.
+--       « types_desactives » liste les types que la personne ne veut pas recevoir sur son téléphone.
+--       Sans ligne ou liste vide : tout est envoyé. Les notifications du site restent toujours visibles.
+create table if not exists public.push_preferences (
+    user_id          uuid primary key references auth.users(id) on delete cascade,
+    types_desactives text[] not null default '{}',
+    maj_le           timestamptz not null default now(),
+    constraint push_preferences_types_check
+        check (types_desactives <@ array['annonce', 'sondage', 'reponse', 'mention', 'reaction', 'role', 'demande', 'idee', 'agenda', 'systeme']::text[])
+);
+alter table public.push_preferences enable row level security;
+revoke all on public.push_preferences from anon, authenticated;
+grant select, delete on public.push_preferences to authenticated;
+grant insert (user_id, types_desactives, maj_le) on public.push_preferences to authenticated;
+grant update (types_desactives, maj_le) on public.push_preferences to authenticated;
+grant all on public.push_preferences to service_role;
+drop policy if exists "preferences push voir les miennes" on public.push_preferences;
+create policy "preferences push voir les miennes" on public.push_preferences
+    for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "preferences push creer les miennes" on public.push_preferences;
+create policy "preferences push creer les miennes" on public.push_preferences
+    for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "preferences push modifier les miennes" on public.push_preferences;
+create policy "preferences push modifier les miennes" on public.push_preferences
+    for update to authenticated
+    using (user_id = (select auth.uid()))
+    with check (user_id = (select auth.uid()));
+drop policy if exists "preferences push supprimer les miennes" on public.push_preferences;
+create policy "preferences push supprimer les miennes" on public.push_preferences
+    for delete to authenticated using (user_id = (select auth.uid()));
+
+-- 22.3) Nouveau type de notification « idee » : l'auteur est prévenu quand son idée avance
+--       (statut changé ou réponse ajoutée par un modérateur).
+alter table public.notifications drop constraint if exists notifications_type_check;
+alter table public.notifications add constraint notifications_type_check
+    check (type in ('annonce', 'sondage', 'role', 'reaction', 'reponse', 'mention', 'demande', 'agenda', 'systeme', 'idee'));
+
+create or replace function prive.notifier_idee()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_reponse text := coalesce(nullif(trim(new.reponse), ''), '');
+    v_titre text;
+    v_texte text;
+begin
+    if new.auteur_id is null or (select auth.uid()) = new.auteur_id then
+        return new;
+    end if;
+    if new.statut is distinct from old.statut then
+        v_titre := case new.statut
+            when 'etudiee' then 'Ton idée est à l’étude'
+            when 'acceptee' then 'Ton idée a été acceptée'
+            when 'refusee' then 'Ton idée a été refusée'
+            else 'Ton idée a changé de statut' end;
+        v_texte := 'Ton idée « ' || left(new.texte, 120) || ' » : ' ||
+            case new.statut
+                when 'etudiee' then 'elle est maintenant à l’étude.'
+                when 'acceptee' then 'elle a été acceptée.'
+                when 'refusee' then 'elle a été refusée.'
+                else 'son statut a changé.' end;
+        if v_reponse <> '' then
+            v_texte := v_texte || ' Réponse : ' || left(v_reponse, 300);
+        end if;
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        values (new.auteur_id, 'idee', v_titre, v_texte, '/compte/#carte-idees');
+    elsif new.reponse is distinct from old.reponse and v_reponse <> '' then
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        values (new.auteur_id, 'idee', 'Réponse à ton idée',
+                'Ton idée « ' || left(new.texte, 120) || ' » : ' || left(v_reponse, 300),
+                '/compte/#carte-idees');
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.notifier_idee() from public, anon, authenticated;
+drop trigger if exists notifier_idee on public.idees;
+create trigger notifier_idee
+    after update of statut, reponse on public.idees
+    for each row execute function prive.notifier_idee();
+
+-- 22.4) Rappels d'agenda : le soir de la veille et le matin même, les personnes qui ont répondu
+--       « Je participe » ou « Peut-être » reçoivent une notification (site + téléphone).
+alter table public.evenements add column if not exists rappel_envoye_le timestamptz;
+
+-- Si la date d'un événement change, le rappel pourra repartir pour la nouvelle date.
+create or replace function prive.reinitialiser_rappel_evenement()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+    if new.date is distinct from old.date then
+        new.rappel_envoye_le := null;
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.reinitialiser_rappel_evenement() from public, anon, authenticated;
+drop trigger if exists reinitialiser_rappel_evenement on public.evenements;
+create trigger reinitialiser_rappel_evenement
+    before update on public.evenements
+    for each row execute function prive.reinitialiser_rappel_evenement();
+
+-- Envoie les rappels d'agenda dus. Appelée par la planification (pg_cron), jamais par le site.
+-- Avant midi (heure de Paris) : événements d'aujourd'hui. Après midi : événements de demain.
+create or replace function prive.envoyer_rappels_agenda()
+returns integer
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_today date := (now() at time zone 'Europe/Paris')::date;
+    v_matin boolean := extract(hour from now() at time zone 'Europe/Paris') < 12;
+    v_evt record;
+    v_quand text;
+    v_nb integer := 0;
+begin
+    for v_evt in
+        select e.id, e.date, e.titre, e.lieu
+        from public.evenements e
+        where e.rappel_envoye_le is null
+          and e.date = case when v_matin then v_today else v_today + 1 end
+    loop
+        v_quand := case when v_matin then 'aujourd’hui' else 'demain' end;
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        select p.user_id, 'agenda',
+               'Rappel : ' || left(v_evt.titre, 90),
+               'C’est ' || v_quand || ' (' || to_char(v_evt.date, 'DD/MM/YYYY') || ') : « ' || v_evt.titre || ' »'
+                   || coalesce(' — ' || v_evt.lieu, '')
+                   || '. Tu as répondu « ' || case p.reponse when 'participe' then 'Je participe' else 'Peut-être' end || ' ».',
+               '/agenda/'
+        from public.evenements_presence p
+        where p.evenement_id = v_evt.id
+          and p.reponse in ('participe', 'peut_etre');
+        update public.evenements set rappel_envoye_le = now() where id = v_evt.id;
+        v_nb := v_nb + 1;
+    end loop;
+    return v_nb;
+end;
+$$;
+revoke all on function prive.envoyer_rappels_agenda() from public, anon, authenticated;
+
+-- 22.5) Sondages : rappel la veille de la clôture aux personnes qui n'ont pas voté,
+--       et notification des résultats à la clôture (à la main ou à la date de clôture).
+alter table public.sondages add column if not exists rappel_envoye_le timestamptz;
+alter table public.sondages add column if not exists resultats_envoyes_le timestamptz;
+
+create or replace function prive.envoyer_rappels_sondages()
+returns integer
+language plpgsql security definer set search_path = ''
+as $$
+declare
+    v_heure integer := extract(hour from now() at time zone 'Europe/Paris');
+    v_s record;
+    v_nb integer := 0;
+begin
+    -- Pas de notification la nuit (heure de Paris : 8 h à 21 h).
+    if v_heure < 8 or v_heure >= 21 then
+        return 0;
+    end if;
+
+    -- 1) Rappel avant la clôture : sondages ouverts qui se terminent dans moins de 24 h.
+    for v_s in
+        select s.id, s.question, s.roles_vote
+        from public.sondages s
+        where s.rappel_envoye_le is null
+          and not s.clos
+          and s.cloture_le is not null
+          and s.cloture_le > now()
+          and s.cloture_le <= now() + interval '24 hours'
+    loop
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        select r.user_id, 'sondage', 'Dernier jour pour voter',
+               'Le sondage « ' || v_s.question || ' » se termine bientôt et tu n’as pas encore voté.',
+               '/sondages/'
+        from public.roles_site r
+        where (r.role = any (v_s.roles_vote)
+               or r.role in ('bureau', 'president', 'moderateur')
+               or 'sondages' = any (r.permissions))
+          and not exists (
+              select 1 from public.sondage_votes v
+              where v.sondage_id = v_s.id and v.user_id = r.user_id
+          );
+        update public.sondages set rappel_envoye_le = now() where id = v_s.id;
+        v_nb := v_nb + 1;
+    end loop;
+
+    -- 2) Résultats à la clôture.
+    for v_s in
+        select s.id, s.question, s.roles_vote, s.resultats_avant_cloture
+        from public.sondages s
+        where s.resultats_envoyes_le is null
+          and (s.clos or (s.cloture_le is not null and s.cloture_le <= now()))
+    loop
+        insert into public.notifications (user_id, type, titre, texte, lien)
+        select r.user_id, 'sondage', 'Sondage clôturé',
+               'Le sondage « ' || v_s.question || ' » est clôturé.'
+                   || case when v_s.resultats_avant_cloture then '' else ' Les résultats sont maintenant visibles.' end,
+               '/sondages/'
+        from public.roles_site r
+        where r.role = any (v_s.roles_vote)
+           or r.role in ('bureau', 'president', 'moderateur')
+           or 'sondages' = any (r.permissions);
+        update public.sondages set resultats_envoyes_le = now() where id = v_s.id;
+        v_nb := v_nb + 1;
+    end loop;
+
+    return v_nb;
+end;
+$$;
+revoke all on function prive.envoyer_rappels_sondages() from public, anon, authenticated;
+
+-- 22.6) Planification des envois (pg_cron, heure UTC : 6 h = 7-8 h à Paris, 17 h = 18-19 h à Paris).
+--       Si pg_cron n'est pas activée, l'activer dans Supabase (Database → Extensions → pg_cron)
+--       puis relancer ce bloc.
+do $$
+begin
+    begin
+        create extension if not exists pg_cron with schema extensions;
+    exception when others then
+        raise notice 'pg_cron : %', sqlerrm;
+    end;
+
+    if not exists (select 1 from pg_extension where extname = 'pg_cron') then
+        raise notice 'pg_cron absente : les rappels ne partiront pas tant que l''extension n''est pas activée.';
+        return;
+    end if;
+
+    begin
+        perform cron.unschedule(jobid) from cron.job
+        where jobname in ('fse-rappels-agenda-matin', 'fse-rappels-agenda-soir', 'fse-rappels-sondages');
+        perform cron.schedule('fse-rappels-agenda-matin', '0 6 * * *', $c$ select prive.envoyer_rappels_agenda(); $c$);
+        perform cron.schedule('fse-rappels-agenda-soir', '0 17 * * *', $c$ select prive.envoyer_rappels_agenda(); $c$);
+        perform cron.schedule('fse-rappels-sondages', '20 * * * *', $c$ select prive.envoyer_rappels_sondages(); $c$);
+        raise notice 'Rappels planifiés (pg_cron).';
+    exception when others then
+        raise notice 'Planification impossible : %', sqlerrm;
+    end;
+end;
+$$;

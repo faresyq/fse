@@ -18,7 +18,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=39">
+    <link rel="stylesheet" href="/style.css?v=40">
 
     <!-- Anti-FOUC -->
     <script>
@@ -262,6 +262,20 @@
                     </div>
                     <p class="compte-erreur" id="erreur-push" role="alert" hidden></p>
                     <p class="compte-succes" id="succes-push" role="status" hidden></p>
+                    <div class="push-types" id="push-types" hidden>
+                        <p class="push-types-titre">Types envoyés sur le téléphone</p>
+                        <p class="compte-aide">Décoche ceux que tu ne veux pas recevoir sur le téléphone. Tout reste visible dans « Mes notifications ».</p>
+                        <div class="push-types-liste">
+                            <label class="compte-case"><input type="checkbox" data-push-type="annonce" checked> Annonces</label>
+                            <label class="compte-case"><input type="checkbox" data-push-type="sondage" checked> Sondages</label>
+                            <label class="compte-case"><input type="checkbox" data-push-type="reponse mention" checked> Réponses et mentions</label>
+                            <label class="compte-case"><input type="checkbox" data-push-type="reaction" checked> Réactions</label>
+                            <label class="compte-case"><input type="checkbox" data-push-type="role demande" checked> Rôle et demandes</label>
+                            <label class="compte-case"><input type="checkbox" data-push-type="idee" checked> Idées</label>
+                            <label class="compte-case"><input type="checkbox" data-push-type="agenda" checked> Agenda</label>
+                        </div>
+                        <p class="compte-aide" id="push-types-etat" role="status"></p>
+                    </div>
                 </div>
             </details>
 
@@ -550,10 +564,10 @@
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
 <script src="/comptes-commun.js?v=7"></script>
-<script src="/notifications.js?v=3"></script>
-<script src="/push-notifications.js?v=3"></script>
-<script src="/compte.js?v=14"></script>
+<script src="/notifications.js?v=4"></script>
+<script src="/push-notifications.js?v=4"></script>
+<script src="/compte.js?v=15"></script>
 <script src="/recherche.js?v=2"></script>
-<script src="/pwa.js?v=35"></script>
+<script src="/pwa.js?v=36"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 // - L'abonnement du navigateur est rangé dans la table « push_abonnements » (une ligne par compte et par appareil).
 // - L'Edge Function « push » garde les clés VAPID : elle donne la clé publique (action « cle ») et envoie les notifications.
 // - Le service worker (sw.js) affiche la notification et ouvre le bon lien au clic.
+// Chaque personne choisit aussi les types de notifications envoyés sur le téléphone (table push_preferences).
 // Si la table ou la fonction n'existent pas encore, la carte le dit sans casser le reste du compte.
 (function () {
     const fc = window.FSEComptes;
@@ -105,6 +106,55 @@
             const reg = await navigator.serviceWorker.getRegistration();
             return reg && reg.pushManager ? reg : null;
         } catch (e) { return null; }
+    }
+
+    // ----- Préférences : types de notifications envoyés sur le téléphone -----
+    function casesTypes() {
+        return document.querySelectorAll('#push-types input[data-push-type]');
+    }
+
+    function typesDeLaCase(caseType) {
+        return (caseType.dataset.pushType || '').split(' ').filter(Boolean);
+    }
+
+    async function chargerPreferences() {
+        const bloc = $('push-types');
+        if (!bloc) return;
+        const zoneEtat = $('push-types-etat');
+        if (zoneEtat) zoneEtat.textContent = '';
+        const c = sb();
+        if (!c || !compteId) { bloc.hidden = true; return; }
+        const r = await c.from('push_preferences').select('types_desactives').eq('user_id', compteId).maybeSingle();
+        if (r.error) {
+            // Table pas encore créée : on masque le bloc sans bloquer le reste de la carte.
+            bloc.hidden = true;
+            return;
+        }
+        const desactives = (r.data && Array.isArray(r.data.types_desactives)) ? r.data.types_desactives : [];
+        casesTypes().forEach(caseType => {
+            caseType.checked = typesDeLaCase(caseType).every(t => !desactives.includes(t));
+        });
+        bloc.hidden = false;
+    }
+
+    async function enregistrerPreferences() {
+        const c = sb();
+        if (!c || !compteId) return;
+        const zoneEtat = $('push-types-etat');
+        const desactives = [];
+        casesTypes().forEach(caseType => {
+            if (!caseType.checked) typesDeLaCase(caseType).forEach(t => desactives.push(t));
+        });
+        if (zoneEtat) zoneEtat.textContent = 'Enregistrement…';
+        const r = await c.from('push_preferences').upsert(
+            { user_id: compteId, types_desactives: desactives, maj_le: new Date().toISOString() },
+            { onConflict: 'user_id' }
+        );
+        if (zoneEtat) {
+            zoneEtat.textContent = r.error
+                ? 'Enregistrement impossible' + detailErreur({ erreur: r.error }) + '. Réessaie dans un instant.'
+                : 'Préférences enregistrées.';
+        }
     }
 
     async function majAffichage() {
@@ -281,12 +331,15 @@
             compteId = null;
             abonnement = null;
             carte.hidden = true;
+            const bloc = $('push-types');
+            if (bloc) bloc.hidden = true;
             return;
         }
         compteId = session.user.id;
         carte.hidden = false;
         message('');
         await majAffichage();
+        await chargerPreferences();
     }
 
     function brancher() {
@@ -294,6 +347,7 @@
         if (bA) bA.addEventListener('click', activer);
         if (bD) bD.addEventListener('click', desactiver);
         if (bT) bT.addEventListener('click', envoyerTest);
+        casesTypes().forEach(caseType => caseType.addEventListener('change', enregistrerPreferences));
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher);

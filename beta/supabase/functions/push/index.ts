@@ -15,6 +15,7 @@
 // La fonction utilise la clé secrète de service (SUPABASE_SERVICE_ROLE_KEY, fournie automatiquement par Supabase)
 // pour lire les abonnements et les notifications. Elle n'expose jamais la clé privée VAPID.
 // Les abonnements refusés définitivement par le navigateur (404 ou 410) sont supprimés.
+// Les types que la personne a décochés dans « Mon compte » (table push_preferences) ne sont pas envoyés.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
     if (!vapid) return erreur(503, 'non_configure', 'Notifications sur le téléphone non configurées.');
     const { data: notif, error: errNotif } = await admin
       .from('notifications')
-      .select('id, user_id, titre, texte, lien, push_envoye_le')
+      .select('id, user_id, type, titre, texte, lien, push_envoye_le')
       .eq('id', corps.notification_id)
       .maybeSingle();
     if (errNotif) {
@@ -109,6 +110,29 @@ Deno.serve(async (req) => {
       return erreur(500, 'serveur', 'Lecture impossible.');
     }
     if (!notif || notif.push_envoye_le) return json({ ok: true, deja_envoyee: true });
+
+    // Préférences du compte : ne pas envoyer les types que la personne a décochés dans « Mon compte ».
+    // Si la table n'existe pas encore (script SQL pas relancé), on envoie comme avant.
+    let typesDesactives: string[] = [];
+    const { data: prefs, error: errPrefs } = await admin
+      .from('push_preferences')
+      .select('types_desactives')
+      .eq('user_id', notif.user_id)
+      .maybeSingle();
+    if (errPrefs) {
+      console.warn('push : lecture des préférences impossible :', errPrefs.message);
+    } else if (prefs && Array.isArray(prefs.types_desactives)) {
+      typesDesactives = prefs.types_desactives;
+    }
+    if (typesDesactives.includes(notif.type)) {
+      const { error: errIgnore } = await admin
+        .from('notifications')
+        .update({ push_envoye_le: new Date().toISOString() })
+        .eq('id', notif.id);
+      if (errIgnore) console.warn('push : marquage de la notification impossible :', errIgnore.message);
+      return json({ ok: true, ignore: true });
+    }
+
     const { data: abonnements, error: errAbos } = await admin
       .from('push_abonnements')
       .select('id, endpoint, p256dh, auth')

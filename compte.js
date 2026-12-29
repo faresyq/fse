@@ -3038,10 +3038,11 @@
                 if (cible.tagName === 'DETAILS') cible.open = true;
                 setTimeout(() => cible.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
             }
-        } else if (ongletDepart !== 'profil' && hash) {
-            const cible = document.getElementById(hash) || $('panneau-' + ongletDepart);
+        } else if (hash) {
+            // Ancre d’un élément de la page (par exemple #carte-idees après une notification d’idée).
+            const cible = document.getElementById(hash) || (ongletDepart !== 'profil' ? $('panneau-' + ongletDepart) : null);
             if (cible && !cible.classList.contains('compte-panneau')) {
-                setTimeout(() => cible.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+                setTimeout(() => cible.scrollIntoView({ block: 'start', behavior: 'smooth' }), ongletDepart !== 'profil' ? 60 : 200);
             }
         }
     })();

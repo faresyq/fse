@@ -2348,6 +2348,10 @@ body.install-ouverte { overflow: hidden; }
 .push-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .push-actions .compte-btn[hidden] { display: none; }
 .push-actions .compte-btn { padding: 7px 14px; font-size: 0.82rem; }
+.push-types { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+.push-types[hidden] { display: none; }
+.push-types-titre { margin: 0; font-size: 0.86rem; font-weight: 800; color: var(--text-main); }
+.push-types-liste { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 
 /* --- Carte « Mon rôle » : rôles du site et demande en un clic --- */
 .roles-titre, .idees-titre { margin: 14px 0 2px; font-size: 0.86rem; font-weight: 800; color: var(--text-main); }
