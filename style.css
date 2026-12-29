@@ -2420,3 +2420,49 @@ details.mod-idee-repliee[open] > summary { border-bottom: 1px solid var(--border
 @media (min-width: 1101px) and (max-width: 1160px) {
     .nav-links a { padding: 0.4rem 0.3rem; font-size: 0.86rem; }
 }
+
+/* ==========================================================================
+   VISITE GUIDÉE DE LA PREMIÈRE VISITE (tutoriel.js)
+   L’anneau (.tuto-cible) entoure l’élément à montrer ; son ombre assombrit le reste de l’écran.
+   Sans élément à montrer, .tuto-fond--voile assombrit tout l’écran et la carte est au centre.
+   ========================================================================== */
+html.tutoriel-ouvert, body.tutoriel-ouvert { overflow: hidden; }
+.tuto-fond { position: fixed; inset: 0; z-index: 2590; }
+.tuto-fond[hidden] { display: none; }
+.tuto-fond--voile { background: rgba(4, 12, 8, 0.62); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+.tuto-cible { position: fixed; z-index: 1; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 3px var(--rouge-fse), 0 0 0 9999px rgba(4, 12, 8, 0.62); transition: left 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), height 0.25s cubic-bezier(0.25, 0.8, 0.25, 1); }
+.tuto-cible[hidden] { display: none; }
+@keyframes tutoBoiteIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tuto-boite { position: fixed; z-index: 2; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 12px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 18px; box-shadow: var(--ombre-forte); animation: tutoBoiteIn 0.22s cubic-bezier(0.25, 0.8, 0.25, 1); }
+.tuto-boite:focus { outline: none; }
+.tuto-fermer { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+.tuto-fermer:hover { background: var(--bg-alt); color: var(--text-main); }
+.tuto-fermer svg { width: 20px; height: 20px; display: block; }
+.tuto-compteur { margin: 4px 44px 8px 0; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-muted); }
+.tuto-points { display: flex; align-items: center; gap: 5px; margin: 0 0 10px; }
+.tuto-point { width: 7px; height: 7px; border-radius: 50%; background: var(--border-color); transition: var(--transition); }
+.tuto-point.actif { width: 18px; border-radius: 4px; background: var(--rouge-fse); }
+.tuto-titre { margin: 0; font-family: 'Montserrat', sans-serif; font-size: 1.08rem; font-weight: 800; line-height: 1.25; color: var(--text-main); }
+.tuto-texte { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-main); }
+.tuto-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.tuto-btn { min-height: 44px; padding: 10px 16px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 0.9rem; font-weight: 800; line-height: 1.2; cursor: pointer; transition: var(--transition); }
+.tuto-btn-primaire { width: 100%; background: var(--rouge-fse); border-color: var(--rouge-fse); color: #fff; }
+.tuto-btn-primaire:hover { background: var(--rouge-fonce); border-color: var(--rouge-fonce); }
+.tuto-btn-secondaire { background: var(--bg-alt); border-color: var(--border-color); color: var(--text-main); }
+.tuto-btn-secondaire:hover { border-color: var(--rouge-fse); color: var(--rouge-fse); }
+.tuto-btn-secondaire[hidden] { display: none; }
+.tuto-actions-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tuto-lien { flex: 1 1 auto; min-height: 44px; padding: 10px 8px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: center; }
+.tuto-lien:hover { color: var(--text-main); }
+.tuto-lien[hidden] { display: none; }
+.tuto-fermer:focus-visible, .tuto-btn:focus-visible, .tuto-lien:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+[data-theme="winter"] .tuto-btn-primaire { color: #0B1220; }
+@media (max-width: 520px) {
+    .tuto-boite { padding: 14px 14px 10px; border-radius: 16px; }
+}
+html.motion-reduced .tuto-boite { animation: none; }
+html.motion-reduced .tuto-cible, html.motion-reduced .tuto-btn, html.motion-reduced .tuto-fermer, html.motion-reduced .tuto-point { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+    .tuto-boite { animation: none; }
+    .tuto-cible, .tuto-btn, .tuto-fermer, .tuto-point { transition: none; }
+}

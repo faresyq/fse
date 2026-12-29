@@ -5,12 +5,13 @@
 //    d’accueil, avec les étapes adaptées à l’iPhone/iPad ou à Android. L’invite ne s’affiche
 //    pas si le site est déjà installé ; « Plus tard » la cache 7 jours et « Ne plus afficher »
 //    la masque définitivement (choix gardé dans le stockage local du navigateur).
+//    La première visite est réservée à la visite guidée (tutoriel.js) : l’invite attend la visite suivante.
 // Pour une nouvelle version : changer VERSION dans sw.js, passer les ?v= des pages à la nouvelle
 // valeur, mettre à jour la liste A_METTRE_EN_CACHE et augmenter les ?v= ci-dessous.
 (function () {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js?v=47', { updateViaCache: 'none' }).catch(function () {});
+            navigator.serviceWorker.register('/sw.js?v=48', { updateViaCache: 'none' }).catch(function () {});
         });
     }
 
@@ -82,8 +83,14 @@
         return Number.isFinite(date) && Date.now() - date < REPORT_MS;
     }
 
+    // Première visite : la visite guidée (tutoriel.js) passe d’abord ; l’invite s’affiche à la visite suivante.
+    function tutorielEnAttente() {
+        try { return window.localStorage.getItem('fse_tutoriel_vu') !== '1'; } catch (e) { return false; }
+    }
+
     function eligible() {
-        return mobile.matches && !estInstallee() && !reportEnCours() && window.location.pathname !== '/hors-ligne.html';
+        return mobile.matches && !estInstallee() && !reportEnCours() && window.location.pathname !== '/hors-ligne.html'
+            && !tutorielEnAttente() && !document.body.classList.contains('tutoriel-ouvert');
     }
 
     function doitAfficher() {
