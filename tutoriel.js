@@ -152,6 +152,7 @@
     let etapes = [];
     let index = 0;
     let etaitMobile = null;
+    let etaitBarreBas = null;
     let fond = null, anneau = null, boite = null, compteur = null, points = null,
         titreEl = null, texteEl = null, btnPrincipal = null, btnSecondaire = null, btnPasser = null;
     let dernierFocus = null, ouverte = false, minuteur = null, minuteurRedim = null, minuteurPlace = null, rAFPlace = null;
@@ -223,6 +224,7 @@
         actions.append(btnPrincipal, secondaires);
         boite.append(fermer, compteur, points, titreEl, texteEl, actions);
         fond.append(anneau, boite);
+        fond.addEventListener('click', surFond);
         document.body.append(fond);
 
         document.addEventListener('keydown', surTouche);
@@ -303,6 +305,22 @@
         });
     }
 
+    // Clic sur le fond assombri : le clavier revient dans la carte.
+    // Clic sur l’élément éclairé (ou juste autour) : passe à l’étape suivante, comme le bouton principal.
+    function surFond(e) {
+        if (!ouverte) return;
+        const c = cibleDeLEtape();
+        if (c) {
+            const r = c.getBoundingClientRect();
+            const pad = 6;
+            if (e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad) {
+                surPrincipal();
+                return;
+            }
+        }
+        try { boite.focus({ preventScroll: true }); } catch (err) {}
+    }
+
     function estDerniere() {
         return index === etapes.length - 1;
     }
@@ -377,6 +395,8 @@
         const premier = focusables[0];
         const dernier = focusables[focusables.length - 1];
         const actif = document.activeElement;
+        // Si le focus est sorti de la carte (clic sur le fond), il revient dans la carte.
+        if (!boite.contains(actif)) { e.preventDefault(); (e.shiftKey ? dernier : premier).focus(); return; }
         if (e.shiftKey) {
             if (actif === premier || actif === boite) { e.preventDefault(); dernier.focus(); }
         } else if (actif === dernier) {
@@ -388,14 +408,16 @@
         if (ouverte) return;
         etapes = construireEtapes();
         etaitMobile = mobile.matches;
+        etaitBarreBas = estVisible(document.querySelector('.app-tabbar'));
         construire();
         dernierFocus = document.activeElement;
+        // Largeur de la barre de défilement : mesurée AVANT de bloquer le défilement (sinon elle vaut 0).
+        const largeur = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
         fond.hidden = false;
         ouverte = true;
-        // Bloque le défilement de la page derrière la visite (et compense la barre de défilement).
+        // Bloque le défilement de la page derrière la visite et compense la barre de défilement.
         document.documentElement.classList.add('tutoriel-ouvert');
         document.body.classList.add('tutoriel-ouvert');
-        const largeur = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
         if (largeur > 0) document.body.style.paddingRight = largeur + 'px';
         afficherEtape(0);
         try { boite.focus({ preventScroll: true }); } catch (e) { boite.focus(); }
@@ -425,11 +447,14 @@
         window.clearTimeout(minuteurRedim);
         minuteurRedim = window.setTimeout(function () {
             if (!ouverte) return;
-            if (mobile.matches !== etaitMobile) {
-                // Passage ordinateur ↔ téléphone : on reprend les étapes adaptées à la nouvelle taille.
+            const barre = estVisible(document.querySelector('.app-tabbar'));
+            if (mobile.matches !== etaitMobile || barre !== etaitBarreBas) {
+                // Passage ordinateur ↔ tablette ↔ téléphone (ou barre du bas qui apparaît) :
+                // on reprend les étapes adaptées à la nouvelle taille.
                 const n = index;
                 etapes = construireEtapes();
                 etaitMobile = mobile.matches;
+                etaitBarreBas = barre;
                 afficherEtape(Math.min(n, etapes.length - 1));
             } else {
                 placer();

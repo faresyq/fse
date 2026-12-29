@@ -11,7 +11,7 @@
 (function () {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js?v=50', { updateViaCache: 'none' }).catch(function () {});
+            navigator.serviceWorker.register('/sw.js?v=51', { updateViaCache: 'none' }).catch(function () {});
         });
     }
 
@@ -84,8 +84,13 @@
     }
 
     // Première visite : la visite guidée (tutoriel.js) passe d’abord ; l’invite s’affiche à la visite suivante.
+    // Si le stockage local refuse l’écriture (navigation privée), la visite guidée ne tourne pas : l’invite reste possible.
     function tutorielEnAttente() {
-        try { return window.localStorage.getItem('fse_tutoriel_vu') !== '1'; } catch (e) { return false; }
+        try {
+            window.localStorage.setItem('__fse_essai__', '1');
+            window.localStorage.removeItem('__fse_essai__');
+            return window.localStorage.getItem('fse_tutoriel_vu') !== '1';
+        } catch (e) { return false; }
     }
 
     function eligible() {
