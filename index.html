@@ -37,7 +37,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=43">
+    <link rel="stylesheet" href="style.css?v=51">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -153,6 +153,16 @@
         <a href="#faq">FAQ</a>
         <a href="#membres">Membres</a>
         <a href="#presse">Presse</a>
+
+        <div class="nav-outils">
+            <a href="/outils/" class="nav-outils-lien">Outils</a>
+            <div class="nav-outils-menu" id="nav-outils-menu" role="group" aria-label="Les outils FSE">
+                <a href="/assemblee/"><span aria-hidden="true">🏛️</span> L’Assemblée en chiffres</a>
+                <a href="/studio/"><span aria-hidden="true">🎨</span> Le Studio FSE</a>
+                <a href="/demande/"><span aria-hidden="true">💬</span> Pose ta question</a>
+                <a href="/qg/"><span aria-hidden="true">🎯</span> Mon QG</a>
+            </div>
+        </div>
 
         <div class="mobile-menu-options"></div>
 
@@ -382,25 +392,19 @@
         <div class="panel">
             <h3>Répartition par groupe</h3>
             <div class="hemicycle-svg-container" id="chart-container"></div>
-            <div class="hemicycle-legend">
-                <div class="legend-item color-ic">IC 8</div>
-                <div class="legend-item color-fse fse">FSE 6</div>
-                <div class="legend-item color-dh">DH 6</div>
-                <div class="legend-item color-la">LA 7</div>
-                <div class="legend-item color-rpf">RPF 8</div>
-                <div class="legend-item color-irl">IRL 8</div>
-                <div class="legend-item color-um">UM 6</div>
-            </div>
+            <!-- La légende est créée par le script de l'arc (même liste que les parts, recalée sur chambre.json). -->
+            <div class="hemicycle-legend accueil-legend"></div>
             <details class="groupes-details">
-                <summary>Détails des 7 groupes parlementaires</summary>
+                <summary>Détails des 7 groupes et des non-inscrits</summary>
                 <div class="groupes-compact-grid">
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-ic);"></div><strong>IC - International Communard</strong></div><p>Front Communard, gauche radicale.</p><div class="meta">8 députés · Prés. : Julien_k</div></div>
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-fse);"></div><strong>FSE - SEC</strong></div><p>Socialistes, Écologistes et Communalistes.</p><div class="meta" id="groupe-meta">6 députés</div></div>
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-dh);"></div><strong>DH - Démocrates et Humanistes</strong></div><p>Centristes humanistes.</p><div class="meta">6 députés · Prés. : Tom</div></div>
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-la);"></div><strong>LA - Libéraux et apparentés</strong></div><p>Libertés économiques.</p><div class="meta">7 députés · Prés. : Kagami</div></div>
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-rpf);"></div><strong>RPF - Puissance Française</strong></div><p>Force Républicaine, souverainisme.</p><div class="meta">8 députés · Prés. : RPF Vianney</div></div>
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-irl);"></div><strong>IRL - Identité, République & Liberté</strong></div><p>Droite républicaine et conservatrice.</p><div class="meta">8 députés · Prés. : Nathan_Bloom</div></div>
-                    <div class="groupe-mini"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-um);"></div><strong>UM - Union pour la Monarchie</strong></div><p>Droite monarchiste et traditions.</p><div class="meta">6 députés · Prés. : Chen</div></div>
+                    <div class="groupe-mini" data-sigle="IC"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-ic);"></div><strong>IC - International Communard</strong></div><p>Front Communard, gauche radicale.</p><div class="meta">7 députés · Prés. : Julien_k</div></div>
+                    <div class="groupe-mini" data-sigle="SEC"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-fse);"></div><strong>SEC - Socialistes, Écologistes et Communalistes</strong></div><p>Groupe de la Fédération Socialiste et Écologiste (FSE).</p><div class="meta" id="groupe-meta">6 députés</div></div>
+                    <div class="groupe-mini" data-sigle="DH"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-dh);"></div><strong>DH - Démocrates et Humanistes</strong></div><p>Centristes humanistes.</p><div class="meta">6 députés · Prés. : Tom</div></div>
+                    <div class="groupe-mini" data-sigle="LA"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-la);"></div><strong>LA - Libéraux et apparentés</strong></div><p>Libertés économiques.</p><div class="meta">7 députés · Prés. : Kagami</div></div>
+                    <div class="groupe-mini" data-sigle="RPF"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-rpf);"></div><strong>RPF - Puissance Française</strong></div><p>Force Républicaine, souverainisme.</p><div class="meta">8 députés · Prés. : RPF Vianney</div></div>
+                    <div class="groupe-mini" data-sigle="IRL"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-irl);"></div><strong>IRL - Identité, République & Liberté</strong></div><p>Droite républicaine et conservatrice.</p><div class="meta">7 députés · Prés. : Nathan_Bloom</div></div>
+                    <div class="groupe-mini" data-sigle="UM"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-um);"></div><strong>UM - Union pour la Monarchie</strong></div><p>Droite monarchiste et traditions.</p><div class="meta">6 députés · Prés. : Chen</div></div>
+                    <div class="groupe-mini" data-sigle="NI"><div class="groupe-mini-top"><div class="groupe-dot" style="background:var(--color-ni);"></div><strong>NI - Non inscrit</strong></div><p>Députés sans groupe.</p><div class="meta">2 députés</div></div>
                 </div>
             </details>
         </div>
@@ -445,6 +449,9 @@
                 <div id="groupe-president-bloc" hidden>Président Groupe : <span id="groupe-president"></span></div>
             </div>
         </div>
+    </div>
+    <div class="reveal" style="text-align:center;margin-top:18px;">
+        <a class="agenda-plus" href="/assemblee/">Explorer L’Assemblée en chiffres</a>
     </div>
 </section>
 
@@ -786,6 +793,40 @@
     </div>
 </section>
 
+<section id="outils" style="padding-top:16px;">
+    <div class="section-header reveal">
+        <span class="section-kicker">Sur le site</span>
+        <h2 class="section-title">Les <span>outils</span> FSE</h2>
+        <p class="section-subtitle">Explore les votes de L’Hémicycle, crée tes affiches, pose tes questions et retrouve ton QG.</p>
+    </div>
+    <div class="outils-grille reveal">
+        <a class="outil-carte" href="/assemblee/">
+            <span class="outil-ico" aria-hidden="true">🏛️</span>
+            <span class="outil-titre">L’Assemblée en chiffres</span>
+            <span class="outil-desc">Participation, cohésion des groupes, votes serrés et fiches des 49 députés.</span>
+            <span class="outil-lien">Explorer →</span>
+        </a>
+        <a class="outil-carte" href="/studio/">
+            <span class="outil-ico" aria-hidden="true">🎨</span>
+            <span class="outil-titre">Le Studio FSE</span>
+            <span class="outil-desc">Résultat d’un vote, carte de député, citation ou message : une affiche prête à partager.</span>
+            <span class="outil-lien">Créer une affiche →</span>
+        </a>
+        <a class="outil-carte" href="/demande/">
+            <span class="outil-ico" aria-hidden="true">💬</span>
+            <span class="outil-titre">Pose ta question</span>
+            <span class="outil-desc">Qui a voté quoi ? La réponse est calculée à partir des données publiques.</span>
+            <span class="outil-lien">Ouvrir →</span>
+        </a>
+        <a class="outil-carte" href="/qg/">
+            <span class="outil-ico" aria-hidden="true">🎯</span>
+            <span class="outil-titre">Mon QG</span>
+            <span class="outil-desc">Sondages, agenda, notifications, badges et ton bilan si tu es député·e.</span>
+            <span class="outil-lien">Ouvrir mon QG →</span>
+        </a>
+    </div>
+</section>
+
 <section style="padding:0 5%;max-width:1360px;margin:0 auto;">
     <div class="cta-compact reveal">
         <h2 data-contenu="cta_titre">Prêt à faire entendre votre voix ?</h2>
@@ -824,6 +865,10 @@
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
         <span class="app-tab-txt">Votes</span>
     </a>
+    <a href="/outils/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M10 13v2.5h4V13"/></svg></span>
+        <span class="app-tab-txt">Outils</span>
+    </a>
     <a href="/membre/" class="app-tab" id="app-tab-membres">
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.2"/></svg></span>
         <span class="app-tab-txt">Membres</span>
@@ -860,6 +905,10 @@
             <a href="#presse">Presse</a>
             <a href="/votes/">Votes</a>
             <a href="/sondages/">Sondages</a>
+            <a href="/assemblee/">Assemblée en chiffres</a>
+            <a href="/studio/">Studio</a>
+            <a href="/demande/">Pose ta question</a>
+            <a href="/qg/">Mon QG</a>
             <a href="/compte/">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
@@ -1165,26 +1214,74 @@
         if (!container) return;
 
         const style = getComputedStyle(document.documentElement);
-        const colors = {
-            ic: style.getPropertyValue('--color-ic').trim(),
-            fse: style.getPropertyValue('--color-fse').trim(),
-            dh: style.getPropertyValue('--color-dh').trim(),
-            la: style.getPropertyValue('--color-la').trim(),
-            rpf: style.getPropertyValue('--color-rpf').trim(),
-            irl: style.getPropertyValue('--color-irl').trim(),
-            um: style.getPropertyValue('--color-um').trim()
+        // Couleurs et classes des pastilles de l'accueil (celles d'avant ; seule la couleur de NI est nouvelle).
+        const STYLES = {
+            IC: { variable: '--color-ic', classe: 'color-ic' },
+            SEC: { variable: '--color-fse', classe: 'color-fse fse' },
+            DH: { variable: '--color-dh', classe: 'color-dh' },
+            LA: { variable: '--color-la', classe: 'color-la' },
+            RPF: { variable: '--color-rpf', classe: 'color-rpf' },
+            IRL: { variable: '--color-irl', classe: 'color-irl' },
+            UM: { variable: '--color-um', classe: 'color-um' },
+            NI: { variable: '--color-ni', classe: 'color-ni' }
         };
+        const couleur = sigle => style.getPropertyValue(STYLES[sigle].variable).trim();
 
-        const groups = [
-            { id: 'IC', seats: 8, color: colors.ic },
-            { id: 'FSE', seats: 6, color: colors.fse },
-            { id: 'DH', seats: 6, color: colors.dh },
-            { id: 'LA', seats: 7, color: colors.la },
-            { id: 'RPF', seats: 8, color: colors.rpf },
-            { id: 'IRL', seats: 8, color: colors.irl },
-            { id: 'UM', seats: 6, color: colors.um }
+        // Valeurs par défaut (= chambre.json du jour). L'arc est recalé sur /chambre.json au chargement,
+        // la même source que « L'Assemblée en chiffres » (/assemblee/).
+        const GROUPES_DEPART = [
+            { id: 'IC', seats: 7 },
+            { id: 'SEC', seats: 6 },
+            { id: 'DH', seats: 6 },
+            { id: 'LA', seats: 7 },
+            { id: 'RPF', seats: 8 },
+            { id: 'IRL', seats: 7 },
+            { id: 'UM', seats: 6 },
+            { id: 'NI', seats: 2 }
         ];
 
+        // Composition lue dans chambre.json : [{ id, seats }] dans l'ordre du fichier, ou null si un groupe
+        // est inconnu ou un décompte invalide (on garde alors les valeurs par défaut, sans rien casser).
+        function groupesDepuisChambre(chambre) {
+            const liste = chambre && Array.isArray(chambre.groupes) ? chambre.groupes : null;
+            if (!liste || !liste.length) return null;
+            const vus = new Set(), groupes = [];
+            for (const g of liste) {
+                const sigle = g && typeof g.sigle === 'string' ? g.sigle.trim().toUpperCase() : '';
+                const sieges = g ? Number(g.sieges) : NaN;
+                if (!STYLES[sigle] || vus.has(sigle) || !Number.isFinite(sieges) || sieges <= 0) return null;
+                vus.add(sigle);
+                groupes.push({ id: sigle, seats: sieges });
+            }
+            return groupes;
+        }
+
+        // Met les cartes « Détails » dans l'ordre de chambre.json et y inscrit les décomptes du jour.
+        function majDetails(liste) {
+            const grille = document.querySelector('.groupes-compact-grid');
+            if (!grille) return;
+            const parSigle = new Map([...grille.querySelectorAll('.groupe-mini')].map(c => [c.dataset.sigle, c]));
+            liste.forEach(g => {
+                const carte = parSigle.get(g.id);
+                if (!carte) return;
+                const meta = carte.querySelector('.meta');
+                if (meta) {
+                    const texte = meta.textContent;
+                    const i = texte.indexOf('·');
+                    meta.textContent = g.seats + (g.seats > 1 ? ' députés' : ' député') + (i >= 0 ? texte.slice(i) : '');
+                }
+                grille.append(carte); // remet la carte à sa place dans l'ordre de chambre.json
+                parSigle.delete(g.id);
+            });
+            parSigle.forEach(c => { c.hidden = true; }); // groupe retiré de chambre.json : carte masquée
+            const resume = document.querySelector('.groupes-details summary');
+            if (resume) {
+                const nb = liste.filter(g => g.id !== 'NI').length;
+                resume.textContent = 'Détails des ' + nb + ' groupes' + (liste.some(g => g.id === 'NI') ? ' et des non-inscrits' : '');
+            }
+        }
+
+        function dessiner(groups) {
         const totalSeats = groups.reduce((acc, curr) => acc + curr.seats, 0);
         const width = 600;
         const height = 350;
@@ -1222,7 +1319,7 @@
             ].join(' ');
 
             svgContent += `<g class="arc" data-i="${idx}" tabindex="0" role="button" aria-pressed="false" aria-label="Groupe ${group.id}, ${group.seats} députés">`
-                + `<path d="${pathData}" fill="${group.color}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`
+                + `<path d="${pathData}" fill="${couleur(group.id)}" stroke="var(--bg-card)" stroke-width="10" stroke-linejoin="round" />`
                 + `</g>`;
             currentAngle = endAngle;
         });
@@ -1231,10 +1328,22 @@
         container.innerHTML = svgContent;
 
         // ===== Interaction : clic sur un groupe => fiche (données lues dans « Détails des groupes ») =====
+        // La légende est créée à partir de la même liste que l'arc (une seule copie des chiffres).
         const legende = container.parentElement.querySelector('.hemicycle-legend');
+        if (legende) {
+            legende.textContent = '';
+            groups.forEach(g => {
+                const p = document.createElement('div');
+                p.className = 'legend-item ' + STYLES[g.id].classe;
+                p.textContent = g.id + ' ' + g.seats;
+                legende.append(p);
+            });
+        }
         const arcs = [...container.querySelectorAll('.arc')];
         const pastilles = legende ? [...legende.querySelectorAll('.legend-item')] : [];
         // Fiche lue dans « Détails des groupes » à chaque affichage (le groupe SEC est mis à jour par parti.js).
+        const ancienne = document.getElementById('groupe-fiche');
+        if (ancienne) ancienne.remove();
         const zone = document.createElement('div');
         zone.id = 'groupe-fiche';
         zone.className = 'groupe-fiche';
@@ -1252,7 +1361,7 @@
                 return;
             }
             const g = groups[choisi];
-            const mini = document.querySelectorAll('.groupes-compact-grid .groupe-mini')[choisi];
+            const mini = document.querySelector('.groupes-compact-grid .groupe-mini[data-sigle="' + g.id + '"]');
             const meta = (mini && mini.querySelector('.meta') || {}).textContent || '';
             const f = mini ? {
                 nom: (mini.querySelector('strong') || {}).textContent || g.id,
@@ -1282,7 +1391,7 @@
                 stats.append(d);
             });
             boite.append(tete, desc, stats);
-            if (g.id === 'FSE') {
+            if (g.id === 'SEC') {
                 const lien = document.createElement('button');
                 lien.type = 'button';
                 lien.className = 'fiche-link';
@@ -1326,6 +1435,25 @@
             auClavier(p, i);
         });
         afficher();
+        }
+
+        let groupes = GROUPES_DEPART;
+        dessiner(groupes);
+
+        // Recalage sur chambre.json : l'accueil affiche ainsi toujours les mêmes chiffres que /assemblee/.
+        fetch('/chambre.json')
+            .then(rep => { if (!rep.ok) throw new Error('HTTP ' + rep.status); return rep.json(); })
+            .then(chambre => {
+                const nouveaux = groupesDepuisChambre(chambre);
+                if (!nouveaux) return;
+                majDetails(nouveaux);
+                const identique = nouveaux.length === groupes.length
+                    && nouveaux.every((g, i) => g.id === groupes[i].id && g.seats === groupes[i].seats);
+                if (identique) return;
+                groupes = nouveaux;
+                dessiner(groupes);
+            })
+            .catch(() => { /* pas de chambre.json : l'arc garde ses chiffres par défaut */ });
     });
 </script>
 <script src="animations.js?v=13"></script>
@@ -1421,12 +1549,13 @@ document.querySelectorAll('a[target="_blank"]').forEach(a => {
 <script src="parti.js?v=11"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=7"></script>
+<script src="/comptes-commun.js?v=8"></script>
 <script src="/notifications.js?v=5"></script>
 <script src="agenda.js?v=4"></script>
 <script src="/comptes.js?v=15"></script>
-<script src="/recherche.js?v=2"></script>
+<script src="/recherche.js?v=4"></script>
 <script src="/tutoriel.js?v=6"></script>
-<script src="/pwa.js?v=45"></script>
+<script src="/menu-outils.js?v=1"></script>
+<script src="/pwa.js?v=54"></script>
 </body>
 </html>

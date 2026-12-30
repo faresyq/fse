@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Profil — Membres — FSE | Fédération Socialiste et Écologiste</title>
-    <meta name="description" content="Profil public d’un membre du site de la Fédération Socialiste et Écologiste (FSE) : photo, rôle, bio, rôles Discord et annonces publiées.">
+    <meta name="description" content="Profil public d’un membre du site de la Fédération Socialiste et Écologiste (FSE) : photo, rôle, bio, rôles Discord, annonces publiées, bilan de député et activité publique.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fse.my.to/profil/">
     <link rel="canonical" href="https://fse.my.to/profil/">
     <meta property="og:title" content="Profil — Membres — FSE | Fédération Socialiste et Écologiste">
-    <meta property="og:description" content="Le profil public d’un membre de la FSE : photo, rôle, bio et annonces.">
+    <meta property="og:description" content="Le profil public d’un membre de la FSE : photo, rôle, bio, annonces, bilan de député et activité publique.">
     <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -32,7 +32,7 @@
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=43">
+    <link rel="stylesheet" href="/style.css?v=51">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -82,6 +82,16 @@
         <a href="/#faq">FAQ</a>
         <a href="/#membres">Membres</a>
         <a href="/#presse">Presse</a>
+
+        <div class="nav-outils">
+            <a href="/outils/" class="nav-outils-lien">Outils</a>
+            <div class="nav-outils-menu" id="nav-outils-menu" role="group" aria-label="Les outils FSE">
+                <a href="/assemblee/"><span aria-hidden="true">🏛️</span> L’Assemblée en chiffres</a>
+                <a href="/studio/"><span aria-hidden="true">🎨</span> Le Studio FSE</a>
+                <a href="/demande/"><span aria-hidden="true">💬</span> Pose ta question</a>
+                <a href="/qg/"><span aria-hidden="true">🎯</span> Mon QG</a>
+            </div>
+        </div>
 
         <div class="mobile-menu-options"></div>
 
@@ -165,6 +175,10 @@
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
         <span class="app-tab-txt">Votes</span>
     </a>
+    <a href="/outils/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M10 13v2.5h4V13"/></svg></span>
+        <span class="app-tab-txt">Outils</span>
+    </a>
     <a href="/membre/" class="app-tab actif" id="app-tab-membres" aria-current="page">
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.2"/></svg></span>
         <span class="app-tab-txt">Membres</span>
@@ -201,6 +215,10 @@
             <a href="/#presse">Presse</a>
             <a href="/votes/">Votes</a>
             <a href="/sondages/">Sondages</a>
+            <a href="/assemblee/">Assemblée en chiffres</a>
+            <a href="/studio/">Studio</a>
+            <a href="/demande/">Pose ta question</a>
+            <a href="/qg/">Mon QG</a>
             <a href="/compte/">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
@@ -224,14 +242,16 @@
 <script src="/hiver-musique.js?v=2"></script>
 <script src="/animations.js?v=13"></script>
 <script src="/themes.js?v=2"></script>
-<script src="/page-commune.js?v=10"></script>
+<script src="/page-commune.js?v=11"></script>
 <script src="/supabase.min.js"></script>
 <script src="/config-supabase.js"></script>
-<script src="/comptes-commun.js?v=7"></script>
+<script src="/comptes-commun.js?v=8"></script>
 <script src="/notifications.js?v=5"></script>
-<script src="/profil.js?v=4"></script>
-<script src="/recherche.js?v=2"></script>
+<script src="/stats-assemblee.js"></script>
+<script src="/profil.js?v=5"></script>
+<script src="/recherche.js?v=4"></script>
 <script src="/tutoriel.js?v=6"></script>
-<script src="/pwa.js?v=45"></script>
+<script src="/menu-outils.js?v=1"></script>
+<script src="/pwa.js?v=54"></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
 // ===== PAGE /profil/ : profil public d'un membre =====
 // Adresse : /profil/?id=<identifiant> (ou /profil/?nom=<nom>, ou /profil/<nom> redirigé par 404.html).
-// Affiche la photo, le rôle, la fiche, les rôles Discord, la bio et les annonces publiées du membre.
-// Les données viennent de Supabase (vue profils_publics, annonces).
+// Affiche la photo, le rôle, la fiche, les rôles Discord, la bio et les annonces publiées du membre,
+// ainsi que les données publiques de son compte : bilan de député (votes.json + chambre.json),
+// votes aux sondages publics et présences annoncées à l'agenda (vues Supabase), badges publics.
+// Rien de personnel n'est affiché (ni e-mail, ni notifications, ni sondages privés).
 (function () {
     const section = document.getElementById('profil-page');
     if (!section || !window.FSEComptes) return;
@@ -9,8 +11,9 @@
     const {
         LIBELLE_ROLE, REACTIONS, el, dateFr, adresseProfil, estUrlAvatar, remplirAvatar, copierTexte, remplirTexteAvecLiens, sb,
         chargerProfilPublic, chargerProfilPublicParNom, chargerAnnonces, chargerReactions, chargerReponsesAnnonces,
-        zoneReponsesAnnonce, chargerMoi, estModerateur, tableDisponible
+        zoneReponsesAnnonce, chargerMoi, estModerateur, tableDisponible, chargerActivitePublique
     } = window.FSEComptes;
+    const A = window.FSEAssemblee || null;
 
     const zoneChargement = document.getElementById('profil-chargement');
     const vueProfil = document.getElementById('profil-vue');
@@ -34,6 +37,9 @@
     let zoneAnnoncesProfil = null;
     let zoneListeAnnonces = null;
     let zoneStatsProfil = null;
+    let zoneBadgesProfil = null;
+    let zoneAssembleeProfil = null;
+    let zoneActiviteProfil = null;
     let presidentGroupe = null; // nom du président du groupe SEC (groupe.json), chargé une seule fois
 
     // Président du groupe SEC : même source que l'accueil et l'annuaire (groupe.json).
@@ -231,6 +237,144 @@
         if (lues) reponses = lues;
     }
 
+    // ===== Données publiques complémentaires : bilan à l'Assemblée, activité, badges =====
+    function aujourdHuiIso() {
+        if (A) return A.aujourdHuiIso();
+        const d = new Date();
+        const p = n => (n < 10 ? '0' : '') + n;
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    function presencesAVenir(activite) {
+        const liste = Array.isArray(activite && activite.presences) ? activite.presences : [];
+        const jour = aujourdHuiIso();
+        return liste.filter(e => e && String(e.date || '').slice(0, 10) >= jour);
+    }
+
+    // Bilan de député : mêmes tuiles, rangs et règles de badges que « Mon QG » (stats-assemblee.js).
+    function afficherBilanProfil(d, m) {
+        if (!zoneAssembleeProfil) return;
+        zoneAssembleeProfil.textContent = '';
+        const carte = el('section', 'compte-carte profil-carte');
+        const tete = el('div', 'profil-section-tete');
+        tete.appendChild(el('h3', 'profil-section-titre', 'À l’Assemblée'));
+        const grp = el('span', 'ass-badge-groupe');
+        grp.style.setProperty('--g', d.couleur);
+        grp.append(el('span', 'ass-badge-point'), el('span', '', d.groupeNom + (d.president ? ' · Président·e' : '')));
+        tete.appendChild(grp);
+        if (!d.actif) tete.appendChild(el('span', 'ass-badge', 'N’est plus en poste'));
+        carte.appendChild(tete);
+        carte.appendChild(el('p', 'compte-aide', d.actif
+            ? 'Député·e en poste' + (d.depuis ? ' depuis le ' + A.dateFr(d.depuis) : '') + ' · ' + m.legislature.nom + '. Chiffres calculés depuis les votes publics, mis à jour automatiquement.'
+            : 'A siégé pendant la ' + m.legislature.nom + (d.periodeFin ? ', jusqu’au ' + A.dateFr(d.periodeFin) : '') + '.'));
+        const bilan = A.bilanDepute(d, m);
+        const tuiles = el('div', 'ass-tuiles');
+        bilan.tuiles.forEach(t => {
+            const tuile = el('div', 'ass-tuile');
+            tuile.append(el('span', 'ass-tuile-val', t.val), el('span', 'ass-tuile-lib', t.lib));
+            if (t.sub) tuile.appendChild(el('span', 'ass-tuile-sub', t.sub));
+            tuiles.appendChild(tuile);
+        });
+        carte.appendChild(tuiles);
+        if (bilan.rangs.length) carte.appendChild(el('p', 'profil-bilan-rangs', 'Classements : ' + bilan.rangs.join(' · ') + '.'));
+
+        const actions = el('div', 'profil-actions');
+        const fiche = el('a', 'compte-btn primaire', 'Voir sa fiche complète');
+        fiche.href = '/assemblee/#depute-' + encodeURIComponent(d.slug);
+        const affiche = el('a', 'compte-btn discret', 'Créer son affiche');
+        affiche.href = '/studio/?depute=' + encodeURIComponent(d.slug);
+        actions.append(fiche, affiche);
+        if (d.id) {
+            const hemi = el('a', 'compte-btn discret', 'Voir sur L’Hémicycle');
+            hemi.href = 'https://assemblee.hemicycle.org/deputies/' + encodeURIComponent(d.id);
+            hemi.target = '_blank';
+            hemi.rel = 'noopener noreferrer';
+            actions.appendChild(hemi);
+        }
+        carte.appendChild(actions);
+        zoneAssembleeProfil.appendChild(carte);
+        zoneAssembleeProfil.hidden = false;
+    }
+
+    // Activité publique : votes aux sondages publics (jamais les sondages réservés à certains rôles) et présences.
+    function afficherActiviteProfil(act) {
+        if (!zoneActiviteProfil) return;
+        zoneActiviteProfil.textContent = '';
+        const votes = Array.isArray(act && act.votes) ? act.votes : null;
+        const aVenir = presencesAVenir(act);
+        const montrerVotes = votes !== null && votes.length > 0;
+        const montrerPresences = aVenir.length > 0;
+        if (!montrerVotes && !montrerPresences) {
+            zoneActiviteProfil.hidden = true;
+            return;
+        }
+        const carte = el('section', 'compte-carte profil-carte');
+        carte.appendChild(el('h3', 'profil-section-titre', 'Activité publique'));
+        carte.appendChild(el('p', 'compte-aide', 'Ce que ce membre fait publiquement sur le site : ses votes aux sondages ouverts à tous les rôles et ses présences annoncées à l’agenda. Les sondages réservés à certains rôles restent privés.'));
+        if (montrerVotes) {
+            const sous = el('div', 'profil-sous-titre');
+            sous.append(document.createTextNode('Votes aux sondages publics'), el('span', '', votes.length + (votes.length > 1 ? ' votes' : ' vote')));
+            carte.appendChild(sous);
+            const ul = el('ul', 'profil-votes-liste');
+            votes.forEach(v => {
+                const li = el('li', 'profil-vote');
+                li.appendChild(el('span', 'profil-vote-question', v.question || 'Sondage'));
+                li.appendChild(el('span', 'profil-vote-reponse', v.abstention ? 'S’est abstenu·e' : 'A voté « ' + (v.option || '—') + ' »'));
+                if (v.creeLe) li.appendChild(el('time', 'profil-vote-date', dateFr(v.creeLe)));
+                ul.appendChild(li);
+            });
+            carte.appendChild(ul);
+        }
+        if (montrerPresences) {
+            const sous = el('div', 'profil-sous-titre');
+            sous.append(document.createTextNode('Prochaines présences'), el('span', '', aVenir.length + (aVenir.length > 1 ? ' événements' : ' événement')));
+            carte.appendChild(sous);
+            const ul = el('ul', 'profil-presences-liste');
+            aVenir.forEach(e => {
+                const li = el('li');
+                const a = el('a', 'profil-presence');
+                a.href = '/agenda/';
+                a.appendChild(el('span', 'profil-presence-date', A ? A.dateCourte(e.date) : dateFr(e.date)));
+                a.appendChild(el('span', 'profil-presence-titre', e.titre || 'Événement'));
+                if (e.lieu) a.appendChild(el('span', 'profil-presence-lieu', e.lieu));
+                a.appendChild(el('span', 'ass-badge' + (e.reponse === 'participe' ? ' ass-statut-adopted' : ''), e.reponse === 'participe' ? 'Présent·e' : 'Peut-être'));
+                li.appendChild(a);
+                ul.appendChild(li);
+            });
+            carte.appendChild(ul);
+        }
+        zoneActiviteProfil.appendChild(carte);
+        zoneActiviteProfil.hidden = false;
+    }
+
+    // Badges publics : uniquement ceux qui se calculent depuis les données publiques (jamais les sondages privés).
+    function afficherBadgesProfil(d, act) {
+        if (!zoneBadgesProfil) return;
+        zoneBadgesProfil.textContent = '';
+        const liste = [];
+        const votes = Array.isArray(act && act.votes) ? act.votes : [];
+        const aVenir = presencesAVenir(act);
+        if (votes.length) liste.push(['🗳️', 'Voix militante', 'A voté à au moins un sondage public.']);
+        if (aVenir.length) liste.push(['🙋', 'Sur le terrain', 'A annoncé sa présence à ' + aVenir.length + ' événement' + (aVenir.length > 1 ? 's' : '') + ' à venir.']);
+        if (d && A) A.badgesDepute(d).filter(b => b.ok).forEach(b => liste.push([b.emoji, b.nom, b.desc]));
+        if (!liste.length) {
+            zoneBadgesProfil.hidden = true;
+            return;
+        }
+        zoneBadgesProfil.appendChild(el('h3', '', 'Badges'));
+        const rang = el('div', 'profil-badges');
+        liste.forEach(([ico, nom, desc]) => {
+            const puce = el('span', 'profil-badge');
+            puce.title = desc;
+            const emoji = el('span', 'profil-badge-ico', ico);
+            emoji.setAttribute('aria-hidden', 'true');
+            puce.append(emoji, el('span', '', nom));
+            rang.appendChild(puce);
+        });
+        zoneBadgesProfil.appendChild(rang);
+        zoneBadgesProfil.hidden = false;
+    }
+
     // ===== Affichage du profil =====
     async function afficherProfilId(id) {
         const r = await chargerProfilPublic(id);
@@ -261,7 +405,7 @@
         const ogTitre = document.querySelector('meta[property="og:title"]');
         if (ogTitre) ogTitre.setAttribute('content', p.nom + ' — Profil — FSE');
         const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) metaDesc.setAttribute('content', 'Profil public de ' + p.nom + ' sur le site de la Fédération Socialiste et Écologiste (FSE) : photo, rôle, bio et annonces publiées.');
+        if (metaDesc) metaDesc.setAttribute('content', 'Profil public de ' + p.nom + ' sur le site de la Fédération Socialiste et Écologiste (FSE) : photo, rôle, bio, annonces publiées, bilan de député et activité publique.');
 
         const presidentDuGroupe = estPresidentGroupe(p) && p.role !== 'president';
         const roleTxt = LIBELLE_ROLE[p.role] || 'Visiteur';
@@ -334,15 +478,31 @@
             compte.href = '/compte/';
             actions.append(compte);
         }
+        zoneBadgesProfil = el('div', 'profil-badges-bloc');
+        zoneBadgesProfil.hidden = true;
         carte.append(actions, etatPartage);
+        carte.insertBefore(zoneBadgesProfil, actions);
         zoneProfil.append(carte);
+
+        zoneAssembleeProfil = el('div', 'profil-bloc');
+        zoneAssembleeProfil.id = 'profil-assemblee';
+        zoneAssembleeProfil.hidden = true;
+        zoneActiviteProfil = el('div', 'profil-bloc');
+        zoneActiviteProfil.id = 'profil-activite';
+        zoneActiviteProfil.hidden = true;
+        zoneProfil.append(zoneAssembleeProfil, zoneActiviteProfil);
 
         zoneAnnoncesProfil = el('div', 'profil-annonces');
         zoneAnnoncesProfil.append(el('h3', 'profil-section-titre', 'Annonces publiées'));
         zoneListeAnnonces = el('div', 'profil-annonces-liste');
         zoneAnnoncesProfil.append(zoneListeAnnonces);
         zoneProfil.append(zoneAnnoncesProfil);
-        const annonces = await chargerAnnonces();
+        // Annonces, bilan de député (fichiers publics) et activité publique (vues Supabase) chargés ensemble.
+        const [annonces, modele, activite] = await Promise.all([
+            chargerAnnonces(),
+            A && p.fiche ? A.charger().then(r => r.modele).catch(() => null) : Promise.resolve(null),
+            chargerActivitePublique(p.id).catch(() => ({ votes: null, presences: null }))
+        ]);
         if (!Array.isArray(annonces)) {
             annoncesProfil = [];
             zoneListeAnnonces.append(el('p', 'compte-vide', 'Lecture des annonces impossible pour le moment.'));
@@ -350,6 +510,10 @@
             annoncesProfil = annonces.filter(a => a.auteurId === p.id && !a.brouillon && !a.archivee);
             afficherAnnoncesProfil();
         }
+        const depute = (modele && A && p.fiche) ? (modele.deputeParCle.get(A.cleNom(p.fiche)) || null) : null;
+        if (depute) afficherBilanProfil(depute, modele);
+        afficherActiviteProfil(activite);
+        afficherBadgesProfil(depute, activite);
         if (zoneChargement) zoneChargement.hidden = true;
         vueProfil.hidden = false;
     }

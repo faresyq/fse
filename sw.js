@@ -6,7 +6,7 @@
 // Pour une nouvelle version : changer VERSION ci-dessous, passer les ?v= des pages à la nouvelle
 // valeur, puis mettre à jour la liste A_METTRE_EN_CACHE (et ?v= dans pwa.js).
 
-const VERSION = 'v55';
+const VERSION = 'v64';
 const CACHE = 'fse-' + VERSION;
 const PAGE_HORS_LIGNE = '/hors-ligne.html';
 
@@ -19,17 +19,23 @@ const A_METTRE_EN_CACHE = [
     '/compte/',
     '/membre/',
     '/profil/',
+    '/assemblee/',
+    '/studio/',
+    '/demande/',
+    '/outils/',
+    '/qg/',
     '/confidentialite/',
     '/mentions-legales/',
     '/404.html',
     PAGE_HORS_LIGNE,
     // Feuille de style, scripts et polices
-    '/style.css?v=43',
+    '/style.css?v=51',
     '/animations.js?v=13',
     '/themes.js?v=2',
-    '/page-commune.js?v=10',
+    '/page-commune.js?v=11',
+    '/menu-outils.js?v=1',
     '/parti.js?v=11',
-    '/pwa.js?v=45',
+    '/pwa.js?v=54',
     '/tutoriel.js?v=6',
     '/hiver-neige.js?v=2',
     '/hiver-yetis.js?v=2',
@@ -38,14 +44,19 @@ const A_METTRE_EN_CACHE = [
     '/votes.js',
     '/agenda.js?v=4',
     '/comptes.js?v=15',
-    '/comptes-commun.js?v=7',
+    '/comptes-commun.js?v=8',
     '/compte.js?v=16',
     '/notifications.js?v=5',
     '/push-notifications.js?v=4',
-    '/recherche.js?v=2',
+    '/recherche.js?v=4',
+    '/stats-assemblee.js',
+    '/assemblee.js',
+    '/studio.js',
+    '/demande.js',
+    '/qg.js',
     '/sondages.js?v=2',
     '/membre.js?v=5',
-    '/profil.js?v=4',
+    '/profil.js?v=5',
     '/config-supabase.js',
     '/supabase.min.js',
     '/fonts/inter.woff2',
@@ -54,6 +65,7 @@ const A_METTRE_EN_CACHE = [
     '/parti.json',
     '/groupe.json',
     '/votes.json',
+    '/chambre.json',
     '/direct.json',
     // Icônes, logos et images
     '/manifest.webmanifest',

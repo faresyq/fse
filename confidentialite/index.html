@@ -36,7 +36,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=43">
+    <link rel="stylesheet" href="/style.css?v=51">
 
     <!-- Données structurées pour les moteurs de recherche -->
     <script type="application/ld+json">
@@ -86,6 +86,16 @@
         <a href="/#faq">FAQ</a>
         <a href="/#membres">Membres</a>
         <a href="/#presse">Presse</a>
+
+        <div class="nav-outils">
+            <a href="/outils/" class="nav-outils-lien">Outils</a>
+            <div class="nav-outils-menu" id="nav-outils-menu" role="group" aria-label="Les outils FSE">
+                <a href="/assemblee/"><span aria-hidden="true">🏛️</span> L’Assemblée en chiffres</a>
+                <a href="/studio/"><span aria-hidden="true">🎨</span> Le Studio FSE</a>
+                <a href="/demande/"><span aria-hidden="true">💬</span> Pose ta question</a>
+                <a href="/qg/"><span aria-hidden="true">🎯</span> Mon QG</a>
+            </div>
+        </div>
 
         <div class="mobile-menu-options"></div>
 
@@ -151,7 +161,9 @@
                 <li><strong>Réponses aux annonces</strong> : nom affiché, rôle, texte et date de la réponse, visibles sous l’annonce par toutes les personnes, avec ou sans compte ;</li>
                 <li><strong>Réactions aux annonces</strong> : nombre de réactions par annonce et par type (✅, 👏, ❤️, ❓). Le nom des personnes qui réagissent n’est visible que par l’auteur de l’annonce et les modérateurs ;</li>
                 <li><strong>Agenda</strong> : date, titre, description, lieu et liens des événements publiés ;</li>
-                <li><strong>Présence aux événements</strong> : nombre de « Je participe », « Peut-être » et « Absent » par événement, sans les noms.</li>
+                <li><strong>Présence aux événements</strong> : nombre de « Je participe », « Peut-être » et « Absent » par événement, sans les noms. Sur le profil public d’un membre figurent aussi ses réponses « Je participe » et « Peut-être » aux événements à venir (jamais « Absent ») ;</li>
+                <li><strong>Votes aux sondages publics</strong> : quand un sondage est ouvert à tous les rôles et que ses résultats sont visibles (affichés avant la clôture, ou sondage clôturé), le profil public du membre indique le sondage, l’option choisie ou l’abstention, et la date. Les sondages réservés à certains rôles restent privés et n’apparaissent jamais sur le profil public ;</li>
+                <li><strong>Bilan de député et badges publics</strong> : groupe, participation, scrutins sans vote, loyauté au groupe, accord avec le SEC, rang aux classements et badges correspondants (« Assidu·e à l’Assemblée », « Fidèle à sa ligne », « Voix militante », « Sur le terrain »), calculés depuis les votes publics de L’Hémicycle et l’activité publique ci-dessus.</li>
             </ul>
         </div>
 
@@ -164,8 +176,8 @@
                 <li><strong>Compte Discord</strong> : nom d’utilisateur, identifiant et rôles lus dans le serveur Discord de l’Hémicycle à la connexion. L’identifiant Discord sert à relier la fiche « Nos membres » ; les rôles Discord et la fiche « Nos membres » donnent le rôle sur le site ; à défaut, le compte est « visiteur ».</li>
                 <li><strong>Permissions en plus du rôle</strong> : agenda, sondages, annonces ou modération, cochées par le modérateur pour un compte. Elles sont visibles par la personne concernée et par le modérateur.</li>
                 <li><strong>Réaction aux annonces</strong> : le type de réaction choisi sur une annonce (un seul par annonce, modifiable) est lié au compte. Seule la personne concernée voit sa propre réaction ; l’auteur de l’annonce et les modérateurs voient la liste des personnes qui ont réagi (nom et type de réaction) ; les autres, connectés ou non, ne voient que les compteurs par type.</li>
-                <li><strong>Sondages internes</strong> : question, options, rôles autorisés à voter, date de clôture éventuelle, votes et abstentions. Chaque sondage est visible et votable par les rôles choisis par la personne qui le lance, ainsi que par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages »). Chaque compte a un seul vote ou une seule abstention par sondage, modifiable tant que le sondage est ouvert. Les résultats sont affichés en nombre de voix par option et le taux de participation par rôle (nombre d’éligibles, de participants et d’abstentions), sans la liste des votants, avant la clôture si le lanceur l’a choisi, sinon une fois le sondage clôturé ; seule la personne concernée voit son propre vote ou son abstention.</li>
-                <li><strong>Réponse de présence aux événements</strong> : « Je participe », « Peut-être » ou « Absent », liée au compte et modifiable à tout moment. Seule la personne concernée voit sa propre réponse ; seuls les compteurs par événement sont publics.</li>
+                <li><strong>Sondages internes</strong> : question, options, rôles autorisés à voter, date de clôture éventuelle, votes et abstentions. Chaque sondage est visible et votable par les rôles choisis par la personne qui le lance, ainsi que par les comptes qui gèrent les sondages (bureau dont le directeur du parti, président du groupe SEC, modérateur, permission « sondages »). Chaque compte a un seul vote ou une seule abstention par sondage, modifiable tant que le sondage est ouvert. Les résultats sont affichés en nombre de voix par option et le taux de participation par rôle (nombre d’éligibles, de participants et d’abstentions), sans la liste des votants, avant la clôture si le lanceur l’a choisi, sinon une fois le sondage clôturé ; seule la personne concernée voit son propre vote ou son abstention, sauf pour un sondage ouvert à tous les rôles dont les résultats sont visibles : son vote ou son abstention figure alors aussi sur son profil public (voir « Données publiques »).</li>
+                <li><strong>Réponse de présence aux événements</strong> : « Je participe », « Peut-être » ou « Absent », liée au compte et modifiable à tout moment. Seule la personne concernée voit sa propre réponse ; seuls les compteurs par événement sont publics, ainsi que, sur son profil public, ses réponses « Je participe » et « Peut-être » aux événements à venir (jamais « Absent »).</li>
                 <li><strong>Notifications</strong> : messages créés automatiquement lors d’une nouvelle annonce, d’un sondage, d’une réponse, d’une mention « @Nom », d’une réaction, d’un changement de rôle ou de fiche, du traitement d’une demande, d’une réponse ou d’un changement de statut d’une idée, d’un rappel d’événement de l’agenda, du dernier jour pour voter ou de la clôture d’un sondage. Chaque compte ne voit et ne marque comme lues que ses propres notifications.</li>
                 <li><strong>Notifications sur le téléphone</strong> : si la personne l’active dans « Mon compte », le navigateur ou le téléphone crée un abonnement (adresse technique du service de notification, deux clés de chiffrement et nom de l’appareil). Cet abonnement est rangé dans la table <code>push_abonnements</code>, lié au compte. Seule la personne concernée voit et gère ses propres abonnements ; la fonction serveur « push » les lit pour envoyer les notifications du compte sur ses appareils, par le service de notification du navigateur (Google, Apple ou Mozilla selon l’appareil). Un appareil (un même abonnement) n’est lié qu’à un seul compte : si une autre personne se connecte sur le même navigateur et active les notifications, l’abonnement est retiré du compte précédent. La personne peut aussi choisir les types de notifications qu’elle ne veut pas recevoir sur son téléphone ; ce choix est rangé dans la table <code>push_preferences</code>, lié à son compte, et la fonction « push » ne lui envoie pas ces types.</li>
                 <li><strong>Demandes de rôle ou de fiche</strong> : type de demande, rôle ou fiche demandé, message éventuel, statut et réponse du modérateur. Visibles par la personne concernée et par le modérateur.</li>
@@ -251,6 +263,10 @@
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
         <span class="app-tab-txt">Votes</span>
     </a>
+    <a href="/outils/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M10 13v2.5h4V13"/></svg></span>
+        <span class="app-tab-txt">Outils</span>
+    </a>
     <a href="/membre/" class="app-tab" id="app-tab-membres">
         <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.2"/></svg></span>
         <span class="app-tab-txt">Membres</span>
@@ -286,6 +302,10 @@
             <a href="/#presse">Presse</a>
             <a href="/votes/">Votes</a>
             <a href="/sondages/">Sondages</a>
+            <a href="/assemblee/">Assemblée en chiffres</a>
+            <a href="/studio/">Studio</a>
+            <a href="/demande/">Pose ta question</a>
+            <a href="/qg/">Mon QG</a>
             <a href="/compte/">Mon compte</a>
             <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
         </div>
@@ -322,9 +342,10 @@
 <script src="/hiver-musique.js?v=2"></script>
 <script src="/animations.js?v=13"></script>
 <script src="/themes.js?v=2"></script>
-<script src="/page-commune.js?v=10"></script>
-<script src="/recherche.js?v=2"></script>
+<script src="/page-commune.js?v=11"></script>
+<script src="/recherche.js?v=4"></script>
 <script src="/tutoriel.js?v=6"></script>
-<script src="/pwa.js?v=45"></script>
+<script src="/menu-outils.js?v=1"></script>
+<script src="/pwa.js?v=54"></script>
 </body>
 </html>

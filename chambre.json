@@ -1,0 +1,1506 @@
+{
+  "source": "https://assemblee.hemicycle.org",
+  "legislature": "IIIe législature",
+  "groupes": [
+    {
+      "id": 20,
+      "sigle": "IC",
+      "nom": "International Communard",
+      "couleur": "#e22400",
+      "description": "Élu sur la liste USEC. Député issu du Front Communard",
+      "president": "Julien_k",
+      "sieges": 7,
+      "membres": [
+        {
+          "id": 223,
+          "nom": "Azfk48",
+          "president": false
+        },
+        {
+          "id": 33,
+          "nom": "Chipsie",
+          "president": false
+        },
+        {
+          "id": 129,
+          "nom": "hkm0428",
+          "president": false
+        },
+        {
+          "id": 27,
+          "nom": "Julien_k",
+          "president": true
+        },
+        {
+          "id": 29,
+          "nom": "miho_vrai",
+          "president": false
+        },
+        {
+          "id": 28,
+          "nom": "Morganovich",
+          "president": false
+        },
+        {
+          "id": 151,
+          "nom": "Ornicard",
+          "president": false
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "sigle": "SEC",
+      "nom": "Socialistes, Écologistes et Communalistes",
+      "couleur": "#f24545",
+      "description": "",
+      "president": "Farès",
+      "sieges": 6,
+      "membres": [
+        {
+          "id": 117,
+          "nom": "Farès",
+          "president": true
+        },
+        {
+          "id": 222,
+          "nom": "Manfoo",
+          "president": false
+        },
+        {
+          "id": 133,
+          "nom": "nyxy.doll",
+          "president": false
+        },
+        {
+          "id": 123,
+          "nom": "TheRealSpaghetti824",
+          "president": false
+        },
+        {
+          "id": 80,
+          "nom": "Ur lover R.zd ✗0",
+          "president": false
+        },
+        {
+          "id": 168,
+          "nom": "Xaltoy",
+          "president": false
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "sigle": "DH",
+      "nom": "Démocrates et Humanistes",
+      "couleur": "#e63b7a",
+      "description": "",
+      "president": "Tom",
+      "sieges": 6,
+      "membres": [
+        {
+          "id": 215,
+          "nom": "2h35",
+          "president": false
+        },
+        {
+          "id": 152,
+          "nom": "Baguette",
+          "president": false
+        },
+        {
+          "id": 107,
+          "nom": "Leaw_",
+          "president": false
+        },
+        {
+          "id": 126,
+          "nom": "Tom",
+          "president": true
+        },
+        {
+          "id": 56,
+          "nom": "Vincere",
+          "president": false
+        },
+        {
+          "id": 99,
+          "nom": "Ziak",
+          "president": false
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "sigle": "LA",
+      "nom": "Libéraux et apparentés",
+      "couleur": "#fff197",
+      "description": "",
+      "president": "Kagami",
+      "sieges": 7,
+      "membres": [
+        {
+          "id": 205,
+          "nom": "Alternativ3",
+          "president": false
+        },
+        {
+          "id": 68,
+          "nom": "Kagami",
+          "president": true
+        },
+        {
+          "id": 48,
+          "nom": "Leaf",
+          "president": false
+        },
+        {
+          "id": 83,
+          "nom": "lechat",
+          "president": false
+        },
+        {
+          "id": 130,
+          "nom": "Noxen",
+          "president": false
+        },
+        {
+          "id": 127,
+          "nom": "sp00ga",
+          "president": false
+        },
+        {
+          "id": 204,
+          "nom": "timaiiiiiiiiiiiii",
+          "president": false
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "sigle": "RPF",
+      "nom": "Rassemblement Pour la Puissance Française",
+      "couleur": "#2a0b8d",
+      "description": "Groupe parlementaire de la liste RPF du parti Force Républicaine",
+      "president": "RPF Vianney",
+      "sieges": 8,
+      "membres": [
+        {
+          "id": 134,
+          "nom": "Ash'Ken",
+          "president": false
+        },
+        {
+          "id": 14,
+          "nom": "Euler",
+          "president": false
+        },
+        {
+          "id": 218,
+          "nom": "Jackie69",
+          "president": false
+        },
+        {
+          "id": 158,
+          "nom": "jean Lassalle",
+          "president": false
+        },
+        {
+          "id": 105,
+          "nom": "Lilac",
+          "president": false
+        },
+        {
+          "id": 38,
+          "nom": "MPS Nathan",
+          "president": false
+        },
+        {
+          "id": 19,
+          "nom": "quelqu'un",
+          "president": false
+        },
+        {
+          "id": 40,
+          "nom": "RPF Vianney",
+          "president": true
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "sigle": "IRL",
+      "nom": "Identité, République & Liberté",
+      "couleur": "#001fb8",
+      "description": "Groupe de droite républicaine, libérale et conservatrice, attaché à la souveraineté nationale et aux libertés fondamentales. Nous défendons une République forte, des institutions solides et une Nation indépendante. Unis par le pragmatisme, la responsabilité et l'intérêt général.",
+      "president": "Nathan_Bloom",
+      "sieges": 7,
+      "membres": [
+        {
+          "id": 164,
+          "nom": "Helldiver n*16354",
+          "president": false
+        },
+        {
+          "id": 95,
+          "nom": "M. LIVESEY M.",
+          "president": false
+        },
+        {
+          "id": 144,
+          "nom": "M. Marion",
+          "president": false
+        },
+        {
+          "id": 51,
+          "nom": "Master_lk",
+          "president": false
+        },
+        {
+          "id": 141,
+          "nom": "Nathan_Bloom",
+          "president": true
+        },
+        {
+          "id": 45,
+          "nom": "Nolan",
+          "president": false
+        },
+        {
+          "id": 39,
+          "nom": "Poulet Méchant",
+          "president": false
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "sigle": "UM",
+      "nom": "Union pour la Monarchie",
+      "couleur": "#8558f5",
+      "description": "L'Union pour la Monarchie (UM) a pour objectif de rassembler les différentes sensibilités de droite autour de projets communs au sein de l'Hémicycle, de défendre nos traditions et notre patrimoine, et de promouvoir les valeurs conservatrices. Le groupe entend remettre l'institution monarchique au cœur du débat politique et contribuer à raviver l'idéologie monarchiste dans la vie publique.",
+      "president": "Chen",
+      "sieges": 6,
+      "membres": [
+        {
+          "id": 195,
+          "nom": "Avrolles",
+          "president": false
+        },
+        {
+          "id": 96,
+          "nom": "Chen",
+          "president": true
+        },
+        {
+          "id": 62,
+          "nom": "Duda",
+          "president": false
+        },
+        {
+          "id": 60,
+          "nom": "Hogarth",
+          "president": false
+        },
+        {
+          "id": 88,
+          "nom": "snaw",
+          "president": false
+        },
+        {
+          "id": 180,
+          "nom": "Tywin",
+          "president": false
+        }
+      ]
+    },
+    {
+      "id": 0,
+      "sigle": "NI",
+      "nom": "Non inscrit",
+      "couleur": "#929292",
+      "description": "",
+      "president": null,
+      "sieges": 2,
+      "membres": [
+        {
+          "id": 184,
+          "nom": "Comiyro",
+          "president": false
+        },
+        {
+          "id": 55,
+          "nom": "Farmer",
+          "president": false
+        }
+      ]
+    }
+  ],
+  "deputes": [
+    {
+      "id": 27,
+      "nom": "Julien_k",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": true,
+      "photo": null,
+      "bio": "Député FC\nDirecteur du FC",
+      "depuis": "2026-11-29",
+      "initiales": "JU",
+      "actif": true
+    },
+    {
+      "id": 223,
+      "nom": "Azfk48",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "AZ",
+      "actif": true
+    },
+    {
+      "id": 33,
+      "nom": "Chipsie",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "CH",
+      "actif": true
+    },
+    {
+      "id": 129,
+      "nom": "hkm0428",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "HK",
+      "actif": true
+    },
+    {
+      "id": 29,
+      "nom": "miho_vrai",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "MI",
+      "actif": true
+    },
+    {
+      "id": 28,
+      "nom": "Morganovich",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": false,
+      "photo": null,
+      "bio": "Député de la Ière et IIème législature",
+      "depuis": "2026-11-29",
+      "initiales": "MO",
+      "actif": true
+    },
+    {
+      "id": 151,
+      "nom": "Ornicard",
+      "groupe": "IC",
+      "groupeId": 20,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "OR",
+      "actif": true
+    },
+    {
+      "id": 117,
+      "nom": "Farès",
+      "groupe": "SEC",
+      "groupeId": 18,
+      "president": true,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "FA",
+      "actif": true
+    },
+    {
+      "id": 222,
+      "nom": "Manfoo",
+      "groupe": "SEC",
+      "groupeId": 18,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "MA",
+      "actif": true
+    },
+    {
+      "id": 133,
+      "nom": "nyxy.doll",
+      "groupe": "SEC",
+      "groupeId": 18,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "NY",
+      "actif": true
+    },
+    {
+      "id": 123,
+      "nom": "TheRealSpaghetti824",
+      "groupe": "SEC",
+      "groupeId": 18,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "TH",
+      "actif": true
+    },
+    {
+      "id": 80,
+      "nom": "Ur lover R.zd ✗0",
+      "groupe": "SEC",
+      "groupeId": 18,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "UR",
+      "actif": true
+    },
+    {
+      "id": 168,
+      "nom": "Xaltoy",
+      "groupe": "SEC",
+      "groupeId": 18,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "XA",
+      "actif": true
+    },
+    {
+      "id": 126,
+      "nom": "Tom",
+      "groupe": "DH",
+      "groupeId": 19,
+      "president": true,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "TO",
+      "actif": true
+    },
+    {
+      "id": 215,
+      "nom": "2h35",
+      "groupe": "DH",
+      "groupeId": 19,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "2H",
+      "actif": true
+    },
+    {
+      "id": 152,
+      "nom": "Baguette",
+      "groupe": "DH",
+      "groupeId": 19,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "BA",
+      "actif": true
+    },
+    {
+      "id": 107,
+      "nom": "Leaw_",
+      "groupe": "DH",
+      "groupeId": 19,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "LE",
+      "actif": true
+    },
+    {
+      "id": 56,
+      "nom": "Vincere",
+      "groupe": "DH",
+      "groupeId": 19,
+      "president": false,
+      "photo": null,
+      "bio": "Je suis député LRH, social-démocrate, écologiste, humaniste, pragmatique, républicain, europhile mais avant tout euro-réformiste. Mes idéaux sont une souveraineté Européenne, une révolution climatique, et une meilleure démocratie. J'appartiens au mouvement de la FEP, la France Efficace et Pragmatique.",
+      "depuis": "2026-11-29",
+      "initiales": "VI",
+      "actif": true
+    },
+    {
+      "id": 99,
+      "nom": "Ziak",
+      "groupe": "DH",
+      "groupeId": 19,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "ZI",
+      "actif": true
+    },
+    {
+      "id": 68,
+      "nom": "Kagami",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": true,
+      "photo": null,
+      "bio": "Députée de la Ière, IIeme et IIIeme législature de l’hémicycle. \nMembre du groupe parlementaire « Libéraux & Apparentés »",
+      "depuis": "2026-11-29",
+      "initiales": "KA",
+      "actif": true
+    },
+    {
+      "id": 205,
+      "nom": "Alternativ3",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "AL",
+      "actif": true
+    },
+    {
+      "id": 48,
+      "nom": "Leaf",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "LE",
+      "actif": true
+    },
+    {
+      "id": 83,
+      "nom": "lechat",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "LE",
+      "actif": true
+    },
+    {
+      "id": 130,
+      "nom": "Noxen",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "NO",
+      "actif": true
+    },
+    {
+      "id": 127,
+      "nom": "sp00ga",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": false,
+      "photo": null,
+      "bio": "pipi caca prout zizi fesse",
+      "depuis": "2026-11-29",
+      "initiales": "SP",
+      "actif": true
+    },
+    {
+      "id": 204,
+      "nom": "timaiiiiiiiiiiiii",
+      "groupe": "LA",
+      "groupeId": 14,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "TI",
+      "actif": true
+    },
+    {
+      "id": 40,
+      "nom": "RPF Vianney",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": true,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "RP",
+      "actif": true
+    },
+    {
+      "id": 134,
+      "nom": "Ash'Ken",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "AS",
+      "actif": true
+    },
+    {
+      "id": 14,
+      "nom": "Euler",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "EU",
+      "actif": true
+    },
+    {
+      "id": 218,
+      "nom": "Jackie69",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "JA",
+      "actif": true
+    },
+    {
+      "id": 158,
+      "nom": "jean Lassalle",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "JE",
+      "actif": true
+    },
+    {
+      "id": 105,
+      "nom": "Lilac",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "LI",
+      "actif": true
+    },
+    {
+      "id": 38,
+      "nom": "MPS Nathan",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-09-27",
+      "initiales": "MP",
+      "actif": true
+    },
+    {
+      "id": 19,
+      "nom": "quelqu'un",
+      "groupe": "RPF",
+      "groupeId": 15,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "QU",
+      "actif": true
+    },
+    {
+      "id": 141,
+      "nom": "Nathan_Bloom",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": true,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "NA",
+      "actif": true
+    },
+    {
+      "id": 164,
+      "nom": "Helldiver n*16354",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "HE",
+      "actif": true
+    },
+    {
+      "id": 95,
+      "nom": "M. LIVESEY M.",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": false,
+      "photo": null,
+      "bio": "No Pain No Gain.\n\nLivesey Maxime : Député IN.",
+      "depuis": "2026-11-29",
+      "initiales": "M.",
+      "actif": true
+    },
+    {
+      "id": 144,
+      "nom": "M. Marion",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "M.",
+      "actif": true
+    },
+    {
+      "id": 51,
+      "nom": "Master_lk",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "MA",
+      "actif": true
+    },
+    {
+      "id": 45,
+      "nom": "Nolan",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "NO",
+      "actif": true
+    },
+    {
+      "id": 39,
+      "nom": "Poulet Méchant",
+      "groupe": "IRL",
+      "groupeId": 17,
+      "president": false,
+      "photo": null,
+      "bio": "Je suis un méchant Poulet",
+      "depuis": "2026-11-29",
+      "initiales": "PO",
+      "actif": true
+    },
+    {
+      "id": 96,
+      "nom": "Chen",
+      "groupe": "UM",
+      "groupeId": 16,
+      "president": true,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "CH",
+      "actif": true
+    },
+    {
+      "id": 195,
+      "nom": "Avrolles",
+      "groupe": "UM",
+      "groupeId": 16,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "AV",
+      "actif": true
+    },
+    {
+      "id": 62,
+      "nom": "Duda",
+      "groupe": "UM",
+      "groupeId": 16,
+      "president": false,
+      "photo": null,
+      "bio": "Député membre de l'Union Monarchiste, membre du bureau de l'Union Monarchiste, présent sur le serveur depuis le 7 décembre 2025, député depuis l'élection du 1er juillet 2026, défendant l'héritage dans cette Assemblée corrompue jusqu'au retour de l'héritier, cherchant à reconstituer la Droite de l'Hémicycle autour du monarchisme, seul à même de défendre les valeurs de notre bord politique : ordre, travail, patrie, famille, Dieu.",
+      "depuis": "2026-11-29",
+      "initiales": "DU",
+      "actif": true
+    },
+    {
+      "id": 60,
+      "nom": "Hogarth",
+      "groupe": "UM",
+      "groupeId": 16,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "HO",
+      "actif": true
+    },
+    {
+      "id": 88,
+      "nom": "snaw",
+      "groupe": "UM",
+      "groupeId": 16,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "SN",
+      "actif": true
+    },
+    {
+      "id": 180,
+      "nom": "Tywin",
+      "groupe": "UM",
+      "groupeId": 16,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "TY",
+      "actif": true
+    },
+    {
+      "id": 184,
+      "nom": "Comiyro",
+      "groupe": "NI",
+      "groupeId": 0,
+      "president": false,
+      "photo": null,
+      "bio": "",
+      "depuis": "2026-11-29",
+      "initiales": "CO",
+      "actif": true
+    },
+    {
+      "id": 55,
+      "nom": "Farmer",
+      "groupe": "NI",
+      "groupeId": 0,
+      "president": false,
+      "photo": null,
+      "bio": "Directeur du Cabinet de la Direction.\nPrésident du Conseil constitutionnel. \n\nSpécialisé sur les questions institutionnelles, régaliennes, et constitutionnelles.",
+      "depuis": "2026-11-29",
+      "initiales": "FA",
+      "actif": true
+    }
+  ],
+  "textes": [
+    {
+      "id": 83,
+      "numero": "2026-53",
+      "titre": "Proposition de loi N°2026-53 visant à réorganiser les liens contractuels et financiers entre l’État et les établissements d’enseignement privés du premier et du second degré et à redistribuer leur financement",
+      "resume": "Le texte coupe les liens contractuel entre l'Etat et les établissements éducatif privés.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "RPF Vianney",
+      "auteurId": 40,
+      "auteurGroupe": "RPF",
+      "depose": "2026-12-29",
+      "vote": null,
+      "pdf": "/api/v1/files/7ea6f530-97a1-4b27-b5f2-ea1a0c003fa2.pdf?name=2026-53%20-%20Proposition%20de%20loi%20N%C2%B02026-53%20visant%20%C3%A0%20r%C3%A9organiser%20les%20liens%20contractuels%20et%20financiers%20entre%20l%E2%80%99%C3%89tat%20et%20les%20%C3%A9tablissements%20d%E2%80%99enseignement%20priv%C3%A9s%20du%20premier%20et%20du%20second%20degr%C3%A9%20et%20%C3%A0%20redistribuer%20leur%20financement%20-%20publiee.pdf"
+    },
+    {
+      "id": 82,
+      "numero": "2026-52",
+      "titre": "Proposition de loi N°2026-52 visant à préciser les chaussures inaptes à la conduite",
+      "resume": "Proposition de loi visant à préciser les chaussures inaptes à la conduite afin de définir des critères objectifs et fixer des sanctions claires et proportionnée.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Ur lover R.zd ✗0",
+      "auteurId": 80,
+      "auteurGroupe": "SEC",
+      "depose": "2026-12-20",
+      "vote": null,
+      "pdf": "/api/v1/files/63d74b09-16ec-41e0-953f-1b1031a28359.pdf?name=2026-52%20-%20Proposition%20de%20loi%20N%C2%B02026-52%20visant%20%C3%A0%20pr%C3%A9ciser%20les%20chaussures%20inaptes%20%C3%A0%20la%20conduite%20-%20publiee.pdf"
+    },
+    {
+      "id": 81,
+      "numero": "2026-50",
+      "titre": "Proposition de loi N°2026-50 visant à prévenir, reconnaître et sanctionner la sérophobie,",
+      "resume": "Mesdames, Messieurs, La sérophobie désigne l’ensemble des attitudes, pratiques, propos, discriminations, exclusions, refus de soins, refus de biens ou de services, atteintes à la vie privée et formes de harcèlement visant une personne en raison de son statut sérologique réel ou supposé, notamment au regard du virus de l’immunodéficience humaine (VIH). Le droit français protège déjà les personnes contre les discriminations fondées sur l’état de santé. L’article 225 1 du code pénal vise notamment l’état de santé, le handicap et les caractéristiques génétiques parmi les critères prohibés de discrimination. L’article 225 2 du même code punit certaines discriminations de trois ans d’emprisonnement et de 45 000 euros d’amende, notamment lorsqu’elles consistent à refuser un bien ou un service ou à entraver l’exercice normal d’une activité économique. Le code du travail interdit également toute discrimination dans le recrutement, l’accès à un stage, la formation, la rémunération, la sanction, le licenciement ou le déroulement de carrière, notamment en raison de l’état de santé. Le code de la santé publique interdit les discriminations dans l’accès à la prévention ou aux soins et prohibe les refus de soins discriminatoires. Le Défenseur des droits rappelle d’ailleurs que refuser de recevoir une personne ou la traiter différemment parce qu’elle vit avec le VIH est illégal. Cependant, malgré ces protections générales, la sérophobie demeure insuffisamment nommée, insuffisamment identifiée et insuffisamment traitée comme une discrimination spécifique. Cette invisibilité juridique et institutionnelle entretient la peur, la honte, le silence, le retard au dépistage, les ruptures de soins et l’exclusion sociale. La sérophobie est aussi ancienne que l’épidémie. Elle n’a pas disparu avec les traitements. En 2011, dans l’enquête ANRS Vespa2, 43,9 % des personnes vivant avec le VIH ressentaient une discrimination liée à leur séropositivité. En 2018 2020, dans la cohorte ANRS CO3 Aquivih NA, 32,4 % d’entre elles ressentaient encore une stigmatisation. Celle ci pèse sur leur santé mentale : elle est l’un des principaux déterminants de la dépression. Les progrès de l’information et de la prise en charge n’y ont rien changé sur le fond. Les données scientifiques imposent également une mise à jour claire du droit et des politiques publiques : une personne vivant avec le VIH, sous traitement antirétroviral efficace et dont la charge virale est indétectable, ne transmet pas le VIH par voie sexuelle. Ce principe, connu sous le nom « Indétectable = Intransmissible », est rappelé par l’ONUSIDA. Or les représentations sociales restent marquées par des peurs anciennes. L’étude Ifop commandée par AIDES en 2024 sur la sérophobie en France montre que le sujet demeure un enjeu actuel de société, quarante ans après la découverte du VIH. Ainsi, si cette loi modifie le code pénal, la répression pénale n’est pas la solution à la sérophobie dont font l’objet les personnes vivant avec le VIH, mais est le seul levier dont dispose aujourd’hui le législateur, et qu’il peut actionner. Une loi condamne les discriminations, elle ne change pas à elle seule les regards ni les pratiques. Il faut d’abord notamment former les professionnels de santé, intégrer la sérophobie à tous les cursus, financer des campagnes de sensibilisation, et s’appuyer sur les associations qui font ce travail depuis quarante ans. Cette loi a aussi une fonction simple : nommer. Ce qu’on ne nomme pas, on ne le voit pas, on ne le compte pas, on ne le sanctionne pas. Inscrire la sérophobie dans le droit, c’est dire aux personnes vivant avec le VIH que ce qu’elles subissent est une discrimination, et que la République le reconnaît. Cette proposition de loi est également déposée par notre collègue Anne Souyris au Sénat. L’article 1er inscrit le statut sérologique, réel ou supposé, parmi les critères de discrimination prohibés. L’article 2 en fait une circonstance aggravante générale lorsqu’un crime ou un délit est commis en raison du statut sérologique, réel ou supposé, de la victime. L’article 3 crée tout d’abord un délit de divulgation du statut sérologique. Il interdit également la réalisation imposée de tests sérologiques hors cadre légal ou médical, demandés sans aucun fondement de la part d’employeurs, de bailleurs, d’assureurs ou de clubs. L’article 4 souhaite lutter contre le harcèlement sérophobe, en ajoutant le statut sérologique aux circonstances aggravantes du harcèlement moral, lorsqu’il est commis sur une personne dont le statut sérologique est connu. L’article 5 demande au Gouvernement un rapport sur la formation à la sérophobie des professionnels de santé, des forces de l’ordre et de l’administration pénitentiaire",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Julien_k",
+      "auteurId": 27,
+      "auteurGroupe": "IC",
+      "depose": "2026-12-13",
+      "vote": null,
+      "pdf": "/api/v1/files/a6c03881-dda8-47d3-8a02-a9764e4b8603.pdf?name=2026-50%20-%20Proposition%20de%20loi%20N%C2%B02026-50%20visant%20%C3%A0%20pr%C3%A9venir%2C%20reconna%C3%AEtre%20et%20sanctionner%20la%20s%C3%A9rophobie%2C%20-%20publiee.pdf"
+    },
+    {
+      "id": 79,
+      "numero": "2026-49",
+      "titre": "Proposition de loi N°2026-49 rétablir une gestion publique des autoroutes concédées à l'échéance des contrats de concession",
+      "resume": "La présente proposition de loi vise à organiser le retour progressif de l'exploitation des autoroutes concédées sous contrôle public, au fur et à mesure de l'arrivée à échéance des contrats actuellement en vigueur.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Ash'Ken",
+      "auteurId": 134,
+      "auteurGroupe": "RPF",
+      "depose": "2026-12-07",
+      "vote": null,
+      "pdf": "/api/v1/files/4ecdd4b2-4a5a-4212-9de0-190e181c4f53.pdf?name=2026-49%20-%20Proposition%20de%20loi%20N%C2%B02026-49%20r%C3%A9tablir%20une%20gestion%20publique%20des%20autoroutes%20conc%C3%A9d%C3%A9es%20%C3%A0%20l'%C3%A9ch%C3%A9ance%20des%20contrats%20de%20concession%20-%20publiee.pdf"
+    },
+    {
+      "id": 80,
+      "numero": "2026-51",
+      "titre": "Proposition de loi N°2026-51 visant à supprimer les fermetures administratives hebdomadaires des commerces par arrêté préfectoral",
+      "resume": "Cette proposition de loi vise à supprimer les fermetures hebdomadaires imposées aux commerces par arrêté préfectoral, afin de renforcer la liberté d’entreprendre et de simplifier l’activité commerciale, tout en préservant le droit au repos hebdomadaire des salariés.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "sp00ga",
+      "auteurId": 127,
+      "auteurGroupe": "LA",
+      "depose": "2026-12-07",
+      "vote": null,
+      "pdf": "/api/v1/files/43909d87-1fdf-467b-b52a-848867f07d6f.pdf?name=2026-51%20-%20Proposition%20de%20loi%20N%C2%B02026-51%20visant%20%C3%A0%20supprimer%20les%20fermetures%20administratives%20hebdomadaires%20des%20commerces%20par%20arr%C3%AAt%C3%A9%20pr%C3%A9fectoral%20-%20publiee.pdf"
+    },
+    {
+      "id": 78,
+      "numero": "2026-46",
+      "titre": "Proposition de loi N°2026-46 visant à instaurer un impôt plancher sur le patrimoine des foyers fiscaux les plus fortunés",
+      "resume": "Notre système fiscal repose sur un principe simple : chacun contribue selon ses moyens. Or, ce principe s’effondre tout en haut de l’échelle. Les plus grandes fortunes de notre pays paient, en proportion de leurs revenus, près de deux fois moins d’impôts et de prélèvements que la moyenne des Français. La présente proposition de loi institue un impôt plancher tiré de la taxe dite Zucman : aucun foyer fiscal dont le patrimoine dépasse 100 millions d’euros ne pourra s’acquitter d’un moment inférieure à 2% de son patrimoine, tout impôt déjà payé déduit.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Farès",
+      "auteurId": 117,
+      "auteurGroupe": "SEC",
+      "depose": "2026-12-05",
+      "vote": "2026-12-27",
+      "pdf": "/api/v1/files/4ec308a4-c66f-4d81-924d-f0a418d92e26.pdf?name=2026-46%20-%20Proposition%20de%20loi%20N%C2%B02026-46%20visant%20%C3%A0%20instaurer%20un%20imp%C3%B4t%20plancher%20sur%20le%20patrimoine%20%20des%20foyers%20fiscaux%20les%20plus%20fortun%C3%A9s%20-%20publiee.pdf"
+    },
+    {
+      "id": 76,
+      "numero": "2026-48",
+      "titre": "Proposition de loi N°2026-48 visant à garantir l'accès aux services publics dans les domaines ruraux",
+      "resume": "Cette proposition de loi vise à garantir un accès équitable aux services publics dans les territoires ruraux, en anticipant les fermetures, en imposant des solutions alternatives et en organisant leur mise en œuvre à l’échelle départementale.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Tomoko ☨",
+      "auteurId": 121,
+      "auteurGroupe": null,
+      "depose": "2026-12-05",
+      "vote": null,
+      "pdf": "/api/v1/files/54064670-3c9c-46d8-8fb0-80dd050648fa.pdf?name=2026-48%20-%20Proposition%20de%20loi%20N%C2%B02026-48%20visant%20%C3%A0%20garantir%20l'acc%C3%A8s%20aux%20services%20publics%20dans%20les%20domaines%20ruraux%20-%20publiee.pdf"
+    },
+    {
+      "id": 77,
+      "numero": "2026-47",
+      "titre": "Proposition de loi N°2026-47 visant à soutenir et à valoriser l'engagement associatif des jeunes",
+      "resume": "Cette proposition de loi vise à faciliter et valoriser l’engagement associatif des jeunes. Elle prévoit de mieux informer les élèves sur les associations et les missions bénévoles près de chez eux, d’améliorer l’accueil et l’accompagnement des jeunes mineurs dans les associations, puis d’évaluer les effets de ces mesures après deux ans. Elle cherche à encourager l’engagement sans l’imposer et à respecter les études, la sécurité et la liberté des jeunes.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Tomoko ☨",
+      "auteurId": 121,
+      "auteurGroupe": null,
+      "depose": "2026-12-04",
+      "vote": null,
+      "pdf": "/api/v1/files/301c9d4f-8a24-4864-bf28-deec52693b1f.pdf?name=2026-47%20-%20Proposition%20de%20loi%20N%C2%B02026-47%20visant%20%C3%A0%20soutenir%20et%20%C3%A0%20valoriser%20l'engagement%20associatif%20des%20jeunes%20-%20publiee.pdf"
+    },
+    {
+      "id": 74,
+      "numero": "2026-45",
+      "titre": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs",
+      "resume": "",
+      "type": "ppl",
+      "statut": "adopted_with_amendments",
+      "auteur": "Ash'Ken",
+      "auteurId": 134,
+      "auteurGroupe": "RPF",
+      "depose": "2026-12-03",
+      "vote": "2026-12-13",
+      "pdf": "/api/v1/files/2090953f-be14-4447-b6f5-3842dd1e06e8.pdf?name=2026-45%20-%20Proposition%20de%20loi%20N%C2%B02026-45%20visant%20%C3%A0%20garantir%20la%20n%C3%A9gociation%20annuelle%20sur%20la%20r%C3%A9mun%C3%A9ration%20en%20entreprise%20et%20%C3%A0%20renforcer%20l'information%20des%20n%C3%A9gociateurs%20-%20publiee.pdf"
+    },
+    {
+      "id": 73,
+      "numero": "2026-43",
+      "titre": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires",
+      "resume": "Cette proposition de loi vise à renforcer la connaissance des institutions de la République française chez les jeunes générations. Elle prévoit l'organisation de deux séances de découverte des institutions, l'une en classe de quatrième et l'autre en classe de première, afin de mieux comprendre le fonctionnement de l'État, le rôle des représentants élus et les principes fondamentaux de notre République. Cette mesure s'inscrit dans une volonté de renforcer la culture citoyenne.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Tomoko ☨",
+      "auteurId": 121,
+      "auteurGroupe": null,
+      "depose": "2026-12-02",
+      "vote": "2026-12-27",
+      "pdf": "/api/v1/files/f0e26f74-dfb2-44db-8950-4c2a366cdc59.pdf?name=2026-43%20-%20Proposition%20de%20loi%20N%C2%B02026-43%20visant%20%C3%A0%20renforcer%20la%20connaissance%20des%20institutions%20de%20la%20R%C3%A9publique%20dans%20les%20%C3%A9tablissements%20scolaires%20-%20publiee.pdf"
+    },
+    {
+      "id": 71,
+      "numero": "2026-44",
+      "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale",
+      "resume": "Cette loi vise a supprimé de la CFE, de la CVAE et de la C3S, financée par la suppression des subventions directes aux entreprises privées, afin de réduire leur fiscalité et de limiter l’intervention de l’État dans l’économie",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Kagami",
+      "auteurId": 68,
+      "auteurGroupe": "LA",
+      "depose": "2026-11-30",
+      "vote": "2026-12-13",
+      "pdf": "/api/v1/files/6b6882c9-2b99-42df-ae31-68fa5c680ee5.pdf?name=2026-44%20-%20Proposition%20de%20loi%20N%C2%B02026-44%20visant%20%C3%A0%20lib%C3%A9rer%20l%E2%80%99activit%C3%A9%20entrepreneuriale%20-%20publiee.pdf"
+    },
+    {
+      "id": 65,
+      "numero": "2026-39",
+      "titre": "Proposition de loi N°2026-39 visant à garantir la liberté de conscience des élèves dans le respect du principe de laïcité",
+      "resume": "Cette proposition de loi vise à concilier la liberté de conscience des élèves avec les exigences de la laïcité et du service public de l’éducation. Elle garantit la liberté de manifester ses convictions tout en maintenant des règles en matière de sécurité, d’identification et de vie scolaire.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Nexus",
+      "auteurId": 85,
+      "auteurGroupe": null,
+      "depose": "2026-11-03",
+      "vote": "2026-11-22",
+      "pdf": "/api/v1/files/cde440ff-ef3a-41e7-98d6-4ad10d2c9207.pdf?name=2026-39%20-%20Proposition%20de%20loi%20N%C2%B02026-39%20visant%20%C3%A0%20garantir%20la%20libert%C3%A9%20de%20conscience%20des%20%C3%A9l%C3%A8ves%20dans%20le%20respect%20du%20principe%20de%20la%C3%AFcit%C3%A9%20-%20publiee.pdf"
+    },
+    {
+      "id": 59,
+      "numero": "2026-40",
+      "titre": "Proposition de loi N°2026-40 visant à réformer le système des retraites",
+      "resume": "Cette proposition se décortique ainsi : Un premier titre modifiant les âges légaux de liquidation des pensions de retraite de la façon suivante : 60,5 ans pour les ouvriers et les agriculteurs 62,5 ans pour les employés 64,5 ans pour les professions intermédiaires 66,5 ans pour les cadres Ainsi que les transitions correctement rédigées Le passage de la durée de cotisation à 43 ans est accéléré Les critères de pénibilité sont réformés, la majoration des retraites pour enfants est supprimée, ainsi que l'abattement de 10% pour \"frais professionels\" Une transition clairement définie pour un passage partiel à une capitalisation collective vers un fond souverain est mise en place, financée par diverses mesures de baisse des pensions par répartition.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Duda",
+      "auteurId": 62,
+      "auteurGroupe": "UM",
+      "depose": "2026-10-27",
+      "vote": "2026-12-27",
+      "pdf": "/api/v1/files/4a20ff5b-4e9f-408a-b0e2-6e0fda173420.pdf?name=2026-40%20-%20Proposition%20de%20loi%20N%C2%B02026-40%20visant%20%C3%A0%20r%C3%A9former%20le%20syst%C3%A8me%20des%20retraites%20-%20publiee.pdf"
+    },
+    {
+      "id": 64,
+      "numero": "2026-38",
+      "titre": "Proposition de loi N°2026-38 visant à interdire dans l’espace public toutes les statues de personnes ayant contribué directement ou indirectement à la colonisation et a l’esclavage ainsi qu’a la légitimation de telles idéologies",
+      "resume": "Bonjour, aujourd’hui je souhaiterais présenter une proposition de loi visant à interdire dans l’espace public toutes les statues de personnes ayant contribué directement ou indirectement (par des propos par exemple) à la colonisation et a l’esclavage. Je prévois de créer un comité de 20 historiens afin de dresser une liste de personnalités remplissant des critères définis dans ma proposition de loi.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Raphaelitain",
+      "auteurId": 53,
+      "auteurGroupe": null,
+      "depose": "2026-10-26",
+      "vote": "2026-11-08",
+      "pdf": "/api/v1/files/f1f1b787-6b76-4d2d-8f1d-bd9150f8e035.pdf?name=2026-38%20-%20Proposition%20de%20loi%20N%C2%B02026-38%20visant%20%C3%A0%20interdire%20dans%20l%E2%80%99espace%20public%20toutes%20les%20statues%20de%20personnes%20ayant%20contribu%C3%A9%20directement%20ou%20indirectement%20%C3%A0%20la%20colonisation%20et%20a%20l%E2%80%99esclavage%20ainsi%20qu%E2%80%99a%20la%20l%C3%A9gitimation%20de%20telles%20id%C3%A9ologies%20-%20publiee.pdf"
+    },
+    {
+      "id": 63,
+      "numero": "2026-41",
+      "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+      "resume": "Interdiction de de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire, et protéger nos enfant nos agriculteur.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Julien_k",
+      "auteurId": 27,
+      "auteurGroupe": "IC",
+      "depose": "2026-10-26",
+      "vote": "2026-11-22",
+      "pdf": "/api/v1/files/4b6b59dd-163c-477e-85cc-92d8b34dcebb.pdf?name=2026-41%20-%20Proposition%20de%20loi%20N%C2%B02026-41%20visant%20%C3%A0%20r%C3%A9tablir%20l%E2%80%99interdiction%20de%20l%E2%80%99ac%C3%A9tamipride%20et%20du%20flupyradifurone%20pour%20garantir%20la%20protection%20de%20la%20sant%C3%A9%20humaine%2C%20de%20la%20biodiversit%C3%A9%2C%20de%20l%E2%80%99environnement%20et%20notre%20souverainet%C3%A9%20alimentaire%2C%20-%20publiee.pdf"
+    },
+    {
+      "id": 62,
+      "numero": "2026-37",
+      "titre": "Proposition de loi N°2026-37 visant a introduire la proportionnelle au législative",
+      "resume": "La présente proposition de loi entend également introduire la proportionnelle intégrale pour l’élection des députés à l’Assemblée nationale, afin que la composition de celle-ci reflète aussi fidèlement que possible les suffrages exprimés par les électeurs. Le scrutin majoritaire actuel peut produire une importante distorsion entre le nombre de voix obtenues par une formation politique et le nombre de sièges qui lui sont attribués. Comme l’ont relevé plusieurs travaux parlementaires, un scrutin proportionnel permet au contraire de rapprocher la répartition des sièges de la réalité des rapports de force électoraux. (Assemblée nationale) Cette réforme répond ainsi à un objectif d’égalité devant le suffrage, en permettant que chaque voix contribue de manière comparable à la représentation nationale, tout en donnant une représentation parlementaire aux différentes sensibilités politiques présentes dans le pays. Cette évolution est également justifiée par les travaux comparatifs consacrés aux systèmes électoraux. International IDEA souligne que le choix du mode de scrutin constitue une décision institutionnelle majeure, susceptible d’influencer durablement la vie politique, la représentation et le fonctionnement des institutions. (International IDEA) Les travaux de Sciences Po publiés en juillet 2026 constatent par ailleurs que le scrutin majoritaire français produit une distorsion particulièrement importante entre voix et sièges et que cette déformation ne garantit désormais plus, à elle seule, l’émergence de majorités stables. (Sciences Po) La proportionnelle intégrale apparaît dès lors comme un moyen de restaurer la cohérence entre suffrage exprimé, représentation parlementaire et responsabilité politique, en favorisant une Assemblée nationale plus représentative et une culture du débat, de la négociation et du compromis. Cette orientation rejoint notamment les travaux parlementaires ayant défendu l’introduction de la proportionnelle au nom d’une représentation plus fidèle des préférences politiques des électeurs. (senat.fr) Le suffrage direct constitue un principe essentiel de la légitimité démocratique de l’Assemblée nationale : les députés, qui exercent directement le pouvoir législatif et contrôlent l’action du Gouvernement, doivent être choisis directement par les citoyens et demeurer comptables devant eux de leur mandat. Ce principe est d’ailleurs expressément consacré par l’article 24 de la Constitution, qui prévoit que « les députés à l’Assemblée nationale […] sont élus au suffrage direct ». La présente proposition de loi entend donc préserver et renforcer ce lien direct entre l’électeur et son représentant : chaque citoyen doit pouvoir participer directement à la désignation des députés qui le représentent, sans que ceux-ci soient désignés par des électeurs intermédiaires ou par une autre assemblée. Le recours à un scrutin proportionnel intégral ne remettrait ainsi nullement en cause le suffrage direct ; il permettrait au contraire de l’exercer dans un cadre assurant une représentation plus fidèle des suffrages exprimés.",
+      "type": "ppl",
+      "statut": "adopted_with_amendments",
+      "auteur": "Julien_k",
+      "auteurId": 27,
+      "auteurGroupe": "IC",
+      "depose": "2026-10-25",
+      "vote": "2026-11-08",
+      "pdf": "/api/v1/files/0ef53631-0047-4cd3-8b0c-22dca6c582c5.pdf?name=2026-37%20-%20Proposition%20de%20loi%20N%C2%B02026-37%20visant%20a%20introduire%20la%20proportionnelle%20au%20l%C3%A9gislative%20-%20publiee.pdf"
+    },
+    {
+      "id": 61,
+      "numero": "2026-36",
+      "titre": "Proposition de loi constitutionnelle N°2026-36 visant à restaurer la souveraineté populaire en élargissant le recours au référendum",
+      "resume": "Ces derniers jours, le président du Conseil constitutionnel, Richard Ferrand, a publiquement affirmé que l’article 11 de la Constitution ne pouvait en aucun cas servir à réviser la Constitution. Selon lui, seule la voie de l’article 89 serait ouverte. Cette déclaration revient à interdire par avance au peuple français de se prononcer directement sur les questions qui engagent durablement son avenir. Le général de Gaulle n’avait pas hésité, en 1962, à utiliser l’article 11 pour instituer l’élection du Président de la République au suffrage universel direct. Ce qui était légitime hier ne saurait être interdit aujourd’hui. La présente proposition de loi constitutionnelle a pour objet de rétablir clairement la souveraineté populaire en permettant le recours au référendum sur les sujets suivants : La souveraineté nationale L’identité de la Nation L’immigration et la nationalité L’organisation des pouvoirs publics Les traités internationaux et l’appartenance à des organisations internationales La maîtrise de la dette publique et des finances de l’État Il ne s’agit pas de contourner les institutions. Il s’agit de rendre la parole au peuple.",
+      "type": "pplc",
+      "statut": "published",
+      "auteur": "jules.rvl10",
+      "auteurId": 5,
+      "auteurGroupe": null,
+      "depose": "2026-10-19",
+      "vote": null,
+      "pdf": "/api/v1/files/de3a9516-16b7-4003-a355-ffaf8e843811.pdf?name=2026-36%20-%20Proposition%20de%20loi%20constitutionnelle%20N%C2%B02026-36%20visant%20%C3%A0%20restaurer%20la%20souverainet%C3%A9%20populaire%20en%20%C3%A9largissant%20le%20recours%20au%20r%C3%A9f%C3%A9rendum%20-%20publiee.pdf"
+    },
+    {
+      "id": 56,
+      "numero": "2026-32",
+      "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure",
+      "resume": "La proposition de loi précise la définition du viol ainsi que de l'agression sexuel en ajoutant des conditions à la capacité de consentir. Egalement, la PPL fixe deux procédures afin d'assurer une prise en charge médical rapide et une assistance obligatoire durant le dépôt de plainte de la victime.",
+      "type": "ppl",
+      "statut": "adopted_with_amendments",
+      "auteur": "RPF Vianney",
+      "auteurId": 40,
+      "auteurGroupe": "RPF",
+      "depose": "2026-10-14",
+      "vote": "2026-11-08",
+      "pdf": "/api/v1/files/b0d00a64-0d19-4579-9496-3138cd691682.pdf?name=2026-32%20-%20Proposition%20de%20loi%20N%C2%B02026-32%20visant%20%C3%A0%20red%C3%A9finir%20le%20viol%20et%20de%20l%E2%80%99agression%20sexuel%20et%20mettre%20en%20place%20une%20nouvelle%20proc%C3%A9dure%20-%20publiee.pdf"
+    },
+    {
+      "id": 57,
+      "numero": "2026-34",
+      "titre": "Proposition de loi constitutionnelle N°2026-34 visant a la modification de laconstitution par référendum uniquement (Article 89 Constitution)",
+      "resume": "Modifié l'article 89 de la Constitution afin que le peuple soit le seul a accepté ou non la modification de la constitution.",
+      "type": "pplc",
+      "statut": "adopted_referendum",
+      "auteur": "RPF Vianney",
+      "auteurId": 40,
+      "auteurGroupe": "RPF",
+      "depose": "2026-10-14",
+      "vote": "2026-10-31",
+      "pdf": "/api/v1/files/e44ce32c-d88f-4cdf-9fc1-f003e7d389b0.pdf?name=2026-34%20-%20Proposition%20de%20loi%20constitutionnelle%20N%C2%B02026-34%20visant%20a%20la%20modification%20de%20laconstitution%20par%20r%C3%A9f%C3%A9rendum%20uniquement%20(Article%2089%20Constitution)%20-%20publiee.pdf"
+    },
+    {
+      "id": 58,
+      "numero": "2026-35",
+      "titre": "Proposition de loi N°2026-35 visant à une modification de la loi de 2004 sur la laïcité dans les établissements scolaires publics",
+      "resume": "Cette ppl vise à modifier la loi de 2004 et à rétablir une laïcité équitable dans le milieu scolaire où le port de signes religieux serait désormais autorisé.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Chen",
+      "auteurId": 96,
+      "auteurGroupe": "UM",
+      "depose": "2026-10-14",
+      "vote": "2026-10-25",
+      "pdf": "/api/v1/files/dcbe3689-db66-45f2-8dd1-a84bda657d1c.pdf?name=2026-35%20-%20Proposition%20de%20loi%20N%C2%B02026-35%20visant%20%C3%A0%20une%20modification%20de%20la%20loi%20de%202004%20sur%20la%20la%C3%AFcit%C3%A9%20dans%20les%20%C3%A9tablissements%20scolaires%20publics%20-%20publiee.pdf"
+    },
+    {
+      "id": 54,
+      "numero": "2026-33",
+      "titre": "Proposition de loi constitutionnelle N°2026-33 de modification du préambule de la Constitution de la IVe République",
+      "resume": "Mettre fin à la gratuité constitutionnelle des études supérieures",
+      "type": "pplc",
+      "statut": "rejected_vote",
+      "auteur": "Duda",
+      "auteurId": 62,
+      "auteurGroupe": "UM",
+      "depose": "2026-10-13",
+      "vote": "2026-11-22",
+      "pdf": "/api/v1/files/e915be97-3647-4e35-a96d-05207d8ae6eb.pdf?name=2026-33%20-%20Proposition%20de%20loi%20constitutionnelle%20N%C2%B02026-33%20de%20modification%20du%20pr%C3%A9ambule%20de%20la%20Constitution%20de%20la%20IVe%20R%C3%A9publique%20-%20publiee.pdf"
+    },
+    {
+      "id": 51,
+      "numero": "2026-28",
+      "titre": "Proposition de loi N°2026-28 visant à reconnaitre le vote blanc dans les élections",
+      "resume": "Cette PPL vise à reconnaître dans le scrutin la comptabilisation du vote blanc afin de montrer la légitimité des liste / candidats aux diverses élections.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "MPS Nathan",
+      "auteurId": 38,
+      "auteurGroupe": "RPF",
+      "depose": "2026-08-24",
+      "vote": null,
+      "pdf": "/api/v1/files/ed9f1309-6b5f-41df-9bfe-cc9eec7c1490.pdf?name=2026-28%20-%20Proposition%20de%20loi%20N%C2%B02026-28%20visant%20%C3%A0%20reconnaitre%20le%20vote%20blanc%20dans%20les%20%C3%A9lections%20-%20publiee.pdf"
+    },
+    {
+      "id": 48,
+      "numero": "2026-25",
+      "titre": "Proposition de loi N°2026-25 visant à instaurer une immatriculation saisonnière des véhicules",
+      "resume": "La France ne permet pas aujourd'hui l'immatriculation saisonnière des véhicules, obligeant les propriétaires de véhicules à usage occasionnel à maintenir une immatriculation permanente ou à accomplir des démarches administratives répétées. À l'inverse, l'Allemagne, autorise depuis de nombreuses années des plaques d'immatriculation saisonnières. Celles-ci permettent de définir une période annuelle d'utilisation comprise entre deux et onze mois. En dehors de cette période, le véhicule ne peut circuler sur la voie publique mais reste immatriculé, évitant ainsi des formalités administratives inutiles.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "quelqu'un",
+      "auteurId": 19,
+      "auteurGroupe": "RPF",
+      "depose": "2026-08-03",
+      "vote": "2026-12-13",
+      "pdf": "/api/v1/files/8b1ab86f-1e01-4884-afeb-0cb164f28231.pdf?name=2026-25%20-%20Proposition%20de%20loi%20N%C2%B02026-25%20visant%20%C3%A0%20instaurer%20une%20immatriculation%20saisonni%C3%A8re%20des%20v%C3%A9hicules%20-%20publiee.pdf"
+    },
+    {
+      "id": 47,
+      "numero": "2026-26",
+      "titre": "Proposition de loi N°2026-26 Visant souveraineté énergétique de la France, sortie du marché unique européen de l’électricité et rétablissement du pilotage national des prix et de la production",
+      "resume": "La France possède le parc de production d’électricité le plus décarboné et le plus compétitif d’Europe grâce à son modèle historique de production nucléaire et hydroélectrique piloté par EDF. Pourtant, depuis les directives européennes de 1996 (96/92/CE), 2003 (2003/54/CE), 2009 (2009/72/CE) et surtout le « Paquet Énergie propre » de 2018-2019 (règlement (UE) 2019/943 et directive (UE) 2019/944), la France a été contrainte d’intégrer son électricité dans un marché unique européen dit « couplé » (market coupling). Ce système impose que le prix de l’électricité française soit indexé sur les cours spot européens, largement déterminés par le prix marginal du gaz allemand ou des énergies intermittentes. La France vend donc massivement son électricité nucléaire bon marché à l’export tout en important de l’électricité chère lors des pics de consommation. Le coût supplémentaire pour les consommateurs français est estimé entre 8 et 12 milliards d’euros par an (selon les rapports de la CRE et de la Cour des comptes 2024-2025). Cette situation constitue une perte grave de souveraineté : la France ne maîtrise plus ni ses prix, ni ses exportations, ni sa sécurité d’approvisionnement. Elle subit les décisions de la Commission européenne et des opérateurs étrangers tout en finançant indirectement la transition énergétique allemande. Le parti Identité Nationale considère que l’énergie est un bien stratégique et régalien. La sortie du marché européen de l’électricité est une mesure de souveraineté vitale pour baisser durablement les factures des ménages et des entreprises françaises, protéger notre industrie, garantir l’indépendance nationale et relancer la production nucléaire. Cette proposition de loi organise une sortie ordonnée mais irréversible du marché unique européen, rétablit le pilotage national des prix sur la base du coût réel de production français, renationalise les infrastructures essentielles et protège prioritairement les consommateurs français. La présente proposition de loi comporte 27 articles.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "jules.rvl10",
+      "auteurId": 5,
+      "auteurGroupe": null,
+      "depose": "2026-08-01",
+      "vote": "2026-10-25",
+      "pdf": "/api/v1/files/3a884c93-b2ca-4c8d-abcb-23b828dd8d94.pdf?name=2026-26%20-%20Proposition%20de%20loi%20N%C2%B02026-26%20%09%20%09Visant%20souverainet%C3%A9%20%C3%A9nerg%C3%A9tique%20de%20la%20France%2C%20sortie%20du%20march%C3%A9%20unique%20europ%C3%A9en%20de%20l%E2%80%99%C3%A9lectricit%C3%A9%20et%20r%C3%A9tablissement%20du%20pilotage%20national%20des%20prix%20et%20de%20la%20production%20-%20publiee.pdf"
+    },
+    {
+      "id": 46,
+      "numero": "2026-23",
+      "titre": "Proposition de loi N°2026-23 Visant à réprimer la négation, la minimisation ou la banalisation du génocide arménien de 1915",
+      "resume": "La France a officiellement reconnu le génocide arménien par la loi du 29 janvier 2001. Cette reconnaissance constitue un acte historique et moral important. Pourtant, à la différence du négationnisme du génocide juif, réprimé par la loi Gayssot du 13 juillet 1990, la négation, la minimisation grossière ou la banalisation du génocide arménien ne font aujourd’hui l’objet d’aucune sanction pénale spécifique. Cette situation crée une inégalité de traitement entre deux génocides reconnus par la République. Elle laisse prospérer des discours qui insultent la mémoire des victimes et de leurs descendants, tout en fragilisant la cohésion nationale et le respect de la vérité historique. La présente proposition de loi vise à combler cette lacune. Elle n’entend pas limiter le débat historique libre et scientifique. Elle vise uniquement à réprimer les actes de négation, de minimisation ou de banalisation commis de mauvaise foi et dans un but de provocation ou de haine. Elle s’inspire du dispositif existant pour le génocide juif tout en l’adaptant au génocide arménien, déjà reconnu par la loi française.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "jules.rvl10",
+      "auteurId": 5,
+      "auteurGroupe": null,
+      "depose": "2026-07-29",
+      "vote": "2026-08-29",
+      "pdf": "/api/v1/files/5ec7673f-1e19-4ed9-9183-bb539d33f3dc.pdf?name=2026-23%20-%20Proposition%20de%20loi%20N%C2%B02026-23%20Visant%20%C3%A0%20r%C3%A9primer%20la%20n%C3%A9gation%2C%20la%20minimisation%20ou%20la%20banalisation%20du%20g%C3%A9nocide%20arm%C3%A9nien%20de%201915%20-%20publiee.pdf"
+    },
+    {
+      "id": 45,
+      "numero": "2026-24",
+      "titre": "Proposition de loi N°2026-24 Création d'unité de Pompier-Détenu",
+      "resume": "La proposition de Loi permet ici la création d'unité de Pompier-Détenu en soutient aux Sapeur-Pompiers, la loi régis leur mission, leur droit et devoir.",
+      "type": "ppl",
+      "statut": "adopted",
+      "auteur": "RPF Vianney",
+      "auteurId": 40,
+      "auteurGroupe": "RPF",
+      "depose": "2026-07-28",
+      "vote": "2026-08-09",
+      "pdf": "/api/v1/files/8f85044f-b911-42bf-b5e0-725bdf26913c.pdf?name=2026-24%20-%20Proposition%20de%20loi%20N%C2%B02026-24%20Cr%C3%A9ation%20d'unit%C3%A9%20de%20Pompier-D%C3%A9tenu%20-%20publiee.pdf"
+    },
+    {
+      "id": 41,
+      "numero": "2026-22",
+      "titre": "Proposition de loi N°2026-22 Visant à la restauration de l’ordre républicain, à l’éradication de l’insécurité et à la fin définitive de l’impunité",
+      "resume": "La France est devenue un pays où les honnêtes gens ont peur et où les délinquants n’ont plus peur de rien. Les violences physiques ont augmenté de +5 % et les violences sexuelles de +8 % en 2025. Les zones de non-droit se multiplient. Les trafics gangrènent des quartiers entiers. Les récidivistes sortent librement du tribunal pendant que les victimes attendent des mois pour être entendues. Assez. Cette proposition de loi est une déclaration de guerre à l’insécurité et à l’impunité. Il met en œuvre sans concession le pilier 1 de notre programme « Sécurité & Justice ». Nous ne voulons plus gérer la délinquance, nous voulons l’éradiquer.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "jules.rvl10",
+      "auteurId": 5,
+      "auteurGroupe": null,
+      "depose": "2026-07-24",
+      "vote": null,
+      "pdf": "/api/v1/files/f0358bf7-0f14-4240-84b5-8a95d3f23e59.pdf?name=2026-22%20-%20Proposition%20de%20loi%20N%C2%B02026-22%09%20%09Visant%20%C3%A0%20la%20restauration%20de%20l%E2%80%99ordre%20r%C3%A9publicain%2C%20%C3%A0%20l%E2%80%99%C3%A9radication%20de%20l%E2%80%99ins%C3%A9curit%C3%A9%20et%20%C3%A0%20la%20fin%20d%C3%A9finitive%20de%20l%E2%80%99impunit%C3%A9%20-%20publiee.pdf"
+    },
+    {
+      "id": 35,
+      "numero": "2026-18",
+      "titre": "Proposition de loi N°2026-18 visant à revenir sur la réforme du Baccalauréat et des filières instaurés en 2018-2021 et réinstaurer les filières L, S et ES",
+      "resume": "Cette proposition de loi vise à revenir sur la réforme du Baccalauréat et des filières instaurés en 2018-2021 et réinstaurer les filières L, S et ES",
+      "type": "ppl",
+      "statut": "adjourned",
+      "auteur": "Poulet Méchant",
+      "auteurId": 39,
+      "auteurGroupe": "IRL",
+      "depose": "2026-07-19",
+      "vote": null,
+      "pdf": "/api/v1/files/a7b18337-d5c6-4f98-988a-ed8cef248cea.pdf?name=2026-18%20-%20Proposition%20de%20loi%20N%C2%B02026-18%20visant%20%C3%A0%20revenir%20sur%20la%20r%C3%A9forme%20du%20Baccalaur%C3%A9at%20et%20des%20fili%C3%A8res%20instaur%C3%A9s%20en%202018-2021%20et%20r%C3%A9instaurer%20les%20fili%C3%A8res%20L%2C%20S%20et%20ES%20-%20publiee.pdf"
+    },
+    {
+      "id": 40,
+      "numero": "2026-19",
+      "titre": "Proposition de loi N°2026-19 : Visant à renforcer le droit à l’expérimentation des collectivités territoriales",
+      "resume": "La présente proposition de loi vise à renforcer ce dispositif en simplifiant son recours, tout en garantissant le respect de la Constitution, des libertés publiques et de l'égalité devant la loi. Elle leur permettrait, dans des domaines relevant de leurs compétences, d'adapter temporairement certaines règles afin de tester des solutions innovantes et mieux adaptées aux réalités du terrain.",
+      "type": "ppl",
+      "statut": "adopted",
+      "auteur": "Napolitain",
+      "auteurId": 64,
+      "auteurGroupe": null,
+      "depose": "2026-07-17",
+      "vote": "2026-08-01",
+      "pdf": "/api/v1/files/34ac4478-05d6-48e3-9ed0-d75ee98d0bec.pdf?name=2026-19%20-%20Proposition%20de%20loi%20N%C2%B02026-19%20%3A%20Visant%20%C3%A0%20renforcer%20le%20droit%20%C3%A0%20l%E2%80%99exp%C3%A9rimentation%20%20des%20collectivit%C3%A9s%20territoriales%20-%20publiee.pdf"
+    },
+    {
+      "id": 36,
+      "numero": "2026-15",
+      "titre": "Proposition de loi N°2026-15 : Visant à supprimer certains avantages accordés aux anciens Présidents de la République, aux anciens ministres et aux anciens parlementaires.",
+      "resume": "La présente proposition de loi vise à réformer les avantages accordés aux anciens Présidents de la République, aux anciens membres du Gouvernement et aux anciens parlementaires afin de garantir une utilisation plus responsable des deniers publics. Elle supprime les avantages matériels permanents devenus injustifiés après la fin des fonctions, tout en maintenant les dispositifs répondant à un impératif d'intérêt général, notamment les mesures de protection lorsque celles-ci sont nécessaires. Les dispositifs de transition sont remplacés par une allocation temporaire, limitée dans le temps et non destinée à créer des avantages durables. Cette réforme, qui permettrait de réaliser entre 10 à 15 millions d'euros d'économies annuelles, vise à renforcer l'exemplarité de la vie publique, la maîtrise des dépenses de l'État et l'égalité entre les citoyens et leurs représentants.",
+      "type": "ppl",
+      "statut": "adopted",
+      "auteur": "Vranken",
+      "auteurId": 2,
+      "auteurGroupe": null,
+      "depose": "2026-07-16",
+      "vote": "2026-07-26",
+      "pdf": "/api/v1/files/0ae32015-ea83-4f1d-a76d-917758144f18.pdf?name=2026-15%20-%20Proposition%20de%20loi%20N%C2%B02026-15%20%3A%20Visant%20%C3%A0%20supprimer%20certains%20avantages%20accord%C3%A9s%20aux%20anciens%20Pr%C3%A9sidents%20de%20la%20R%C3%A9publique%2C%20aux%20anciens%20ministres%20et%20aux%20anciens%20parlementaires.%20-%20publiee.pdf"
+    },
+    {
+      "id": 38,
+      "numero": "2026-20",
+      "titre": "Proposition de loi constitutionnelle N°2026-20 élever la déclaration des droits de la femme et de la citoyenne à valeur constitutionnelle",
+      "resume": "En 1791, Olympes de Gouges en plein période de la Révolution française de 1789, la déclaration des Droits de l’Homme et du citoyen. Madame de Gouges écrit à Paris la Déclaration des droits des femmes et de la citoyenne, où elle écrire dans une lettre pour Marie Antoinette, aucune réponse ne lui a été adressé. Olympes de Gouges femme de combat. Malheureusement dans une époque comment elle était. Elle a été guillotinée le 3 septembre 1793 juge dans le tribunal dit de la Terreur et guillotiné place de la Révolution aujourd’hui place de la Concorde. Elle déclara avant ça mort : « Enfants de la patrie, vous vengerez ma mort. » . Oui Madame de Gouges nous réparons cette injustice . Olympes de Gouge et presque l’une des premières à mourir, Tue car femme. Par cette proposition de loi constitutionnelle qui prévoit de modifier le préambule de la Constitution en déclarant que cette Déclaration des droits des femmes et de la citoyenne . Dans un monde où être une femme et de plus en plus compliqué par la montée de l’extrême droite et des violences en raison de leur genre nous devons agir.",
+      "type": "pplc",
+      "statut": "rejected_vote",
+      "auteur": "Julien_k",
+      "auteurId": 27,
+      "auteurGroupe": "IC",
+      "depose": "2026-07-16",
+      "vote": "2026-08-09",
+      "pdf": "/api/v1/files/cd8dead4-f03f-4646-bd61-06081feb2c37.pdf?name=2026-20%20-%20Proposition%20de%20loi%20constitutionnelle%20N%C2%B02026-20%20%C3%A9lever%20la%20d%C3%A9claration%20des%20droits%20de%20la%20femme%20et%20de%20la%20citoyenne%20%C3%A0%20valeur%20constitutionnelle%20-%20publiee.pdf"
+    },
+    {
+      "id": 34,
+      "numero": "2026-14",
+      "titre": "Proposition de loi constitutionnelle N°2026-14 Révision constitutionnelle pour la maîtrise de l’immigration et la préservation de l’identité française",
+      "resume": "Cette proposition de loi constitutionnelle vise à modifier la Constitution pour mettre fin à l’immigration de masse incontrôlée. Principe fondamental inscrit : « La France n’est pas une terre d’immigration. » Limitation stricte et chiffrée des flux migratoires annuels en fonction des capacités d’accueil réelles du pays et des intérêts nationaux. Primauté absolue accordée aux Français pour l’emploi, le logement social, les aides sociales et les services publics. Fin progressive du droit du sol automatique et du regroupement familial massif. Renforcement du contrôle des frontières et expulsion systématique des clandestins et déboutés de l’asile.",
+      "type": "pplc",
+      "statut": "published",
+      "auteur": "Ethan_act",
+      "auteurId": 50,
+      "auteurGroupe": null,
+      "depose": "2026-07-15",
+      "vote": null,
+      "pdf": "/api/v1/files/9630ab40-e57c-4854-a8bb-2821c7cd92c3.pdf?name=2026-14%20-%20Proposition%20de%20loi%20constitutionnelle%20N%C2%B02026-14%20R%C3%A9vision%20constitutionnelle%20pour%20la%20ma%C3%AEtrise%20de%20l%E2%80%99immigration%20et%20la%20pr%C3%A9servation%20de%20l%E2%80%99identit%C3%A9%20fran%C3%A7aise%20-%20publiee.pdf"
+    },
+    {
+      "id": 33,
+      "numero": "2026-13",
+      "titre": "Proposition de loi N°2026-13 visant a la Lutte contre le squat et protection du droit de propriété.",
+      "resume": "Cette PPL renforce drastiquement la lutte contre les squatteurs pour protéger le droit de propriété. - Expulsion forcée en 48 heures par le préfet - Procédure judiciaire limitée à 15 jours maximum - Amende de 5 000 € + prison ferme (minimum 6 mois) - Toute entrée (même par la porte ou la fenêtre sans effraction) est considérée comme du squat",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Ethan_act",
+      "auteurId": 50,
+      "auteurGroupe": null,
+      "depose": "2026-07-14",
+      "vote": "2026-08-09",
+      "pdf": "/api/v1/files/9f5e7f97-e376-4b6b-8936-36a7650e40b1.pdf?name=2026-13%20-%20Proposition%20de%20loi%20N%C2%B02026-13%20visant%20a%20la%20Lutte%20contre%20le%20squat%20et%20protection%20du%20droit%20de%20propri%C3%A9t%C3%A9.%20-%20publiee.pdf"
+    },
+    {
+      "id": 32,
+      "numero": "2026-16",
+      "titre": "Proposition de loi N°2026-16 visant à lutter efficacement contre pour la lutte contres les violences sexistes et sexuelle incluant l’inceste",
+      "resume": "Aujourd’hui, les femmes sont stigmatisées par des violences sexiste et sexuelle et bien sûr sans oublier le crime d’inceste. Car aujourd’hui en France comment cela peut être possible, qu’un enfant et une femme soit agresser sexuellement toutes les 3min ? Aujourd’hui des femmes se font tue où agresser en raison de leur genre. Aujourd’hui des classements sans suite fréquent et cela ne devrait pas avoir lieu. C’est pourquoi à la base de cette proposition de loi je souhaite lutter efficacement contre ces violences Je proposerai d’augmenter le budget de l’état, d’améliorer la qualité de vie des femmes et des victimes pour que la honte change de camp, cela devient urgent.",
+      "type": "ppl",
+      "statut": "adopted_with_amendments",
+      "auteur": "Julien_k",
+      "auteurId": 27,
+      "auteurGroupe": "IC",
+      "depose": "2026-07-14",
+      "vote": "2026-07-26",
+      "pdf": "/api/v1/files/17868434-a75f-4023-ab8e-29ead75d0b97.pdf?name=2026-16%20-%20Proposition%20de%20loi%20N%C2%B02026-16%20visant%20%C3%A0%20lutter%20efficacement%20contre%20pour%20la%20lutte%20contres%20les%20violences%20sexistes%20et%20sexuelle%20incluant%20l%E2%80%99inceste%20-%20publiee.pdf"
+    },
+    {
+      "id": 21,
+      "numero": "2026-10",
+      "titre": "Proposition de loi constitutionnelle N°2026-10 visant à constitutionnaliser le mariage pour personne de même sexe",
+      "resume": "En un Article Unique, modifié la partie V de la Constitution en intégrant a l 'Article 34 de celle ci, l'Article Unique de la Proposition de Loi Constitutionnelle.",
+      "type": "pplc",
+      "statut": "adopted_referendum",
+      "auteur": "Kirar0m4i7",
+      "auteurId": 4,
+      "auteurGroupe": null,
+      "depose": "2026-07-13",
+      "vote": "2026-07-26",
+      "pdf": "/api/v1/files/a6fa4070-fa86-4ab6-bbb8-65d6ea25ddbd.pdf?name=2026-10%20-%20Proposition%20de%20loi%20constitutionnelle%20N%C2%B02026-10%20visant%20%C3%A0%20constitutionnaliser%20le%20mariage%20pour%20personne%20de%20m%C3%AAme%20sexe%20-%20publiee.pdf"
+    },
+    {
+      "id": 30,
+      "numero": "2026-12",
+      "titre": "Proposition de loi N°2026-12 : Pacte Retraite",
+      "resume": "Loi visant à introduire une part de capitalisation dans le système de retraites actuel afin de réduire le déficit et pérenniser le tout",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "Utilisateur anonymise #58",
+      "auteurId": 58,
+      "auteurGroupe": null,
+      "depose": "2026-07-13",
+      "vote": "2026-08-01",
+      "pdf": "/api/v1/files/0950d050-42b4-482a-8080-1b92a514f128.pdf?name=2026-12%20-%20Proposition%20de%20loi%20N%C2%B02026-12%20%3A%20Pacte%20Retraite%20-%20publiee.pdf"
+    },
+    {
+      "id": 19,
+      "numero": "2026-01",
+      "titre": "Proposition de loi N°2026-01 Référendum d’Initiative Citoyenne",
+      "resume": "Instauration de Référendum d’Initiative Citoyenne",
+      "type": "ppl",
+      "statut": "adopted_with_amendments",
+      "auteur": "RPF Vianney",
+      "auteurId": 40,
+      "auteurGroupe": "RPF",
+      "depose": "2026-07-12",
+      "vote": "2026-07-18",
+      "pdf": "/api/v1/files/3950b0d2-39b9-4eca-88d2-66ebfbd37c97.pdf?name=2026-01%20-%20Proposition%20de%20loi%20N%C2%B02026-01%20R%C3%A9f%C3%A9rendum%20d%E2%80%99Initiative%20Citoyenne%20-%20publiee.pdf"
+    },
+    {
+      "id": 28,
+      "numero": "2026-07",
+      "titre": "Proposition de loi N°2026-07 visant à instituer un taux majoré de taxe sur la valeur ajoutée sur certains biens et prestations de très haut de gamme",
+      "resume": "Cette proposition de loi propose de créer un taux de TVA à 25% sur certains biens et services de très grand luxe pour contribuer, à parts égales, au désendettement de la France et au financement de la transition écologique dans nos communes.",
+      "type": "ppl",
+      "statut": "adopted",
+      "auteur": "Leaf",
+      "auteurId": 48,
+      "auteurGroupe": "LA",
+      "depose": "2026-07-12",
+      "vote": "2026-07-18",
+      "pdf": "/api/v1/files/e3f87cd1-e195-4210-92e7-6e884574c60a.pdf?name=2026-07%20-%20Proposition%20de%20loi%20N%C2%B02026-07%20visant%20%C3%A0%20instituer%20un%20taux%20major%C3%A9%20de%20taxe%20sur%20la%20valeur%20ajout%C3%A9e%20sur%20certains%20biens%20et%20prestations%20de%20tr%C3%A8s%20haut%20de%20gamme%20-%20publiee.pdf"
+    },
+    {
+      "id": 29,
+      "numero": "2026-09",
+      "titre": "Proposition de loi N°2026-09 visant à la maîtrise des frontières, à l’expulsion systématique des étrangers en situation irrégulière et au rétablissement de la souveraineté migratoire",
+      "resume": "La France a perdu le contrôle de ses frontières. En 2025, plus de 150 000 Obligations de Quitter le Territoire Français (OQTF) ont été délivrées, mais le taux d’exécution reste inférieur à 15 %. Le stock d’étrangers en situation irrégulière est estimé entre 600 000 et 900 000 personnes. Cette situation pèse lourdement sur nos finances publiques, notre sécurité, notre logement social, notre système de santé et nos écoles. Ce désordre migratoire n’est pas une fatalité. Il est le résultat de décennies de laxisme et d’absence de volonté politique. Un État qui ne maîtrise plus qui entre et qui reste sur son territoire n’est plus un État souverain. La présente proposition de loi met en œuvre le pilier 2 du programme d’Identité Nationale consacré à l’immigration et aux frontières. Elle instaure un contrôle total des frontières et rend les expulsions systématiques pour toutes les personnes en situation irrégulière, dans le strict respect des principes constitutionnels et des engagements internationaux (notamment l’article 3 de la Convention européenne des droits de l’homme pour les cas de risque avéré de torture ou de peine de mort). Elle s’inscrit dans le cadre des lois existantes (CESEDA, Code pénal, Code de procédure pénale) tout en les renforçant considérablement afin de redonner à la France les moyens concrets de sa souveraineté.",
+      "type": "ppl",
+      "statut": "rejected_vote",
+      "auteur": "jules.rvl10",
+      "auteurId": 5,
+      "auteurGroupe": null,
+      "depose": "2026-07-12",
+      "vote": null,
+      "pdf": "/api/v1/files/9aa07131-dacd-41e3-83fd-c1a0f1b2a4b9.pdf?name=2026-09%20-%20Proposition%20de%20loi%20N%C2%B02026-09%20visant%20%C3%A0%20la%20ma%C3%AEtrise%20des%20fronti%C3%A8res%2C%20%C3%A0%20l%E2%80%99expulsion%20syst%C3%A9matique%20des%20%C3%A9trangers%20en%20situation%20irr%C3%A9guli%C3%A8re%20et%20au%20r%C3%A9tablissement%20de%20la%20souverainet%C3%A9%20migratoire%20-%20publiee.pdf"
+    },
+    {
+      "id": 22,
+      "numero": "2026-11",
+      "titre": "Proposition de loi N°2026-11 visant a l'Inclusion du terme Christianophobie dans le droit Français.",
+      "resume": "Inscrire le terme « christianophobie » dans le droit français pour mieux protéger les chrétiens, les églises et l’héritage culturel de la France. Exposé des motifs : Face à la multiplication des profanations, attaques et insultes anti-chrétiennes, souvent minimisées, il faut nommer et sanctionner cette haine spécifique avec fermeté. Titre I : Lutte contre la christianophobie et protection du culte chrétien. Article 1 : Création d’une qualification pénale spécifique dans le Code pénal. Les actes motivés par la christianophobie deviennent une circonstance aggravante avec peines renforcées. Objectif : Restaurer l’ordre, protéger la liberté de culte et défendre l’identité chrétienne de la France. Simple, concret et sans concession.",
+      "type": "ppl",
+      "statut": "adopted",
+      "auteur": "Ethan_act",
+      "auteurId": 50,
+      "auteurGroupe": null,
+      "depose": "2026-07-12",
+      "vote": "2026-08-01",
+      "pdf": "/api/v1/files/15e9157c-42b5-4975-803b-6a4661ba5798.pdf?name=2026-11%20-%20Proposition%20de%20loi%20N%C2%B02026-11%20visant%20a%20l'Inclusion%20du%20terme%20Christianophobie%20dans%20le%20droit%20Fran%C3%A7ais.%20-%20publiee.pdf"
+    },
+    {
+      "id": 25,
+      "numero": "2026-17",
+      "titre": "Proposition de loi N°2026-17 visant la SORTIE DE L’OTAN ET RESTAURATION DE LA SOUVERAINETÉ MILITAIRE",
+      "resume": "Cette proposition de loi organise la sortie de la France de l’OTAN et la reprise totale de notre souveraineté militaire. Elle prévoit une augmentation immédiate des dépenses de défense à 3 % du PIB, la fin des commandements intégrés étrangers, et la priorité donnée à nos intérêts nationaux et à notre industrie d’armement. Le Président de la République garde toute son autorité pour décider des interventions lorsque la France est menacée.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Ethan_act",
+      "auteurId": 50,
+      "auteurGroupe": null,
+      "depose": "2026-07-12",
+      "vote": null,
+      "pdf": "/api/v1/files/c35e0867-399d-4564-82d7-035ef5e22611.pdf?name=2026-17%20-%20Proposition%20de%20loi%20N%C2%B02026-17%20visant%20la%20SORTIE%20DE%20L%E2%80%99OTAN%20ET%20RESTAURATION%20DE%20LA%20SOUVERAINET%C3%89%20MILITAIRE%20-%20publiee.pdf"
+    }
+  ],
+  "genere": "2026-12-29T22:04:49.278Z"
+}

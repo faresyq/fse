@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Les outils FSE — FSE | Fédération Socialiste et Écologiste</title>
+    <meta name="description" content="Les quatre outils FSE : L’Assemblée en chiffres, Le Studio FSE, Pose ta question et Mon QG.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fse.my.to/outils/">
+    <link rel="canonical" href="https://fse.my.to/outils/">
+    <meta property="og:title" content="Les outils FSE — FSE">
+    <meta property="og:description" content="L’Assemblée en chiffres, Le Studio FSE, Pose ta question et Mon QG : tous les outils du site au même endroit.">
+    <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Les outils FSE — FSE">
+    <meta name="twitter:description" content="L’Assemblée en chiffres, Le Studio FSE, Pose ta question et Mon QG : tous les outils du site au même endroit.">
+    <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
+    <meta name="twitter:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
+    <meta property="og:site_name" content="FSE">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="theme-color" content="#F4FAF5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FSE">
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+    <!-- Icônes : favicon et icône pour mobile -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css?v=51">
+
+    <!-- Anti-FOUC -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'winter' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body data-page="outils">
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <img src="/logo-fse-160.webp" alt="Logo FSE" class="logo-img" width="44" height="44" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+        <span>FSE</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        <a href="/#parti">Parti</a>
+        <a href="/#bureau">Bureau</a>
+        <a href="/#assemblee">Assemblée &amp; SEC</a>
+        <a href="/#textes">Textes</a>
+        <a href="/agenda/">Agenda</a>
+        <a href="/sondages/">Sondages</a>
+        <a href="/#manifeste">Manifeste</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#membres">Membres</a>
+        <a href="/#presse">Presse</a>
+
+        <div class="nav-outils">
+            <a href="/outils/" class="nav-outils-lien actif" aria-current="page">Outils</a>
+            <div class="nav-outils-menu" id="nav-outils-menu" role="group" aria-label="Les outils FSE">
+                <a href="/assemblee/"><span aria-hidden="true">🏛️</span> L’Assemblée en chiffres</a>
+                <a href="/studio/"><span aria-hidden="true">🎨</span> Le Studio FSE</a>
+                <a href="/demande/"><span aria-hidden="true">💬</span> Pose ta question</a>
+                <a href="/qg/"><span aria-hidden="true">🎯</span> Mon QG</a>
+            </div>
+        </div>
+
+        <div class="mobile-menu-options"></div>
+
+        <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" class="mobile-only">Rejoindre le Discord</a>
+    </div>
+
+    <div class="nav-right-actions">
+        <button class="winter-toggle" id="winterToggle" aria-label="Thème Hiver" title="Hiver" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M4 7l16 10M20 7L4 17"/>
+            </svg>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Thème sombre/clair" aria-pressed="false">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="/compte/" class="compte-nav" aria-label="Mon compte" title="Mon compte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="compte-nav-texte">Mon compte</span>
+        </a>
+        <a href="https://discord.gg/Z5XBs6MRvn" class="btn-discord-nav" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>
+            <span class="btn-discord-texte">Discord</span>
+        </a>
+    </div>
+
+    <a href="/compte/" class="compte-nav compte-nav-barre" aria-label="Mon compte" title="Mon compte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span class="compte-nav-texte">Mon compte</span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<header class="agenda-header">
+    <div class="hero-content reveal">
+        <h1>Les outils FSE</h1>
+        <p>Explore les votes de L’Hémicycle, crée tes affiches, pose tes questions et retrouve ton QG. Les quatre outils du site, réunis ici.</p>
+    </div>
+</header>
+
+<section class="outils-page">
+    <div class="outils-grille reveal">
+        <a class="outil-carte" href="/assemblee/">
+            <span class="outil-ico" aria-hidden="true">🏛️</span>
+            <h2 class="outil-titre">L’Assemblée en chiffres</h2>
+            <p class="outil-desc">Tous les votes de L’Hémicycle, député par député : participation, cohésion des groupes et votes les plus serrés. Fiches des 49 députés de la IIIe législature.</p>
+            <span class="outil-lien">Explorer →</span>
+        </a>
+        <a class="outil-carte" href="/studio/">
+            <span class="outil-ico" aria-hidden="true">🎨</span>
+            <h2 class="outil-titre">Le Studio FSE</h2>
+            <p class="outil-desc">Crée une affiche aux couleurs de la FSE : résultat d’un vote, carte de député, citation ou message. Image prête à partager, générée dans ton navigateur.</p>
+            <span class="outil-lien">Créer une affiche →</span>
+        </a>
+        <a class="outil-carte" href="/demande/">
+            <span class="outil-ico" aria-hidden="true">💬</span>
+            <h2 class="outil-titre">Pose ta question</h2>
+            <p class="outil-desc">Interroge les votes, les députés, les groupes ou les textes. La réponse est calculée à partir des données publiques, sans IA.</p>
+            <span class="outil-lien">Ouvrir →</span>
+        </a>
+        <a class="outil-carte" href="/qg/">
+            <span class="outil-ico" aria-hidden="true">🎯</span>
+            <h2 class="outil-titre">Mon QG</h2>
+            <p class="outil-desc">Ton tableau de bord de militante ou militant : sondages sans réponse, événements à venir, notifications, annonces, badges et, si tu es député·e, ton bilan à l’Assemblée.</p>
+            <span class="outil-lien">Ouvrir mon QG →</span>
+        </a>
+    </div>
+</section>
+
+<!-- Barre d’onglets de l’application (mobile, écrans ≤ 900 px) -->
+<div class="app-tabbar" role="navigation" aria-label="Navigation de l’application">
+    <a href="/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>
+        <span class="app-tab-txt">Accueil</span>
+    </a>
+    <a href="/agenda/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+        <span class="app-tab-txt">Agenda</span>
+    </a>
+    <a href="/votes/" class="app-tab">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.6 2.6L16 9"/></svg></span>
+        <span class="app-tab-txt">Votes</span>
+    </a>
+    <a href="/outils/" class="app-tab actif" aria-current="page">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M10 13v2.5h4V13"/></svg></span>
+        <span class="app-tab-txt">Outils</span>
+    </a>
+    <a href="/membre/" class="app-tab" id="app-tab-membres">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.2"/></svg></span>
+        <span class="app-tab-txt">Membres</span>
+    </a>
+    <a href="/compte/" class="app-tab" id="app-tab-compte">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+        <span class="app-tab-txt">Compte</span>
+    </a>
+    <button type="button" class="app-tab" id="app-menu-btn" aria-expanded="false" aria-controls="navLinks">
+        <span class="app-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></span>
+        <span class="app-tab-txt">Menu</span>
+    </button>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="/logo-fse-160.webp" alt="Logo FSE" width="35" height="35" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+            <div>
+                <span>FSE</span>
+                <p>Fédération Socialiste et Écologiste — Simulation parlementaire L’Hémicycle.</p>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="/#parti">Parti</a>
+            <a href="/#bureau">Bureau</a>
+            <a href="/#assemblee">Assemblée</a>
+            <a href="/#textes">Textes</a>
+            <a href="/agenda/">Agenda</a>
+            <a href="/#manifeste">Manifeste</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/#membres">Membres</a>
+            <a href="/#presse">Presse</a>
+            <a href="/votes/">Votes</a>
+            <a href="/assemblee/">Assemblée en chiffres</a>
+            <a href="/studio/">Studio</a>
+            <a href="/demande/">Pose ta question</a>
+            <a href="/qg/">Mon QG</a>
+            <a href="/sondages/">Sondages</a>
+            <a href="/compte/">Mon compte</a>
+            <a href="https://discord.gg/Z5XBs6MRvn" target="_blank" rel="noopener noreferrer" style="color:var(--discord-blue);font-weight:700;">Discord</a>
+        </div>
+    </div>
+    <div class="footer-officiels">
+        <span class="footer-officiels-titre">Sites officiels de L’Hémicycle</span>
+        <div class="footer-officiels-liens" role="group" aria-label="Sites officiels de L’Hémicycle">
+            <a href="https://hemicycle.org" target="_blank" rel="noopener noreferrer">Portail</a>
+            <a href="https://assemblee.hemicycle.org" target="_blank" rel="noopener noreferrer">Assemblée</a>
+            <a href="https://parti.hemicycle.org" target="_blank" rel="noopener noreferrer">Parti</a>
+            <a href="https://politica.hemicycle.org" target="_blank" rel="noopener noreferrer">Politica</a>
+            <a href="https://presse.hemicycle.org" target="_blank" rel="noopener noreferrer">Presse</a>
+            <a href="https://legicycle.hemicycle.org" target="_blank" rel="noopener noreferrer">Légicycle</a>
+            <a href="https://test.hemicycle.org" target="_blank" rel="noopener noreferrer">Test politique</a>
+            <a href="https://recrutements.hemicycle.org" target="_blank" rel="noopener noreferrer">Recrutements</a>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2026 Fédération Socialiste et Écologiste (FSE). Tous droits réservés. · <a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Politique de confidentialité</a>.</div>
+</footer>
+
+<audio id="winter-music" loop preload="none">
+    <source src="/musique-hiver.webm" type="audio/webm; codecs=opus">
+</audio>
+<div id="winter-music-controls" role="group" aria-label="Contrôles de la musique d'hiver">
+    <button id="music-vol-down" type="button" aria-label="Baisser le volume" title="Baisser le volume">−</button>
+    <button id="music-mute" type="button" aria-label="Couper ou activer la musique" title="Couper / activer">🔇</button>
+    <button id="music-vol-up" type="button" aria-label="Augmenter le volume" title="Augmenter le volume">+</button>
+    <span id="music-vol-label">Muet</span>
+</div>
+
+<script src="/hiver-neige.js?v=2"></script>
+<script src="/hiver-yetis.js?v=2"></script>
+<script src="/hiver-camion.js?v=2"></script>
+<script src="/hiver-musique.js?v=2"></script>
+<script src="/animations.js?v=13"></script>
+<script src="/themes.js?v=2"></script>
+<script src="/page-commune.js?v=11"></script>
+<script src="/recherche.js?v=4"></script>
+<script src="/menu-outils.js?v=1"></script>
+<script src="/pwa.js?v=54"></script>
+</body>
+</html>

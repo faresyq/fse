@@ -1734,3 +1734,45 @@ begin
     end;
 end;
 $$;
+
+-- ============================================================================
+-- 23) Activité publique des profils (/profil/).
+--     - Votes aux sondages PUBLICS seulement : un sondage est public quand tous les rôles peuvent y voter
+--       (roles_vote contient membre, bureau, depute, president et moderateur). Les sondages réservés à
+--       certains rôles restent privés et n'apparaissent jamais.
+--       Le vote n'est publié que si les résultats du sondage sont visibles (résultats montrés avant la
+--       clôture, ou sondage clôturé à la main ou par sa date).
+--     - Présence annoncée aux événements à venir (date du jour ou plus tard) : seulement « participe »
+--       et « peut_etre » (jamais « absent »).
+--     Le script peut être relancé sans danger.
+-- ============================================================================
+create or replace view public.profils_votes_publics
+with (security_barrier = true) as
+select v.user_id,
+       v.sondage_id,
+       s.question,
+       s.cree_le as sondage_cree_le,
+       v.abstention,
+       o.texte as option_texte
+from public.sondage_votes v
+join public.sondages s on s.id = v.sondage_id
+left join public.sondage_options o on o.id = v.option_id and o.sondage_id = v.sondage_id
+where s.roles_vote @> array['membre', 'bureau', 'depute', 'president', 'moderateur']::text[]
+  and (s.resultats_avant_cloture or s.clos or (s.cloture_le is not null and s.cloture_le <= now()));
+revoke all on public.profils_votes_publics from anon, authenticated;
+grant select on public.profils_votes_publics to anon, authenticated, service_role;
+
+create or replace view public.profils_presence_publique
+with (security_barrier = true) as
+select p.user_id,
+       p.evenement_id,
+       e.date,
+       e.titre,
+       e.lieu,
+       p.reponse
+from public.evenements_presence p
+join public.evenements e on e.id = p.evenement_id
+where p.reponse in ('participe', 'peut_etre')
+  and e.date >= current_date;
+revoke all on public.profils_presence_publique from anon, authenticated;
+grant select on public.profils_presence_publique to anon, authenticated, service_role;

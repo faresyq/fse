@@ -844,5 +844,32 @@ window.FSEComptes = (function () {
         } catch (e) { return null; }
     }
 
-    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerIdees, chargerFiches, chargerMembresOfficiels, chargerContenus, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce };
+    // Activité publique d'un profil (/profil/) : votes aux sondages publics et présences annoncées à l'agenda.
+    // Deux vues publiques (profils_votes_publics, profils_presence_publique) : seuls les sondages ouverts à tous
+    // les rôles y figurent, et seulement « participe » ou « peut_etre » pour les événements.
+    // Renvoie { votes: liste | null, presences: liste | null } ; une liste vaut null tant que la vue n'existe
+    // pas dans la base (script SQL de la section 23 pas encore relancé dans Supabase).
+    async function chargerActivitePublique(id) {
+        const c = sb();
+        if (!c || !id) return { votes: null, presences: null };
+        const [dispoVotes, dispoPresences] = await Promise.all([
+            tableDisponible('profils_votes_publics'),
+            tableDisponible('profils_presence_publique')
+        ]);
+        const [rV, rP] = await Promise.all([
+            dispoVotes ? c.from('profils_votes_publics').select('sondage_id, question, sondage_cree_le, abstention, option_texte').eq('user_id', id).order('sondage_cree_le', { ascending: false }) : Promise.resolve({ data: null, error: true }),
+            dispoPresences ? c.from('profils_presence_publique').select('evenement_id, date, titre, lieu, reponse').eq('user_id', id).order('date', { ascending: true }) : Promise.resolve({ data: null, error: true })
+        ]);
+        return {
+            votes: (!rV.error && Array.isArray(rV.data)) ? rV.data.map(v => ({
+                sondageId: v.sondage_id, question: v.question || '', creeLe: v.sondage_cree_le,
+                abstention: !!v.abstention, option: v.option_texte || ''
+            })) : null,
+            presences: (!rP.error && Array.isArray(rP.data)) ? rP.data.map(e => ({
+                evenementId: e.evenement_id, date: e.date, titre: e.titre || '', lieu: e.lieu || '', reponse: e.reponse
+            })) : null
+        };
+    }
+
+    return { LIBELLE_ROLE, REACTIONS, el, dateFr, dateHeureFr, initiales, adresseProfil, estUrlAvatar, remplirAvatar, nomAuteur, copierTexte, remplirTexteAvecLiens, paragraphesTexte, sb, appelFonction, chargerMembres, chargerAnnonces, chargerReactions, chargerSondages, chargerEvenements, chargerMoi, PERMISSIONS, estModerateur, aPermission, peutGererAgenda, peutParticiperSondages, peutPublierAnnonces, brancherFormulaireAnnonce, tableDisponible, chargerProfilPublic, chargerProfilPublicParNom, chargerReponsesAnnonces, zoneReponsesAnnonce, chargerNotifications, chargerDemandes, chargerIdees, chargerFiches, chargerMembresOfficiels, chargerContenus, chargerMesEvenements, chargerPresences, chargerParticipationSondages, chargerJournalModeration, chargerReacteursAnnonce, chargerActivitePublique };
 })();

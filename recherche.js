@@ -14,11 +14,16 @@
     // ----- Pages et sections fixes du site -----
     const SECTIONS = [
         { titre: 'Accueil', texte: 'Présentation de la Fédération Socialiste et Écologiste, actualités et raccourcis.', url: '/', mots: 'accueil fse federation socialiste ecologiste home' },
+        { titre: 'Les outils FSE', texte: 'Les quatre outils du site au même endroit : L’Assemblée en chiffres, Le Studio FSE, Pose ta question et Mon QG.', url: '/outils/', mots: 'outils boite a outils raccourcis assemblee chiffres studio affiche pose ta question demande qg' },
         { titre: 'Le Parti', texte: 'Qui sommes-nous, nos idées, notre projet.', url: '/#parti', mots: 'parti presentation projet valeurs histoire' },
         { titre: 'Le Bureau', texte: 'Les membres du bureau de la FSE.', url: '/#bureau', mots: 'bureau direction responsables membres' },
         { titre: 'Assemblée et groupe SEC', texte: 'L’Assemblée et le groupe Socialistes, Écologistes et Communalistes à L’Hémicycle.', url: '/#assemblee', mots: 'assemblee groupe sec hemicycle deputes parlement' },
         { titre: 'Textes', texte: 'Les textes et documents de la FSE.', url: '/#textes', mots: 'textes documents programmes' },
         { titre: 'Votes', texte: 'Les scrutins publics de L’Hémicycle, séance par séance.', url: '/votes/', mots: 'votes scrutins hemicycle seances' },
+        { titre: 'L’Assemblée en chiffres', texte: 'Tableau de bord des députés de la IIIe législature : participation, cohésion des groupes, votes les plus serrés, fiches et textes.', url: '/assemblee/', mots: 'assemblee chiffres statistiques classements cohesion participation deputes fiches hemicycle' },
+        { titre: 'Le Studio FSE', texte: 'Générateur d’affiches aux couleurs de la FSE : résultat d’un vote, carte de député, citation ou message, en PNG prêt à partager.', url: '/studio/', mots: 'studio affiche image poster png partager citation message vote depute' },
+        { titre: 'Pose ta question', texte: 'Pose une question sur les votes, les députés, les groupes ou les textes : la réponse est calculée à partir des données publiques.', url: '/demande/', mots: 'pose ta question demande question reponse assistant votes deputes groupes textes' },
+        { titre: 'Mon QG', texte: 'Tableau de bord personnel : sondages sans réponse, événements à venir, notifications, badges et bilan de député.', url: '/qg/', mots: 'qg tableau de bord personnel sondages agenda notifications badges bilan depute' },
         { titre: 'Agenda', texte: 'Les prochaines dates et événements de la FSE et du groupe SEC.', url: '/agenda/', mots: 'agenda evenements dates calendrier rendez-vous' },
         { titre: 'Sondages', texte: 'Les sondages internes : votes ouverts, sondages où tu as voté, ceux que tu as créés et leurs résultats.', url: '/sondages/', mots: 'sondages votes internes consultation resultats' },
         { titre: 'Manifeste', texte: 'Le manifeste de la FSE.', url: '/#manifeste', mots: 'manifeste programme idees' },

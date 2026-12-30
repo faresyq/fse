@@ -1,0 +1,40 @@
+# Met à jour chambre.json (groupes, députés, textes) depuis les API publiques de L'Hémicycle.
+# Sert aux pages « L'Assemblée en chiffres », « Le Studio FSE » et « Pose ta question ».
+# Tourne une fois par jour ; peut aussi être lancé à la main : onglet Actions → « Mise à jour de l'Assemblée (chambre.json) » → Run workflow.
+name: Mise à jour de l'Assemblée (chambre.json)
+
+on:
+  schedule:
+    - cron: '40 5 * * *'   # tous les jours à 5 h 40 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  maj-chambre:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lire les API de L'Hémicycle
+        run: node scripts/maj-chambre.mjs
+
+      - name: Enregistrer les changements
+        run: |
+          if [ -z "$(git status --porcelain -- chambre.json)" ]; then
+            echo "Aucun changement : rien à enregistrer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chambre.json
+          git commit -m "Mise à jour automatique : Assemblée (groupes, députés, textes)"
+          git pull --rebase --autostash
+          git push

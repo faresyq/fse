@@ -18,6 +18,12 @@
   ],
   "shortcuts": [
     {
+      "name": "Les outils FSE",
+      "short_name": "Outils",
+      "url": "/outils/",
+      "icons": [{ "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Agenda",
       "short_name": "Agenda",
       "url": "/agenda/",
