@@ -14,14 +14,14 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1013,
+      "adherents": 1012,
       "couleur": "#ffce08",
       "nous": false
     },
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 951,
+      "adherents": 952,
       "couleur": "#161556",
       "nous": false
     },
@@ -190,5 +190,5 @@
       "Lay"
     ]
   },
-  "genere": "2026-12-30T21:56:01.690Z"
+  "genere": "2026-12-30T23:10:30.915Z"
 }
