@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1014,
+      "adherents": 1013,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -35,7 +35,7 @@
     {
       "sigle": "FR",
       "nom": "Forces Républicaines",
-      "adherents": 627,
+      "adherents": 626,
       "couleur": "#021a70",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-29T23:26:58.557Z"
+  "genere": "2026-12-30T00:00:08.796Z"
 }
