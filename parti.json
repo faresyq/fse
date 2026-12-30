@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1012,
+      "adherents": 1013,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -28,7 +28,7 @@
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 796,
+      "adherents": 797,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -49,7 +49,7 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 491,
+      "adherents": 492,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -190,5 +190,5 @@
       "Lay"
     ]
   },
-  "genere": "2026-12-30T21:15:26.588Z"
+  "genere": "2026-12-30T21:56:01.690Z"
 }
