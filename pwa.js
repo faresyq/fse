@@ -11,7 +11,7 @@
 (function () {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js?v=65', { updateViaCache: 'none' }).catch(function () {});
+            navigator.serviceWorker.register('/sw.js?v=66', { updateViaCache: 'none' }).catch(function () {});
         });
     }
 

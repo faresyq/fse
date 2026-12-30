@@ -186,6 +186,12 @@ window.FSEAssemblee = (function () {
             };
         });
         const groupeParSigle = new Map(groupes.map(g => [g.sigle, g]));
+        // Ordre politique officiel des groupes (gauche → droite), donné par l'API dans votes.json (groupes[].ordre).
+        const ordreGroupes = new Map();
+        ((votes && votes.groupes) || []).forEach(g => {
+            const sig = String((g && g.sigle) || '').toUpperCase();
+            if (sig && Number.isFinite(Number(g.ordre))) ordreGroupes.set(sig, Number(g.ordre));
+        });
 
         // ----- Députés : ceux en poste + ceux qui ont voté pendant la législature sans être en poste aujourd'hui -----
         const actuels = Array.isArray(chambre && chambre.deputes) ? chambre.deputes : [];
@@ -344,6 +350,7 @@ window.FSEAssemblee = (function () {
             scrutinsSerres,
             groupes,
             groupeParSigle,
+            ordreGroupes,
             deputes: deputesTries,
             deputeParSlug,
             deputeParCle,
@@ -436,20 +443,30 @@ window.FSEAssemblee = (function () {
     const RANGS_HEMICYCLE = [236, 192, 148, 104, 60];
 
     // Effectifs des groupes au moment d'un scrutin (s.groupes), avec repli sur les effectifs actuels du modèle.
-    // Renvoie [{ sigle, sieges }] dans l'ordre des groupes.
+    // Renvoie [{ sigle, sieges }] triés de gauche à droite selon l'ordre politique officiel de l'API
+    // (votes.json, groupes[].ordre) ; un groupe sans ordre connu garde son ordre d'arrivée, et NI passe en dernier.
     function effectifsScrutin(scrutin, modele) {
         const source = scrutin && Array.isArray(scrutin.groupes) && scrutin.groupes.length
             ? scrutin.groupes
             : (((modele && modele.groupes) || []).map(g => ({ sigle: g.sigle, sieges: g.sieges })));
-        return source.map(g => ({
-            sigle: g.sigle,
-            sieges: g.sieges !== undefined
-                ? (Number(g.sieges) || 0)
-                : (Number(g.pour) || 0) + (Number(g.contre) || 0) + (Number(g.abstention) || 0) + (Number(g.absents) || 0)
-        }));
+        const ordre = (modele && modele.ordreGroupes) || new Map();
+        return source.map((g, i) => {
+            const cle = String(g.sigle || '').toUpperCase();
+            return {
+                sigle: g.sigle,
+                sieges: g.sieges !== undefined
+                    ? (Number(g.sieges) || 0)
+                    : (Number(g.pour) || 0) + (Number(g.contre) || 0) + (Number(g.abstention) || 0) + (Number(g.absents) || 0),
+                rang: ordre.has(cle) ? ordre.get(cle) : (cle === 'NI' ? 900 : 500 + i),
+                i: i
+            };
+        }).sort((a, b) => (a.rang - b.rang) || (a.i - b.i)).map(x => ({ sigle: x.sigle, sieges: x.sieges }));
     }
 
-    // Sièges de l'hémicycle : positions (x, y) des sièges, rang par rang (extérieur d'abord) et de gauche à droite.
+    // Sièges de l'hémicycle : positions (x, y) des sièges, de gauche à droite sur tout l'arc.
+    // Les groupes se succèdent de gauche à droite dans l'ordre de `effectifs` (ordre politique officiel de
+    // l'API : IC, SEC, DH, LA, RPF, IRL, UM, puis NI) : chaque groupe occupe une part continue de l'arc,
+    // sur tous les rangs (comme sur le site de L'Hémicycle).
     // `effectifs` : liste [{ sigle, sieges }] dans l'ordre des groupes (chaque siège reçoit le sigle de son groupe).
     // `options` : cx, cy (centre du demi-cercle) et echelle (le tableau de bord utilise 1, l'affiche du Studio 0,86).
     function hemicycle(effectifs, options) {
@@ -472,14 +489,23 @@ window.FSEAssemblee = (function () {
             else if (compte[i] > 1) { compte[i]--; diff++; }
             k++;
         }
-        const sieges = [];
+        // Positions de tous les sièges, avec leur angle (π à gauche, 0 à droite).
+        const bruts = [];
         RANGS_HEMICYCLE.forEach((r, ri) => {
             const n = compte[ri];
-            for (let j = 0; j < n && sieges.length < total; j++) {
+            for (let j = 0; j < n && bruts.length < total; j++) {
                 const angle = Math.PI - (Math.PI * (j + 0.5) / n);
-                sieges.push({ x: cx + r * echelle * Math.cos(angle), y: cy - r * echelle * Math.sin(angle), sigle: null });
+                bruts.push({
+                    angle: angle,
+                    rayon: r,
+                    x: cx + r * echelle * Math.cos(angle),
+                    y: cy - r * echelle * Math.sin(angle)
+                });
             }
         });
+        // Tri de gauche à droite sur tout l'arc : chaque groupe prend les sièges suivants, tous rangs confondus.
+        bruts.sort((a, b) => (b.angle - a.angle) || (b.rayon - a.rayon));
+        const sieges = bruts.map(b => ({ x: b.x, y: b.y, sigle: null }));
         let idx = 0;
         groupes.forEach(g => {
             for (let i = 0; i < g.sieges && idx < sieges.length; i++, idx++) sieges[idx].sigle = g.sigle;

@@ -303,28 +303,24 @@
             }
         });
 
-        // Hémicycle à droite : positions et effectifs calculés dans FSEAssemblee (même calcul que /assemblee/).
-        // On passe les effectifs du scrutin (s.groupes), pas les effectifs actuels :
-        // le 13 décembre, l'Assemblée comptait 50 sièges et le SEC 7 députés.
+        // Hémicycle à droite : sièges placés par FSEAssemblee (A.hemicycle), groupes de gauche à droite dans
+        // l'ordre politique officiel (IC, SEC, DH, LA, RPF, IRL, UM, NI). On passe les effectifs du scrutin
+        // (s.groupes), pas les effectifs actuels : le 13 décembre, l'Assemblée comptait 50 sièges et le SEC 7 députés.
         const echelle = 0.86;
         const cx = 744, cy = T + 12 + 282 * echelle;
-        const bulletinsParGroupe = {};
+        // Votes de chaque groupe, dans l'ordre des bulletins (pour, contre, abstention, puis nom) ;
+        // chaque siège de l'hémicycle consomme le vote suivant de son propre groupe.
+        const restesVotes = {};
         s.bulletins.forEach(b => {
             const sig = b.sigle || 'NI';
-            if (!bulletinsParGroupe[sig]) bulletinsParGroupe[sig] = [];
-            bulletinsParGroupe[sig].push(b.vote);
+            if (!restesVotes[sig]) restesVotes[sig] = [];
+            restesVotes[sig].push(b.vote);
         });
         const effectifs = A.effectifsScrutin(s, m);
-        const couleurs = [];
-        effectifs.forEach(g => {
-            const votes = (bulletinsParGroupe[g.sigle] || []).slice();
-            for (let i = 0; i < g.sieges; i++) {
-                const v = votes.shift();
-                couleurs.push(v === 'pour' ? pal.votePour : v === 'contre' ? pal.voteContre : v === 'abstention' ? pal.voteAbst : pal.absent);
-            }
-        });
-        A.hemicycle(effectifs, { cx: cx, cy: cy, echelle: echelle }).forEach((pt, i) => {
-            c.fillStyle = couleurs[i];
+        A.hemicycle(effectifs, { cx: cx, cy: cy, echelle: echelle }).forEach(pt => {
+            const file = (pt.sigle && restesVotes[pt.sigle]) || [];
+            const v = file.shift();
+            c.fillStyle = v === 'pour' ? pal.votePour : v === 'contre' ? pal.voteContre : v === 'abstention' ? pal.voteAbst : pal.absent;
             c.beginPath();
             c.arc(pt.x, pt.y, 10.5, 0, Math.PI * 2);
             c.fill();
