@@ -21,14 +21,14 @@
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 951,
+      "adherents": 952,
       "couleur": "#161556",
       "nous": false
     },
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 796,
+      "adherents": 797,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -68,5 +68,5 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-30T01:58:57.799Z"
+  "genere": "2026-12-30T10:20:09.176Z"
 }
