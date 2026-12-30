@@ -1,7 +1,8 @@
 // ===== POSE TA QUESTION : réponses chiffrées, sans IA =====
-// Comprend des questions en français (votes, députés, groupes, textes, agenda, classements) et plus largement
-// le vote d’un groupe, les absents, la comparaison de deux députés, le vote d’un député contre son groupe,
-// l’auteur ou le résumé d’un texte, les amendements et motions, les scrutins d’un mois, etc.
+// Comprend des questions en français (votes, députés, groupes, textes, agenda, classements), le vote d’un groupe,
+// les absents, la comparaison de deux députés, le vote d’un député contre son groupe, l’auteur ou le résumé d’un texte,
+// les amendements et motions, les scrutins d’un mois, le Bureau et les organes du parti (organigramme de l’API
+// publique), les adhérents, le classement des partis et le Congrès, etc.
 // La réponse est calculée à partir de /votes.json, /chambre.json, /parti.json et de l’agenda public.
 (function () {
     'use strict';
@@ -19,6 +20,12 @@
     let evenements; // undefined : pas encore chargés ; null : indisponibles
 
     const EXEMPLES = [
+        'Qui est TryptoBuball ?',
+        'Qui est le Premier secrétaire ?',
+        'Quels sont les membres du bureau ?',
+        'Quelles sont les fonctions de Lay ?',
+        'Quel est le classement des partis ?',
+        'Quand a lieu le prochain congrès ?',
         'Comment a voté Farès sur l’impôt plancher ?',
         'Qui a voté contre le texte 2026-46 ?',
         'Quels députés sont les plus assidus ?',
@@ -277,9 +284,11 @@
     // ----- Intentions -----
     function reponseAide(titre) {
         const c = carte(titre || 'Ce que je sais faire');
-        c.appendChild(p('Pose ta question en français : je réponds avec les données publiques du site (scrutins de L’Hémicycle, députés, groupes, textes, agenda). Je ne devine pas : si je ne sais pas, je le dis.'));
+        c.appendChild(p('Pose ta question en français : je réponds avec les données publiques du site (scrutins de L’Hémicycle, députés, groupes, textes, agenda) et du parti (Bureau, organes, adhérents, classement des partis). Je ne devine pas : si je ne sais pas, je le dis.'));
         const ul = el('ul', 'demande-aide-liste');
         [
+            'Le Bureau, les dirigeants et les organes : « Qui est Tripto ? », « Qui est le Premier secrétaire ? », « Qui sont les membres du bureau ? », « Qui est au secrétariat national ? », « Quel est le rôle du Conseil national ? », « Qui préside le Conseil national ? », « Quels sont les organes de la FSE ? »',
+            'Le parti : « Quel est le classement des partis ? », « Quel est le rang de la FSE ? », « Quels sont les statuts de la FSE ? », « Que signifie FSE ? », « Combien de députés compte la FSE ? », « Quand a lieu le prochain congrès ? », « Qui sont les candidats au congrès ? »',
             'Le vote d’un député : « Comment a voté Farès sur l’impôt plancher ? » — et ses chiffres : « Combien de fois Farès a-t-il voté contre ? », « Quels votes Farès a-t-il manqués ? », « Farès a-t-il voté contre son groupe ? »',
             'Qui a voté pour, contre ou s’est abstenu, et qui a manqué le vote : « Qui a voté contre le texte 2026-46 ? », « Qui a manqué le vote sur le texte 2026-46 ? », « Quels députés du groupe SEC ont voté pour ? »',
             'Le vote d’un groupe : « Comment a voté le groupe SEC sur l’impôt plancher ? », « Quel groupe a voté contre le texte 2026-46 ? », « Qui sont les membres du groupe de Farès ? »',
@@ -289,7 +298,7 @@
             'Les classements : assiduité (plus ou moins), loyauté, cohésion des groupes, accord avec le SEC, abstentions, votes contre, votes pour, textes déposés, scrutins les plus serrés',
             'Les députés : fiche, groupe, « Qui est le plus proche de Farès ? », « Quels députés ne sont plus en poste ? »',
             'Les chiffres de l’Assemblée : « Combien de scrutins ont été adoptés ? », « Combien de textes ont été adoptés ? », « Quel groupe a le plus de sièges ? »',
-            'Les groupes, le Bureau, les adhérents et les prochaines dates de l’agenda'
+            'Les groupes, les adhérents de la FSE et les prochaines dates de l’agenda'
         ].forEach(t => ul.appendChild(el('li', '', t)));
         c.appendChild(ul);
         c.appendChild(blocLiens([lien('/assemblee/', 'L’Assemblée en chiffres'), lien('/votes/', 'Tous les votes'), lien('/agenda/', 'Agenda')]));
@@ -300,6 +309,9 @@
         if (!/\b(qui|quels|quelles|combien|liste|donne|montre)\b/.test(mq) || !/\b(vot\w*|absti(ent|ennent)|absten\w*)\b/.test(mq)) return false;
         // « Quels groupes ont voté pour … ? » : c’est le vote des groupes, pas la liste des députés.
         if (/\b(quel|quels|quelles)\s+groupes?\b/.test(mq) || /\bgroupes? (ont|a) vote/.test(mq)) return false;
+        // « Quels députés ont voté contre leur groupe ? », « … contre le groupe SEC ? » : classements, pas un scrutin précis.
+        if (/\b(contre (son|leur) groupe|contre la ligne|hors ligne|rebelle\w*|dissident\w*)\b/.test(mq) && !/\b\d{4}\s*[-–]\s*\d{1,3}\b/.test(q)) return false;
+        if (/\bcontre (le |la )?(groupe )?sec\b/.test(mq) && !/\b\d{4}\s*[-–]\s*\d{1,3}\b/.test(q)) return false;
         const trouves = A.scrutinsDeLaQuestion(modele, q);
         if (!trouves.length) {
             // « Combien de fois Farès a-t-il voté contre ? » : question sur un député, pas sur un scrutin.
@@ -511,7 +523,7 @@
         }
 
         // Députés qui votent le plus contre leur groupe
-        if (/\b(contre (son|leur) groupe|hors ligne|rebelle\w*|dissident\w*|contre la ligne)\b/.test(mq) && !deputesQ.length && /\b(plus|moins|souvent|classement|qui)\b/.test(mq)) {
+        if (/\b(contre (son|leur) groupe|hors ligne|rebelle\w*|dissident\w*|contre la ligne)\b/.test(mq) && !deputesQ.length && /\b(plus|moins|souvent|classement|qui|quels|quelles|combien|deputes?)\b/.test(mq)) {
             const liste = deputesClassables().filter(d => d.groupe !== 'NI').map(d => ({ d, hors: d.votesDetail.filter(v => v.avecGroupe === false).length })).sort((a, b) => (b.hors - a.hors) || (b.d.exprimes - a.d.exprimes) || a.d.nom.localeCompare(b.d.nom, 'fr'));
             const avec = liste.filter(x => x.hors > 0);
             return carteClassement({
@@ -637,6 +649,16 @@
             });
         }
         // Accord avec le SEC
+        // « Quels députés ont voté contre le groupe SEC ? » : les moins alignés sur la majorité du SEC.
+        if (/\bcontre (le |la )?(groupe )?sec\b/.test(mq) && !deputesQ.length && !scrutinPrecis) {
+            const liste = modele.classements.accordSec.slice().reverse();
+            return carteClassement({
+                titre: 'Les députés qui votent le plus contre le SEC',
+                avant: 'Part des votes où le député a voté contre la majorité du groupe SEC, sur les ' + modele.stats.nbScrutins + ' scrutins de la ' + modele.legislature.nom + '. Députés hors SEC avec au moins ' + modele.classements.minVotes + ' votes exprimés.',
+                lignes: [!liste.length ? p('Aucun vote du groupe SEC à comparer pour le moment.') : null].concat(liste.slice(0, 8).map((d, i) => ligneRang(i + 1, d.nom, d.groupeNom + ' · ' + d.exprimes + ' votes', (100 - d.accordSec) + ' %', { slug: d.slug }))),
+                liens: [lien('/assemblee/#classements', 'Tous les classements'), lien('/assemblee/', 'L’Assemblée en chiffres')]
+            });
+        }
         if (/\b(proches?|accord|accords|aligne\w*|fidele\w*)\b/.test(qn) && /\bsec\b/.test(qn)) {
             return carteClassement({
                 titre: 'Les députés les plus proches du SEC',
@@ -1092,15 +1114,360 @@
         return true;
     }
 
+    // ----- Organigramme, dirigeants et parti (parti.json, API publique de L’Hémicycle) -----
+    // Clé de comparaison d’un nom : minuscules, sans accents, y remplacé par i (« Trypto » et « Tripto » donnent la même clé).
+    function clePersonne(texte) {
+        return A.normaliser(texte).replace(/y/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function organesDuParti() {
+        return (parti && Array.isArray(parti.organes) ? parti.organes : []).filter(o => o && o.kind !== 'adherents');
+    }
+    // Nom lisible d’un poste : accents rétablis, et nom long du Renouveau raccourci.
+    function libellePoste(nom) {
+        return String(nom || '').replace(/Secretaire/g, 'Secrétaire').replace(/\s+au sein du parti.*$/i, '').trim();
+    }
+    function titulairesDuParti() {
+        const out = [];
+        organesDuParti().forEach(o => (o.postes || []).forEach(p => (p.titulaires || []).forEach(t => {
+            out.push({
+                nom: t.nom,
+                depuis: t.depuis || null,
+                fin: t.fin || null,
+                depute: !!t.depute,
+                groupe: t.groupe || null,
+                poste: libellePoste(p.nom),
+                directeur: !!p.directeur,
+                organe: o.nom,
+                organeDescription: o.description || ''
+            });
+        })));
+        return out;
+    }
+    // Personnes de l’organigramme citées dans la question : nom complet, mot du nom, ou début du pseudo (« Tripto »).
+    function personnesDeLaQuestion(mq) {
+        const qc = mq.replace(/y/g, 'i');
+        const qs = qc.replace(/ /g, '');
+        const motsQ = qc.split(' ');
+        const scores = {};
+        titulairesDuParti().forEach(o => {
+            const n = clePersonne(o.nom);
+            const ns = n.replace(/ /g, '');
+            const mots = n.split(' ').filter(Boolean);
+            let score = 0;
+            // Nom compact : mot entier pour les noms courts (« Lay », « Tomc »), inclusion pour les pseudos longs (« TryptoBuball »).
+            if ((ns.length >= 6 && qs.includes(ns)) || (ns.length >= 3 && motsQ.includes(ns))) score = 100 + ns.length;
+            if (!score) {
+                mots.forEach(m => {
+                    if (m.length >= 3 && motsQ.includes(m)) score = Math.max(score, 50 + m.length);
+                    else if (m.length >= 5) {
+                        const debut = motsQ.find(x => x.length >= 5 && m.startsWith(x));
+                        if (debut) score = Math.max(score, 40 + debut.length);
+                    }
+                });
+            }
+            if (score > 0) scores[o.nom] = Math.max(scores[o.nom] || 0, score);
+        });
+        return Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+    }
+    // Carte d’une personne de l’organigramme : réponse directe (« TryptoBuball est Premier secrétaire (directeur) de la FSE »), puis détails.
+    function cartePersonneParti(nom, postes, titre, mq) {
+        const c = carte(titre);
+        const libelles = postes.map(o => o.poste + (o.directeur && !/directeur/i.test(o.poste) ? ' (directeur)' : ''));
+        const phrase = el('p', 'demande-texte');
+        phrase.appendChild(el('strong', '', nom));
+        phrase.append(document.createTextNode(' est ' + libelles.join(' et ') + ' de la FSE.'));
+        c.appendChild(phrase);
+        const lignes = el('ul', 'demande-aide-liste');
+        postes.forEach((o, i) => {
+            const details = [];
+            if (o.organe) details.push('au sein du ' + o.organe);
+            if (o.depuis) details.push('en poste depuis le ' + A.dateFr(o.depuis));
+            if (o.fin) details.push('mandat jusqu’au ' + A.dateFr(o.fin));
+            lignes.appendChild(el('li', '', libelles[i] + (details.length ? ' — ' + details.join(', ') : '')));
+        });
+        c.appendChild(lignes);
+        if (postes[0].organeDescription) c.appendChild(p(postes[0].organe + ' : ' + postes[0].organeDescription, 'demande-petit'));
+        const estDepute = postes.some(o => o.depute);
+        const grp = (postes.find(o => o.depute && o.groupe) || {}).groupe;
+        if (estDepute) c.appendChild(p(nom + ' siège aussi à l’Assemblée' + (grp ? ', au groupe ' + grp : '') + '.', 'demande-petit'));
+        else if (/\b(vot\w*|scrutins?|assemblee|depute\w*|sieges?|elus?)\b/.test(mq)) c.appendChild(p('Pas de mandat de député : ' + nom + ' n’a donc pas de vote à l’Assemblée.', 'demande-petit'));
+        const liens = [lien('/#bureau', 'Voir le Bureau'), lien('/#membres', 'Voir les membres')];
+        const dep = modele.deputes.find(d => A.cleNom(d.nom) === A.cleNom(nom));
+        if (dep) liens.unshift(lien('/assemblee/#depute-' + dep.slug, 'Sa fiche de député'));
+        c.appendChild(blocLiens(liens));
+        return true;
+    }
+    function intentionOrganigramme(q, qn) {
+        const organes = organesDuParti();
+        if (!organes.length) return false;
+        const mq = motsDe(q);
+        const deputesQ = A.deputesDeLaQuestion(modele, q);
+        const liensBureau = () => blocLiens([lien('/#bureau', 'Voir le Bureau'), lien('/#membres', 'Voir les membres')]);
+
+        // 1) Une personne de l’organigramme est citée : « Qui est Tripto ? », « Quel est le rôle de Lay ? »
+        const noms = personnesDeLaQuestion(mq);
+        if (noms.length) {
+            const nom = noms[0];
+            const postes = titulairesDuParti().filter(o => o.nom === nom);
+            const estDepute = deputesQ.some(d => A.cleNom(d.nom) === A.cleNom(nom)) || postes.some(o => o.depute);
+            const motRole = /\b(role|fonction|fonctions|mission|missions|responsable|charge|bureau|organigramme|dirige|mandat)\b/.test(mq) || /\b(quel|quelle|quels|quelles) postes?\b/.test(mq) || /\bpostes? (de|du|d)\b/.test(mq);
+            if (estDepute && !motRole) return false; // la fiche du député répond
+            const titre = /^(quel|quelle|que |qu est|quelles|quels)/.test(mq) ? 'Le rôle de ' + nom : 'Qui est ' + nom + ' ?';
+            return cartePersonneParti(nom, postes, titre, mq);
+        }
+
+        // 2) Un organe précis : Conseil national, Haute autorité, Secrétariat national
+        const organeTrouve = (() => {
+            if (/\bconseil national\b/.test(mq)) return organes.find(o => /conseil national/i.test(A.normaliser(o.nom)));
+            if (/\bhaute autorite\b/.test(mq)) return organes.find(o => /haute autorit/i.test(A.normaliser(o.nom)));
+            if (/\bsecretariat national\b/.test(mq) || /\bsecretaires? nationaux?\b/.test(mq) || /\bsecretaires? nationales?\b/.test(mq)) return organes.find(o => /secretariat/i.test(A.normaliser(o.nom)));
+            return null;
+        })();
+        if (organeTrouve) {
+            const o = organeTrouve;
+            const postes = o.postes || [];
+            const titulaires = postes.reduce((n, p) => n + (p.titulaires || []).length, 0);
+            const sieges = postes.reduce((n, p) => n + (Number(p.sieges) || 0), 0);
+            const dir = titulairesDuParti().find(x => x.directeur);
+            if (/\bcombien\b/.test(mq)) {
+                const compte = postes.length > 1 ? postes.length + ' postes' : sieges + (sieges > 1 ? ' sièges' : ' siège');
+                const morceaux = compte.split(' ');
+                const c = carte(o.nom + ' en chiffres');
+                c.appendChild(grandNombre(morceaux[0], ' ' + morceaux.slice(1).join(' ')));
+                c.appendChild(p(o.nom + ' : ' + compte + (postes.length > 1 ? ', dont ' + titulaires + ' pourvus' : (titulaires ? ', ' + titulaires + ' pourvus' : ', aucun titulaire renseigné pour le moment')) + '.', 'demande-texte'));
+                if (o.description) c.appendChild(p(o.description, 'demande-petit'));
+                c.appendChild(liensBureau());
+                return true;
+            }
+            const c = carte(o.nom);
+            if (o.description) c.appendChild(p(o.description));
+            if (/conseil national/i.test(A.normaliser(o.nom)) && dir) c.appendChild(p('Il est présidé par ' + dir.nom + ', ' + libellePoste(dir.poste) + '.', 'demande-petit'));
+            const ul = el('ul', 'demande-aide-liste');
+            postes.forEach(p => {
+                const nomsPoste = (p.titulaires || []).map(t => t.nom);
+                ul.appendChild(el('li', '', libellePoste(p.nom) + ' : ' + (nomsPoste.length ? nomsPoste.join(', ') : (p.sieges > 1 ? p.sieges + ' sièges non pourvus pour le moment' : 'poste non pourvu pour le moment'))));
+            });
+            c.appendChild(ul);
+            c.appendChild(liensBureau());
+            return true;
+        }
+
+        // 3) La liste des organes : « Quels sont les organes de la FSE ? »
+        if (/\borganes?\b/.test(mq) && !/\borganigramme\b/.test(mq) && /\b(fse|parti|federation|quels|quelles|sont|liste)\b/.test(mq)) {
+            const c = carte('Les organes de la FSE');
+            c.appendChild(p('La FSE s’organise autour de ' + organes.length + ' organes (données publiques de L’Hémicycle) :'));
+            const ul = el('ul', 'demande-aide-liste');
+            organes.forEach(o => {
+                const n = (o.postes || []).reduce((k, p) => k + (p.titulaires || []).length, 0);
+                ul.appendChild(el('li', '', o.nom + (o.description ? ' — ' + o.description : '') + (n ? '' : ' (aucun membre renseigné pour le moment)')));
+            });
+            c.appendChild(ul);
+            c.appendChild(liensBureau());
+            return true;
+        }
+
+        // 4) Un poste précis sans nom de personne : « Qui est le Premier secrétaire ? », « Qui dirige la FSE ? »
+        const postesTous = [];
+        organes.forEach(o => (o.postes || []).forEach(p => postesTous.push(Object.assign({}, p, { organe: o }))));
+        // Un poste du parti sans son nom (« Qui est le directeur ? », « Qui est le chef ? ») : on écarte les questions sur l’Assemblée ou un groupe.
+        const horsParti = /\b(groupes?|sec|assemblee|deputes?|textes?|scrutins?|votes?|amendements?)\b/.test(mq);
+        const posteTrouve = (() => {
+            if (horsParti || /\b(dirigeants|dirigeantes|membres|postes|organes|equipe|bureau)\b/.test(mq)) return null;
+            if (/\badjoint\w*\b/.test(mq)) return postesTous.find(p => /adjoint/i.test(p.slug));
+            if (/\b(secretaire general|secretaire-general)\b/.test(mq)) return postesTous.find(p => /secretaire-general/i.test(p.slug));
+            if (/\brenouveau\b/.test(mq)) return postesTous.find(p => /renouveau/i.test(p.slug));
+            if (/\b(relations exterieures|exterieur\w*)\b/.test(mq)) return postesTous.find(p => /relations-exterieures/i.test(p.slug));
+            if (/\bpremier\w* secretaire\b/.test(mq) && !/\badjoint\w*\b/.test(mq)) return postesTous.find(p => p.directeur);
+            if (/\b(directeur\w*|dirige\w*|dirigeant\w*|chef\w*|patron\w*|tete|numero 1|responsable|commande\w*|preside\w*|president\w*)\b/.test(mq)) return postesTous.find(p => p.directeur);
+            return null;
+        })();
+        if (posteTrouve) {
+            const pst = posteTrouve;
+            const lib = libellePoste(pst.nom) + (pst.directeur && !/directeur/i.test(pst.nom) ? ' (directeur)' : '');
+            const tit = (pst.titulaires || [])[0];
+            if (tit) {
+                return cartePersonneParti(tit.nom, [{
+                    nom: tit.nom, depuis: tit.depuis, fin: tit.fin, depute: tit.depute, groupe: tit.groupe,
+                    poste: lib, directeur: false, organe: pst.organe.nom, organeDescription: pst.organe.description || ''
+                }], 'Le ' + lib + ' de la FSE', mq);
+            }
+            const c = carte('Le poste de ' + lib);
+            c.appendChild(p('Personne n’occupe ce poste pour le moment : ' + (pst.sieges > 1 ? pst.sieges + ' sièges sont vacants.' : 'le siège est vacant.')));
+            if (pst.organe.description) c.appendChild(p(pst.organe.nom + ' : ' + pst.organe.description, 'demande-petit'));
+            c.appendChild(liensBureau());
+            return true;
+        }
+
+        // 5) Le Bureau, les dirigeants ou l’organigramme en entier
+        const motBureau = /\b(bureau|dirigeants?|dirigeantes?|direction|equipe dirigeante|organigramme)\b/.test(mq);
+        if (motBureau && !/\b(assemblee|groupes?|deputes?|textes?|scrutins?|votes?)\b/.test(mq) && /\b(fse|parti|federation|bureau|dirigeants?|organigramme)\b/.test(mq)) {
+            if (/\bcombien\b/.test(mq)) {
+                const sn = organes.find(o => /secretariat/i.test(A.normaliser(o.nom)));
+                const postesSN = sn ? (sn.postes || []) : [];
+                const nomsTit = [];
+                postesSN.forEach(p => (p.titulaires || []).forEach(t => { if (nomsTit.indexOf(t.nom) < 0) nomsTit.push(t.nom); }));
+                const c = carte('Combien de personnes au Bureau ?');
+                c.appendChild(grandNombre(nomsTit.length, nomsTit.length > 1 ? ' personnes au Bureau de la FSE' : ' personne au Bureau de la FSE'));
+                c.appendChild(p('Le Secrétariat national (le Bureau) compte ' + postesSN.length + ' postes, dont ' + nomsTit.length + ' pourvus : ' + nomsTit.join(', ') + '.', 'demande-texte'));
+                c.appendChild(liensBureau());
+                return true;
+            }
+            const complet = /organigramme/.test(mq);
+            const c = carte(complet ? 'L’organigramme de la FSE' : 'Le Bureau de la FSE');
+            const choisis = complet ? organes : organes.filter(o => /secretariat/i.test(A.normaliser(o.nom)));
+            choisis.forEach(o => {
+                const postes = o.postes || [];
+                if (!postes.length) return;
+                c.appendChild(el('h3', 'demande-sous-titre', o.nom));
+                if (o.description) c.appendChild(p(o.description, 'demande-petit'));
+                const ul = el('ul', 'demande-aide-liste');
+                postes.forEach(p => {
+                    const nomsPoste = (p.titulaires || []).map(t => t.nom);
+                    ul.appendChild(el('li', '', libellePoste(p.nom) + ' : ' + (nomsPoste.length ? nomsPoste.join(', ') : (p.sieges > 1 ? p.sieges + ' sièges non pourvus' : 'poste non pourvu'))));
+                });
+                c.appendChild(ul);
+            });
+            if (!complet) {
+                const autres = organes.filter(o => choisis.indexOf(o) < 0).map(o => o.nom);
+                if (autres.length) c.appendChild(p('Autres organes de la FSE : ' + autres.join(', ') + '. Demande « l’organigramme de la FSE » pour tout voir.', 'demande-petit'));
+            }
+            c.appendChild(liensBureau());
+            return true;
+        }
+        return false;
+    }
+
+    // Classement des partis, statuts, Congrès et nom du parti (parti.json, API publique de L’Hémicycle)
+    function intentionParti(q, qn) {
+        if (!parti) return false;
+        const mq = motsDe(q);
+        const classe = (Array.isArray(parti.classement) ? parti.classement.slice() : []).filter(x => x && typeof x.adherents === 'number').sort((a, b) => b.adherents - a.adherents);
+        const sigleParti = String(parti.sigle || 'FSE').toUpperCase();
+        const rangFse = classe.findIndex(x => String(x.sigle || '').toUpperCase() === sigleParti);
+        const parleParti = /\b(fse|parti|partis|federation|politiques?)\b/.test(mq);
+        const liensParti = () => blocLiens([lien('/#parti', 'Le parti FSE'), lien(parti.page || '/#parti', 'Page officielle du parti')]);
+
+        // Statuts : « Quels sont les statuts de la FSE ? », « Où lire les statuts ? »
+        if (/\bstatuts?\b/.test(mq) && !/\b(textes?|scrutins?|votes?|deputes?|groupes?|amendements?)\b/.test(mq) && !A.deputesDeLaQuestion(modele, q).length && !personnesDeLaQuestion(mq).length) {
+            const st = parti.statuts || {};
+            const c = carte('Les statuts de la FSE');
+            c.appendChild(p('Les statuts de la ' + (parti.nom || 'Fédération Socialiste et Ecologiste') + ' sont publics' + (st.nom ? ' : « ' + st.nom + ' »' : '') + (typeof st.octets === 'number' ? ' (' + Math.round(st.octets / 1024) + ' Ko)' : '') + '.'));
+            c.appendChild(p('Ils fixent le fonctionnement du parti : Congrès, Premier secrétaire, Conseil national, Haute autorité et adhésion.', 'demande-petit'));
+            c.appendChild(blocLiens([lien(st.url || parti.page || '/#parti', 'Lire les statuts (PDF)'), lien('/#parti', 'Le parti FSE')]));
+            return true;
+        }
+
+        // Nom complet et signification du sigle : « Que signifie FSE ? »
+        if (/\b(nom complet|nom officiel|signifie|signification|sigle|veut dire|s appele)\b/.test(mq) && parleParti) {
+            return carteClassement({
+                titre: 'Le nom de la FSE',
+                lignes: [p(sigleParti + ' signifie « ' + (parti.nom || 'Fédération Socialiste et Ecologiste') + ' ».', 'demande-texte'), p('C’est le nom officiel du parti dans les données publiques de L’Hémicycle.', 'demande-petit')],
+                liens: [lien('/#parti', 'Le parti FSE'), lien(parti.page || '/#parti', 'Page officielle du parti')]
+            });
+        }
+
+        // Nombre de partis référencés : « Combien de partis sont référencés ? »
+        if (/\bcombien\b/.test(mq) && /\b(partis?|politiques?)\b/.test(mq) && !/\b(adherents?|membres?|deputes?)\b/.test(mq) && !/\b(premier|dernier)\b/.test(mq)) {
+            return carteClassement({
+                titre: 'Combien de partis référencés ?',
+                lignes: [grandNombre(classe.length, classe.length > 1 ? ' partis référencés sur L’Hémicycle' : ' parti référencé sur L’Hémicycle')].concat(classe.length ? [p(classe.map(x => x.sigle || x.nom).join(', ') + '.', 'demande-petit')] : []),
+                liens: [lien('/#parti', 'Le parti FSE'), lien(parti.page || '/#parti', 'Page officielle du parti')]
+            });
+        }
+
+        // Députés du parti : « Combien de députés compte la FSE ? »
+        if (/\bcombien\b/.test(mq) && /\bdeputes?\b/.test(mq) && /\b(fse|parti|federation)\b/.test(mq) && !/\b(assemblee|groupe|sec)\b/.test(mq)) {
+            if (typeof parti.deputes !== 'number') return false;
+            return carteClassement({
+                titre: 'Les députés de la FSE',
+                lignes: [grandNombre(parti.deputes, parti.deputes > 1 ? ' députés FSE' : ' député FSE'), p('Députés rattachés au parti FSE dans les données publiques de L’Hémicycle.', 'demande-petit')],
+                liens: [lien('/#parti', 'Le parti FSE'), lien('/assemblee/', 'L’Assemblée en chiffres')]
+            });
+        }
+
+        // Le premier ou le dernier parti du classement
+        const dernierParti = /\b(dernier|derniere|plus petit)\b/.test(mq);
+        const premierParti = /\b(premier|premiere|plus grand|plus gros)\b/.test(mq);
+        if (classe.length && /\bpartis?\b/.test(mq) && (dernierParti || premierParti) && /\b(adherents?|combien|membres?|poids|classement)\b/.test(mq)) {
+            const x = dernierParti ? classe[classe.length - 1] : classe[0];
+            return carteClassement({
+                titre: dernierParti ? 'Le dernier parti du classement' : 'Le premier parti du classement',
+                lignes: [grandNombre(x.adherents, ' adhérents'), p((x.nom || x.sigle) + (x.sigle ? ' (' + x.sigle + ')' : '') + (dernierParti ? ' est le dernier parti' : ' est le premier parti') + ' par nombre d’adhérents sur L’Hémicycle (' + classe.length + ' partis référencés).', 'demande-texte')],
+                liens: [lien('/#parti', 'Le parti FSE'), lien(parti.page || '/#parti', 'Page officielle du parti')]
+            });
+        }
+
+        // Classement complet des partis : « Quel est le classement des partis ? »
+        if (classe.length && !/\bcombien\b/.test(mq) && ((/\bclassement\b/.test(mq) && /\bpartis?\b/.test(mq) && !/\brang\b/.test(mq)) || (/\bpartis?\b/.test(mq) && /\b(quels|quelles|liste|tous|toutes|sont|politiques?|referenc\w*|existent?)\b/.test(mq) && !/\bplus\b|\bmoins\b|\bpremier\b|\bdernier\b/.test(mq)))) {
+            const c = carte('Le classement des partis');
+            c.appendChild(p('Classement des partis par nombre d’adhérents sur L’Hémicycle (' + classe.length + ' partis référencés) :', 'demande-petit'));
+            classe.forEach((x, i) => c.appendChild(ligneRang(i + 1, x.nom || x.sigle, x.sigle || '', x.adherents + ' adhérents')));
+            if (rangFse >= 0) c.appendChild(p('La FSE est ' + (rangFse === 0 ? 'première' : (rangFse + 1) + 'e') + ' avec ' + classe[rangFse].adherents + ' adhérents.', 'demande-petit'));
+            c.appendChild(liensParti());
+            return true;
+        }
+
+        // Rang de la FSE : « Quel est le rang de la FSE ? »
+        if (/\b(rang|place|position)\b/.test(mq) && parleParti && rangFse >= 0) {
+            return carteClassement({
+                titre: 'Le rang de la FSE',
+                lignes: [grandNombre((rangFse + 1) + (rangFse === 0 ? 'er' : 'e'), ' parti par nombre d’adhérents'), p('La FSE est ' + (rangFse + 1) + (rangFse === 0 ? 're' : 'e') + ' sur ' + classe.length + ' partis référencés sur L’Hémicycle, avec ' + classe[rangFse].adherents + ' adhérents.', 'demande-texte')],
+                liens: [lien('/#parti', 'Le parti FSE'), lien(parti.page || '/#parti', 'Page officielle du parti')]
+            });
+        }
+
+        // Prochain Congrès / prochaine élection du parti
+        const cg = parti.congres;
+        if (cg && cg.vote && (/\bcongres\b/.test(mq) || /\b(parti|fse|federation)\b/.test(mq)) && /\b(congres|elections?|prochain\w*|prochaine?s?|lieu|quand|date|candidats?)\b/.test(mq) && !/\b(assemblee|groupes?|deputes?|textes?|dernier\w*)\b/.test(mq)) {
+            const candidats = (Array.isArray(cg.candidats) ? cg.candidats : []).filter(Boolean);
+            if (/\bcandidats?\b/.test(mq)) {
+                if (!candidats.length) return false;
+                return carteClassement({
+                    titre: 'Les candidats au Congrès de la FSE',
+                    lignes: [p(candidats.length + ' candidats sont enregistrés pour l’élection du ' + (cg.poste || 'Premier secrétaire') + ' : ' + candidats.join(', ') + '.', 'demande-texte'), p('Clôture des candidatures : ' + (cg.candidaturesFin ? 'le ' + A.dateFr(cg.candidaturesFin) : 'non renseignée') + '. Vote : le ' + A.dateFr(cg.vote) + '.', 'demande-petit')],
+                    liens: [lien('/#parti', 'Le parti FSE'), lien('/agenda/', 'L’agenda')]
+                });
+            }
+            return carteClassement({
+                titre: 'Le prochain Congrès de la FSE',
+                lignes: [grandNombre(A.dateFr(cg.vote), ''), p('Le Congrès de la FSE pour l’élection du ' + (cg.poste || 'Premier secrétaire') + ' est prévu le ' + A.dateFr(cg.vote) + (cg.candidaturesFin ? ', avec une clôture des candidatures le ' + A.dateFr(cg.candidaturesFin) : '') + '.', 'demande-texte'), cg.statut === 'candidatures' ? p('Statut : les candidatures sont ouvertes.', 'demande-petit') : null].filter(Boolean),
+                liens: [lien('/#parti', 'Le parti FSE'), lien('/#bureau', 'Le Bureau')]
+            });
+        }
+        return false;
+    }
+
+    // Ancienneté : « Qui est le doyen de l’Assemblée ? », « Quel député est en poste depuis le plus longtemps ? »
+    function intentionAnciennete(q, qn) {
+        const mq = motsDe(q);
+        if (!/\b(doyen|doyenne|ancien|ancienne|anciennete|plus longtemps)\b/.test(mq)) return false;
+        if (!/\b(deputes?|assemblee|siege|elus?|poste)\b/.test(mq)) return false;
+        if (/\b(moins|recemment|nouveau|nouvelle|partis?|groupe|president|sec)\b/.test(mq)) return false;
+        if (/\b(ne sont plus|plus en poste|anciens? (deputes?|membres?))\b/.test(mq)) return false;
+        const actifs = modele.deputes.filter(d => d.actif && d.depuis);
+        if (!actifs.length) return false;
+        const minDate = actifs.reduce((m, d) => (d.depuis < m ? d.depuis : m), actifs[0].depuis);
+        const elus = actifs.filter(d => d.depuis === minDate).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+        const c = carte(/doyen/.test(mq) ? 'Le doyen de l’Assemblée' : 'En poste depuis le plus longtemps');
+        if (elus.length > 3) {
+            c.appendChild(grandNombre(elus.length, ' députés en poste depuis le ' + A.dateFr(minDate)));
+            c.appendChild(p('La législature a commencé le ' + A.dateFr(minDate) + ' : tous les députés actuels sont entrés en poste ce jour-là, il n’y a donc pas de doyen plus ancien que les autres.', 'demande-texte'));
+        } else {
+            c.appendChild(grandNombre(elus.length, elus.length > 1 ? ' députés en poste depuis le ' + A.dateFr(minDate) : ' député en poste depuis le ' + A.dateFr(minDate)));
+            elus.forEach((d, i) => c.appendChild(ligneRang(i + 1, d.nom, d.groupeNom || d.groupe, 'depuis le ' + A.dateFr(d.depuis), { slug: d.slug })));
+        }
+        c.appendChild(p('Données de L’Hémicycle sur les députés en poste.', 'demande-petit'));
+        c.appendChild(blocLiens([lien('/assemblee/', 'L’Assemblée en chiffres'), lien('/#membres', 'Les membres')]));
+        return true;
+    }
+
     function intentionGroupe(q, qn) {
         const mq = motsDe(q);
         const mots = /\b(groupes?|bureau|adherents?|militants?|preside\w*|president\w*|membres?|deputes?|sieges?|elus?)\b/.test(mq);
         const sigleCite = sigleCiteDans(q, qn);
         const nomGroupe = modele.groupes.find(g => A.normaliser(g.nom).split(/[^a-z0-9]+/).some(m => m.length >= 5 && qn.includes(m)));
         const deputesQ = A.deputesDeLaQuestion(modele, q);
-        // Membres du Bureau du parti (qui ne sont pas députés) : Lay, Tom C., TryptoBuball.
-        const nomBureau = /\b(lay|tom c|tryptobuball)\b/.test(mq) && /\bqui\b/.test(mq);
-        if (!mots && !sigleCite && !nomGroupe && !nomBureau) return false;
+        if (!mots && !sigleCite && !nomGroupe) return false;
 
         // Adhérents du parti
         if (/\b(adherents?|militants?|parti)\b/.test(qn) && !sigleCite && !nomGroupe) {
@@ -1118,17 +1485,6 @@
                 }
             }
             c.appendChild(blocLiens([lien('/#parti', 'Le parti FSE'), lien('/#bureau', 'Le Bureau')]));
-            return true;
-        }
-
-        // Bureau
-        if (!deputesQ.length && ((/\b(bureau|president\w*|directeur\w*)\b/.test(mq) && !sigleCite && !nomGroupe) || (nomBureau && !sigleCite && !nomGroupe))) {
-            const c = carte('Le Bureau de la FSE');
-            c.appendChild(p('Le Bureau de la FSE :'));
-            const ul = el('ul', 'demande-aide-liste');
-            ['TryptoBuball — Directeur de la Fédération Socialiste et Écologiste', 'Lay — Premier Secrétaire adjoint', 'Tom C. — Secrétaire général', 'Farès — Président du groupe SEC à l’Assemblée'].forEach(t => ul.appendChild(el('li', '', t)));
-            c.appendChild(ul);
-            c.appendChild(blocLiens([lien('/#bureau', 'Voir le Bureau'), lien('/#membres', 'Voir les membres')]));
             return true;
         }
 
@@ -1156,6 +1512,9 @@
             c.appendChild(blocLiens([lien('/assemblee/#groupes', 'Voir les groupes'), lien('/assemblee/', 'L’Assemblée en chiffres')]));
             return true;
         }
+
+        // Question sur un président ou un bureau sans groupe cité : pas de données, on ne répond pas à côté.
+        if (/\b(president\w*|preside\w*|bureau|directeur\w*)\b/.test(mq) && !/\bgroupes?\b/.test(mq) && !sigleCite) return false;
 
         // Combien de députés / les groupes en général
         const parGroupe = !/\bcombien\b/.test(qn) || /\bgroupes?\b/.test(qn);
@@ -1205,7 +1564,7 @@
 
         if (/^(bonjour|salut|bonsoir|coucou|hello|hey|yo)\b/.test(mq) && mq.split(' ').length <= 4) {
             const c = carte('Bonjour !');
-            c.appendChild(p('Pose-moi une question sur les votes, les députés, les groupes, les textes ou l’agenda de l’Assemblée. Tape par exemple « Que sais-tu faire ? » pour voir tout ce que je comprends.'));
+            c.appendChild(p('Pose-moi une question sur les votes, les députés, les groupes, les textes, le Bureau du parti ou l’agenda de l’Assemblée. Tape par exemple « Que sais-tu faire ? » pour voir tout ce que je comprends.'));
             return;
         }
         if (/^(merci|merci beaucoup|thanks|super merci)\b/.test(mq) && mq.split(' ').length <= 4) {
@@ -1213,10 +1572,20 @@
             c.appendChild(p('Si tu as une autre question sur l’Assemblée, pose-la : je réponds avec les chiffres publics du site.'));
             return;
         }
-        if (/\b(aide|aidez|comment ca marche|que sais tu|que peux tu|que faire|mode d emploi|comment ca fonctionne)\b/.test(mq) && mq.split(' ').length <= 9) {
+        if (/\b(qui es tu|tu es qui|presente toi)\b/.test(mq) && mq.split(' ').length <= 6) {
+            const c = carte('Moi ? Je suis Pose ta question');
+            c.appendChild(p('Je réponds en français à tes questions sur l’Assemblée (votes, députés, groupes, textes) et sur le parti FSE (Bureau, dirigeants, organes, adhérents, classement des partis). Tout est calculé dans ton navigateur avec les données publiques de L’Hémicycle, sans IA.'));
+            c.appendChild(p('Tape « Que sais-tu faire ? » pour voir les exemples de questions.', 'demande-petit'));
+            c.appendChild(blocLiens([lien('/#bureau', 'Le Bureau de la FSE'), lien('/assemblee/', 'L’Assemblée en chiffres')]));
+            return;
+        }
+        if ((/\b(aide|aidez|comment ca marche|que sais tu|que peux tu|que faire|mode d emploi|comment ca fonctionne|quoi demander|que puis je demander|questions? (puis je|peux tu|possibles?|a poser))\b/.test(mq) && mq.split(' ').length <= 10) || /\bquelles? questions?\b/.test(mq)) {
             reponseAide();
             return;
         }
+        if (intentionOrganigramme(q, qn)) return;
+        if (intentionParti(q, qn)) return;
+        if (intentionAnciennete(q, qn)) return;
         if (intentionScrutinsMois(q, qn)) return;
         if (intentionComptesDepute(q, qn)) return;
         if (intentionClassement(q, qn)) return;
@@ -1242,7 +1611,7 @@
         if (trouves.length && intentionScrutin(q)) return;
 
         const c = carte('Je n’ai pas la réponse');
-        c.appendChild(p('Je n’ai pas trouvé de donnée qui correspond à ta question. Je comprends les questions sur les votes, les députés, les groupes, les textes, les classements et l’agenda. Essaie par exemple :'));
+        c.appendChild(p('Je n’ai pas trouvé de donnée qui correspond à ta question. Je comprends les questions sur les votes, les députés, les groupes, les textes, les classements, le Bureau et le parti, et l’agenda. Essaie par exemple :'));
         const ul = el('ul', 'demande-aide-liste');
         EXEMPLES.slice(0, 6).forEach(ex => ul.appendChild(el('li', '', ex)));
         c.appendChild(ul);

@@ -21,7 +21,7 @@
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 952,
+      "adherents": 951,
       "couleur": "#161556",
       "nous": false
     },
@@ -68,5 +68,127 @@
       "nous": false
     }
   ],
-  "genere": "2026-12-30T16:04:46.143Z"
+  "organes": [
+    {
+      "nom": "Adhérents",
+      "kind": "adherents",
+      "description": "Tous les adhérents du parti. Réunis en Congrès, ils élisent la Première ou le Premier secrétaire, le Conseil national et la Haute autorité (art. 12).",
+      "postes": []
+    },
+    {
+      "nom": "Secrétariat national",
+      "kind": "organe",
+      "description": "La Première ou le Premier secrétaire, son délégué, la ou le secrétaire général et les secrétaires nationaux (art. 28).",
+      "postes": [
+        {
+          "nom": "Premier secrétaire",
+          "slug": "directeur",
+          "directeur": true,
+          "sieges": 1,
+          "titulaires": [
+            {
+              "nom": "TryptoBuball",
+              "depuis": "2026-11-01",
+              "fin": "2027-01-03",
+              "depute": false,
+              "groupe": null
+            }
+          ]
+        },
+        {
+          "nom": "Premier Secretaire Adjoint",
+          "slug": "premier-secretaire-adjoint",
+          "directeur": false,
+          "sieges": 1,
+          "titulaires": [
+            {
+              "nom": "Lay",
+              "depuis": "2026-11-04",
+              "fin": null,
+              "depute": false,
+              "groupe": null
+            }
+          ]
+        },
+        {
+          "nom": "Secrétaire Général",
+          "slug": "secretaire-general",
+          "directeur": false,
+          "sieges": 1,
+          "titulaires": [
+            {
+              "nom": "Tom C.",
+              "depuis": "2026-11-04",
+              "fin": null,
+              "depute": false,
+              "groupe": null
+            }
+          ]
+        },
+        {
+          "nom": "Secrétaire des relations extérieures",
+          "slug": "secretaire-des-relations-exterieures",
+          "directeur": false,
+          "sieges": 1,
+          "titulaires": []
+        },
+        {
+          "nom": "Secrétaire du Renouveau au sein du parti et de la préparation a l’Avenir",
+          "slug": "secretaire-du-renouveau-au-sein-du-parti-et-de-la-preparation-a-l-avenir",
+          "directeur": false,
+          "sieges": 1,
+          "titulaires": [
+            {
+              "nom": "Farès",
+              "depuis": "2026-11-04",
+              "fin": null,
+              "depute": true,
+              "groupe": "SEC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Conseil national",
+      "kind": "organe",
+      "description": "Dirige la Fédération entre deux Congrès (art. 25). La Première ou le Premier secrétaire le préside et en est membre de droit, avec la présidente ou le président du groupe parlementaire (art. 23).",
+      "postes": [
+        {
+          "nom": "Membre du Conseil national",
+          "slug": "conseil-national",
+          "directeur": false,
+          "sieges": 5,
+          "titulaires": []
+        }
+      ]
+    },
+    {
+      "nom": "Haute autorité",
+      "kind": "organe",
+      "description": "Gardienne des statuts : reçoit les candidatures, garantit l’égalité entre elles et connaît des manquements (art. 34). Trois membres indépendants.",
+      "postes": [
+        {
+          "nom": "Membre de la Haute autorité",
+          "slug": "haute-autorite",
+          "directeur": false,
+          "sieges": 3,
+          "titulaires": []
+        }
+      ]
+    }
+  ],
+  "congres": {
+    "poste": "Premier secrétaire",
+    "statut": "candidatures",
+    "candidaturesFin": "2027-01-01",
+    "vote": "2027-01-03",
+    "candidats": [
+      "Ewen",
+      "TheRealSpaghetti824",
+      "Farmer",
+      "Lay"
+    ]
+  },
+  "genere": "2026-12-30T19:07:36.248Z"
 }

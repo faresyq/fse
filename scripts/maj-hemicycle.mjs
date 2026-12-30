@@ -1,6 +1,7 @@
 // ===== MET À JOUR parti.json, groupe.json ET direct.json DEPUIS LES API PUBLIQUES DE L'HÉMICYCLE =====
 // Usage : node scripts/maj-hemicycle.mjs
-// - parti.json  : chiffres et liens officiels du parti, classement des partis par adhérents (site Parti).
+// - parti.json  : chiffres et liens officiels du parti, classement des partis par adhérents, organigramme
+//                 (organes, postes, titulaires) et prochain Congrès (site Parti).
 // - groupe.json : composition officielle du groupe SEC à l'Assemblée (membres, président, lien).
 // - direct.json : séances ouvertes en direct à l'Assemblée (bandeau « En direct » de l'agenda).
 // Un fichier n'est réécrit que si son contenu a changé (évite les commits inutiles de l'action GitHub).
@@ -50,7 +51,7 @@ async function enregistrer(nom, donnees) {
     console.log(`${nom} écrit.`);
 }
 
-// Chiffres du parti : adhérents, députés, page officielle, statuts et classement des partis
+// Chiffres du parti : adhérents, députés, page officielle, statuts, classement des partis et organigramme
 async function majParti() {
     const rep = await api(API_PARTI);
     const p = rep.data || rep;
@@ -72,6 +73,46 @@ async function majParti() {
         }))
         .sort((a, b) => (b.adherents - a.adherents) || a.sigle.localeCompare(b.sigle));
 
+    // Organigramme du parti : organes, postes et titulaires (usernames publics)
+    const jour = t => (t ? String(t).slice(0, 10) : null);
+    const organes = (Array.isArray(p.organigram) ? p.organigram.slice() : [])
+        .sort((a, b) => (Number(a.displayOrder) || 0) - (Number(b.displayOrder) || 0))
+        .map(o => ({
+            nom: propre(o.name),
+            kind: propre(o.kind) || 'organe',
+            description: propre(o.description),
+            postes: (Array.isArray(o.posts) ? o.posts.slice() : [])
+                .sort((a, b) => (Number(a.displayOrder) || 0) - (Number(b.displayOrder) || 0))
+                .map(x => ({
+                    nom: propre(x.name),
+                    slug: propre(x.slug),
+                    directeur: !!x.isDirector,
+                    sieges: Number.isFinite(x.seats) ? x.seats : 1,
+                    titulaires: (Array.isArray(x.holders) ? x.holders : [])
+                        .filter(h => h && h.user && h.user.username)
+                        .map(h => ({
+                            nom: propre(h.user.username),
+                            depuis: jour(h.startedAt),
+                            fin: jour(h.endsAt),
+                            depute: !!h.user.isCurrentDeputy,
+                            groupe: h.user.parliamentaryGroup && h.user.parliamentaryGroup.acronym ? propre(h.user.parliamentaryGroup.acronym) : null
+                        }))
+                }))
+        }));
+
+    // Prochain Congrès / prochaine élection du parti (Premier secrétaire)
+    const dir = p.director || {};
+    const el = dir.election;
+    const congres = el ? {
+        poste: propre(dir.congress && dir.congress.postName) || 'Premier secrétaire',
+        statut: propre(el.status) || null,
+        candidaturesFin: jour(el.candidacyClosesAt),
+        vote: jour(el.voteAt),
+        candidats: (Array.isArray(dir.candidates) ? dir.candidates : [])
+            .map(c => propre((c && c.user && c.user.username) || (c && c.label) || ''))
+            .filter(Boolean)
+    } : null;
+
     await enregistrer('parti.json', {
         source: PAGE_PARTI,
         nom: propre(p.name),
@@ -84,7 +125,9 @@ async function majParti() {
             octets: Number.isFinite(pdf.size) ? pdf.size : null,
             url: STATUTS
         },
-        classement
+        classement,
+        organes,
+        congres: congres
     });
 }
 
