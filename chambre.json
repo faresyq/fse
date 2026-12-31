@@ -548,7 +548,7 @@
       "groupeId": 19,
       "president": false,
       "photo": null,
-      "bio": "Je suis député LRH, social-démocrate, écologiste, humaniste, pragmatique, républicain, europhile mais avant tout euro-réformiste. Mes idéaux sont une souveraineté Européenne, une révolution climatique, et une meilleure démocratie. J'appartiens au mouvement de la FEP, la France Efficace et Pragmatique.",
+      "bio": "Je suis gaulliste-social, humaniste, pragmatique, plutôt progressiste, et très attaché à l'écologie. Je priorise aussi la souveraineté énergétique et industrielle de notre pays, pour pouvoir enfin nous imposer à l'international, et montrer que nous pouvons avoir des services publics compétents, des entreprises compétitives et rattachés à l'État ; tout en ayant un respect des travailleurs et de l'environnement.",
       "depuis": "2026-11-29",
       "initiales": "VI",
       "actif": true
@@ -928,6 +928,20 @@
   ],
   "textes": [
     {
+      "id": 84,
+      "numero": "2026-54",
+      "titre": "Proposition de loi N°2026-54 visant à remplacer l’aide médicale de l’État par une aide médicale d’urgence",
+      "resume": "L’accès aux soins constitue une exigence fondamentale de santé publique et de dignité humaine. Il appartient à la puissance publique de garantir la prise en charge des situations médicales les plus graves, tout en veillant à la bonne utilisation des ressources collectives et à la soutenabilité de notre système de protection sociale. L’Aide médicale de l’État (AME), destinée aux étrangers en situation irrégulière résidant en France et remplissant certaines conditions de résidence et de ressources, répond à un objectif de solidarité. Toutefois, l’évolution de ses dépenses, les difficultés de pilotage budgétaire et les interrogations relatives à l’étendue de son panier de soins justifient une réforme de son organisation. Selon le rapport d’information du Sénat consacré à l’AME en 2025, les dépenses du dispositif ont atteint environ 1,387 milliard d’euros en 2024. Cette évolution appelle une meilleure maîtrise des dépenses, une programmation budgétaire plus transparente et une évaluation régulière de l’efficacité des prises en charge. La présente proposition de loi entend substituer à l’AME une Aide médicale d’urgence (AMU), fondée sur une solidarité ciblée et organisée autour de trois priorités. Premièrement, garantir les soins urgents et médicalement indispensables. L’AMU assurera la prise en charge des situations susceptibles d’engager le pronostic vital, de provoquer une altération grave et durable de l’état de santé ou d’entraîner des séquelles irréversibles. Elle couvrira également les soins dont le report exposerait le patient à une aggravation médicale sérieuse. Deuxièmement, préserver la santé publique et les personnes vulnérables. La réforme maintiendra la prise en charge des vaccinations, du dépistage et des traitements des maladies transmissibles présentant un enjeu de santé publique. Elle garantira également la continuité des traitements essentiels des pathologies chroniques graves, le suivi des grossesses et une protection renforcée des mineurs. Les droits spécifiques des demandeurs d’asile et des personnes relevant d’autres dispositifs légaux de prise en charge demeureront régis par les textes qui leur sont applicables. Troisièmement, renforcer le contrôle et la transparence des dépenses publiques. La création de l’AMU s’accompagnera d’un suivi régulier des dépenses, d’une vérification des conditions d’attribution et d’une évaluation annuelle de ses conséquences financières et sanitaires. Le Parlement disposera ainsi d’informations permettant de mesurer les économies éventuellement réalisées, mais également les coûts indirects ou les transferts de dépenses vers les établissements de santé. La réforme prévoit enfin une période transitoire destinée à éviter toute interruption brutale des traitements en cours. Il ne s’agit donc ni de renoncer à toute solidarité ni de priver les personnes concernées de soins indispensables. Il s’agit de concilier responsabilité budgétaire, protection sanitaire et dignité humaine, en organisant une prise en charge plus ciblée, plus lisible et davantage contrôlée. La solidarité nationale doit être organisée, contrôlée et soutenable. C’est dans cet esprit que cette proposition de loi entend instaurer l’Aide médicale d’urgence.",
+      "type": "ppl",
+      "statut": "published",
+      "auteur": "Nathan_Bloom",
+      "auteurId": 141,
+      "auteurGroupe": "IRL",
+      "depose": "2026-12-30",
+      "vote": null,
+      "pdf": "/api/v1/files/718db95c-ea5d-4e25-b270-a1b82111c96f.pdf?name=2026-54%20-%20Proposition%20de%20loi%20N%C2%B02026-54%20visant%20%C3%A0%20remplacer%20l%E2%80%99aide%20m%C3%A9dicale%20de%20l%E2%80%99%C3%89tat%20par%20une%20aide%20m%C3%A9dicale%20d%E2%80%99urgence%20-%20publiee.pdf"
+    },
+    {
       "id": 83,
       "numero": "2026-53",
       "titre": "Proposition de loi N°2026-53 visant à réorganiser les liens contractuels et financiers entre l’État et les établissements d’enseignement privés du premier et du second degré et à redistribuer leur financement",
@@ -1227,7 +1241,7 @@
       "titre": "Proposition de loi N°2026-28 visant à reconnaitre le vote blanc dans les élections",
       "resume": "Cette PPL vise à reconnaître dans le scrutin la comptabilisation du vote blanc afin de montrer la légitimité des liste / candidats aux diverses élections.",
       "type": "ppl",
-      "statut": "published",
+      "statut": "scheduled",
       "auteur": "MPS Nathan",
       "auteurId": 38,
       "auteurGroupe": "RPF",
@@ -1502,5 +1516,5 @@
       "pdf": "/api/v1/files/c35e0867-399d-4564-82d7-035ef5e22611.pdf?name=2026-17%20-%20Proposition%20de%20loi%20N%C2%B02026-17%20visant%20la%20SORTIE%20DE%20L%E2%80%99OTAN%20ET%20RESTAURATION%20DE%20LA%20SOUVERAINET%C3%89%20MILITAIRE%20-%20publiee.pdf"
     }
   ],
-  "genere": "2026-12-29T22:04:49.278Z"
+  "genere": "2026-12-31T06:30:19.097Z"
 }
