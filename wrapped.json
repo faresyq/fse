@@ -1,0 +1,1998 @@
+{
+  "source": {
+    "assemblee": "https://assemblee.hemicycle.org",
+    "parti": "https://parti.hemicycle.org",
+    "methode": "API publiques de L’Hémicycle + votes.json + chambre.json"
+  },
+  "annee": 2026,
+  "arret": "2026-12-31",
+  "arretFr": "31 décembre 2026",
+  "fse": {
+    "nom": "Fédération Socialiste et Ecologiste",
+    "sigle": "FSE",
+    "couleur": "#ff3549",
+    "adherents": 613,
+    "rang": 5,
+    "nbPartis": 8,
+    "totalAdherents": 5010,
+    "part": 12.2,
+    "classement": [
+      {
+        "sigle": "IND",
+        "nom": "Indépendants",
+        "adherents": 1012,
+        "couleur": "#ffce08",
+        "nous": false
+      },
+      {
+        "sigle": "IN",
+        "nom": "Identité Nationale",
+        "adherents": 951,
+        "couleur": "#161556",
+        "nous": false
+      },
+      {
+        "sigle": "FC",
+        "nom": "Le Front Communard",
+        "adherents": 796,
+        "couleur": "#b4061a",
+        "nous": false
+      },
+      {
+        "sigle": "FR",
+        "nom": "Forces Républicaines",
+        "adherents": 627,
+        "couleur": "#021a70",
+        "nous": false
+      },
+      {
+        "sigle": "FSE",
+        "nom": "Fédération Socialiste et Ecologiste",
+        "adherents": 613,
+        "couleur": "#ff3549",
+        "nous": true
+      },
+      {
+        "sigle": "LRH",
+        "nom": "La République Humaniste",
+        "adherents": 491,
+        "couleur": "#00a1fe",
+        "nous": false
+      },
+      {
+        "sigle": "RD",
+        "nom": "Renouveau Démocrates",
+        "adherents": 313,
+        "couleur": "#ff6400",
+        "nous": false
+      },
+      {
+        "sigle": "UM",
+        "nom": "Union Monarchiste",
+        "adherents": 207,
+        "couleur": "#380363",
+        "nous": false
+      }
+    ],
+    "deputes": 7,
+    "groupe": {
+      "sigle": "SEC",
+      "nom": "Socialistes, Écologistes et Communalistes",
+      "couleur": "#f24545",
+      "sieges": 6,
+      "president": "Farès",
+      "membresFse": 5
+    },
+    "repartitionDeputes": [
+      {
+        "sigle": "SEC",
+        "nom": "Socialistes, Écologistes et Communalistes",
+        "couleur": "#f24545",
+        "n": 5
+      },
+      {
+        "sigle": "DH",
+        "nom": "Démocrates et Humanistes",
+        "couleur": "#e63b7a",
+        "n": 1
+      },
+      {
+        "sigle": "NI",
+        "nom": "Non inscrit",
+        "couleur": "#929292",
+        "n": 1
+      }
+    ],
+    "premierSecretaire": "TryptoBuball",
+    "electionDirectoriale": {
+      "scrutinId": 14,
+      "titre": "Élection directoriale, Fédération Socialiste et Ecologiste (premier tour)",
+      "date": "2026-11-01",
+      "electeurs": 14,
+      "bulletins": 10,
+      "exprimes": 10,
+      "blancs": 0,
+      "taux": 71.4,
+      "elu": "TryptoBuball",
+      "voix": 10,
+      "part": 100,
+      "candidats": [
+        {
+          "nom": "TryptoBuball",
+          "voix": 10,
+          "part": 100,
+          "elu": true
+        }
+      ]
+    },
+    "congres": {
+      "statut": "candidatures",
+      "candidaturesFin": "2027-01-01",
+      "vote": "2027-01-03",
+      "ouverture": "2027-01-03",
+      "electeurs": 27,
+      "candidats": [
+        "Ewen",
+        "Farmer",
+        "Lay"
+      ],
+      "postes": [
+        {
+          "titre": "Premier secrétaire",
+          "sieges": 1,
+          "statut": "candidatures",
+          "candidaturesFin": "2027-01-01",
+          "vote": "2027-01-03",
+          "electeurs": 27,
+          "methode": "uninominal_un_tour"
+        },
+        {
+          "titre": "Conseil national",
+          "sieges": 5,
+          "statut": "candidatures",
+          "candidaturesFin": "2027-01-01",
+          "vote": "2027-01-03",
+          "electeurs": 27,
+          "methode": "plurinominal"
+        },
+        {
+          "titre": "Haute autorité",
+          "sieges": 3,
+          "statut": "candidatures",
+          "candidaturesFin": "2027-01-01",
+          "vote": "2027-01-03",
+          "electeurs": 27,
+          "methode": "plurinominal"
+        }
+      ]
+    }
+  },
+  "electionsDirectoriales": {
+    "nbPartis": 8,
+    "nbScrutins": 11,
+    "nbDates": 3,
+    "dates": [
+      "2026-11-01",
+      "2026-11-08",
+      "2026-11-15"
+    ],
+    "totalBulletins": 109,
+    "parParti": [
+      {
+        "parti": "FC",
+        "nomParti": "Le Front Communard",
+        "couleur": "#b4061a",
+        "elu": "Julien_k",
+        "voix": 5,
+        "exprimes": 9,
+        "tour": 2,
+        "secondTour": true,
+        "type": "generale",
+        "date": "2026-11-08",
+        "complement": "1er tour : 5/11 (ex æquo)"
+      },
+      {
+        "parti": "FSE",
+        "nomParti": "Fédération Socialiste et Ecologiste",
+        "couleur": "#ff3549",
+        "elu": "TryptoBuball",
+        "voix": 10,
+        "exprimes": 10,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": null
+      },
+      {
+        "parti": "RD",
+        "nomParti": "Renouveau Démocrates",
+        "couleur": "#ff6400",
+        "elu": "tom034102",
+        "voix": 2,
+        "exprimes": 3,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": null
+      },
+      {
+        "parti": "LRH",
+        "nomParti": "La République Humaniste",
+        "couleur": "#00a1fe",
+        "elu": "Raphaelitain",
+        "voix": 5,
+        "exprimes": 8,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": null
+      },
+      {
+        "parti": "FR",
+        "nomParti": "Forces Républicaines",
+        "couleur": "#021a70",
+        "elu": "Poulet Méchant",
+        "voix": 10,
+        "exprimes": 19,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": "partielle : RPF Vianney (7/7)"
+      },
+      {
+        "parti": "IN",
+        "nomParti": "Identité Nationale",
+        "couleur": "#161556",
+        "elu": "jules.rvl10",
+        "voix": 10,
+        "exprimes": 16,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": "partielle : Nathan_Bloom (7/12)"
+      },
+      {
+        "parti": "UM",
+        "nomParti": "Union Monarchiste",
+        "couleur": "#380363",
+        "elu": "Chen",
+        "voix": 7,
+        "exprimes": 9,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": null
+      },
+      {
+        "parti": "IND",
+        "nomParti": "Indépendants",
+        "couleur": "#ffce08",
+        "elu": "Napolitain",
+        "voix": 3,
+        "exprimes": 3,
+        "tour": 1,
+        "secondTour": false,
+        "type": "generale",
+        "date": "2026-11-01",
+        "complement": null
+      }
+    ],
+    "duelsUneVoix": [
+      {
+        "parti": "FR",
+        "nomParti": "Forces Républicaines",
+        "couleur": "#021a70",
+        "gagnant": "Poulet Méchant",
+        "voixGagnant": 10,
+        "perdant": "RPF Vianney",
+        "voixPerdant": 9,
+        "marge": 1,
+        "secondTour": false
+      },
+      {
+        "parti": "RD",
+        "nomParti": "Renouveau Démocrates",
+        "couleur": "#ff6400",
+        "gagnant": "tom034102",
+        "voixGagnant": 2,
+        "perdant": "geolayer.1",
+        "voixPerdant": 1,
+        "marge": 1,
+        "secondTour": false
+      },
+      {
+        "parti": "FC",
+        "nomParti": "Le Front Communard",
+        "couleur": "#b4061a",
+        "gagnant": "Julien_k",
+        "voixGagnant": 5,
+        "perdant": "Abraham Licorne",
+        "voixPerdant": 4,
+        "marge": 1,
+        "secondTour": true
+      }
+    ],
+    "unanimes": [
+      {
+        "parti": "FSE",
+        "elu": "TryptoBuball",
+        "voix": 10,
+        "exprimes": 10,
+        "blancs": 0,
+        "type": "generale"
+      },
+      {
+        "parti": "IND",
+        "elu": "Napolitain",
+        "voix": 3,
+        "exprimes": 3,
+        "blancs": 0,
+        "type": "generale"
+      },
+      {
+        "parti": "FR",
+        "elu": "RPF Vianney",
+        "voix": 7,
+        "exprimes": 7,
+        "blancs": 2,
+        "type": "partielle"
+      }
+    ],
+    "tous": [
+      {
+        "parti": "UM",
+        "nomParti": "Union Monarchiste",
+        "couleur": "#380363",
+        "scrutinId": 8,
+        "titre": "Élection directoriale, Union Monarchiste (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 10,
+        "bulletins": 9,
+        "exprimes": 9,
+        "blancs": 0,
+        "taux": 90,
+        "candidats": [
+          {
+            "nom": "Chen",
+            "voix": 7,
+            "part": 77.8,
+            "elu": true
+          },
+          {
+            "nom": "Duda",
+            "voix": 2,
+            "part": 22.2,
+            "elu": false
+          }
+        ],
+        "elu": "Chen",
+        "voixElu": 7,
+        "secondTour": false
+      },
+      {
+        "parti": "IN",
+        "nomParti": "Identité Nationale",
+        "couleur": "#161556",
+        "scrutinId": 9,
+        "titre": "Élection directoriale, Identité Nationale (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 25,
+        "bulletins": 16,
+        "exprimes": 16,
+        "blancs": 0,
+        "taux": 64,
+        "candidats": [
+          {
+            "nom": "jules.rvl10",
+            "voix": 10,
+            "part": 62.5,
+            "elu": true
+          },
+          {
+            "nom": "Nathan_Bloom",
+            "voix": 6,
+            "part": 37.5,
+            "elu": false
+          }
+        ],
+        "elu": "jules.rvl10",
+        "voixElu": 10,
+        "secondTour": false
+      },
+      {
+        "parti": "FR",
+        "nomParti": "Forces Républicaines",
+        "couleur": "#021a70",
+        "scrutinId": 10,
+        "titre": "Élection directoriale, Forces Républicaines (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 21,
+        "bulletins": 19,
+        "exprimes": 19,
+        "blancs": 0,
+        "taux": 90.5,
+        "candidats": [
+          {
+            "nom": "Poulet Méchant",
+            "voix": 10,
+            "part": 52.6,
+            "elu": true
+          },
+          {
+            "nom": "RPF Vianney",
+            "voix": 9,
+            "part": 47.4,
+            "elu": false
+          }
+        ],
+        "elu": "Poulet Méchant",
+        "voixElu": 10,
+        "secondTour": false
+      },
+      {
+        "parti": "LRH",
+        "nomParti": "La République Humaniste",
+        "couleur": "#00a1fe",
+        "scrutinId": 11,
+        "titre": "Élection directoriale, La République Humaniste (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 10,
+        "bulletins": 8,
+        "exprimes": 8,
+        "blancs": 0,
+        "taux": 80,
+        "candidats": [
+          {
+            "nom": "Raphaelitain",
+            "voix": 5,
+            "part": 62.5,
+            "elu": true
+          },
+          {
+            "nom": "Kagami",
+            "voix": 3,
+            "part": 37.5,
+            "elu": false
+          }
+        ],
+        "elu": "Raphaelitain",
+        "voixElu": 5,
+        "secondTour": false
+      },
+      {
+        "parti": "RD",
+        "nomParti": "Renouveau Démocrates",
+        "couleur": "#ff6400",
+        "scrutinId": 12,
+        "titre": "Élection directoriale, Renouveau Démocrates (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 5,
+        "bulletins": 3,
+        "exprimes": 3,
+        "blancs": 0,
+        "taux": 60,
+        "candidats": [
+          {
+            "nom": "tom034102",
+            "voix": 2,
+            "part": 66.7,
+            "elu": true
+          },
+          {
+            "nom": "geolayer.1",
+            "voix": 1,
+            "part": 33.3,
+            "elu": false
+          }
+        ],
+        "elu": "tom034102",
+        "voixElu": 2,
+        "secondTour": false
+      },
+      {
+        "parti": "FC",
+        "nomParti": "Le Front Communard",
+        "couleur": "#b4061a",
+        "scrutinId": 13,
+        "titre": "Élection directoriale, Le Front Communard (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 18,
+        "bulletins": 11,
+        "exprimes": 11,
+        "blancs": 0,
+        "taux": 61.1,
+        "candidats": [
+          {
+            "nom": "Abraham Licorne",
+            "voix": 5,
+            "part": 45.5,
+            "elu": false
+          },
+          {
+            "nom": "Julien_k",
+            "voix": 5,
+            "part": 45.5,
+            "elu": false
+          },
+          {
+            "nom": "Ornicard",
+            "voix": 1,
+            "part": 9.1,
+            "elu": false
+          }
+        ],
+        "elu": null,
+        "voixElu": 0,
+        "secondTour": false
+      },
+      {
+        "parti": "FSE",
+        "nomParti": "Fédération Socialiste et Ecologiste",
+        "couleur": "#ff3549",
+        "scrutinId": 14,
+        "titre": "Élection directoriale, Fédération Socialiste et Ecologiste (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 14,
+        "bulletins": 10,
+        "exprimes": 10,
+        "blancs": 0,
+        "taux": 71.4,
+        "candidats": [
+          {
+            "nom": "TryptoBuball",
+            "voix": 10,
+            "part": 100,
+            "elu": true
+          }
+        ],
+        "elu": "TryptoBuball",
+        "voixElu": 10,
+        "secondTour": false
+      },
+      {
+        "parti": "IND",
+        "nomParti": "Indépendants",
+        "couleur": "#ffce08",
+        "scrutinId": 15,
+        "titre": "Élection directoriale, Indépendants (premier tour)",
+        "date": "2026-11-01",
+        "tour": 1,
+        "type": "generale",
+        "electeurs": 8,
+        "bulletins": 3,
+        "exprimes": 3,
+        "blancs": 0,
+        "taux": 37.5,
+        "candidats": [
+          {
+            "nom": "Napolitain",
+            "voix": 3,
+            "part": 100,
+            "elu": true
+          }
+        ],
+        "elu": "Napolitain",
+        "voixElu": 3,
+        "secondTour": false
+      },
+      {
+        "parti": "FC",
+        "nomParti": "Le Front Communard",
+        "couleur": "#b4061a",
+        "scrutinId": 16,
+        "titre": "Élection directoriale, Le Front Communard (second tour)",
+        "date": "2026-11-08",
+        "tour": 2,
+        "type": "generale",
+        "electeurs": 21,
+        "bulletins": 9,
+        "exprimes": 9,
+        "blancs": 0,
+        "taux": 42.9,
+        "candidats": [
+          {
+            "nom": "Julien_k",
+            "voix": 5,
+            "part": 55.6,
+            "elu": true
+          },
+          {
+            "nom": "Abraham Licorne",
+            "voix": 4,
+            "part": 44.4,
+            "elu": false
+          }
+        ],
+        "elu": "Julien_k",
+        "voixElu": 5,
+        "secondTour": true
+      },
+      {
+        "parti": "IN",
+        "nomParti": "Identité Nationale",
+        "couleur": "#161556",
+        "scrutinId": 17,
+        "titre": "Élection directoriale partielle, Identité Nationale (premier tour)",
+        "date": "2026-11-08",
+        "tour": 1,
+        "type": "partielle",
+        "electeurs": 20,
+        "bulletins": 12,
+        "exprimes": 12,
+        "blancs": 0,
+        "taux": 60,
+        "candidats": [
+          {
+            "nom": "Nathan_Bloom",
+            "voix": 7,
+            "part": 58.3,
+            "elu": true
+          },
+          {
+            "nom": "Ethan_act",
+            "voix": 5,
+            "part": 41.7,
+            "elu": false
+          }
+        ],
+        "elu": "Nathan_Bloom",
+        "voixElu": 7,
+        "secondTour": false
+      },
+      {
+        "parti": "FR",
+        "nomParti": "Forces Républicaines",
+        "couleur": "#021a70",
+        "scrutinId": 20,
+        "titre": "Élection directoriale partielle, Forces Républicaines (premier tour)",
+        "date": "2026-11-15",
+        "tour": 1,
+        "type": "partielle",
+        "electeurs": 18,
+        "bulletins": 9,
+        "exprimes": 7,
+        "blancs": 2,
+        "taux": 50,
+        "candidats": [
+          {
+            "nom": "RPF Vianney",
+            "voix": 7,
+            "part": 100,
+            "elu": true
+          }
+        ],
+        "elu": "RPF Vianney",
+        "voixElu": 7,
+        "secondTour": false
+      }
+    ]
+  },
+  "legislatives": {
+    "titre": "Élections législatives du 29 novembre 2026",
+    "date": "2026-11-29",
+    "seats": 50,
+    "voters": 106,
+    "blank": 2,
+    "expressed": 104,
+    "candidatsTotal": 61,
+    "elusTotal": 47,
+    "siegesVacants": 3,
+    "listes": [
+      {
+        "nom": "Union Socialiste Ecologiste et Communard",
+        "sigle": null,
+        "couleur": "#fc035e",
+        "votes": 33,
+        "pourcent": 31.73,
+        "sieges": 15,
+        "elus": 12,
+        "vacants": 3,
+        "candidats": 12,
+        "tete": "Julien_k"
+      },
+      {
+        "nom": "Identité, République & Liberté",
+        "sigle": "IRL",
+        "couleur": "#000091",
+        "votes": 22,
+        "pourcent": 21.15,
+        "sieges": 10,
+        "elus": 10,
+        "vacants": 0,
+        "candidats": 18,
+        "tete": "Nathan_Bloom"
+      },
+      {
+        "nom": "Nouvelles Libertés",
+        "sigle": "NL",
+        "couleur": "#fff197",
+        "votes": 13,
+        "pourcent": 12.5,
+        "sieges": 7,
+        "elus": 7,
+        "vacants": 0,
+        "candidats": 8,
+        "tete": "Kagami"
+      },
+      {
+        "nom": "Pour Dieu et les traditions",
+        "sigle": null,
+        "couleur": "#3c0561",
+        "votes": 13,
+        "pourcent": 12.5,
+        "sieges": 6,
+        "elus": 6,
+        "vacants": 0,
+        "candidats": 8,
+        "tete": "Duda"
+      },
+      {
+        "nom": "Rassemblement pour la Puissance Française",
+        "sigle": "RPF",
+        "couleur": "#290b8d",
+        "votes": 12,
+        "pourcent": 11.54,
+        "sieges": 6,
+        "elus": 6,
+        "vacants": 0,
+        "candidats": 7,
+        "tete": "RPF Vianney"
+      },
+      {
+        "nom": "Liste humaniste et démocrate",
+        "sigle": "HD",
+        "couleur": "#da5100",
+        "votes": 11,
+        "pourcent": 10.58,
+        "sieges": 6,
+        "elus": 6,
+        "vacants": 0,
+        "candidats": 8,
+        "tete": "Tom"
+      }
+    ],
+    "tirage": {
+      "listes": [
+        "Nouvelles Libertés",
+        "Pour Dieu et les traditions"
+      ],
+      "gagnant": "Nouvelles Libertés"
+    },
+    "elusFse": {
+      "nom": "Union Socialiste Ecologiste et Communard",
+      "elusFse": [
+        "TheRealSpaghetti824",
+        "nyxy.doll",
+        "Xaltoy"
+      ]
+    }
+  },
+  "legislatures": [
+    {
+      "id": 1,
+      "nom": "Ire législature",
+      "slug": "ire-legislature",
+      "debut": "2026-07-04",
+      "fin": "2026-09-13",
+      "active": false,
+      "description": "Première Législature",
+      "groupes": [
+        {
+          "sigle": "CI",
+          "nom": "Coalition Interpartisane",
+          "couleur": "#d60018",
+          "sieges": 21,
+          "president": "Creisylle"
+        },
+        {
+          "sigle": "UC",
+          "nom": "Union Centriste",
+          "couleur": "#fedc01",
+          "sieges": 8,
+          "president": null
+        },
+        {
+          "sigle": "RPF",
+          "nom": "Rassemblement du Peuple Français",
+          "couleur": "#022491",
+          "sieges": 5,
+          "president": "RPF Vianney"
+        },
+        {
+          "sigle": "IN",
+          "nom": "Identité Nationale",
+          "couleur": "#0d1b3e",
+          "sieges": 5,
+          "president": "jules.rvl10"
+        },
+        {
+          "sigle": "NI",
+          "nom": "Non inscrit",
+          "couleur": "#929292",
+          "sieges": 13,
+          "president": null
+        }
+      ],
+      "autres": [],
+      "total": 52,
+      "nbGroupes": 4,
+      "nbNonInscrits": 13,
+      "nbTextes": 20,
+      "nbScrutins": 0,
+      "note": "Composition publiée par l’API de L’Hémicycle (52 membres, dont 13 non-inscrits)."
+    },
+    {
+      "id": 3,
+      "nom": "IIe législature",
+      "slug": "iie-legislature",
+      "debut": "2026-09-27",
+      "fin": "2026-11-29",
+      "active": false,
+      "description": "",
+      "groupes": [
+        {
+          "sigle": "FC",
+          "nom": "Front Communard",
+          "couleur": "#8b0909",
+          "sieges": 10,
+          "president": "Creisylle"
+        },
+        {
+          "sigle": "NE",
+          "nom": "Nouvelle Ère",
+          "couleur": "#ff1100",
+          "sieges": 12,
+          "president": "Kira"
+        },
+        {
+          "sigle": "CH",
+          "nom": "Coalition Humaniste",
+          "couleur": "#0fa1d2",
+          "sieges": 8,
+          "president": "Azrh"
+        },
+        {
+          "sigle": "UCP",
+          "nom": "Union de la Couronne et de la Patrie",
+          "couleur": "#030382",
+          "sieges": 11,
+          "president": "jules.rvl10"
+        },
+        {
+          "sigle": "NI",
+          "nom": "Non inscrit",
+          "couleur": "#929292",
+          "sieges": 8,
+          "president": null
+        }
+      ],
+      "autres": [
+        {
+          "sigle": "UFL",
+          "nom": "Union pour la France Libre",
+          "couleur": "#0000ff",
+          "sieges": 6,
+          "quand": "derniers sièges au 8 novembre 2026"
+        },
+        {
+          "sigle": "IRL",
+          "nom": "Identité, République & Libertés",
+          "couleur": "#000057",
+          "sieges": 8,
+          "quand": "créé le 22 novembre 2026"
+        }
+      ],
+      "total": 49,
+      "nbGroupes": 4,
+      "nbNonInscrits": 8,
+      "nbTextes": 10,
+      "nbScrutins": 20,
+      "note": "Aux scrutins du 22 novembre 2026 (49 sièges)."
+    },
+    {
+      "id": 4,
+      "nom": "IIIe législature",
+      "slug": "iiie-legislature",
+      "debut": "2026-11-29",
+      "fin": "2027-01-31",
+      "active": true,
+      "description": "Issue de l’élection « Élections législatives du 29 novembre 2026 ».",
+      "groupes": [
+        {
+          "sigle": "IC",
+          "nom": "International Communard",
+          "couleur": "#e22400",
+          "sieges": 7,
+          "president": "Julien_k"
+        },
+        {
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "couleur": "#f24545",
+          "sieges": 6,
+          "president": "Farès"
+        },
+        {
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "couleur": "#e63b7a",
+          "sieges": 6,
+          "president": "Tom"
+        },
+        {
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "couleur": "#fff197",
+          "sieges": 7,
+          "president": "Kagami"
+        },
+        {
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "couleur": "#2a0b8d",
+          "sieges": 8,
+          "president": "RPF Vianney"
+        },
+        {
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "couleur": "#001fb8",
+          "sieges": 7,
+          "president": "Nathan_Bloom"
+        },
+        {
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "couleur": "#8558f5",
+          "sieges": 6,
+          "president": "Chen"
+        },
+        {
+          "sigle": "NI",
+          "nom": "Non inscrit",
+          "couleur": "#929292",
+          "sieges": 2,
+          "president": null
+        }
+      ],
+      "autres": [],
+      "total": 49,
+      "nbGroupes": 7,
+      "nbNonInscrits": 2,
+      "nbTextes": 12,
+      "nbScrutins": 13,
+      "note": "Composition actuelle (49 députés en poste)."
+    }
+  ],
+  "legIII": {
+    "id": 4,
+    "nom": "IIIe législature",
+    "slug": "iiie-legislature",
+    "debut": "2026-11-29",
+    "fin": "2027-01-31",
+    "active": true,
+    "description": "Issue de l’élection « Élections législatives du 29 novembre 2026 ».",
+    "groupes": [
+      {
+        "sigle": "IC",
+        "nom": "International Communard",
+        "couleur": "#e22400",
+        "sieges": 7,
+        "president": "Julien_k"
+      },
+      {
+        "sigle": "SEC",
+        "nom": "Socialistes, Écologistes et Communalistes",
+        "couleur": "#f24545",
+        "sieges": 6,
+        "president": "Farès"
+      },
+      {
+        "sigle": "DH",
+        "nom": "Démocrates et Humanistes",
+        "couleur": "#e63b7a",
+        "sieges": 6,
+        "president": "Tom"
+      },
+      {
+        "sigle": "LA",
+        "nom": "Libéraux et apparentés",
+        "couleur": "#fff197",
+        "sieges": 7,
+        "president": "Kagami"
+      },
+      {
+        "sigle": "RPF",
+        "nom": "Rassemblement Pour la Puissance Française",
+        "couleur": "#2a0b8d",
+        "sieges": 8,
+        "president": "RPF Vianney"
+      },
+      {
+        "sigle": "IRL",
+        "nom": "Identité, République & Liberté",
+        "couleur": "#001fb8",
+        "sieges": 7,
+        "president": "Nathan_Bloom"
+      },
+      {
+        "sigle": "UM",
+        "nom": "Union pour la Monarchie",
+        "couleur": "#8558f5",
+        "sieges": 6,
+        "president": "Chen"
+      },
+      {
+        "sigle": "NI",
+        "nom": "Non inscrit",
+        "couleur": "#929292",
+        "sieges": 2,
+        "president": null
+      }
+    ],
+    "autres": [],
+    "total": 49,
+    "nbGroupes": 7,
+    "nbNonInscrits": 2,
+    "nbTextes": 12,
+    "nbScrutins": 13,
+    "note": "Composition actuelle (49 députés en poste)."
+  },
+  "votes": {
+    "total": 33,
+    "adoptes": 16,
+    "rejetes": 17,
+    "parType": {
+      "texte": 13,
+      "amendement": 16,
+      "motion": 4
+    },
+    "bulletins": 824,
+    "pour": 341,
+    "contre": 376,
+    "abstentions": 107,
+    "votantsMoyen": 25,
+    "votantsMin": 17,
+    "votantsMax": 38,
+    "participationMoyenne": 65.4,
+    "periode": {
+      "debut": "2026-10-25",
+      "fin": "2026-12-27"
+    },
+    "parLegislature": [
+      {
+        "id": 1,
+        "nom": "Ire législature",
+        "n": 0
+      },
+      {
+        "id": 3,
+        "nom": "IIe législature",
+        "n": 20
+      },
+      {
+        "id": 4,
+        "nom": "IIIe législature",
+        "n": 13
+      }
+    ],
+    "plusSerres": [
+      {
+        "id": 30,
+        "date": "2026-12-13",
+        "titre": "Amendement n°2026-44-01",
+        "objet": "Amendement N°2026-44-01 (Suppression de l'article 2)",
+        "type": "amendement",
+        "texte": {
+          "id": 71,
+          "numero": "2026-44",
+          "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+        },
+        "pour": 16,
+        "contre": 15,
+        "abstentions": 1,
+        "votants": 32,
+        "inscrits": 50,
+        "exprimes": 31,
+        "adopte": true,
+        "groupes": [
+          {
+            "sigle": "IC",
+            "nom": "International Communard",
+            "pour": 4,
+            "contre": 0,
+            "abstention": 0,
+            "absents": 4
+          },
+          {
+            "sigle": "SEC",
+            "nom": "Socialistes, Écologistes et Communalistes",
+            "pour": 5,
+            "contre": 0,
+            "abstention": 0,
+            "absents": 2
+          },
+          {
+            "sigle": "DH",
+            "nom": "Démocrates et Humanistes",
+            "pour": 1,
+            "contre": 0,
+            "abstention": 0,
+            "absents": 5
+          },
+          {
+            "sigle": "LA",
+            "nom": "Libéraux et apparentés",
+            "pour": 0,
+            "contre": 6,
+            "abstention": 0,
+            "absents": 1
+          },
+          {
+            "sigle": "RPF",
+            "nom": "Rassemblement Pour la Puissance Française",
+            "pour": 6,
+            "contre": 1,
+            "abstention": 1,
+            "absents": 0
+          },
+          {
+            "sigle": "IRL",
+            "nom": "Identité, République & Liberté",
+            "pour": 0,
+            "contre": 5,
+            "abstention": 0,
+            "absents": 3
+          },
+          {
+            "sigle": "UM",
+            "nom": "Union pour la Monarchie",
+            "pour": 0,
+            "contre": 3,
+            "abstention": 0,
+            "absents": 3
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "date": "2026-12-27",
+        "titre": "Amendement n°2026-43-01",
+        "objet": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires",
+        "type": "amendement",
+        "texte": {
+          "id": 73,
+          "numero": "2026-43",
+          "titre": "Proposition de loi N°2026-43 visant à renforcer la connaissance des institutions de la République dans les établissements scolaires"
+        },
+        "pour": 12,
+        "contre": 11,
+        "abstentions": 4,
+        "votants": 27,
+        "inscrits": 49,
+        "exprimes": 23,
+        "adopte": true,
+        "groupes": [
+          {
+            "sigle": "IC",
+            "nom": "International Communard",
+            "pour": 2,
+            "contre": 0,
+            "abstention": 0,
+            "absents": 5
+          },
+          {
+            "sigle": "SEC",
+            "nom": "Socialistes, Écologistes et Communalistes",
+            "pour": 5,
+            "contre": 0,
+            "abstention": 0,
+            "absents": 1
+          },
+          {
+            "sigle": "DH",
+            "nom": "Démocrates et Humanistes",
+            "pour": 3,
+            "contre": 0,
+            "abstention": 0,
+            "absents": 3
+          },
+          {
+            "sigle": "LA",
+            "nom": "Libéraux et apparentés",
+            "pour": 0,
+            "contre": 2,
+            "abstention": 0,
+            "absents": 5
+          },
+          {
+            "sigle": "RPF",
+            "nom": "Rassemblement Pour la Puissance Française",
+            "pour": 2,
+            "contre": 0,
+            "abstention": 4,
+            "absents": 2
+          },
+          {
+            "sigle": "IRL",
+            "nom": "Identité, République & Liberté",
+            "pour": 0,
+            "contre": 6,
+            "abstention": 0,
+            "absents": 1
+          },
+          {
+            "sigle": "UM",
+            "nom": "Union pour la Monarchie",
+            "pour": 0,
+            "contre": 2,
+            "abstention": 0,
+            "absents": 4
+          },
+          {
+            "sigle": "NI",
+            "nom": "Non inscrits",
+            "pour": 0,
+            "contre": 1,
+            "abstention": 0,
+            "absents": 1
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "date": "2026-11-22",
+        "titre": "Amendement n°2026-41-01",
+        "objet": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+        "type": "amendement",
+        "texte": {
+          "id": 63,
+          "numero": "2026-41",
+          "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,"
+        },
+        "pour": 8,
+        "contre": 7,
+        "abstentions": 6,
+        "votants": 21,
+        "inscrits": 49,
+        "exprimes": 15,
+        "adopte": true,
+        "groupes": [
+          {
+            "sigle": "FC",
+            "nom": "Front Communard",
+            "pour": 0,
+            "contre": 2,
+            "abstention": 1,
+            "absents": 7
+          },
+          {
+            "sigle": "NE",
+            "nom": "Nouvelle Ère",
+            "pour": 1,
+            "contre": 1,
+            "abstention": 1,
+            "absents": 9
+          },
+          {
+            "sigle": "CH",
+            "nom": "Coalition Humaniste",
+            "pour": 1,
+            "contre": 3,
+            "abstention": 0,
+            "absents": 4
+          },
+          {
+            "sigle": "UCP",
+            "nom": "Union de la Couronne et de la Patrie",
+            "pour": 2,
+            "contre": 1,
+            "abstention": 3,
+            "absents": 5
+          },
+          {
+            "sigle": "NI",
+            "nom": "Non inscrits",
+            "pour": 4,
+            "contre": 0,
+            "abstention": 1,
+            "absents": 3
+          }
+        ]
+      }
+    ],
+    "plusNet": {
+      "id": 31,
+      "date": "2026-12-13",
+      "titre": "Vote sur l’ensemble — PPL n°2026-44",
+      "objet": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale",
+      "type": "texte",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "pour": 0,
+      "contre": 30,
+      "abstentions": 2,
+      "votants": 32,
+      "inscrits": 50,
+      "exprimes": 30,
+      "adopte": false,
+      "groupes": [
+        {
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 0,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 2,
+          "absents": 1
+        },
+        {
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 8,
+          "abstention": 0,
+          "absents": 0
+        },
+        {
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0,
+          "absents": 3
+        },
+        {
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0,
+          "absents": 3
+        }
+      ]
+    },
+    "plusParticipatif": {
+      "id": 28,
+      "date": "2026-12-13",
+      "titre": "Amendement n°2026-44-03",
+      "objet": "Amendement N°2026-44-03 (Précision concernant les subventions indirectes)",
+      "type": "amendement",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "pour": 16,
+      "contre": 21,
+      "abstentions": 1,
+      "votants": 38,
+      "inscrits": 50,
+      "exprimes": 37,
+      "adopte": false,
+      "groupes": [
+        {
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 0,
+          "contre": 4,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 2,
+          "abstention": 0,
+          "absents": 3
+        },
+        {
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 6,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 0,
+          "contre": 8,
+          "abstention": 0,
+          "absents": 0
+        },
+        {
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 6,
+          "contre": 1,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 3,
+          "contre": 0,
+          "abstention": 1,
+          "absents": 2
+        }
+      ]
+    },
+    "scrutinLePlusSerre": {
+      "id": 30,
+      "date": "2026-12-13",
+      "titre": "Amendement n°2026-44-01",
+      "objet": "Amendement N°2026-44-01 (Suppression de l'article 2)",
+      "type": "amendement",
+      "texte": {
+        "id": 71,
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale"
+      },
+      "pour": 16,
+      "contre": 15,
+      "abstentions": 1,
+      "votants": 32,
+      "inscrits": 50,
+      "exprimes": 31,
+      "adopte": true,
+      "groupes": [
+        {
+          "sigle": "IC",
+          "nom": "International Communard",
+          "pour": 4,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 4
+        },
+        {
+          "sigle": "SEC",
+          "nom": "Socialistes, Écologistes et Communalistes",
+          "pour": 5,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 2
+        },
+        {
+          "sigle": "DH",
+          "nom": "Démocrates et Humanistes",
+          "pour": 1,
+          "contre": 0,
+          "abstention": 0,
+          "absents": 5
+        },
+        {
+          "sigle": "LA",
+          "nom": "Libéraux et apparentés",
+          "pour": 0,
+          "contre": 6,
+          "abstention": 0,
+          "absents": 1
+        },
+        {
+          "sigle": "RPF",
+          "nom": "Rassemblement Pour la Puissance Française",
+          "pour": 6,
+          "contre": 1,
+          "abstention": 1,
+          "absents": 0
+        },
+        {
+          "sigle": "IRL",
+          "nom": "Identité, République & Liberté",
+          "pour": 0,
+          "contre": 5,
+          "abstention": 0,
+          "absents": 3
+        },
+        {
+          "sigle": "UM",
+          "nom": "Union pour la Monarchie",
+          "pour": 0,
+          "contre": 3,
+          "abstention": 0,
+          "absents": 3
+        }
+      ]
+    },
+    "plusDisputes": [
+      {
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure",
+        "nbScrutins": 8,
+        "dates": [
+          "2026-11-08"
+        ]
+      },
+      {
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale",
+        "nbScrutins": 6,
+        "dates": [
+          "2026-12-13"
+        ]
+      },
+      {
+        "numero": "2026-41",
+        "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+        "nbScrutins": 3,
+        "dates": [
+          "2026-11-22"
+        ]
+      }
+    ],
+    "nbASerres": 3,
+    "statsGroupes": [
+      {
+        "sigle": "IRL",
+        "scrutins": 13,
+        "cohesion": 98.9,
+        "parfaites": 12,
+        "participation": 76.5,
+        "pour": 12,
+        "contre": 57,
+        "abstention": 7,
+        "absents": 24
+      },
+      {
+        "sigle": "SEC",
+        "scrutins": 13,
+        "cohesion": 93.3,
+        "parfaites": 9,
+        "participation": 81.7,
+        "pour": 39,
+        "contre": 28,
+        "abstention": 4,
+        "absents": 16
+      },
+      {
+        "sigle": "UM",
+        "scrutins": 13,
+        "cohesion": 88.5,
+        "parfaites": 9,
+        "participation": 46.2,
+        "pour": 8,
+        "contre": 22,
+        "abstention": 6,
+        "absents": 42
+      },
+      {
+        "sigle": "IC",
+        "scrutins": 13,
+        "cohesion": 87.8,
+        "parfaites": 9,
+        "participation": 36.5,
+        "pour": 19,
+        "contre": 16,
+        "abstention": 2,
+        "absents": 63
+      },
+      {
+        "sigle": "LA",
+        "scrutins": 13,
+        "cohesion": 87.2,
+        "parfaites": 9,
+        "participation": 68.1,
+        "pour": 16,
+        "contre": 40,
+        "abstention": 6,
+        "absents": 29
+      },
+      {
+        "sigle": "CH",
+        "scrutins": 20,
+        "cohesion": 85.7,
+        "parfaites": 11,
+        "participation": 49.4,
+        "pour": 41,
+        "contre": 35,
+        "abstention": 3,
+        "absents": 81
+      },
+      {
+        "sigle": "NE",
+        "scrutins": 20,
+        "cohesion": 84.3,
+        "parfaites": 13,
+        "participation": 25,
+        "pour": 30,
+        "contre": 16,
+        "abstention": 14,
+        "absents": 180
+      },
+      {
+        "sigle": "UFL",
+        "scrutins": 14,
+        "cohesion": 82.5,
+        "parfaites": 7,
+        "participation": 76.2,
+        "pour": 34,
+        "contre": 17,
+        "abstention": 13,
+        "absents": 20
+      },
+      {
+        "sigle": "NI",
+        "scrutins": 11,
+        "cohesion": 81.8,
+        "parfaites": 5,
+        "participation": 55.3,
+        "pour": 11,
+        "contre": 16,
+        "abstention": 8,
+        "absents": 24
+      },
+      {
+        "sigle": "RPF",
+        "scrutins": 13,
+        "cohesion": 79.7,
+        "parfaites": 5,
+        "participation": 87.5,
+        "pour": 34,
+        "contre": 45,
+        "abstention": 12,
+        "absents": 13
+      },
+      {
+        "sigle": "FC",
+        "scrutins": 20,
+        "cohesion": 78.8,
+        "parfaites": 10,
+        "participation": 39,
+        "pour": 39,
+        "contre": 27,
+        "abstention": 12,
+        "absents": 122
+      },
+      {
+        "sigle": "UCP",
+        "scrutins": 20,
+        "cohesion": 77,
+        "parfaites": 7,
+        "participation": 51,
+        "pour": 44,
+        "contre": 46,
+        "abstention": 15,
+        "absents": 101
+      },
+      {
+        "sigle": "DH",
+        "scrutins": 13,
+        "cohesion": 76.9,
+        "parfaites": 6,
+        "participation": 38.5,
+        "pour": 14,
+        "contre": 11,
+        "abstention": 5,
+        "absents": 48
+      }
+    ],
+    "sec": {
+      "sigle": "SEC",
+      "scrutins": 13,
+      "cohesion": 93.3,
+      "parfaites": 9,
+      "participation": 81.7,
+      "pour": 39,
+      "contre": 28,
+      "abstention": 4,
+      "absents": 16,
+      "rangCohesion": 2,
+      "rangParticipation": 2,
+      "premierCohesion": {
+        "sigle": "IRL",
+        "valeur": 98.9
+      },
+      "premierParticipation": {
+        "sigle": "RPF",
+        "valeur": 87.5
+      },
+      "votesCles": [
+        {
+          "id": 33,
+          "date": "2026-12-13",
+          "titre": "Vote sur l’ensemble — PPL n°2026-45",
+          "objet": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs",
+          "type": "texte",
+          "texte": {
+            "id": 74,
+            "numero": "2026-45",
+            "titre": "Proposition de loi N°2026-45 visant à garantir la négociation annuelle sur la rémunération en entreprise et à renforcer l'information des négociateurs"
+          },
+          "pour": 16,
+          "contre": 9,
+          "abstentions": 0,
+          "votants": 25,
+          "inscrits": 50,
+          "exprimes": 25,
+          "adopte": true,
+          "groupes": [
+            {
+              "sigle": "IC",
+              "nom": "International Communard",
+              "pour": 2,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 6
+            },
+            {
+              "sigle": "SEC",
+              "nom": "Socialistes, Écologistes et Communalistes",
+              "pour": 5,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 2
+            },
+            {
+              "sigle": "DH",
+              "nom": "Démocrates et Humanistes",
+              "pour": 1,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 5
+            },
+            {
+              "sigle": "LA",
+              "nom": "Libéraux et apparentés",
+              "pour": 0,
+              "contre": 4,
+              "abstention": 0,
+              "absents": 3
+            },
+            {
+              "sigle": "RPF",
+              "nom": "Rassemblement Pour la Puissance Française",
+              "pour": 8,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 0
+            },
+            {
+              "sigle": "IRL",
+              "nom": "Identité, République & Liberté",
+              "pour": 0,
+              "contre": 4,
+              "abstention": 0,
+              "absents": 4
+            },
+            {
+              "sigle": "UM",
+              "nom": "Union pour la Monarchie",
+              "pour": 0,
+              "contre": 1,
+              "abstention": 0,
+              "absents": 5
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "date": "2026-12-27",
+          "titre": "Vote sur l’ensemble — PPL n°2026-46",
+          "objet": "Proposition de loi N°2026-46 visant à instaurer un impôt plancher sur le patrimoine des foyers fiscaux les plus fortunés",
+          "type": "texte",
+          "texte": {
+            "id": 78,
+            "numero": "2026-46",
+            "titre": "Proposition de loi N°2026-46 visant à instaurer un impôt plancher sur le patrimoine des foyers fiscaux les plus fortunés"
+          },
+          "pour": 10,
+          "contre": 15,
+          "abstentions": 1,
+          "votants": 26,
+          "inscrits": 49,
+          "exprimes": 25,
+          "adopte": false,
+          "groupes": [
+            {
+              "sigle": "IC",
+              "nom": "International Communard",
+              "pour": 2,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 5
+            },
+            {
+              "sigle": "SEC",
+              "nom": "Socialistes, Écologistes et Communalistes",
+              "pour": 5,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 1
+            },
+            {
+              "sigle": "DH",
+              "nom": "Démocrates et Humanistes",
+              "pour": 2,
+              "contre": 0,
+              "abstention": 1,
+              "absents": 3
+            },
+            {
+              "sigle": "LA",
+              "nom": "Libéraux et apparentés",
+              "pour": 0,
+              "contre": 3,
+              "abstention": 0,
+              "absents": 4
+            },
+            {
+              "sigle": "RPF",
+              "nom": "Rassemblement Pour la Puissance Française",
+              "pour": 0,
+              "contre": 4,
+              "abstention": 0,
+              "absents": 4
+            },
+            {
+              "sigle": "IRL",
+              "nom": "Identité, République & Liberté",
+              "pour": 0,
+              "contre": 6,
+              "abstention": 0,
+              "absents": 1
+            },
+            {
+              "sigle": "UM",
+              "nom": "Union pour la Monarchie",
+              "pour": 0,
+              "contre": 2,
+              "abstention": 0,
+              "absents": 4
+            },
+            {
+              "sigle": "NI",
+              "nom": "Non inscrits",
+              "pour": 1,
+              "contre": 0,
+              "abstention": 0,
+              "absents": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "textes": {
+    "total": 42,
+    "adoptes": 12,
+    "rejetes": 17,
+    "enCours": 12,
+    "ajournes": 1,
+    "parStatut": {
+      "encours": 12,
+      "rejete": 17,
+      "adopte": 12,
+      "ajourne": 1
+    },
+    "detailStatuts": {
+      "published": 12,
+      "rejected_vote": 17,
+      "adopted_with_amendments": 5,
+      "adopted_referendum": 2,
+      "adopted": 5,
+      "adjourned": 1
+    },
+    "parLegislature": [
+      {
+        "id": 1,
+        "nom": "Ire législature",
+        "n": 20
+      },
+      {
+        "id": 3,
+        "nom": "IIe législature",
+        "n": 10
+      },
+      {
+        "id": 4,
+        "nom": "IIIe législature",
+        "n": 12
+      }
+    ],
+    "fse": [
+      {
+        "numero": "2026-46",
+        "titre": "Proposition de loi N°2026-46 visant à instaurer un impôt plancher sur le patrimoine des foyers fiscaux les plus fortunés",
+        "auteur": "Farès",
+        "statut": "rejected_vote",
+        "statutLibelle": "Rejeté",
+        "date": "2026-12-05",
+        "vote": "2026-12-27"
+      },
+      {
+        "numero": "2026-52",
+        "titre": "Proposition de loi N°2026-52 visant à préciser les chaussures inaptes à la conduite",
+        "auteur": "Ur lover R.zd ✗0",
+        "statut": "published",
+        "statutLibelle": "En cours",
+        "date": "2026-12-20",
+        "vote": null
+      }
+    ],
+    "plusDisputes": [
+      {
+        "numero": "2026-32",
+        "titre": "Proposition de loi N°2026-32 visant à redéfinir le viol et de l’agression sexuel et mettre en place une nouvelle procédure",
+        "nbScrutins": 8,
+        "dates": [
+          "2026-11-08"
+        ]
+      },
+      {
+        "numero": "2026-44",
+        "titre": "Proposition de loi N°2026-44 visant à libérer l’activité entrepreneuriale",
+        "nbScrutins": 6,
+        "dates": [
+          "2026-12-13"
+        ]
+      },
+      {
+        "numero": "2026-41",
+        "titre": "Proposition de loi N°2026-41 visant à rétablir l’interdiction de l’acétamipride et du flupyradifurone pour garantir la protection de la santé humaine, de la biodiversité, de l’environnement et notre souveraineté alimentaire,",
+        "nbScrutins": 3,
+        "dates": [
+          "2026-11-22"
+        ]
+      }
+    ]
+  },
+  "genere": "2026-12-31T17:03:39.154Z"
+}

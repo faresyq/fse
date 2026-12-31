@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FSE Wrapped 2026 — Ton année à L’Hémicycle | FSE</title>
+    <meta name="description" content="FSE Wrapped 2026 : le récap de l’année à L’Hémicycle en 15 scènes. Élections directoriales, législatives, trois législatures, groupes, votes et textes : tout est dans les données publiques.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fse.my.to/wrapped/">
+    <link rel="canonical" href="https://fse.my.to/wrapped/">
+    <meta property="og:title" content="FSE Wrapped 2026 — Ton année à L’Hémicycle">
+    <meta property="og:description" content="Élections directoriales, législatives, trois législatures, groupes, votes et textes : le récap 2026 de la FSE en 15 scènes.">
+    <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FSE Wrapped 2026 — Ton année à L’Hémicycle">
+    <meta name="twitter:description" content="Élections directoriales, législatives, trois législatures, groupes, votes et textes : le récap 2026 de la FSE en 15 scènes.">
+    <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
+    <meta name="twitter:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
+    <meta property="og:site_name" content="FSE">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="theme-color" content="#1a0509">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FSE Wrapped">
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/wrapped/wrapped.css?v=14">
+</head>
+<body data-page="wrapped">
+
+<div class="page" id="page" data-theme="rouge">
+    <div class="ambiance" aria-hidden="true"></div>
+
+    <main class="cadre" id="cadre" data-encre="clair" aria-label="FSE Wrapped 2026, rétrospective de l’année à L’Hémicycle en 15 scènes">
+        <header class="ui-haut">
+            <div class="progres" id="progres" role="group" aria-label="Progression dans le Wrapped"></div>
+            <div class="barre">
+                <a class="marque" href="/" aria-label="FSE — revenir à l’accueil">
+                    <img src="/logo-fse-160.webp" alt="" width="22" height="22" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
+                    <span>FSE</span><em>Wrapped 2026</em>
+                </a>
+                <a class="fermer" href="/" aria-label="Quitter le Wrapped et revenir au site" title="Quitter le Wrapped">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </a>
+            </div>
+        </header>
+
+        <div class="scenes" id="scenes">
+            <div class="chargement" id="chargement">
+                <div class="chargement-logo"><img src="/logo-fse-160.webp" alt="" width="64" height="64" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'"></div>
+                <p>Préparation de ton Wrapped…</p>
+            </div>
+        </div>
+
+        <footer class="ui-bas">
+            <button type="button" class="pilote pilote-icone" id="btn-prec" aria-label="Scène précédente" title="Scène précédente" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div class="centre-bas">
+                <button type="button" class="pilote pilote-icone" id="btn-pause" aria-label="Lancer la lecture automatique" title="Lecture automatique">
+                    <svg id="ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+                    <svg id="ico-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>
+                    <svg id="ico-replay" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+                </button>
+                <span class="compteur" id="compteur" aria-hidden="true">1 / 15</span>
+            </div>
+            <button type="button" class="pilote pilote-suiv" id="btn-suiv" aria-label="Scène suivante" title="Scène suivante">
+                <span>Suivant</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </footer>
+
+        <p class="sr-only" id="annonce" aria-live="polite"></p>
+    </main>
+
+    <button type="button" class="fleche-cote fleche-gauche" id="fleche-prec" aria-label="Scène précédente" title="Scène précédente (flèche gauche)" disabled>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="fleche-cote fleche-droite" id="fleche-suiv" aria-label="Scène suivante" title="Scène suivante (flèche droite)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <p class="aide-clavier" aria-hidden="true">← → pour naviguer · Espace pour mettre en pause · glisse sur mobile</p>
+</div>
+
+<noscript>
+    <div class="sans-js">
+        <img src="/logo-fse-160.webp" alt="Logo FSE" width="64" height="64">
+        <h1>FSE Wrapped 2026</h1>
+        <p>Le Wrapped a besoin de JavaScript pour afficher ses 15 scènes. Tu peux retrouver les chiffres de l’année sur <a href="/assemblee/">L’Assemblée en chiffres</a> et <a href="/votes/">la page des votes</a>.</p>
+    </div>
+</noscript>
+
+<script src="/wrapped/wrapped.js?v=1"></script>
+</body>
+</html>

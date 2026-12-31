@@ -6,7 +6,7 @@
 // Pour une nouvelle version : changer VERSION ci-dessous, passer les ?v= des pages à la nouvelle
 // valeur, puis mettre à jour la liste A_METTRE_EN_CACHE (et ?v= dans pwa.js).
 
-const VERSION = 'v66';
+const VERSION = 'v68';
 const CACHE = 'fse-' + VERSION;
 const PAGE_HORS_LIGNE = '/hors-ligne.html';
 
@@ -20,6 +20,7 @@ const A_METTRE_EN_CACHE = [
     '/membre/',
     '/profil/',
     '/assemblee/',
+    '/wrapped/',
     '/studio/',
     '/demande/',
     '/outils/',
@@ -29,26 +30,28 @@ const A_METTRE_EN_CACHE = [
     '/404.html',
     PAGE_HORS_LIGNE,
     // Feuille de style, scripts et polices
-    '/style.css?v=51',
+    '/style.css?v=52',
     '/animations.js?v=13',
     '/themes.js?v=2',
     '/page-commune.js?v=11',
     '/menu-outils.js?v=1',
     '/parti.js?v=11',
-    '/pwa.js?v=56',
+    '/pwa.js?v=58',
     '/tutoriel.js?v=6',
     '/hiver-neige.js?v=2',
     '/hiver-yetis.js?v=2',
     '/hiver-camion.js?v=2',
     '/hiver-musique.js?v=2',
     '/votes.js',
+    '/wrapped/wrapped.css?v=14',
+    '/wrapped/wrapped.js?v=1',
     '/agenda.js?v=4',
     '/comptes.js?v=15',
     '/comptes-commun.js?v=8',
     '/compte.js?v=16',
     '/notifications.js?v=5',
     '/push-notifications.js?v=4',
-    '/recherche.js?v=4',
+    '/recherche.js?v=5',
     '/stats-assemblee.js',
     '/assemblee.js',
     '/studio.js',
@@ -67,6 +70,7 @@ const A_METTRE_EN_CACHE = [
     '/votes.json',
     '/chambre.json',
     '/direct.json',
+    '/wrapped.json',
     // Icônes, logos et images
     '/manifest.webmanifest',
     '/logo-fse-160.webp',
@@ -83,10 +87,12 @@ const A_METTRE_EN_CACHE = [
 ];
 
 // ----- Installation : copie des fichiers de base dans le cache -----
+// Chaque fichier est demandé au réseau sans passer par le cache HTTP du navigateur :
+// le nouveau cache contient ainsi toujours les versions qui viennent d'être mises en ligne.
 self.addEventListener('install', (evenement) => {
     evenement.waitUntil(
         caches.open(CACHE)
-            .then((cache) => cache.addAll(A_METTRE_EN_CACHE))
+            .then((cache) => cache.addAll(A_METTRE_EN_CACHE.map((url) => new Request(url, { cache: 'reload' }))))
             .then(() => self.skipWaiting())
     );
 });
@@ -145,6 +151,19 @@ async function repondreFichier(evenement) {
     const requete = evenement.request;
     const url = new URL(requete.url);
     const cache = await caches.open(CACHE);
+
+    // Données du Wrapped : le réseau d'abord (pour avoir les chiffres à jour), le cache ensuite hors ligne.
+    if (url.pathname === '/wrapped.json') {
+        try {
+            const reponse = await fetch(requete);
+            if (reponse.ok) evenement.waitUntil(cache.put(requete, reponse.clone()));
+            return reponse;
+        } catch (erreur) {
+            const enCache = await cache.match(requete);
+            if (enCache) return enCache;
+            return new Response('', { status: 504, statusText: 'Hors ligne' });
+        }
+    }
 
     if (url.searchParams.has('v')) {
         const enCache = await cache.match(requete);

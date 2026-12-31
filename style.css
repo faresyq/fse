@@ -915,13 +915,13 @@ html.motion-reduced #scroll-progress, html.motion-reduced #back-to-top { transit
     .nav-logo { font-size: 1.2rem; }
 }
 
-/* Barre complète : liens un peu plus resserrés pour laisser la place au menu « Outils » */
+/* Barre complète : liens un peu plus resserrés pour laisser la place au menu « Outils » et au lien « Wrapped » */
 @media (min-width: 1540px) {
     nav { padding: 0.48rem 2.1%; }
     .nav-logo { font-size: 1.28rem; gap: 0.45rem; }
     .logo-img { height: 2.3rem; width: 2.3rem; }
     .nav-links { gap: 0.06rem; }
-    .nav-links a { font-size: 0.9rem; padding: 0.4rem 0.4rem; }
+    .nav-links a { font-size: 0.85rem; padding: 0.4rem 0.28rem; }
     .nav-right-actions { gap: 0.55rem; }
 }
 #motion-toggle.en-barre { margin-left: auto; margin-right: 8px; position: relative; z-index: 1002; }
@@ -2473,18 +2473,20 @@ details.mod-idee-repliee[open] > summary { border-bottom: 1px solid var(--border
     .btn-discord-nav { padding: 9px 11px; }
 }
 @media (min-width: 1101px) and (max-width: 1160px) {
-    nav { padding-left: 1%; padding-right: 1%; }
-    .nav-links a { padding: 0.4rem 0.1rem; font-size: 0.86rem; }
+    nav { padding-left: 0.5%; padding-right: 0.5%; }
+    .nav-links a { padding: 0.4rem 0.1rem; font-size: 0.8rem; }
+    .nav-right-actions { gap: 4px; }
 }
 
-/* --- Barre du haut avec le menu « Outils » : on ajuste les espacements pour que les 11 entrées tiennent sur une ligne.
-       (Le gap des liens est déjà à 0 de 1101 à 1320 px ; de 1321 à 1539 px, « Mon compte » et « Discord » restent en icônes ;
-       entre 1540 et 1640 px, le mot « Animations » est masqué.) --- */
+/* --- Barre du haut avec le menu « Outils » et le lien « Wrapped » : on ajuste les espacements pour que les 12 entrées tiennent sur une ligne.
+       (Le gap des liens est déjà à 0 de 1101 à 1320 px ; de 1321 à 1539 px, « Mon compte » et « Discord » restent en icônes et les liens
+       sont un peu resserrés ; entre 1540 et 1640 px, le mot « Animations » est masqué.) --- */
 @media (min-width: 1161px) and (max-width: 1320px) {
-    nav { padding-left: 1.5%; padding-right: 1.5%; }
-    .nav-links a { padding-left: 0.17rem; padding-right: 0.17rem; }
+    nav { padding-left: 1%; padding-right: 1%; }
+    .nav-links a { padding-left: 0.17rem; padding-right: 0.17rem; font-size: 0.8rem; }
 }
 @media (min-width: 1321px) and (max-width: 1539px) {
+    .nav-links a { padding-left: 0.26rem; padding-right: 0.26rem; }
     .nav-right-actions .compte-nav-texte, .btn-discord-texte { display: none; }
 }
 @media (min-width: 1540px) and (max-width: 1640px) {

@@ -26,6 +26,7 @@
         { titre: 'Mon QG', texte: 'Tableau de bord personnel : sondages sans réponse, événements à venir, notifications, badges et bilan de député.', url: '/qg/', mots: 'qg tableau de bord personnel sondages agenda notifications badges bilan depute' },
         { titre: 'Agenda', texte: 'Les prochaines dates et événements de la FSE et du groupe SEC.', url: '/agenda/', mots: 'agenda evenements dates calendrier rendez-vous' },
         { titre: 'Sondages', texte: 'Les sondages internes : votes ouverts, sondages où tu as voté, ceux que tu as créés et leurs résultats.', url: '/sondages/', mots: 'sondages votes internes consultation resultats' },
+        { titre: 'Wrapped 2026', texte: 'Le récap de l’année 2026 à L’Hémicycle en 15 scènes : adhérents, élections, législatures, groupes, votes, textes et Congrès FSE.', url: '/wrapped/', mots: "wrapped recapitulatif recap annuel annee 2026 bilan retour sur retrospective hemicycle congres la les du pour l'annee l’annee ton mon" },
         { titre: 'Manifeste', texte: 'Le manifeste de la FSE.', url: '/#manifeste', mots: 'manifeste programme idees' },
         { titre: 'FAQ', texte: 'Les questions fréquentes sur la FSE et le site.', url: '/#faq', mots: 'faq questions frequentes aide reponses' },
         { titre: 'Nos membres', texte: 'Les membres officiels de la FSE et du groupe SEC.', url: '/#membres', mots: 'membres officiels annuaire trombinoscope' },
