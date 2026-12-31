@@ -18,6 +18,7 @@
     const btnTelecharger = document.getElementById('studio-telecharger');
     const btnPartager = document.getElementById('studio-partager');
     const btnCopier = document.getElementById('studio-copier');
+    const btnCopierImage = document.getElementById('studio-copier-image');
 
     const CITATION_MANIFESTE = 'Les crises que nous traversons sont les effets d’un même système, le capitalisme. Abolir ce système ouvre la voie à une vie plus large, plus libre, plus sûre et plus belle.';
     const MESSAGE_TITRE = 'Le site de la FSE évolue';
@@ -1300,8 +1301,8 @@
     function majAideFormat() {
         const une = etat.modele === 'une';
         if (aideFormat) aideFormat.textContent = une
-            ? 'Image 1080 × 1350 px, créée dans ton navigateur. Rien n’est envoyé sur Internet.'
-            : 'Image 1080 × 1080 px, créée dans ton navigateur. Rien n’est envoyé sur Internet.';
+            ? 'Image 1080 × 1350 px, créée dans ton navigateur. Rien n’est envoyé sur Internet. Copie-la pour la coller dans Discord.'
+            : 'Image 1080 × 1080 px, créée dans ton navigateur. Rien n’est envoyé sur Internet. Copie-la pour la coller dans Discord.';
         if (selectTheme && selectTheme.options.length >= 2) {
             selectTheme.options[0].textContent = une ? 'Papier journal' : 'Clair (fond papier)';
             selectTheme.options[1].textContent = une ? 'Édition rouge' : 'Rouge FSE';
@@ -1342,7 +1343,7 @@
     }
     function rendreDiffere() {
         clearTimeout(etat.minuteur);
-        etat.minuteur = setTimeout(rendre, 90);
+        etat.minuteur = setTimeout(() => { etat.minuteur = null; rendre(); }, 90);
     }
 
     function afficherMessage(txt, erreur) {
@@ -1561,8 +1562,21 @@
         }
         return 'fse-' + etat.modele + '.png';
     }
+    function pretAction() {
+        if (etat.donnees) return true;
+        afficherMessage('Le Studio n’a pas fini de charger. Réessaie dans un instant.', true);
+        return false;
+    }
+    // Applique tout de suite une saisie en attente (titre, chapeau…) avant un export.
+    function synchroniserRendu() {
+        if (!etat.minuteur) return;
+        clearTimeout(etat.minuteur);
+        etat.minuteur = null;
+        rendre();
+    }
     function telecharger() {
-        if (!etat.donnees) return;
+        if (!pretAction()) return;
+        synchroniserRendu();
         const nom = nomFichier();
         const lancer = href => {
             const a = document.createElement('a');
@@ -1583,6 +1597,34 @@
         } else {
             try { lancer(canvas.toDataURL('image/png')); afficherMessage('Affiche téléchargée : ' + nom); }
             catch (e) { afficherMessage('Impossible de créer l’image. Réessaie.', true); }
+        }
+    }
+    function blobDepuisDataUrl(dataUrl) {
+        const morceaux = String(dataUrl).split(',');
+        const type = (morceaux[0].match(/^data:([^;]+)/) || [])[1] || 'image/png';
+        const binaire = atob(morceaux[1] || '');
+        const octets = new Uint8Array(binaire.length);
+        for (let i = 0; i < binaire.length; i++) octets[i] = binaire.charCodeAt(i);
+        return new Blob([octets], { type: type });
+    }
+    function copierImage() {
+        if (!pretAction()) return;
+        synchroniserRendu();
+        if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+            afficherMessage('Ton navigateur ne peut pas copier l’image. Télécharge-la avec le bouton PNG.', true);
+            return;
+        }
+        // Blob créé tout de suite dans le clic : Safari annule l’autorisation après un rappel asynchrone.
+        let blob;
+        try { blob = blobDepuisDataUrl(canvas.toDataURL('image/png')); }
+        catch (e) { afficherMessage('Impossible de préparer l’image. Réessaie.', true); return; }
+        try {
+            navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(
+                () => afficherMessage('Image copiée ! Colle-la dans Discord avec Ctrl+V (ou ⌘V).'),
+                () => afficherMessage('Copie refusée par le navigateur. Autorise le presse-papiers ou télécharge l’image en PNG.', true)
+            );
+        } catch (e) {
+            afficherMessage('Copie refusée par le navigateur. Télécharge l’image en PNG.', true);
         }
     }
     function copieSecours(txt) {
@@ -1606,7 +1648,8 @@
         return Promise.resolve(copieSecours(txt));
     }
     function partager() {
-        if (!etat.donnees) return;
+        if (!pretAction()) return;
+        synchroniserRendu();
         const legende = legendeCourante || 'fse.my.to';
         const repli = () => {
             copierTexte(legende).then(ok => afficherMessage(ok ? 'Texte de l’affiche copié. Télécharge l’image et colle les deux.' : 'Télécharge l’affiche pour la partager.'));
@@ -1696,10 +1739,12 @@
         });
     });
     selectTheme.addEventListener('change', () => { etat.theme = selectTheme.value; rendre(); });
+    btnCopierImage.addEventListener('click', copierImage);
     btnTelecharger.addEventListener('click', telecharger);
     btnPartager.addEventListener('click', partager);
     btnCopier.addEventListener('click', () => {
-        if (!legendeCourante) return;
+        if (!pretAction()) return;
+        synchroniserRendu();
         copierTexte(legendeCourante).then(ok => afficherMessage(ok ? 'Texte copié.' : 'Copie impossible : sélectionne le texte manuellement.', !ok));
     });
 
