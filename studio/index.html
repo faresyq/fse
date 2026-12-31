@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Le Studio FSE — FSE | Fédération Socialiste et Écologiste</title>
-    <meta name="description" content="Crée une affiche aux couleurs de la FSE : résultat d’un vote, carte de député, citation ou message. Image 1080 × 1080 prête à partager, générée dans ton navigateur.">
+    <meta name="description" content="Crée une affiche aux couleurs de la FSE : résultat d’un vote, carte de député, une de journal, citation ou message. Image prête à partager, générée dans ton navigateur.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fse.my.to/studio/">
     <link rel="canonical" href="https://fse.my.to/studio/">
     <meta property="og:title" content="Le Studio FSE">
-    <meta property="og:description" content="Résultat d’un vote, carte de député, citation ou message : crée ton affiche FSE prête à partager.">
+    <meta property="og:description" content="Résultat d’un vote, carte de député, une de journal, citation ou message : crée ton affiche FSE prête à partager.">
     <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
     <meta property="og:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Le Studio FSE">
-    <meta name="twitter:description" content="Résultat d’un vote, carte de député, citation ou message : crée ton affiche FSE prête à partager.">
+    <meta name="twitter:description" content="Résultat d’un vote, carte de député, une de journal, citation ou message : crée ton affiche FSE prête à partager.">
     <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
     <meta name="twitter:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
     <meta property="og:site_name" content="FSE">
@@ -120,7 +120,7 @@
 <header class="agenda-header">
     <div class="hero-content reveal">
         <h1>Le Studio FSE</h1>
-        <p>Crée une affiche aux couleurs de la FSE, prête à partager sur Discord et Politica. Tout se passe dans ton navigateur.</p>
+        <p>Crée une affiche aux couleurs de la FSE, prête à partager sur Discord et Politica : résultat d’un vote, carte de député, une de journal, citation ou message. Tout se passe dans ton navigateur.</p>
     </div>
 </header>
 
@@ -132,6 +132,7 @@
                 <button type="button" role="tab" class="studio-modele" data-modele="depute" aria-selected="false">Carte de député</button>
                 <button type="button" role="tab" class="studio-modele" data-modele="citation" aria-selected="false">Citation</button>
                 <button type="button" role="tab" class="studio-modele" data-modele="message" aria-selected="false">Message</button>
+                <button type="button" role="tab" class="studio-modele" data-modele="une" aria-selected="false">Une de journal</button>
             </div>
 
             <div class="studio-champs" id="studio-champs">
@@ -152,7 +153,7 @@
                 <button type="button" class="compte-btn discret" id="studio-copier">Copier le texte</button>
             </div>
             <p class="studio-message" id="studio-message" role="status" aria-live="polite"></p>
-            <p class="studio-aide">Image 1080 × 1080 px, créée dans ton navigateur. Rien n’est envoyé sur Internet.</p>
+            <p class="studio-aide" id="studio-aide-format">Image 1080 × 1080 px, créée dans ton navigateur. Rien n’est envoyé sur Internet.</p>
         </form>
 
         <div class="studio-apercu reveal">
@@ -262,9 +263,9 @@
 <script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=11"></script>
 <script src="/stats-assemblee.js"></script>
-<script src="/studio.js"></script>
-<script src="/recherche.js?v=5"></script>
+<script src="/studio.js?v=3"></script>
+<script src="/recherche.js?v=6"></script>
 <script src="/menu-outils.js?v=1"></script>
-<script src="/pwa.js?v=59"></script>
+<script src="/pwa.js?v=60"></script>
 </body>
 </html>

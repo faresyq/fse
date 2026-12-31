@@ -10,6 +10,7 @@ window.FSEAssemblee = (function () {
         adopted_with_amendments: 'Adopté (amendé)',
         adopted_referendum: 'Adopté (référendum)',
         rejected_vote: 'Rejeté',
+        scheduled: 'Programmé',
         adjourned: 'Ajourné'
     };
     const TYPES_TEXTES = { ppl: 'Proposition de loi', pplc: 'Proposition de loi constitutionnelle' };
