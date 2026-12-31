@@ -33,7 +33,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/wrapped/wrapped.css?v=14">
+    <link rel="stylesheet" href="/wrapped/wrapped.css?v=15">
 </head>
 <body data-page="wrapped">
 
@@ -48,9 +48,12 @@
                     <img src="/logo-fse-160.webp" alt="" width="22" height="22" onerror="this.onerror=null;this.src='/logo-fse-160.jpg'">
                     <span>FSE</span><em>Wrapped 2026</em>
                 </a>
-                <a class="fermer" href="/" aria-label="Quitter le Wrapped et revenir au site" title="Quitter le Wrapped">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                </a>
+                <div class="barre-actions">
+                    <button type="button" class="anim-toggle" id="btn-anim" aria-pressed="true" aria-label="Animations" title="Animations : OUI"><span aria-hidden="true">✨</span></button>
+                    <a class="fermer" href="/" aria-label="Quitter le Wrapped et revenir au site" title="Quitter le Wrapped">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </a>
+                </div>
             </div>
         </header>
 
@@ -100,6 +103,6 @@
     </div>
 </noscript>
 
-<script src="/wrapped/wrapped.js?v=1"></script>
+<script src="/wrapped/wrapped.js?v=2"></script>
 </body>
 </html>

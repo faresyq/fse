@@ -165,18 +165,23 @@ sup { line-height: 0; font-size: .68em; }
 }
 .marque img { width: 22px; height: 22px; border-radius: 50%; background: #fff; object-fit: cover; }
 .marque em { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 600; font-size: .68rem; opacity: .72; letter-spacing: .02em; }
-.fermer {
+.barre-actions { display: flex; align-items: center; gap: 7px; pointer-events: auto; }
+.fermer, .anim-toggle {
     width: 30px; height: 30px;
+    padding: 0;
     border-radius: 50%;
     display: grid;
     place-items: center;
     background: var(--ui-pilote);
     border: 1px solid var(--ui-bord);
+    color: inherit;
     text-decoration: none;
     pointer-events: auto;
     transition: background .2s, transform .2s;
 }
-.fermer:hover { background: color-mix(in srgb, var(--ui-pilote) 60%, currentColor 14%); transform: scale(1.05); }
+.fermer:hover, .anim-toggle:hover { background: color-mix(in srgb, var(--ui-pilote) 60%, currentColor 14%); transform: scale(1.05); }
+.anim-toggle { font-size: 14px; line-height: 1; }
+.anim-toggle[aria-pressed="false"] { opacity: .7; }
 
 .ui-bas {
     position: absolute;
@@ -436,9 +441,14 @@ sup { line-height: 0; font-size: .68em; }
 .btn:active { transform: translateY(0) scale(.98); }
 .btn-large { width: 100%; padding: .82rem 1.1rem; font-size: .82rem; }
 
-/* Apparition en cascade des éléments animés */
-.scene .anim { opacity: 0; translate: 0 12px; }
-.scene.active .anim { animation: apparait .55s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 55ms + 120ms) both; }
+/* Apparition en cascade des blocs de la scène (classe .anim + position --i ajoutées par wrapped.js).
+   Les images clés sans opacité finale reprennent l’opacité propre de chaque élément (.surtitre, .chapo, .source…). */
+.scene:not(.active) .anim { opacity: 0; translate: 0 12px; }
+.scene.active .anim { animation: cascade .55s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 55ms + 120ms) backwards; }
+/* Le titre se dévoile : léger recul, mise à l’échelle et flou qui se dissipe. */
+.scene.active .titre.anim { animation: titreEntree .78s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 55ms + 120ms) backwards; }
+@keyframes cascade { from { opacity: 0; translate: 0 12px; scale: .97; } to { translate: 0 0; scale: 1; } }
+@keyframes titreEntree { from { opacity: 0; translate: 0 22px; scale: .96; filter: blur(8px); } to { translate: 0 0; scale: 1; filter: none; } }
 @keyframes apparait { from { opacity: 0; translate: 0 12px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes pop { from { opacity: 0; translate: 0 14px; scale: .8; } to { opacity: 1; translate: 0 0; scale: 1; } }
 
@@ -1167,8 +1177,13 @@ sup { line-height: 0; font-size: .68em; }
     .btn-large { padding: .64rem 1rem; }
 }
 
-/* ===== MOUVEMENT RÉDUIT ===== */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0ms !important; }
-    .chargement-logo { animation: none; }
+/* ===== ANIMATIONS COUPÉES (bouton « Animations » du Wrapped) ===== */
+/* Tout s’affiche directement dans son état final, sans mouvement. */
+html.motion-reduit *, html.motion-reduit *::before, html.motion-reduit *::after {
+    animation: none !important;
+    transition: none !important;
 }
+html.motion-reduit .carte-parti, html.motion-reduit .frise li, html.motion-reduit .gl-ligne,
+html.motion-reduit .cand-chip, html.motion-reduit .siege-carre, html.motion-reduit .bul-points span { opacity: 1; translate: 0 0; scale: 1; }
+html.motion-reduit .cl-barre i, html.motion-reduit .gl-barre i { transform: scaleX(var(--v)); }
+html.motion-reduit .barre-duel i, html.motion-reduit .serre-barre i, html.motion-reduit .textes-bande i { transform: scaleX(1); }

@@ -20,8 +20,12 @@
     const icoPlay = document.getElementById('ico-play');
     const icoPause = document.getElementById('ico-pause');
     const icoReplay = document.getElementById('ico-replay');
+    const btnAnim = document.getElementById('btn-anim');
 
-    const reduit = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Animations activées par défaut ; le bouton « Animations » du Wrapped permet de les couper
+    // (le choix est gardé dans le stockage local du navigateur).
+    let reduit = false;
+    try { reduit = window.localStorage.getItem('fse_wrapped_animations') === 'reduced'; } catch (e) {}
 
     let W = null;
     let scenes = [];
@@ -670,6 +674,46 @@
         });
     }
 
+    // ----- Animations : bouton « Animations » et entrée en cascade des scènes -----
+    function appliquerAnimations() {
+        document.documentElement.classList.toggle('motion-reduit', reduit);
+        if (!btnAnim) return;
+        btnAnim.innerHTML = `<span aria-hidden="true">${reduit ? '⏸' : '✨'}</span>`;
+        btnAnim.setAttribute('aria-pressed', String(!reduit));
+        btnAnim.title = reduit ? 'Animations : NON' : 'Animations : OUI';
+    }
+
+    // Relance l'entrée du contenu de la scène en cours (après un changement du réglage).
+    function relancerAnimations() {
+        const scene = scenes[index];
+        if (!scene) return;
+        scene.classList.remove('active');
+        void scene.offsetWidth;
+        scene.classList.add('active');
+        animerCompteurs(scene);
+    }
+
+    if (btnAnim) {
+        btnAnim.addEventListener('click', () => {
+            reduit = !reduit;
+            try { window.localStorage.setItem('fse_wrapped_animations', reduit ? 'reduced' : 'full'); } catch (e) {}
+            appliquerAnimations();
+            relancerAnimations();
+        });
+    }
+    appliquerAnimations();
+
+    // Chaque bloc direct du contenu reçoit la classe .anim et sa position --i pour l'entrée en cascade.
+    function preparerAnimations(section) {
+        let i = 0;
+        section.querySelectorAll('.contenu > *').forEach(el => {
+            // Ces listes animent déjà leurs propres éléments (cartes, sièges, lignes, puces).
+            if (el.matches('.grille-partis, .frise, .groupes-liste, .grille-sieges, .cand-2027')) return;
+            el.classList.add('anim');
+            el.style.setProperty('--i', String(i++));
+        });
+    }
+
     function arreterBoucle() {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
@@ -938,6 +982,7 @@
             section.setAttribute('aria-label', `${i + 1} sur ${construit.length} : ${sc.titre}`);
             section.tabIndex = -1;
             section.innerHTML = `<div class="contenu">${sc.html}</div>`;
+            preparerAnimations(section);
             section._duree = sc.duree || 0;
             section._theme = sc.theme;
             section._encre = sc.encre || 'clair';
