@@ -14,14 +14,14 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1012,
+      "adherents": 1013,
       "couleur": "#ffce08",
       "nous": false
     },
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 955,
+      "adherents": 954,
       "couleur": "#161556",
       "nous": false
     },
@@ -63,7 +63,7 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 208,
+      "adherents": 207,
       "couleur": "#380363",
       "nous": false
     }
@@ -190,5 +190,5 @@
       "Lay"
     ]
   },
-  "genere": "2026-12-31T14:39:19.697Z"
+  "genere": "2026-12-31T15:29:59.210Z"
 }
