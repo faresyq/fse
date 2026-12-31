@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Le Studio FSE — FSE | Fédération Socialiste et Écologiste</title>
-    <meta name="description" content="Crée une affiche aux couleurs de la FSE : résultat d’un vote, carte de député, une de journal, citation ou message. Image prête à partager, générée dans ton navigateur.">
+    <meta name="description" content="Crée une affiche ou un clip animé aux couleurs de la FSE : résultat d’un vote, carte de député, une de journal, citation, message ou clip vertical avec hémicycle animé. Généré dans ton navigateur.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fse.my.to/studio/">
     <link rel="canonical" href="https://fse.my.to/studio/">
     <meta property="og:title" content="Le Studio FSE">
-    <meta property="og:description" content="Résultat d’un vote, carte de député, une de journal, citation ou message : crée ton affiche FSE prête à partager.">
+    <meta property="og:description" content="Résultat d’un vote, carte de député, une de journal, citation, message ou clip animé : crée ton affiche ou ta vidéo FSE prête à partager.">
     <meta property="og:image" content="https://fse.my.to/og-banner.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
     <meta property="og:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Le Studio FSE">
-    <meta name="twitter:description" content="Résultat d’un vote, carte de député, une de journal, citation ou message : crée ton affiche FSE prête à partager.">
+    <meta name="twitter:description" content="Résultat d’un vote, carte de député, une de journal, citation, message ou clip animé : crée ton affiche ou ta vidéo FSE prête à partager.">
     <meta name="twitter:image" content="https://fse.my.to/og-banner.jpg">
     <meta name="twitter:image:alt" content="FSE, Fédération Socialiste et Écologiste : pour une République socialiste, écologique et universelle">
     <meta property="og:site_name" content="FSE">
@@ -36,7 +36,7 @@
     <!-- Polices hébergées localement : fichiers variables, jeu de caractères latin -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=52">
+    <link rel="stylesheet" href="/style.css?v=53">
 
     <!-- Anti-FOUC -->
     <script>
@@ -120,19 +120,20 @@
 <header class="agenda-header">
     <div class="hero-content reveal">
         <h1>Le Studio FSE</h1>
-        <p>Crée une affiche aux couleurs de la FSE, prête à partager sur Discord et Politica : résultat d’un vote, carte de député, une de journal, citation ou message. Tout se passe dans ton navigateur.</p>
+        <p>Crée une affiche ou un clip animé aux couleurs de la FSE, prêt à partager sur Discord et Politica : résultat d’un vote, carte de député, une de journal, citation, message ou clip vertical avec hémicycle animé. Tout se passe dans ton navigateur.</p>
     </div>
 </header>
 
 <section style="padding-top:22px;">
     <div class="studio-app" id="studio-app">
         <form class="studio-controles reveal" id="studio-form" autocomplete="off" onsubmit="return false;">
-            <div class="studio-modeles" role="tablist" aria-label="Modèle d’affiche">
-                <button type="button" role="tab" class="studio-modele actif" data-modele="vote" aria-selected="true">Résultat d’un vote</button>
-                <button type="button" role="tab" class="studio-modele" data-modele="depute" aria-selected="false">Carte de député</button>
-                <button type="button" role="tab" class="studio-modele" data-modele="citation" aria-selected="false">Citation</button>
-                <button type="button" role="tab" class="studio-modele" data-modele="message" aria-selected="false">Message</button>
-                <button type="button" role="tab" class="studio-modele" data-modele="une" aria-selected="false">Une de journal</button>
+            <div class="studio-modeles" role="group" aria-label="Modèle du Studio">
+                <button type="button" class="studio-modele actif" data-modele="vote" aria-pressed="true">Résultat d’un vote</button>
+                <button type="button" class="studio-modele" data-modele="depute" aria-pressed="false">Carte de député</button>
+                <button type="button" class="studio-modele" data-modele="citation" aria-pressed="false">Citation</button>
+                <button type="button" class="studio-modele" data-modele="message" aria-pressed="false">Message</button>
+                <button type="button" class="studio-modele" data-modele="une" aria-pressed="false">Une de journal</button>
+                <button type="button" class="studio-modele" data-modele="clip" aria-pressed="false">Clip animé</button>
             </div>
 
             <div class="studio-champs" id="studio-champs">
@@ -140,13 +141,18 @@
             </div>
 
             <div class="studio-ligne">
-                <label class="studio-label" for="studio-theme">Style de l’affiche</label>
+                <label class="studio-label" for="studio-theme">Style</label>
                 <select id="studio-theme" class="ass-select">
                     <option value="clair">Clair (fond papier)</option>
                     <option value="rouge">Rouge FSE</option>
                 </select>
             </div>
 
+            <div class="studio-actions studio-actions-clip" id="studio-clip-actions" hidden>
+                <button type="button" class="compte-btn primaire" id="studio-clip-enregistrer">Créer le clip</button>
+                <button type="button" class="compte-btn discret" id="studio-clip-jouer">Lire l’aperçu</button>
+                <button type="button" class="compte-btn discret" id="studio-clip-telecharger" hidden>Télécharger le clip</button>
+            </div>
             <div class="studio-actions">
                 <button type="button" class="compte-btn primaire" id="studio-copier-image" title="Copie l’image en PNG pour la coller dans Discord">Copier l’image</button>
                 <button type="button" class="compte-btn discret" id="studio-telecharger">Télécharger l’affiche (PNG)</button>
@@ -159,6 +165,10 @@
 
         <div class="studio-apercu reveal">
             <canvas id="studio-canvas" width="1080" height="1080" role="img" aria-label="Aperçu de l’affiche"></canvas>
+            <div class="studio-clip-resultat" id="studio-clip-resultat" hidden>
+                <video id="studio-clip-video" controls playsinline preload="metadata" tabindex="0" aria-label="Clip FSE enregistré" aria-describedby="studio-clip-info"></video>
+                <p class="studio-aide" id="studio-clip-info"></p>
+            </div>
         </div>
     </div>
 
@@ -264,9 +274,9 @@
 <script src="/themes.js?v=2"></script>
 <script src="/page-commune.js?v=11"></script>
 <script src="/stats-assemblee.js"></script>
-<script src="/studio.js?v=4"></script>
+<script src="/studio.js?v=5"></script>
 <script src="/recherche.js?v=6"></script>
 <script src="/menu-outils.js?v=1"></script>
-<script src="/pwa.js?v=61"></script>
+<script src="/pwa.js?v=62"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// ===== LE STUDIO FSE : générateur d’affiches (1080 × 1080, ou 1080 × 1350 pour « Une de journal ») =====
+// ===== LE STUDIO FSE : générateur d’affiches (1080 × 1080, 1080 × 1350 pour « Une de journal ») et de clips verticaux (1080 × 1920) =====
 // S’appuie sur stats-assemblee.js (window.FSEAssemblee) pour les votes et les députés.
 // Aucune image n’est envoyée sur Internet : tout est dessiné dans le navigateur.
 (function () {
@@ -19,6 +19,16 @@
     const btnPartager = document.getElementById('studio-partager');
     const btnCopier = document.getElementById('studio-copier');
     const btnCopierImage = document.getElementById('studio-copier-image');
+    const actionsClip = document.getElementById('studio-clip-actions');
+    const btnClipEnregistrer = document.getElementById('studio-clip-enregistrer');
+    const btnClipJouer = document.getElementById('studio-clip-jouer');
+    const btnClipTelecharger = document.getElementById('studio-clip-telecharger');
+    const zoneResultatClip = document.getElementById('studio-clip-resultat');
+    const videoClip = document.getElementById('studio-clip-video');
+    const infoClip = document.getElementById('studio-clip-info');
+
+    const DUREE_CLIP = 8;
+    const FPS_CLIP = 30;
 
     const CITATION_MANIFESTE = 'Les crises que nous traversons sont les effets d’un même système, le capitalisme. Abolir ce système ouvre la voie à une vie plus large, plus libre, plus sûre et plus belle.';
     const MESSAGE_TITRE = 'Le site de la FSE évolue';
@@ -30,6 +40,7 @@
         citationTexte: CITATION_MANIFESTE, citationAuteur: 'Le Manifeste de la FSE',
         messageTitre: MESSAGE_TITRE, messageTexte: MESSAGE_TEXTE,
         uneJournal: 'L’HÉMICYCLE', uneTitre: '', uneChapeau: '', uneSujet: null,
+        clip: { raf: 0, debut: 0, temps: 0, lecture: false, enregistrement: false, recorder: null, flux: null, morceaux: [], url: null, blob: null, mime: '', minuterie: null },
         donnees: null, imageLogo: null, minuteur: null, minuteurMessage: null
     };
 
@@ -1295,29 +1306,862 @@
         return true;
     }
 
+    // ===== FSE CLIP : clip vertical animé (1080 × 1920, 8 s) =====
+    // Comme le Wrapped : le titre arrive, l’hémicycle se remplit siège par siège, le décompte grimpe,
+    // le verdict tombe, puis le vote du groupe SEC s’affiche. Tout est dessiné dans le navigateur.
+    function borner(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function sortieDouce(t) { t = borner(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+    function sortieRessort(t) {
+        t = borner(t, 0, 1);
+        const c1 = 1.70158, c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function identifiantScrutin(s) {
+        if (!s) return '';
+        const type = s.type || 'texte';
+        const mm = /n°\s*([0-9A-Za-z-]+)/i.exec(s.titre || '');
+        const num = type === 'amendement' && mm ? mm[1] : (s.texte && s.texte.numero ? s.texte.numero : (s.jour || s.id));
+        const base = String(num || s.id || 'scrutin').replace(/[^0-9A-Za-z_-]+/g, '-');
+        return (type === 'amendement' ? 'amendement-' : type === 'motion' ? 'motion-' : '') + base;
+    }
+
+    function infosClip(s) {
+        const type = s.type || 'texte';
+        let badge = 'SCRUTIN';
+        if (type === 'amendement') badge = 'AMENDEMENT';
+        else if (type === 'motion') badge = 'MOTION DE REJET';
+        else {
+            const estConst = /PPLC|constitutionnelle/i.test((s.titre || '') + ' ' + ((s.texte && s.texte.titre) || ''));
+            const num = s.texte && s.texte.numero ? ' n°' + s.texte.numero : '';
+            badge = (estConst ? 'PPLC' : 'PPL') + num;
+        }
+        if (type === 'amendement') {
+            const m = /n°\s*([0-9A-Za-z-]+)/i.exec((s.titre || '') + ' ' + (s.objet || ''));
+            if (m) badge += ' n°' + m[1];
+        }
+        const contexte = type === 'amendement' ? 'Vote sur l’amendement' : type === 'motion' ? 'Vote sur la motion' : 'Vote sur l’ensemble';
+        const nettoyer = txt => {
+            let o = String(txt || '').trim();
+            o = o.replace(/^Proposition de loi(?: constitutionnelle)?\s*(?:N°|n°)?\s*[0-9A-Za-z-]+\s*/i, '');
+            o = o.replace(/^Amendement\s*(?:N°|n°)?\s*[0-9A-Za-z-]+\s*(?:de la proposition de loi\s*(?:N°|n°)?\s*[0-9A-Za-z-]+\s*)?/i, '');
+            o = o.replace(/^visant\s+(?:à|a)\s+/i, '');
+            if (type !== 'motion') o = o.replace(/\s*[-–—]\s*[A-Z]{1,4}\s*$/, '');
+            o = o.trim();
+            return o ? o.charAt(0).toUpperCase() + o.slice(1) : '';
+        };
+        let titre = nettoyer(s.objet);
+        if (type !== 'motion' && (!titre || titre.length < 6)) {
+            if (s.texte && s.texte.titre) titre = nettoyer(s.texte.titre);
+        }
+        if (!titre) titre = s.titre || s.objet || 'Scrutin public';
+        return { badge: badge, contexte: contexte, titre: titre };
+    }
+
+    function dessinerFondClip(c, pal, t) {
+        const g = c.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, pal.fond);
+        g.addColorStop(1, pal.fond2);
+        c.fillStyle = g;
+        c.fillRect(0, 0, W, H);
+        // Halo qui respire doucement en haut à droite.
+        const hx = W * 0.84 + Math.sin(t * 0.55) * 34, hy = 210 + Math.cos(t * 0.45) * 26;
+        const rg = c.createRadialGradient(hx, hy, 10, hx, hy, 620);
+        rg.addColorStop(0, pal.halo);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rg;
+        c.fillRect(0, 0, W, H);
+        // Deuxième nappe de couleur en bas, très discrète.
+        const hx2 = 90 + Math.cos(t * 0.4) * 36, hy2 = H * 0.78 + Math.sin(t * 0.5) * 24;
+        const rg2 = c.createRadialGradient(hx2, hy2, 8, hx2, hy2, 520);
+        rg2.addColorStop(0, pal.halo);
+        rg2.addColorStop(1, 'rgba(0,0,0,0)');
+        c.save();
+        c.globalAlpha = 0.7;
+        c.fillStyle = rg2;
+        c.fillRect(0, 0, W, H);
+        c.restore();
+        // Petits points lumineux fixes pour éviter un fond trop plat.
+        c.save();
+        c.fillStyle = pal.encre2;
+        for (let i = 0; i < 26; i++) {
+            c.globalAlpha = 0.05 + ((i * 7) % 5) * 0.012;
+            c.beginPath();
+            c.arc((i * 197 + 53) % W, (i * 311 + 97) % H, 2 + (i % 3), 0, Math.PI * 2);
+            c.fill();
+        }
+        c.restore();
+    }
+
+    function dessinerEnteteClip(c, pal, t, s) {
+        // Bandeau FSE en haut + barre de progression en quatre temps, façon Wrapped.
+        c.fillStyle = pal.bande[0]; c.fillRect(0, 0, W / 2, 12);
+        c.fillStyle = pal.bande[1]; c.fillRect(W / 2, 0, W / 2, 12);
+        const a0 = sortieDouce((t - 0.05) / 0.45);
+        const segments = [[0, 1.15], [1.15, 4.5], [4.5, 5.85], [5.85, DUREE_CLIP]];
+        const gr = 10, larg = (W - 2 * M - 3 * gr) / 4, yBar = 56, hautBar = 8;
+        c.save();
+        c.globalAlpha = a0;
+        segments.forEach((seg, i) => {
+            const x = M + i * (larg + gr);
+            c.fillStyle = pal.filet;
+            arrondi(c, x, yBar, larg, hautBar, 4); c.fill();
+            const p = borner((t - seg[0]) / (seg[1] - seg[0]), 0, 1);
+            if (p > 0) {
+                c.fillStyle = pal.accent;
+                arrondi(c, x, yBar, Math.max(hautBar, larg * p), hautBar, 4); c.fill();
+            }
+        });
+        c.restore();
+
+        const a1 = sortieDouce((t - 0.08) / 0.5);
+        c.save();
+        c.globalAlpha = a1;
+        const y = 142 + (1 - a1) * -18, tLogo = 78;
+        if (etat.imageLogo) {
+            c.save();
+            c.beginPath();
+            c.arc(M + tLogo / 2, y + tLogo / 2, tLogo / 2, 0, Math.PI * 2);
+            c.closePath();
+            c.clip();
+            c.drawImage(etat.imageLogo, M, y, tLogo, tLogo);
+            c.restore();
+            c.strokeStyle = pal.filet; c.lineWidth = 2;
+            c.beginPath(); c.arc(M + tLogo / 2, y + tLogo / 2, tLogo / 2, 0, Math.PI * 2); c.stroke();
+        } else {
+            c.fillStyle = pal.accent;
+            c.beginPath(); c.arc(M + tLogo / 2, y + tLogo / 2, tLogo / 2, 0, Math.PI * 2); c.fill();
+            c.fillStyle = pal.fond; c.font = police(900, 28, 'mont'); c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText('FSE', M + tLogo / 2, y + tLogo / 2 + 2);
+            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+        }
+        c.fillStyle = pal.encre; c.font = police(900, 42, 'mont'); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+        c.fillText('FSE', M + tLogo + 22, y + 44);
+        c.fillStyle = pal.encre2; c.font = police(500, 20, 'inter');
+        c.fillText('Fédération Socialiste et Écologiste', M + tLogo + 22, y + 73);
+        c.textAlign = 'right';
+        c.fillStyle = pal.pied; c.font = police(700, 18, 'inter');
+        c.fillText('SCRUTIN PUBLIC', W - M, y + 34);
+        c.fillStyle = pal.encre; c.font = police(700, 23, 'inter');
+        c.fillText(A.dateCourte(s.jour), W - M, y + 65);
+        c.textAlign = 'left';
+        c.restore();
+    }
+
+    function dessinerConfettisClip(c, pal, t) {
+        const couleurs = [pal.votePour, '#F5C84B', pal.accent, '#FFFFFF'];
+        c.save();
+        for (let i = 0; i < 56; i++) {
+            const delay = 5.0 + ((i * 37) % 55) / 100;
+            if (t < delay) continue;
+            const x0 = ((i * 197 + 83) % (W + 80)) - 40;
+            const vit = 230 + ((i * 53) % 180);
+            const y = ((i * 127) % 420) - 60 + vit * (t - delay);
+            if (y > H + 30) continue;
+            const x = x0 + Math.sin((t - delay) * 2.2 + i) * 34;
+            const rot = (t - delay) * (2.5 + (i % 5)) + i;
+            c.save();
+            c.translate(x, y);
+            c.rotate(rot);
+            c.globalAlpha = 0.85;
+            c.fillStyle = couleurs[i % couleurs.length];
+            arrondi(c, -7, -11, 14, 22, 3);
+            c.fill();
+            c.restore();
+        }
+        c.restore();
+    }
+
+    function dessinerTitreClip(c, pal, t, s, infos) {
+        const yPill = 252;
+        const aP = sortieDouce((t - 0.22) / 0.45);
+        if (aP > 0) {
+            c.save();
+            c.globalAlpha = aP;
+            pastille(c, infos.badge, M - (1 - aP) * 26, yPill, pal.pastilleFond, pal.pastilleTxt, 23, 800, false);
+            c.restore();
+        }
+        const aC = sortieDouce((t - 0.38) / 0.45);
+        if (aC > 0) {
+            c.save();
+            c.globalAlpha = aC;
+            c.fillStyle = pal.encre2;
+            c.font = police(700, 23, 'inter');
+            c.textAlign = 'right';
+            c.fillText(infos.contexte, W - M, yPill + 32);
+            c.textAlign = 'left';
+            c.restore();
+        }
+        let tailleTitre = 52, inter = 62, maxLignes = 3;
+        c.font = police(800, tailleTitre, 'mont');
+        let lignes = couper(c, infos.titre, W - 2 * M);
+        if (lignes.length > 3) {
+            tailleTitre = 46; inter = 54; maxLignes = 4;
+            c.font = police(800, tailleTitre, 'mont');
+            lignes = couper(c, infos.titre, W - 2 * M);
+        }
+        lignes = tronquerLignes(c, lignes, W - 2 * M, maxLignes);
+        const y0 = 378;
+        lignes.forEach((ligne, i) => {
+            const a = sortieDouce((t - 0.42 - i * 0.1) / 0.48);
+            if (a <= 0) return;
+            c.save();
+            c.globalAlpha = a;
+            c.fillStyle = pal.encre;
+            c.font = police(800, tailleTitre, 'mont');
+            c.textAlign = 'left';
+            c.textBaseline = 'alphabetic';
+            c.fillText(ligne, M, y0 + i * inter + (1 - a) * 26);
+            c.restore();
+        });
+        const yMeta = y0 + (lignes.length - 1) * inter + (tailleTitre >= 50 ? 52 : 46);
+        const aM = sortieDouce((t - 0.9) / 0.4);
+        if (aM > 0) {
+            c.save();
+            c.globalAlpha = aM;
+            c.fillStyle = pal.encre2;
+            c.font = police(500, 23, 'inter');
+            c.textAlign = 'left';
+            c.fillText('Scrutin public · ' + A.dateFr(s.jour), M, yMeta);
+            c.restore();
+        }
+    }
+
+    function dessinerClip(c, pal, temps) {
+        const m = etat.donnees && etat.donnees.modele;
+        if (!m) return false;
+        const s = m.scrutinParId.get(Number(etat.voteId)) || m.scrutins[0];
+        if (!s) return false;
+        const t = borner(Number(temps) || 0, 0, DUREE_CLIP);
+        const r = s.resultat || {};
+        const infos = infosClip(s);
+        const adopte = !!r.adopte;
+        const votants = Number(r.votants) || ((Number(r.pour) || 0) + (Number(r.contre) || 0) + (Number(r.abstentions) || 0));
+        const exprimes = Number(r.exprimes) || ((Number(r.pour) || 0) + (Number(r.contre) || 0));
+        const inscrits = Number(r.inscrits) || Number(s.sieges) || votants;
+        const requis = Number(r.requis) || 0;
+
+        dessinerFondClip(c, pal, t);
+        if (adopte && t >= 5.0) dessinerConfettisClip(c, pal, t);
+        dessinerEnteteClip(c, pal, t, s);
+        dessinerTitreClip(c, pal, t, s, infos);
+
+        // ----- Hémicycle : les sièges s’allument au fil du dépouillement -----
+        const cx = W / 2, cy = 956, echelle = 1.3, baseR = 15.4;
+        const restes = {};
+        (s.bulletins || []).forEach(b => {
+            const sig = b.sigle || 'NI';
+            if (!restes[sig]) restes[sig] = [];
+            restes[sig].push(b.vote);
+        });
+        const effectifs = A.effectifsScrutin(s, m);
+        const points = A.hemicycle(effectifs, { cx: cx, cy: cy, echelle: echelle });
+        const sieges = points.map(pt => {
+            const file = (pt.sigle && restes[pt.sigle]) || [];
+            return { x: pt.x, y: pt.y, sigle: pt.sigle, vote: file.length ? file.shift() : null };
+        });
+        const totalSieges = sieges.length || 1;
+        const debutSieges = 1.45, finSieges = 4.35, dureePop = 0.34;
+        const aHemi = sortieDouce((t - 0.9) / 0.55);
+        if (aHemi > 0) {
+            c.save();
+            c.globalAlpha = aHemi;
+            // Arcs décoratifs très discrets derrière les sièges.
+            c.strokeStyle = pal.filet;
+            c.lineWidth = 2;
+            [236, 192, 148, 104, 60].forEach(ray => {
+                c.beginPath(); c.arc(cx, cy, ray * echelle, Math.PI, 2 * Math.PI, false); c.stroke();
+            });
+            sieges.forEach((sg, i) => {
+                const debut = debutSieges + (i / totalSieges) * (finSieges - debutSieges);
+                const p = borner((t - debut) / dureePop, 0, 1);
+                if (!sg.vote) {
+                    // Siège absent ou non votant : contour discret.
+                    c.save();
+                    c.globalAlpha = aHemi * 0.55;
+                    c.strokeStyle = pal.filet;
+                    c.lineWidth = 2.5;
+                    c.beginPath(); c.arc(sg.x, sg.y, baseR * 0.86, 0, Math.PI * 2); c.stroke();
+                    c.fillStyle = pal.absent; c.globalAlpha = aHemi * 0.38;
+                    c.beginPath(); c.arc(sg.x, sg.y, baseR * 0.55, 0, Math.PI * 2); c.fill();
+                    c.restore();
+                    return;
+                }
+                if (p <= 0) {
+                    // Emplacement vide avant que le vote n’arrive.
+                    c.save();
+                    c.globalAlpha = aHemi * 0.5;
+                    c.fillStyle = pal.absent;
+                    c.beginPath(); c.arc(sg.x, sg.y, baseR * 0.8, 0, Math.PI * 2); c.fill();
+                    c.restore();
+                    return;
+                }
+                const coul = sg.vote === 'pour' ? pal.votePour : sg.vote === 'contre' ? pal.voteContre : pal.voteAbst;
+                const echellePop = 0.35 + 0.65 * sortieRessort(p);
+                const pulseSec = (sg.sigle === 'SEC' && t >= 4.45 && t <= 5.0)
+                    ? 1 + 0.16 * Math.sin(((t - 4.45) / 0.55) * Math.PI)
+                    : 1;
+                c.save();
+                if (p < 1) {
+                    c.globalAlpha = aHemi * (1 - p) * 0.75;
+                    c.strokeStyle = coul;
+                    c.lineWidth = 3;
+                    c.beginPath(); c.arc(sg.x, sg.y, baseR * (1 + (1 - p) * 2.2), 0, Math.PI * 2); c.stroke();
+                    c.restore();
+                    c.save();
+                }
+                c.globalAlpha = aHemi;
+                c.fillStyle = coul;
+                c.beginPath(); c.arc(sg.x, sg.y, baseR * echellePop * pulseSec, 0, Math.PI * 2); c.fill();
+                if (sg.sigle === 'SEC') {
+                    c.strokeStyle = pal.fond;
+                    c.lineWidth = 2.6;
+                    c.beginPath(); c.arc(sg.x, sg.y, baseR * echellePop * pulseSec + 2.6, 0, Math.PI * 2); c.stroke();
+                }
+                c.restore();
+            });
+            // Onde de choc juste avant le verdict.
+            if (t >= 4.42 && t <= 4.95) {
+                const q = (t - 4.42) / 0.53;
+                c.save();
+                c.globalAlpha = (1 - q) * 0.45;
+                c.strokeStyle = pal.accent;
+                c.lineWidth = 4;
+                c.beginPath(); c.arc(cx, cy, 60 * echelle + q * 230, Math.PI, 2 * Math.PI, false); c.stroke();
+                c.restore();
+            }
+            c.restore();
+        }
+
+        // Compteurs : nombre de votes déjà « tombés ».
+        const compteur = { pour: 0, contre: 0, abstention: 0 };
+        const dernier = { pour: 0, contre: 0, abstention: 0 };
+        sieges.forEach((sg, i) => {
+            if (!sg.vote) return;
+            const debut = debutSieges + (i / totalSieges) * (finSieges - debutSieges);
+            const seuil = debut + dureePop * 0.45;
+            if (t >= seuil) {
+                compteur[sg.vote]++;
+                if (seuil > dernier[sg.vote]) dernier[sg.vote] = seuil;
+            }
+        });
+        const aStats = sortieDouce((t - 1.05) / 0.5);
+        if (aStats > 0) {
+            c.save();
+            c.globalAlpha = sortieDouce((t - 1.15) / 0.45);
+            c.fillStyle = pal.encre2;
+            c.font = police(600, 23, 'inter');
+            c.textAlign = 'center';
+            c.fillText(votants + ' votants sur ' + inscrits + ' inscrits', cx, 1008);
+            c.restore();
+            const yCarte = 1036, hCarte = 140, grille = 18;
+            const wCarte = (W - 2 * M - 2 * grille) / 3;
+            const cartes = [
+                { cle: 'pour', lib: 'POUR', coul: pal.votePour },
+                { cle: 'contre', lib: 'CONTRE', coul: pal.voteContre },
+                { cle: 'abstention', lib: 'ABSTENTION', coul: pal.voteAbst }
+            ];
+            cartes.forEach((ca, i) => {
+                const a = sortieDouce((t - 1.05 - i * 0.08) / 0.45);
+                if (a <= 0) return;
+                const x = M + i * (wCarte + grille);
+                const y = yCarte + (1 - a) * 22;
+                const n = compteur[ca.cle];
+                c.save();
+                c.globalAlpha = a;
+                c.fillStyle = pal.carte;
+                arrondi(c, x, y, wCarte, hCarte, 24); c.fill();
+                c.strokeStyle = pal.carteBord; c.lineWidth = 2;
+                arrondi(c, x, y, wCarte, hCarte, 24); c.stroke();
+                c.fillStyle = ca.coul;
+                c.beginPath(); c.arc(x + wCarte - 28, y + 28, 8, 0, Math.PI * 2); c.fill();
+                const rebond = n > 0 ? 1 + 0.1 * (1 - borner((t - dernier[ca.cle]) / 0.16, 0, 1)) : 1;
+                c.fillStyle = ca.coul;
+                c.font = police(900, 66 * rebond, 'mont');
+                c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+                c.fillText(String(n), x + 24, y + 84);
+                c.fillStyle = pal.encre2;
+                c.font = police(800, 20, 'mont');
+                c.fillText(ca.lib, x + 24, y + 120);
+                c.restore();
+            });
+        }
+
+        // ----- Verdict : le tampon s’abat au centre -----
+        const tVerdict = 4.86;
+        const pV = borner((t - tVerdict) / 0.3, 0, 1);
+        if (pV > 0) {
+            const coulV = adopte ? pal.votePour : pal.voteContre;
+            const qFlash = borner((t - tVerdict) / 0.34, 0, 1);
+            if (qFlash < 1) {
+                c.save();
+                c.globalAlpha = (1 - qFlash) * 0.14;
+                c.fillStyle = coulV;
+                c.fillRect(0, 0, W, H);
+                c.restore();
+            }
+            const echelleV = 1 + (1 - sortieDouce(pV)) * 1.15;
+            const rotV = (-5 + (1 - pV) * 9) * Math.PI / 180;
+            const cV = { x: W / 2, y: 1332, w: 632, h: 176, r: 28 };
+            c.save();
+            c.globalAlpha = borner((t - tVerdict) / 0.12, 0, 1);
+            c.translate(cV.x, cV.y);
+            c.rotate(rotV);
+            c.scale(echelleV, echelleV);
+            c.save();
+            c.shadowColor = 'rgba(0,0,0,0.20)';
+            c.shadowBlur = 34;
+            c.shadowOffsetY = 14;
+            c.fillStyle = pal.fond;
+            arrondi(c, -cV.w / 2, -cV.h / 2, cV.w, cV.h, cV.r); c.fill();
+            c.restore();
+            c.fillStyle = pal.fond;
+            arrondi(c, -cV.w / 2, -cV.h / 2, cV.w, cV.h, cV.r); c.fill();
+            c.strokeStyle = coulV;
+            c.lineWidth = 10;
+            arrondi(c, -cV.w / 2, -cV.h / 2, cV.w, cV.h, cV.r); c.stroke();
+            c.globalAlpha = 0.55;
+            c.lineWidth = 2.5;
+            arrondi(c, -cV.w / 2 + 15, -cV.h / 2 + 15, cV.w - 30, cV.h - 30, cV.r - 10); c.stroke();
+            c.globalAlpha = 1;
+            c.fillStyle = coulV;
+            c.font = police(900, 106, 'mont');
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(adopte ? 'ADOPTÉ' : 'REJETÉ', 0, 6);
+            c.restore();
+        }
+
+        // ----- Bandeau groupe SEC + majorité requise -----
+        const sec = s.sec || {};
+        const secPour = Number(sec.pour) || 0, secContre = Number(sec.contre) || 0, secAbst = Number(sec.abstention) || 0;
+        const secTotal = secPour + secContre + secAbst;
+        const aSec = sortieDouce((t - 5.35) / 0.5);
+        if (aSec > 0 && secTotal > 0) {
+            const bx = M, bw = W - 2 * M, bh = 104, by = 1468 + (1 - aSec) * 26;
+            c.save();
+            c.globalAlpha = aSec;
+            c.fillStyle = pal.secFond;
+            arrondi(c, bx, by, bw, bh, 24); c.fill();
+            c.fillStyle = pal.secAccent;
+            c.font = police(800, 19, 'inter');
+            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+            c.fillText('LE GROUPE SEC', bx + 28, by + 36);
+            const maj = sec.majorite || (secPour > secContre && secPour > secAbst ? 'pour' : secContre > secPour && secContre > secAbst ? 'contre' : secAbst > secPour && secAbst > secContre ? 'abstention' : null);
+            const majTxt = maj === 'pour' ? 'POUR' : maj === 'contre' ? 'CONTRE' : maj === 'abstention' ? 'ABSTENTION' : 'PARTAGÉ';
+            c.fillStyle = pal.secAccent;
+            c.font = police(700, 18, 'inter');
+            c.textAlign = 'right';
+            c.fillText('A VOTÉ', bx + bw - 28, by + 36);
+            c.font = police(900, 36, 'mont');
+            c.fillText(majTxt, bx + bw - 28, by + 80);
+            c.fillStyle = pal.secTxt;
+            c.textAlign = 'left';
+            const detail = secPour + ' pour · ' + secContre + ' contre · ' + secAbst + (secAbst > 1 ? ' abstentions' : ' abstention');
+            let taille = 29;
+            c.font = police(800, taille, 'mont');
+            const largeurDispo = bw - 56 - 330;
+            while (taille > 21 && c.measureText(detail).width > largeurDispo) { taille--; c.font = police(800, taille, 'mont'); }
+            c.fillText(detail, bx + 28, by + 80);
+            c.restore();
+        }
+        const aMaj = sortieDouce((t - 5.55) / 0.45);
+        if (aMaj > 0) {
+            c.save();
+            c.globalAlpha = aMaj;
+            c.fillStyle = pal.encre2;
+            c.font = police(600, 23, 'inter');
+            c.textAlign = 'center';
+            let txtMaj = exprimes + ' suffrage' + (exprimes > 1 ? 's' : '') + ' exprimé' + (exprimes > 1 ? 's' : '');
+            if (requis > 0) txtMaj += ' · majorité requise : ' + requis;
+            c.fillText(txtMaj, W / 2, 1640);
+            c.restore();
+        }
+
+        // ----- Pied de page -----
+        const aPied = sortieDouce((t - 5.7) / 0.45);
+        if (aPied > 0) {
+            c.save();
+            c.globalAlpha = aPied;
+            c.strokeStyle = pal.filet; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(M, 1770); c.lineTo(W - M, 1770); c.stroke();
+            c.fillStyle = pal.encre; c.font = police(800, 27, 'mont');
+            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+            c.fillText('fse.my.to/studio', M, 1814);
+            c.fillStyle = pal.pied; c.font = police(500, 20, 'inter');
+            c.textAlign = 'right';
+            c.fillText('Données publiques · L’Hémicycle', W - M, 1814);
+            c.textAlign = 'left';
+            c.restore();
+        }
+
+        // Légende pour « Copier le texte » et le partage.
+        const detailSec = secTotal > 0
+            ? 'Groupe SEC : ' + secPour + ' pour, ' + secContre + ' contre, ' + secAbst + (secAbst > 1 ? ' abstentions' : ' abstention')
+            : '';
+        majLegende([
+            (adopte ? 'Adopté' : 'Rejeté') + ' : ' + infos.titre + ' (' + A.dateFr(s.jour) + ')',
+            'Pour ' + r.pour + ' · Contre ' + r.contre + ' · Abstention ' + r.abstentions,
+            detailSec,
+            'fse.my.to/studio'
+        ].filter(Boolean).join(String.fromCharCode(10)));
+        return true;
+    }
+
     let legendeCourante = '';
     function majLegende(txt) { legendeCourante = txt || ''; }
 
     function majAideFormat() {
         const une = etat.modele === 'une';
-        if (aideFormat) aideFormat.textContent = une
-            ? 'Image 1080 × 1350 px, créée dans ton navigateur. Rien n’est envoyé sur Internet. Copie-la pour la coller dans Discord.'
-            : 'Image 1080 × 1080 px, créée dans ton navigateur. Rien n’est envoyé sur Internet. Copie-la pour la coller dans Discord.';
+        const clip = etat.modele === 'clip';
+        if (aideFormat) aideFormat.textContent = clip
+            ? 'Clip vertical 1080 × 1920 px, 8 secondes, créé dans ton navigateur. Rien n’est envoyé sur Internet.'
+            : une
+                ? 'Image 1080 × 1350 px, créée dans ton navigateur. Rien n’est envoyé sur Internet. Copie-la pour la coller dans Discord.'
+                : 'Image 1080 × 1080 px, créée dans ton navigateur. Rien n’est envoyé sur Internet. Copie-la pour la coller dans Discord.';
         if (selectTheme && selectTheme.options.length >= 2) {
             selectTheme.options[0].textContent = une ? 'Papier journal' : 'Clair (fond papier)';
             selectTheme.options[1].textContent = une ? 'Édition rouge' : 'Rouge FSE';
         }
     }
 
+    // ----- Contrôles du clip : aperçu, enregistrement, téléchargement -----
+    function scrutinClip() {
+        const m = etat.donnees && etat.donnees.modele;
+        if (!m) return null;
+        return m.scrutinParId.get(Number(etat.voteId)) || m.scrutins[0] || null;
+    }
+    function nomClipBase() {
+        const s = scrutinClip();
+        if (!s) return 'fse-clip';
+        return 'fse-clip-' + (identifiantScrutin(s) || s.id);
+    }
+    function poidsLisible(octets) {
+        if (octets >= 1024 * 1024) return (octets / 1024 / 1024).toFixed(1).replace('.', ',') + ' Mo';
+        return Math.max(1, Math.round(octets / 1024)) + ' Ko';
+    }
+    function supportEnregistrementClip() {
+        return !!(window.MediaRecorder && canvas.captureStream);
+    }
+    function choisirTypeClip() {
+        if (!window.MediaRecorder || !window.MediaRecorder.isTypeSupported) return '';
+        const candidats = [
+            'video/mp4;codecs=avc1.42E01E',
+            'video/mp4',
+            'video/webm;codecs=vp9',
+            'video/webm;codecs=vp8',
+            'video/webm'
+        ];
+        for (let i = 0; i < candidats.length; i++) {
+            try { if (window.MediaRecorder.isTypeSupported(candidats[i])) return candidats[i]; } catch (e) {}
+        }
+        return '';
+    }
+    function dessinerFrameClip(t, pal) {
+        if (!etat.donnees) return;
+        W = 1080; H = 1920;
+        if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+        ctx.save();
+        ctx.clearRect(0, 0, W, H);
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'left';
+        dessinerClip(ctx, pal, t);
+        ctx.restore();
+        etat.clip.temps = t;
+    }
+    function majActionsClip() {
+        const estClip = etat.modele === 'clip';
+        if (actionsClip) actionsClip.hidden = !estClip;
+        if (btnCopierImage) btnCopierImage.hidden = estClip;
+        if (btnTelecharger) btnTelecharger.textContent = estClip ? 'Télécharger l’affiche finale (PNG)' : 'Télécharger l’affiche (PNG)';
+        if (btnPartager) {
+            const attente = estClip && !etat.clip.blob;
+            btnPartager.disabled = attente || etat.clip.enregistrement;
+            btnPartager.title = attente ? 'Crée d’abord le clip avec « Créer le clip »' : '';
+        }
+        if (btnClipTelecharger) btnClipTelecharger.hidden = !(estClip && !!etat.clip.blob);
+        if (canvas) canvas.classList.toggle('studio-canvas-clip', estClip);
+    }
+    function reinitialiserBoutonsClip() {
+        if (btnClipEnregistrer) {
+            btnClipEnregistrer.textContent = 'Créer le clip';
+            btnClipEnregistrer.classList.add('primaire');
+            btnClipEnregistrer.classList.remove('discret');
+            btnClipEnregistrer.disabled = false;
+        }
+        if (btnClipTelecharger) { btnClipTelecharger.hidden = true; btnClipTelecharger.disabled = false; }
+        if (btnClipJouer) { btnClipJouer.textContent = 'Lire l’aperçu'; btnClipJouer.disabled = false; }
+        if (infoClip) infoClip.textContent = '';
+    }
+    function verrouillerStudioClip(oui) {
+        document.querySelectorAll('.studio-modele').forEach(b => { b.disabled = !!oui; });
+        if (selectTheme) selectTheme.disabled = !!oui;
+        const selVote = document.getElementById('studio-vote-clip');
+        if (selVote) selVote.disabled = !!oui;
+        [btnTelecharger, btnCopier, btnCopierImage, btnClipJouer, btnClipEnregistrer, btnClipTelecharger].forEach(b => { if (b) b.disabled = !!oui; });
+        if (btnPartager) btnPartager.disabled = !!oui;
+        if (!oui) majActionsClip();
+    }
+    function mouvementReduit() {
+        try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    }
+    function majBoutonApercuClip() {
+        const cl = etat.clip;
+        if (!btnClipJouer || cl.enregistrement) return;
+        btnClipJouer.textContent = cl.lecture ? 'Arrêter l’aperçu' : ((cl.temps || 0) > 0.05 ? 'Rejouer l’aperçu' : 'Lire l’aperçu');
+    }
+    function arreterApercuClip() {
+        const cl = etat.clip;
+        if (cl.raf) { cancelAnimationFrame(cl.raf); cl.raf = 0; }
+        cl.lecture = false;
+        majBoutonApercuClip();
+    }
+    function invaliderClip() {
+        const cl = etat.clip;
+        if (cl.enregistrement) return;
+        arreterApercuClip();
+        if (cl.url) {
+            try {
+                if (videoClip) {
+                    videoClip.pause();
+                    videoClip.removeAttribute('poster');
+                    videoClip.removeAttribute('src');
+                    if (videoClip.load) videoClip.load();
+                }
+                URL.revokeObjectURL(cl.url);
+            } catch (e) {}
+            cl.url = null;
+        }
+        cl.blob = null; cl.morceaux = []; cl.mime = ''; cl.temps = 0; cl.lecture = false;
+        if (zoneResultatClip) zoneResultatClip.hidden = true;
+        if (videoClip) videoClip.hidden = true;
+        if (canvas) canvas.hidden = false;
+        reinitialiserBoutonsClip();
+        majActionsClip();
+    }
+    function lancerApercuClip() {
+        if (!etat.donnees || etat.modele !== 'clip' || etat.clip.enregistrement) return;
+        arreterApercuClip();
+        if (canvas) canvas.hidden = false;
+        if (zoneResultatClip) zoneResultatClip.hidden = true;
+        const cl = etat.clip;
+        cl.lecture = true;
+        cl.debut = performance.now();
+        cl.temps = 0;
+        if (btnClipJouer) btnClipJouer.textContent = 'Arrêter l’aperçu';
+        const pal = PALETTES[etat.theme] || PALETTES.clair;
+        const etape = maintenant => {
+            if (!cl.lecture || etat.modele !== 'clip' || cl.enregistrement) return;
+            const t = Math.min(DUREE_CLIP, Math.max(0, (maintenant - cl.debut) / 1000));
+            dessinerFrameClip(t, pal);
+            if (t < DUREE_CLIP) {
+                cl.raf = requestAnimationFrame(etape);
+            } else {
+                cl.raf = 0; cl.lecture = false;
+                majBoutonApercuClip();
+                if (videoClip && cl.blob) {
+                    if (zoneResultatClip) zoneResultatClip.hidden = false;
+                    if (canvas) canvas.hidden = true;
+                }
+            }
+        };
+        cl.raf = requestAnimationFrame(etape);
+    }
+    // Lance l’aperçu automatiquement, sauf si l’utilisateur préfère réduire les animations.
+    function apercuAutoClip() {
+        if (!etat.donnees || etat.modele !== 'clip' || etat.clip.enregistrement) return;
+        if (mouvementReduit()) {
+            etat.clip.temps = DUREE_CLIP;
+            rendre();
+            majBoutonApercuClip();
+            return;
+        }
+        lancerApercuClip();
+    }
+    function erreurEnregistrementClip(message) {
+        const cl = etat.clip;
+        clearTimeout(cl.minuterie); cl.minuterie = null;
+        if (cl.raf) { cancelAnimationFrame(cl.raf); cl.raf = 0; }
+        if (cl.flux) { try { cl.flux.getTracks().forEach(tr => tr.stop()); } catch (e) {} cl.flux = null; }
+        if (cl.recorder) {
+            try { cl.recorder.onstop = null; if (cl.recorder.state !== 'inactive') cl.recorder.stop(); } catch (e) {}
+            cl.recorder = null;
+        }
+        cl.enregistrement = false;
+        cl.morceaux = [];
+        verrouillerStudioClip(false);
+        reinitialiserBoutonsClip();
+        majActionsClip();
+        afficherMessage(message, true);
+    }
+    function finaliserClip() {
+        const cl = etat.clip;
+        clearTimeout(cl.minuterie); cl.minuterie = null;
+        if (cl.raf) { cancelAnimationFrame(cl.raf); cl.raf = 0; }
+        const morceaux = cl.morceaux.slice(); cl.morceaux = [];
+        const typeComplet = (cl.recorder && cl.recorder.mimeType) || cl.mime || 'video/webm';
+        const type = typeComplet.split(';')[0] || 'video/webm';
+        if (cl.flux) { try { cl.flux.getTracks().forEach(tr => tr.stop()); } catch (e) {} cl.flux = null; }
+        cl.recorder = null;
+        cl.enregistrement = false;
+        verrouillerStudioClip(false);
+        if (!morceaux.length) {
+            reinitialiserBoutonsClip();
+            majActionsClip();
+            afficherMessage('L’enregistrement n’a rien produit. Réessaie ou télécharge l’affiche finale en PNG.', true);
+            return;
+        }
+        const blob = new Blob(morceaux, { type: type });
+        if (cl.url) { try { URL.revokeObjectURL(cl.url); } catch (e) {} }
+        cl.blob = blob;
+        cl.mime = type;
+        cl.url = URL.createObjectURL(blob);
+        // Affiche de fin en poster : la vidéo montre le verdict avant même la lecture.
+        let poster = '';
+        try { poster = canvas.toDataURL('image/jpeg', 0.86); } catch (e) {}
+        if (videoClip) {
+            if (poster) videoClip.poster = poster;
+            videoClip.setAttribute('aria-label', 'Clip vidéo prêt : ' + (legendeCourante ? legendeCourante.split(String.fromCharCode(10)).slice(0, 2).join(' ; ') : 'scrutin FSE'));
+            videoClip.src = cl.url;
+            videoClip.hidden = false;
+            try { videoClip.load(); } catch (e) {}
+        }
+        if (canvas) canvas.hidden = true;
+        if (zoneResultatClip) zoneResultatClip.hidden = false;
+        if (videoClip) { try { videoClip.focus(); } catch (e) {} }
+        if (btnClipTelecharger) {
+            btnClipTelecharger.hidden = false;
+            btnClipTelecharger.classList.add('primaire');
+            btnClipTelecharger.classList.remove('discret');
+        }
+        if (btnClipEnregistrer) {
+            btnClipEnregistrer.textContent = 'Refaire le clip';
+            btnClipEnregistrer.classList.remove('primaire');
+            btnClipEnregistrer.classList.add('discret');
+            btnClipEnregistrer.disabled = false;
+        }
+        if (btnClipJouer) { btnClipJouer.disabled = false; majBoutonApercuClip(); }
+        if (infoClip) infoClip.textContent = 'Clip prêt : ' + DUREE_CLIP + ' s · 1080 × 1920 px · ' + poidsLisible(blob.size);
+        majActionsClip();
+        afficherMessage('Clip prêt ! Télécharge-le ou partage-le.');
+    }
+    function enregistrerClip() {
+        if (!pretAction() || etat.modele !== 'clip') return;
+        const cl = etat.clip;
+        if (cl.enregistrement) return;
+        if (!supportEnregistrementClip()) {
+            afficherMessage('Ton navigateur ne peut pas enregistrer de vidéo. Tu peux télécharger l’affiche finale en PNG.', true);
+            return;
+        }
+        invaliderClip();
+        const pal = PALETTES[etat.theme] || PALETTES.clair;
+        cl.enregistrement = true;
+        verrouillerStudioClip(true);
+        if (canvas) canvas.hidden = false;
+        if (zoneResultatClip) zoneResultatClip.hidden = true;
+        if (btnClipEnregistrer) btnClipEnregistrer.textContent = 'Création en cours…';
+        dessinerFrameClip(0, pal);
+        afficherMessage('Création du clip en cours… garde cet onglet ouvert (' + DUREE_CLIP + ' secondes).');
+        const mime = choisirTypeClip();
+        let flux = null, rec = null;
+        try {
+            flux = canvas.captureStream(FPS_CLIP);
+            try {
+                rec = mime
+                    ? new MediaRecorder(flux, { mimeType: mime, videoBitsPerSecond: 5500000 })
+                    : new MediaRecorder(flux, { videoBitsPerSecond: 5500000 });
+            } catch (e) {
+                rec = new MediaRecorder(flux);
+            }
+        } catch (e2) {
+            try { if (flux) flux.getTracks().forEach(tr => tr.stop()); } catch (e3) {}
+            cl.enregistrement = false;
+            cl.recorder = null;
+            cl.flux = null;
+            verrouillerStudioClip(false);
+            reinitialiserBoutonsClip();
+            majActionsClip();
+            afficherMessage('Impossible de démarrer l’enregistrement dans ce navigateur. Télécharge l’affiche finale en PNG.', true);
+            return;
+        }
+        cl.recorder = rec;
+        cl.flux = flux;
+        cl.morceaux = [];
+        cl.mime = rec.mimeType || mime || 'video/webm';
+        rec.ondataavailable = e => { if (e.data && e.data.size) cl.morceaux.push(e.data); };
+        rec.onerror = () => { erreurEnregistrementClip('L’enregistrement a échoué. Réessaie ou télécharge l’affiche finale en PNG.'); };
+        rec.onstop = finaliserClip;
+        try { rec.start(); } catch (e) {
+            try { flux.getTracks().forEach(tr => tr.stop()); } catch (e2) {}
+            cl.enregistrement = false;
+            cl.recorder = null;
+            cl.flux = null;
+            verrouillerStudioClip(false);
+            reinitialiserBoutonsClip();
+            majActionsClip();
+            afficherMessage('Impossible de démarrer l’enregistrement. Télécharge l’affiche finale en PNG.', true);
+            return;
+        }
+        cl.debut = performance.now();
+        cl.temps = 0;
+        const etape = maintenant => {
+            if (!cl.enregistrement) return;
+            const t = Math.min(DUREE_CLIP, Math.max(0, (maintenant - cl.debut) / 1000));
+            dessinerFrameClip(t, pal);
+            if (t < DUREE_CLIP) {
+                cl.raf = requestAnimationFrame(etape);
+            } else {
+                cl.raf = 0;
+                // Petite attente sur l’image finale pour que la vidéo fasse bien 8 secondes pleines.
+                setTimeout(() => {
+                    if (!cl.enregistrement) return;
+                    try {
+                        if (rec.state !== 'inactive') rec.stop();
+                    } catch (e) {
+                        erreurEnregistrementClip('L’enregistrement n’a pas pu se terminer. Réessaie.');
+                    }
+                }, 180);
+            }
+        };
+        cl.raf = requestAnimationFrame(etape);
+        clearTimeout(cl.minuterie);
+        cl.minuterie = setTimeout(() => {
+            if (!cl.enregistrement) return;
+            cl.temps = DUREE_CLIP;
+            dessinerFrameClip(DUREE_CLIP, pal);
+            try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {
+                erreurEnregistrementClip('L’enregistrement n’a pas pu se terminer. Réessaie.');
+            }
+        }, (DUREE_CLIP + 4) * 1000);
+    }
+    function telechargerClip() {
+        if (!pretAction() || etat.modele !== 'clip') return;
+        const cl = etat.clip;
+        if (!cl.blob || !cl.url) {
+            afficherMessage('Crée d’abord le clip avec « Créer le clip ».', true);
+            return;
+        }
+        const ext = /mp4/i.test(cl.mime || cl.blob.type || '') ? 'mp4' : 'webm';
+        const nom = nomClipBase() + '.' + ext;
+        const a = document.createElement('a');
+        a.href = cl.url;
+        a.download = nom;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        afficherMessage('Clip téléchargé : ' + nom);
+    }
+
     function rendre() {
         if (!etat.donnees) return;
         const portrait = etat.modele === 'une';
+        const estClip = etat.modele === 'clip';
         W = 1080;
-        H = portrait ? 1350 : 1080;
+        H = estClip ? 1920 : (portrait ? 1350 : 1080);
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-        // Format portrait pour la une ; les autres modèles restent carrés.
-        canvas.style.aspectRatio = portrait ? '4 / 5' : '1 / 1';
-        canvas.style.maxWidth = portrait ? '560px' : '';
+        // Format portrait pour la une, vertical pour le clip ; les autres modèles restent carrés.
+        canvas.style.aspectRatio = estClip ? '9 / 16' : (portrait ? '4 / 5' : '1 / 1');
+        canvas.style.maxWidth = estClip ? '360px' : (portrait ? '560px' : '');
         const pal = portrait ? (PALETTES_UNE[etat.theme] || PALETTES_UNE.clair) : (PALETTES[etat.theme] || PALETTES.clair);
         ctx.save();
         ctx.clearRect(0, 0, W, H);
@@ -1329,16 +2173,19 @@
         else if (etat.modele === 'citation') ok = modeleCitation(ctx, pal);
         else if (etat.modele === 'message') ok = modeleMessage(ctx, pal);
         else if (etat.modele === 'une') ok = modeleUne(ctx, pal);
+        else if (etat.modele === 'clip') ok = dessinerClip(ctx, pal, etat.clip.temps || 0);
         ctx.restore();
         majAideFormat();
+        majActionsClip();
         if (ok) {
             const resume = etat.modele === 'vote' ? 'Résultat d’un vote'
                 : etat.modele === 'depute' ? 'Carte de député'
                 : etat.modele === 'citation' ? 'Citation'
-                : etat.modele === 'une' ? 'Une de journal' : 'Message';
-            // Pour la une, le lecteur d’écran reçoit aussi le titre, le chapeau et le résultat.
-            const detail = etat.modele === 'une' && legendeCourante ? ' — ' + legendeCourante.split('\r\n').slice(0, 2).join(' ; ') : '';
-            canvas.setAttribute('aria-label', 'Aperçu de l’affiche : ' + resume + detail);
+                : etat.modele === 'une' ? 'Une de journal'
+                : etat.modele === 'clip' ? 'Clip animé' : 'Message';
+            // Pour la une et le clip, le lecteur d’écran reçoit aussi le titre et le résultat.
+            const detail = (etat.modele === 'une' || estClip) && legendeCourante ? ' — ' + legendeCourante.split(String.fromCharCode(10)).slice(0, 2).join(' ; ') : '';
+            canvas.setAttribute('aria-label', (estClip ? 'Aperçu du clip animé : ' : 'Aperçu de l’affiche : ') + resume + detail);
         }
     }
     function rendreDiffere() {
@@ -1511,6 +2358,28 @@
 
             const aide = el('p', 'studio-aide', 'Choisis un scrutin (même plus ancien) ou un texte, voté ou non. Le titre et le chapeau sont écrits automatiquement depuis ce choix ; laisse un champ vide pour les garder, ou remplace-les.');
             zoneChamps.append(label, select, label2, inpJournal, label3, inpTitre, label4, ta, exemples, aide);
+        } else if (etat.modele === 'clip') {
+            if (!m.scrutins.some(x => x.id === Number(etat.voteId)) && m.scrutins.length) etat.voteId = m.scrutins[0].id;
+            const label = el('label', 'studio-label', 'Scrutin à animer');
+            label.htmlFor = 'studio-vote-clip';
+            const select = el('select', 'ass-select studio-select');
+            select.id = 'studio-vote-clip';
+            m.scrutins.forEach(s => {
+                const o = el('option', '', A.dateCourte(s.jour) + ' — ' + s.titre + ' (' + (s.resultat.adopte ? 'adopté' : 'rejeté') + ')');
+                o.value = String(s.id);
+                select.appendChild(o);
+            });
+            select.value = String(etat.voteId);
+            select.addEventListener('change', () => {
+                if (etat.clip.enregistrement) return;
+                etat.voteId = Number(select.value);
+                if (!etat.uneSujet || etat.uneSujet.indexOf('vote:') === 0) etat.uneSujet = 'vote:' + etat.voteId;
+                invaliderClip();
+                rendre();
+                apercuAutoClip();
+            });
+            const aide = el('p', 'studio-aide', 'Le clip dure 8 secondes : titre, hémicycle animé siège par siège, décompte des voix, verdict et vote du groupe SEC. Tout est calculé depuis /votes.json. Garde cet onglet ouvert pendant la création.');
+            zoneChamps.append(label, select, aide);
         } else {
             const label = el('label', 'studio-label', 'Titre');
             label.htmlFor = 'studio-message-titre';
@@ -1537,13 +2406,14 @@
         document.querySelectorAll('.studio-modele').forEach(b => {
             const actif = b.dataset.modele === etat.modele;
             b.classList.toggle('actif', actif);
-            b.setAttribute('aria-selected', actif ? 'true' : 'false');
+            b.setAttribute('aria-pressed', actif ? 'true' : 'false');
         });
     }
 
     // ----- Téléchargement, partage, copie -----
     function nomFichier() {
         if (etat.modele === 'depute') return 'fse-depute-' + (etat.deputeSlug || 'depute') + '.png';
+        if (etat.modele === 'clip') return nomClipBase() + '-affiche.png';
         if (etat.modele === 'une') {
             const m = etat.donnees && etat.donnees.modele;
             const sujet = m ? resoudreSujetUne(m) : null;
@@ -1556,9 +2426,7 @@
         if (etat.modele === 'vote') {
             const m = etat.donnees && etat.donnees.modele;
             const s = m ? (m.scrutinParId.get(Number(etat.voteId)) || m.scrutins[0]) : null;
-            const mm = s && /n°\s*([0-9A-Za-z-]+)/.exec(s.titre || '');
-            const num = s ? (s.type === 'amendement' && mm ? mm[1] : (s.texte && s.texte.numero ? s.texte.numero : s.jour)) : etat.voteId;
-            return 'fse-vote-' + String(num).replace(/[^0-9A-Za-z_-]+/g, '-') + '.png';
+            return 'fse-vote-' + (s ? identifiantScrutin(s) : String(etat.voteId || 'scrutin')) + '.png';
         }
         return 'fse-' + etat.modele + '.png';
     }
@@ -1576,6 +2444,11 @@
     }
     function telecharger() {
         if (!pretAction()) return;
+        if (etat.modele === 'clip' && !etat.clip.enregistrement) {
+            arreterApercuClip();
+            etat.clip.temps = DUREE_CLIP;
+            dessinerFrameClip(DUREE_CLIP, PALETTES[etat.theme] || PALETTES.clair);
+        }
         synchroniserRendu();
         const nom = nomFichier();
         const lancer = href => {
@@ -1649,6 +2522,32 @@
     }
     function partager() {
         if (!pretAction()) return;
+        if (etat.modele === 'clip') {
+            const cl = etat.clip;
+            if (!cl.blob) {
+                afficherMessage('Crée d’abord le clip avec « Créer le clip ».', true);
+                return;
+            }
+            const ext = /mp4/i.test(cl.mime || cl.blob.type || '') ? 'mp4' : 'webm';
+            const fichier = new File([cl.blob], nomClipBase() + '.' + ext, { type: cl.blob.type || 'video/webm' });
+            const legende = legendeCourante || 'fse.my.to/studio';
+            const repli = () => {
+                copierTexte(legende).then(ok => afficherMessage(ok ? 'Légende copiée. Télécharge le clip pour le partager.' : 'Télécharge le clip pour le partager.'));
+            };
+            if (navigator.canShare && navigator.share) {
+                let partageable = false;
+                try { partageable = navigator.canShare({ files: [fichier] }); } catch (e) {}
+                if (partageable) {
+                    navigator.share({ files: [fichier], title: 'FSE', text: legende }).then(
+                        () => afficherMessage('Clip partagé.'),
+                        e => { if (e && e.name === 'AbortError') return; repli(); }
+                    );
+                    return;
+                }
+            }
+            repli();
+            return;
+        }
         synchroniserRendu();
         const legende = legendeCourante || 'fse.my.to';
         const repli = () => {
@@ -1700,7 +2599,7 @@
             const m = donnees.modele;
             const params = new URLSearchParams(location.search);
             const modeleParam = params.get('modele');
-            if (['vote', 'depute', 'citation', 'message', 'une'].indexOf(modeleParam) !== -1) etat.modele = modeleParam;
+            if (['vote', 'depute', 'citation', 'message', 'une', 'clip'].indexOf(modeleParam) !== -1) etat.modele = modeleParam;
             const voteParam = Number(params.get('vote'));
             if (voteParam && m.scrutins.some(x => x.id === voteParam)) {
                 etat.voteId = voteParam;
@@ -1718,11 +2617,14 @@
             const deputeParam = params.get('depute');
             if (deputeParam && m.deputeParSlug.has(deputeParam)) { etat.deputeSlug = deputeParam; if (!modeleParam) etat.modele = 'depute'; }
             if (!etat.voteId) etat.voteId = m.scrutins.length ? m.scrutins[0].id : null;
+            const clipParam = Number(params.get('clip'));
+            if (clipParam && m.scrutins.some(x => x.id === clipParam)) { etat.voteId = clipParam; if (!modeleParam) etat.modele = 'clip'; }
             if (!etat.uneSujet) etat.uneSujet = etat.voteId ? 'vote:' + etat.voteId : '';
             if (!etat.deputeSlug) etat.deputeSlug = m.deputes.length ? m.deputes[0].slug : null;
             majOnglets();
             construireChamps();
             rendre();
+            if (etat.modele === 'clip') apercuAutoClip();
         } catch (e) {
             erreurChargement();
         }
@@ -1731,14 +2633,27 @@
     // Événements
     document.querySelectorAll('.studio-modele').forEach(b => {
         b.addEventListener('click', () => {
+            if (etat.clip.enregistrement) return;
             if (!etat.donnees || b.dataset.modele === etat.modele) return;
+            if (etat.modele === 'clip') arreterApercuClip();
+            invaliderClip();
             etat.modele = b.dataset.modele;
             majOnglets();
             construireChamps();
             rendre();
+            if (etat.modele === 'clip') apercuAutoClip();
         });
     });
-    selectTheme.addEventListener('change', () => { etat.theme = selectTheme.value; rendre(); });
+    selectTheme.addEventListener('change', () => {
+        etat.theme = selectTheme.value;
+        if (etat.modele === 'clip' && !etat.clip.enregistrement) {
+            invaliderClip();
+            rendre();
+            apercuAutoClip();
+        } else {
+            rendre();
+        }
+    });
     btnCopierImage.addEventListener('click', copierImage);
     btnTelecharger.addEventListener('click', telecharger);
     btnPartager.addEventListener('click', partager);
@@ -1747,6 +2662,13 @@
         synchroniserRendu();
         copierTexte(legendeCourante).then(ok => afficherMessage(ok ? 'Texte copié.' : 'Copie impossible : sélectionne le texte manuellement.', !ok));
     });
+    if (btnClipJouer) btnClipJouer.addEventListener('click', () => {
+        if (!pretAction() || etat.modele !== 'clip' || etat.clip.enregistrement) return;
+        if (etat.clip.lecture) { arreterApercuClip(); return; }
+        lancerApercuClip();
+    });
+    if (btnClipEnregistrer) btnClipEnregistrer.addEventListener('click', enregistrerClip);
+    if (btnClipTelecharger) btnClipTelecharger.addEventListener('click', telechargerClip);
 
     demarrer();
 })();

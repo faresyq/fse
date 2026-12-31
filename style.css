@@ -2718,6 +2718,15 @@ body.ass-modale-ouverte { overflow: hidden; }
 .studio-chargement { font-size: 0.9rem; color: var(--text-muted); text-align: center; padding: 16px 0; }
 .studio-apercu { background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 22px; padding: 14px; box-shadow: var(--ombre-douce); min-width: 0; }
 .studio-apercu canvas { display: block; width: 100%; max-width: 680px; height: auto; aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 14px; box-shadow: 0 10px 30px rgba(10, 20, 15, 0.22); background: #F5FAF6; }
+.studio-apercu canvas[hidden] { display: none; }
+.studio-apercu canvas.studio-canvas-clip { max-width: 360px; aspect-ratio: 9 / 16; border-radius: 22px; background: #0B3D24; }
+.studio-actions-clip { margin-top: 0; }
+.studio-actions-clip[hidden], .studio-actions .compte-btn[hidden], .studio-clip-resultat[hidden], .studio-clip-resultat video[hidden] { display: none; }
+.studio-clip-resultat { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.studio-clip-resultat video { display: block; width: 100%; max-width: 360px; aspect-ratio: 9 / 16; border-radius: 22px; background: #000; box-shadow: 0 10px 30px rgba(10, 20, 15, 0.22); }
+.studio-clip-resultat .studio-aide { text-align: center; min-height: 1.45em; }
+.studio-clip-resultat .studio-aide:empty { display: none; }
+.studio-modele:disabled, #studio-clip-enregistrer:disabled { cursor: wait; }
 
 /* ===== DEMANDE À L’ASSEMBLÉE ===== */
 .demande-app { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
