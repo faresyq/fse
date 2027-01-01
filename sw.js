@@ -54,6 +54,7 @@ const A_METTRE_EN_CACHE = [
     '/recherche.js?v=6',
     '/stats-assemblee.js',
     '/assemblee.js',
+    '/studio-clip.js',
     '/studio.js?v=5',
     '/demande.js',
     '/qg.js',

@@ -4,6 +4,7 @@
 (function () {
     'use strict';
     const A = window.FSEAssemblee;
+    const Clip = window.FSEClip || null;
     const app = document.getElementById('studio-app');
     if (!app || !A) return;
 
@@ -40,7 +41,7 @@
         citationTexte: CITATION_MANIFESTE, citationAuteur: 'Le Manifeste de la FSE',
         messageTitre: MESSAGE_TITRE, messageTexte: MESSAGE_TEXTE,
         uneJournal: 'L’HÉMICYCLE', uneTitre: '', uneChapeau: '', uneSujet: null,
-        clip: { raf: 0, debut: 0, temps: 0, lecture: false, enregistrement: false, recorder: null, flux: null, morceaux: [], url: null, blob: null, mime: '', minuterie: null },
+        clip: { raf: 0, debut: 0, temps: 0, lecture: false, enregistrement: false, resultat: false, recorder: null, flux: null, morceaux: [], url: null, blob: null, mime: '', minuterie: null },
         donnees: null, imageLogo: null, minuteur: null, minuteurMessage: null
     };
 
@@ -1306,506 +1307,15 @@
         return true;
     }
 
-    // ===== FSE CLIP : clip vertical animé (1080 × 1920, 8 s) =====
-    // Comme le Wrapped : le titre arrive, l’hémicycle se remplit siège par siège, le décompte grimpe,
-    // le verdict tombe, puis le vote du groupe SEC s’affiche. Tout est dessiné dans le navigateur.
-    function borner(v, min, max) { return Math.max(min, Math.min(max, v)); }
-    function sortieDouce(t) { t = borner(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
-    function sortieRessort(t) {
-        t = borner(t, 0, 1);
-        const c1 = 1.70158, c3 = c1 + 1;
-        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-    }
-
-    function identifiantScrutin(s) {
-        if (!s) return '';
-        const type = s.type || 'texte';
-        const mm = /n°\s*([0-9A-Za-z-]+)/i.exec(s.titre || '');
-        const num = type === 'amendement' && mm ? mm[1] : (s.texte && s.texte.numero ? s.texte.numero : (s.jour || s.id));
-        const base = String(num || s.id || 'scrutin').replace(/[^0-9A-Za-z_-]+/g, '-');
-        return (type === 'amendement' ? 'amendement-' : type === 'motion' ? 'motion-' : '') + base;
-    }
-
-    function infosClip(s) {
-        const type = s.type || 'texte';
-        let badge = 'SCRUTIN';
-        if (type === 'amendement') badge = 'AMENDEMENT';
-        else if (type === 'motion') badge = 'MOTION DE REJET';
-        else {
-            const estConst = /PPLC|constitutionnelle/i.test((s.titre || '') + ' ' + ((s.texte && s.texte.titre) || ''));
-            const num = s.texte && s.texte.numero ? ' n°' + s.texte.numero : '';
-            badge = (estConst ? 'PPLC' : 'PPL') + num;
-        }
-        if (type === 'amendement') {
-            const m = /n°\s*([0-9A-Za-z-]+)/i.exec((s.titre || '') + ' ' + (s.objet || ''));
-            if (m) badge += ' n°' + m[1];
-        }
-        const contexte = type === 'amendement' ? 'Vote sur l’amendement' : type === 'motion' ? 'Vote sur la motion' : 'Vote sur l’ensemble';
-        const nettoyer = txt => {
-            let o = String(txt || '').trim();
-            o = o.replace(/^Proposition de loi(?: constitutionnelle)?\s*(?:N°|n°)?\s*[0-9A-Za-z-]+\s*/i, '');
-            o = o.replace(/^Amendement\s*(?:N°|n°)?\s*[0-9A-Za-z-]+\s*(?:de la proposition de loi\s*(?:N°|n°)?\s*[0-9A-Za-z-]+\s*)?/i, '');
-            o = o.replace(/^visant\s+(?:à|a)\s+/i, '');
-            if (type !== 'motion') o = o.replace(/\s*[-–—]\s*[A-Z]{1,4}\s*$/, '');
-            o = o.trim();
-            return o ? o.charAt(0).toUpperCase() + o.slice(1) : '';
-        };
-        let titre = nettoyer(s.objet);
-        if (type !== 'motion' && (!titre || titre.length < 6)) {
-            if (s.texte && s.texte.titre) titre = nettoyer(s.texte.titre);
-        }
-        if (!titre) titre = s.titre || s.objet || 'Scrutin public';
-        return { badge: badge, contexte: contexte, titre: titre };
-    }
-
-    function dessinerFondClip(c, pal, t) {
-        const g = c.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, pal.fond);
-        g.addColorStop(1, pal.fond2);
-        c.fillStyle = g;
-        c.fillRect(0, 0, W, H);
-        // Halo qui respire doucement en haut à droite.
-        const hx = W * 0.84 + Math.sin(t * 0.55) * 34, hy = 210 + Math.cos(t * 0.45) * 26;
-        const rg = c.createRadialGradient(hx, hy, 10, hx, hy, 620);
-        rg.addColorStop(0, pal.halo);
-        rg.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
-        // Deuxième nappe de couleur en bas, très discrète.
-        const hx2 = 90 + Math.cos(t * 0.4) * 36, hy2 = H * 0.78 + Math.sin(t * 0.5) * 24;
-        const rg2 = c.createRadialGradient(hx2, hy2, 8, hx2, hy2, 520);
-        rg2.addColorStop(0, pal.halo);
-        rg2.addColorStop(1, 'rgba(0,0,0,0)');
-        c.save();
-        c.globalAlpha = 0.7;
-        c.fillStyle = rg2;
-        c.fillRect(0, 0, W, H);
-        c.restore();
-        // Petits points lumineux fixes pour éviter un fond trop plat.
-        c.save();
-        c.fillStyle = pal.encre2;
-        for (let i = 0; i < 26; i++) {
-            c.globalAlpha = 0.05 + ((i * 7) % 5) * 0.012;
-            c.beginPath();
-            c.arc((i * 197 + 53) % W, (i * 311 + 97) % H, 2 + (i % 3), 0, Math.PI * 2);
-            c.fill();
-        }
-        c.restore();
-    }
-
-    function dessinerEnteteClip(c, pal, t, s) {
-        // Bandeau FSE en haut + barre de progression en quatre temps, façon Wrapped.
-        c.fillStyle = pal.bande[0]; c.fillRect(0, 0, W / 2, 12);
-        c.fillStyle = pal.bande[1]; c.fillRect(W / 2, 0, W / 2, 12);
-        const a0 = sortieDouce((t - 0.05) / 0.45);
-        const segments = [[0, 1.15], [1.15, 4.5], [4.5, 5.85], [5.85, DUREE_CLIP]];
-        const gr = 10, larg = (W - 2 * M - 3 * gr) / 4, yBar = 56, hautBar = 8;
-        c.save();
-        c.globalAlpha = a0;
-        segments.forEach((seg, i) => {
-            const x = M + i * (larg + gr);
-            c.fillStyle = pal.filet;
-            arrondi(c, x, yBar, larg, hautBar, 4); c.fill();
-            const p = borner((t - seg[0]) / (seg[1] - seg[0]), 0, 1);
-            if (p > 0) {
-                c.fillStyle = pal.accent;
-                arrondi(c, x, yBar, Math.max(hautBar, larg * p), hautBar, 4); c.fill();
-            }
-        });
-        c.restore();
-
-        const a1 = sortieDouce((t - 0.08) / 0.5);
-        c.save();
-        c.globalAlpha = a1;
-        const y = 142 + (1 - a1) * -18, tLogo = 78;
-        if (etat.imageLogo) {
-            c.save();
-            c.beginPath();
-            c.arc(M + tLogo / 2, y + tLogo / 2, tLogo / 2, 0, Math.PI * 2);
-            c.closePath();
-            c.clip();
-            c.drawImage(etat.imageLogo, M, y, tLogo, tLogo);
-            c.restore();
-            c.strokeStyle = pal.filet; c.lineWidth = 2;
-            c.beginPath(); c.arc(M + tLogo / 2, y + tLogo / 2, tLogo / 2, 0, Math.PI * 2); c.stroke();
-        } else {
-            c.fillStyle = pal.accent;
-            c.beginPath(); c.arc(M + tLogo / 2, y + tLogo / 2, tLogo / 2, 0, Math.PI * 2); c.fill();
-            c.fillStyle = pal.fond; c.font = police(900, 28, 'mont'); c.textAlign = 'center'; c.textBaseline = 'middle';
-            c.fillText('FSE', M + tLogo / 2, y + tLogo / 2 + 2);
-            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-        }
-        c.fillStyle = pal.encre; c.font = police(900, 42, 'mont'); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-        c.fillText('FSE', M + tLogo + 22, y + 44);
-        c.fillStyle = pal.encre2; c.font = police(500, 20, 'inter');
-        c.fillText('Fédération Socialiste et Écologiste', M + tLogo + 22, y + 73);
-        c.textAlign = 'right';
-        c.fillStyle = pal.pied; c.font = police(700, 18, 'inter');
-        c.fillText('SCRUTIN PUBLIC', W - M, y + 34);
-        c.fillStyle = pal.encre; c.font = police(700, 23, 'inter');
-        c.fillText(A.dateCourte(s.jour), W - M, y + 65);
-        c.textAlign = 'left';
-        c.restore();
-    }
-
-    function dessinerConfettisClip(c, pal, t) {
-        const couleurs = [pal.votePour, '#F5C84B', pal.accent, '#FFFFFF'];
-        c.save();
-        for (let i = 0; i < 56; i++) {
-            const delay = 5.0 + ((i * 37) % 55) / 100;
-            if (t < delay) continue;
-            const x0 = ((i * 197 + 83) % (W + 80)) - 40;
-            const vit = 230 + ((i * 53) % 180);
-            const y = ((i * 127) % 420) - 60 + vit * (t - delay);
-            if (y > H + 30) continue;
-            const x = x0 + Math.sin((t - delay) * 2.2 + i) * 34;
-            const rot = (t - delay) * (2.5 + (i % 5)) + i;
-            c.save();
-            c.translate(x, y);
-            c.rotate(rot);
-            c.globalAlpha = 0.85;
-            c.fillStyle = couleurs[i % couleurs.length];
-            arrondi(c, -7, -11, 14, 22, 3);
-            c.fill();
-            c.restore();
-        }
-        c.restore();
-    }
-
-    function dessinerTitreClip(c, pal, t, s, infos) {
-        const yPill = 252;
-        const aP = sortieDouce((t - 0.22) / 0.45);
-        if (aP > 0) {
-            c.save();
-            c.globalAlpha = aP;
-            pastille(c, infos.badge, M - (1 - aP) * 26, yPill, pal.pastilleFond, pal.pastilleTxt, 23, 800, false);
-            c.restore();
-        }
-        const aC = sortieDouce((t - 0.38) / 0.45);
-        if (aC > 0) {
-            c.save();
-            c.globalAlpha = aC;
-            c.fillStyle = pal.encre2;
-            c.font = police(700, 23, 'inter');
-            c.textAlign = 'right';
-            c.fillText(infos.contexte, W - M, yPill + 32);
-            c.textAlign = 'left';
-            c.restore();
-        }
-        let tailleTitre = 52, inter = 62, maxLignes = 3;
-        c.font = police(800, tailleTitre, 'mont');
-        let lignes = couper(c, infos.titre, W - 2 * M);
-        if (lignes.length > 3) {
-            tailleTitre = 46; inter = 54; maxLignes = 4;
-            c.font = police(800, tailleTitre, 'mont');
-            lignes = couper(c, infos.titre, W - 2 * M);
-        }
-        lignes = tronquerLignes(c, lignes, W - 2 * M, maxLignes);
-        const y0 = 378;
-        lignes.forEach((ligne, i) => {
-            const a = sortieDouce((t - 0.42 - i * 0.1) / 0.48);
-            if (a <= 0) return;
-            c.save();
-            c.globalAlpha = a;
-            c.fillStyle = pal.encre;
-            c.font = police(800, tailleTitre, 'mont');
-            c.textAlign = 'left';
-            c.textBaseline = 'alphabetic';
-            c.fillText(ligne, M, y0 + i * inter + (1 - a) * 26);
-            c.restore();
-        });
-        const yMeta = y0 + (lignes.length - 1) * inter + (tailleTitre >= 50 ? 52 : 46);
-        const aM = sortieDouce((t - 0.9) / 0.4);
-        if (aM > 0) {
-            c.save();
-            c.globalAlpha = aM;
-            c.fillStyle = pal.encre2;
-            c.font = police(500, 23, 'inter');
-            c.textAlign = 'left';
-            c.fillText('Scrutin public · ' + A.dateFr(s.jour), M, yMeta);
-            c.restore();
-        }
-    }
-
+    // ===== FSE CLIP : le moteur de rendu est dans /studio-clip.js (window.FSEClip) =====
     function dessinerClip(c, pal, temps) {
-        const m = etat.donnees && etat.donnees.modele;
-        if (!m) return false;
-        const s = m.scrutinParId.get(Number(etat.voteId)) || m.scrutins[0];
-        if (!s) return false;
-        const t = borner(Number(temps) || 0, 0, DUREE_CLIP);
-        const r = s.resultat || {};
-        const infos = infosClip(s);
-        const adopte = !!r.adopte;
-        const votants = Number(r.votants) || ((Number(r.pour) || 0) + (Number(r.contre) || 0) + (Number(r.abstentions) || 0));
-        const exprimes = Number(r.exprimes) || ((Number(r.pour) || 0) + (Number(r.contre) || 0));
-        const inscrits = Number(r.inscrits) || Number(s.sieges) || votants;
-        const requis = Number(r.requis) || 0;
-
-        dessinerFondClip(c, pal, t);
-        if (adopte && t >= 5.0) dessinerConfettisClip(c, pal, t);
-        dessinerEnteteClip(c, pal, t, s);
-        dessinerTitreClip(c, pal, t, s, infos);
-
-        // ----- Hémicycle : les sièges s’allument au fil du dépouillement -----
-        const cx = W / 2, cy = 956, echelle = 1.3, baseR = 15.4;
-        const restes = {};
-        (s.bulletins || []).forEach(b => {
-            const sig = b.sigle || 'NI';
-            if (!restes[sig]) restes[sig] = [];
-            restes[sig].push(b.vote);
+        if (!Clip || !etat.donnees) return false;
+        return Clip.dessiner(c, pal, temps, {
+            modele: etat.donnees.modele,
+            voteId: etat.voteId,
+            logo: etat.imageLogo,
+            surLegende: majLegende
         });
-        const effectifs = A.effectifsScrutin(s, m);
-        const points = A.hemicycle(effectifs, { cx: cx, cy: cy, echelle: echelle });
-        const sieges = points.map(pt => {
-            const file = (pt.sigle && restes[pt.sigle]) || [];
-            return { x: pt.x, y: pt.y, sigle: pt.sigle, vote: file.length ? file.shift() : null };
-        });
-        const totalSieges = sieges.length || 1;
-        const debutSieges = 1.45, finSieges = 4.35, dureePop = 0.34;
-        const aHemi = sortieDouce((t - 0.9) / 0.55);
-        if (aHemi > 0) {
-            c.save();
-            c.globalAlpha = aHemi;
-            // Arcs décoratifs très discrets derrière les sièges.
-            c.strokeStyle = pal.filet;
-            c.lineWidth = 2;
-            [236, 192, 148, 104, 60].forEach(ray => {
-                c.beginPath(); c.arc(cx, cy, ray * echelle, Math.PI, 2 * Math.PI, false); c.stroke();
-            });
-            sieges.forEach((sg, i) => {
-                const debut = debutSieges + (i / totalSieges) * (finSieges - debutSieges);
-                const p = borner((t - debut) / dureePop, 0, 1);
-                if (!sg.vote) {
-                    // Siège absent ou non votant : contour discret.
-                    c.save();
-                    c.globalAlpha = aHemi * 0.55;
-                    c.strokeStyle = pal.filet;
-                    c.lineWidth = 2.5;
-                    c.beginPath(); c.arc(sg.x, sg.y, baseR * 0.86, 0, Math.PI * 2); c.stroke();
-                    c.fillStyle = pal.absent; c.globalAlpha = aHemi * 0.38;
-                    c.beginPath(); c.arc(sg.x, sg.y, baseR * 0.55, 0, Math.PI * 2); c.fill();
-                    c.restore();
-                    return;
-                }
-                if (p <= 0) {
-                    // Emplacement vide avant que le vote n’arrive.
-                    c.save();
-                    c.globalAlpha = aHemi * 0.5;
-                    c.fillStyle = pal.absent;
-                    c.beginPath(); c.arc(sg.x, sg.y, baseR * 0.8, 0, Math.PI * 2); c.fill();
-                    c.restore();
-                    return;
-                }
-                const coul = sg.vote === 'pour' ? pal.votePour : sg.vote === 'contre' ? pal.voteContre : pal.voteAbst;
-                const echellePop = 0.35 + 0.65 * sortieRessort(p);
-                const pulseSec = (sg.sigle === 'SEC' && t >= 4.45 && t <= 5.0)
-                    ? 1 + 0.16 * Math.sin(((t - 4.45) / 0.55) * Math.PI)
-                    : 1;
-                c.save();
-                if (p < 1) {
-                    c.globalAlpha = aHemi * (1 - p) * 0.75;
-                    c.strokeStyle = coul;
-                    c.lineWidth = 3;
-                    c.beginPath(); c.arc(sg.x, sg.y, baseR * (1 + (1 - p) * 2.2), 0, Math.PI * 2); c.stroke();
-                    c.restore();
-                    c.save();
-                }
-                c.globalAlpha = aHemi;
-                c.fillStyle = coul;
-                c.beginPath(); c.arc(sg.x, sg.y, baseR * echellePop * pulseSec, 0, Math.PI * 2); c.fill();
-                if (sg.sigle === 'SEC') {
-                    c.strokeStyle = pal.fond;
-                    c.lineWidth = 2.6;
-                    c.beginPath(); c.arc(sg.x, sg.y, baseR * echellePop * pulseSec + 2.6, 0, Math.PI * 2); c.stroke();
-                }
-                c.restore();
-            });
-            // Onde de choc juste avant le verdict.
-            if (t >= 4.42 && t <= 4.95) {
-                const q = (t - 4.42) / 0.53;
-                c.save();
-                c.globalAlpha = (1 - q) * 0.45;
-                c.strokeStyle = pal.accent;
-                c.lineWidth = 4;
-                c.beginPath(); c.arc(cx, cy, 60 * echelle + q * 230, Math.PI, 2 * Math.PI, false); c.stroke();
-                c.restore();
-            }
-            c.restore();
-        }
-
-        // Compteurs : nombre de votes déjà « tombés ».
-        const compteur = { pour: 0, contre: 0, abstention: 0 };
-        const dernier = { pour: 0, contre: 0, abstention: 0 };
-        sieges.forEach((sg, i) => {
-            if (!sg.vote) return;
-            const debut = debutSieges + (i / totalSieges) * (finSieges - debutSieges);
-            const seuil = debut + dureePop * 0.45;
-            if (t >= seuil) {
-                compteur[sg.vote]++;
-                if (seuil > dernier[sg.vote]) dernier[sg.vote] = seuil;
-            }
-        });
-        const aStats = sortieDouce((t - 1.05) / 0.5);
-        if (aStats > 0) {
-            c.save();
-            c.globalAlpha = sortieDouce((t - 1.15) / 0.45);
-            c.fillStyle = pal.encre2;
-            c.font = police(600, 23, 'inter');
-            c.textAlign = 'center';
-            c.fillText(votants + ' votants sur ' + inscrits + ' inscrits', cx, 1008);
-            c.restore();
-            const yCarte = 1036, hCarte = 140, grille = 18;
-            const wCarte = (W - 2 * M - 2 * grille) / 3;
-            const cartes = [
-                { cle: 'pour', lib: 'POUR', coul: pal.votePour },
-                { cle: 'contre', lib: 'CONTRE', coul: pal.voteContre },
-                { cle: 'abstention', lib: 'ABSTENTION', coul: pal.voteAbst }
-            ];
-            cartes.forEach((ca, i) => {
-                const a = sortieDouce((t - 1.05 - i * 0.08) / 0.45);
-                if (a <= 0) return;
-                const x = M + i * (wCarte + grille);
-                const y = yCarte + (1 - a) * 22;
-                const n = compteur[ca.cle];
-                c.save();
-                c.globalAlpha = a;
-                c.fillStyle = pal.carte;
-                arrondi(c, x, y, wCarte, hCarte, 24); c.fill();
-                c.strokeStyle = pal.carteBord; c.lineWidth = 2;
-                arrondi(c, x, y, wCarte, hCarte, 24); c.stroke();
-                c.fillStyle = ca.coul;
-                c.beginPath(); c.arc(x + wCarte - 28, y + 28, 8, 0, Math.PI * 2); c.fill();
-                const rebond = n > 0 ? 1 + 0.1 * (1 - borner((t - dernier[ca.cle]) / 0.16, 0, 1)) : 1;
-                c.fillStyle = ca.coul;
-                c.font = police(900, 66 * rebond, 'mont');
-                c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-                c.fillText(String(n), x + 24, y + 84);
-                c.fillStyle = pal.encre2;
-                c.font = police(800, 20, 'mont');
-                c.fillText(ca.lib, x + 24, y + 120);
-                c.restore();
-            });
-        }
-
-        // ----- Verdict : le tampon s’abat au centre -----
-        const tVerdict = 4.86;
-        const pV = borner((t - tVerdict) / 0.3, 0, 1);
-        if (pV > 0) {
-            const coulV = adopte ? pal.votePour : pal.voteContre;
-            const qFlash = borner((t - tVerdict) / 0.34, 0, 1);
-            if (qFlash < 1) {
-                c.save();
-                c.globalAlpha = (1 - qFlash) * 0.14;
-                c.fillStyle = coulV;
-                c.fillRect(0, 0, W, H);
-                c.restore();
-            }
-            const echelleV = 1 + (1 - sortieDouce(pV)) * 1.15;
-            const rotV = (-5 + (1 - pV) * 9) * Math.PI / 180;
-            const cV = { x: W / 2, y: 1332, w: 632, h: 176, r: 28 };
-            c.save();
-            c.globalAlpha = borner((t - tVerdict) / 0.12, 0, 1);
-            c.translate(cV.x, cV.y);
-            c.rotate(rotV);
-            c.scale(echelleV, echelleV);
-            c.save();
-            c.shadowColor = 'rgba(0,0,0,0.20)';
-            c.shadowBlur = 34;
-            c.shadowOffsetY = 14;
-            c.fillStyle = pal.fond;
-            arrondi(c, -cV.w / 2, -cV.h / 2, cV.w, cV.h, cV.r); c.fill();
-            c.restore();
-            c.fillStyle = pal.fond;
-            arrondi(c, -cV.w / 2, -cV.h / 2, cV.w, cV.h, cV.r); c.fill();
-            c.strokeStyle = coulV;
-            c.lineWidth = 10;
-            arrondi(c, -cV.w / 2, -cV.h / 2, cV.w, cV.h, cV.r); c.stroke();
-            c.globalAlpha = 0.55;
-            c.lineWidth = 2.5;
-            arrondi(c, -cV.w / 2 + 15, -cV.h / 2 + 15, cV.w - 30, cV.h - 30, cV.r - 10); c.stroke();
-            c.globalAlpha = 1;
-            c.fillStyle = coulV;
-            c.font = police(900, 106, 'mont');
-            c.textAlign = 'center';
-            c.textBaseline = 'middle';
-            c.fillText(adopte ? 'ADOPTÉ' : 'REJETÉ', 0, 6);
-            c.restore();
-        }
-
-        // ----- Bandeau groupe SEC + majorité requise -----
-        const sec = s.sec || {};
-        const secPour = Number(sec.pour) || 0, secContre = Number(sec.contre) || 0, secAbst = Number(sec.abstention) || 0;
-        const secTotal = secPour + secContre + secAbst;
-        const aSec = sortieDouce((t - 5.35) / 0.5);
-        if (aSec > 0 && secTotal > 0) {
-            const bx = M, bw = W - 2 * M, bh = 104, by = 1468 + (1 - aSec) * 26;
-            c.save();
-            c.globalAlpha = aSec;
-            c.fillStyle = pal.secFond;
-            arrondi(c, bx, by, bw, bh, 24); c.fill();
-            c.fillStyle = pal.secAccent;
-            c.font = police(800, 19, 'inter');
-            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-            c.fillText('LE GROUPE SEC', bx + 28, by + 36);
-            const maj = sec.majorite || (secPour > secContre && secPour > secAbst ? 'pour' : secContre > secPour && secContre > secAbst ? 'contre' : secAbst > secPour && secAbst > secContre ? 'abstention' : null);
-            const majTxt = maj === 'pour' ? 'POUR' : maj === 'contre' ? 'CONTRE' : maj === 'abstention' ? 'ABSTENTION' : 'PARTAGÉ';
-            c.fillStyle = pal.secAccent;
-            c.font = police(700, 18, 'inter');
-            c.textAlign = 'right';
-            c.fillText('A VOTÉ', bx + bw - 28, by + 36);
-            c.font = police(900, 36, 'mont');
-            c.fillText(majTxt, bx + bw - 28, by + 80);
-            c.fillStyle = pal.secTxt;
-            c.textAlign = 'left';
-            const detail = secPour + ' pour · ' + secContre + ' contre · ' + secAbst + (secAbst > 1 ? ' abstentions' : ' abstention');
-            let taille = 29;
-            c.font = police(800, taille, 'mont');
-            const largeurDispo = bw - 56 - 330;
-            while (taille > 21 && c.measureText(detail).width > largeurDispo) { taille--; c.font = police(800, taille, 'mont'); }
-            c.fillText(detail, bx + 28, by + 80);
-            c.restore();
-        }
-        const aMaj = sortieDouce((t - 5.55) / 0.45);
-        if (aMaj > 0) {
-            c.save();
-            c.globalAlpha = aMaj;
-            c.fillStyle = pal.encre2;
-            c.font = police(600, 23, 'inter');
-            c.textAlign = 'center';
-            let txtMaj = exprimes + ' suffrage' + (exprimes > 1 ? 's' : '') + ' exprimé' + (exprimes > 1 ? 's' : '');
-            if (requis > 0) txtMaj += ' · majorité requise : ' + requis;
-            c.fillText(txtMaj, W / 2, 1640);
-            c.restore();
-        }
-
-        // ----- Pied de page -----
-        const aPied = sortieDouce((t - 5.7) / 0.45);
-        if (aPied > 0) {
-            c.save();
-            c.globalAlpha = aPied;
-            c.strokeStyle = pal.filet; c.lineWidth = 2;
-            c.beginPath(); c.moveTo(M, 1770); c.lineTo(W - M, 1770); c.stroke();
-            c.fillStyle = pal.encre; c.font = police(800, 27, 'mont');
-            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-            c.fillText('fse.my.to/studio', M, 1814);
-            c.fillStyle = pal.pied; c.font = police(500, 20, 'inter');
-            c.textAlign = 'right';
-            c.fillText('Données publiques · L’Hémicycle', W - M, 1814);
-            c.textAlign = 'left';
-            c.restore();
-        }
-
-        // Légende pour « Copier le texte » et le partage.
-        const detailSec = secTotal > 0
-            ? 'Groupe SEC : ' + secPour + ' pour, ' + secContre + ' contre, ' + secAbst + (secAbst > 1 ? ' abstentions' : ' abstention')
-            : '';
-        majLegende([
-            (adopte ? 'Adopté' : 'Rejeté') + ' : ' + infos.titre + ' (' + A.dateFr(s.jour) + ')',
-            'Pour ' + r.pour + ' · Contre ' + r.contre + ' · Abstention ' + r.abstentions,
-            detailSec,
-            'fse.my.to/studio'
-        ].filter(Boolean).join(String.fromCharCode(10)));
-        return true;
     }
 
     let legendeCourante = '';
@@ -1831,10 +1341,23 @@
         if (!m) return null;
         return m.scrutinParId.get(Number(etat.voteId)) || m.scrutins[0] || null;
     }
+    function identifiantScrutin(s) {
+        if (!s) return '';
+        const type = s.type || 'texte';
+        const mm = /n°\s*([0-9A-Za-z-]+)/i.exec(s.titre || '');
+        const num = type === 'amendement' && mm ? mm[1] : (s.texte && s.texte.numero ? s.texte.numero : (s.jour || s.id));
+        const base = String(num || s.id || 'scrutin').replace(/[^0-9A-Za-z_-]+/g, '-');
+        return (type === 'amendement' ? 'amendement-' : type === 'motion' ? 'motion-' : '') + base;
+    }
     function nomClipBase() {
         const s = scrutinClip();
         if (!s) return 'fse-clip';
         return 'fse-clip-' + (identifiantScrutin(s) || s.id);
+    }
+    function moteurClipPret() {
+        if (Clip) return true;
+        afficherMessage('Le moteur du clip n’a pas pu se charger. Recharge la page pour réessayer.', true);
+        return false;
     }
     function poidsLisible(octets) {
         if (octets >= 1024 * 1024) return (octets / 1024 / 1024).toFixed(1).replace('.', ',') + ' Mo';
@@ -1869,52 +1392,65 @@
         ctx.restore();
         etat.clip.temps = t;
     }
-    function majActionsClip() {
+    function resultatClipVisible() {
+        const cl = etat.clip;
+        return etat.modele === 'clip' && !!cl.resultat && !!cl.blob && !cl.enregistrement;
+    }
+    // Un seul endroit calcule l’état de tous les boutons et de l’aperçu du clip.
+    function majControlesClip() {
         const estClip = etat.modele === 'clip';
+        const cl = etat.clip;
+        const occupe = !!cl.enregistrement;
+        const resultat = resultatClipVisible();
+        const attenteClip = estClip && !cl.blob;
+
         if (actionsClip) actionsClip.hidden = !estClip;
-        if (btnCopierImage) btnCopierImage.hidden = estClip;
-        if (btnTelecharger) btnTelecharger.textContent = estClip ? 'Télécharger l’affiche finale (PNG)' : 'Télécharger l’affiche (PNG)';
+        if (btnCopierImage) { btnCopierImage.hidden = estClip; btnCopierImage.disabled = occupe; }
+        if (btnTelecharger) {
+            btnTelecharger.textContent = estClip ? 'Télécharger l’affiche finale (PNG)' : 'Télécharger l’affiche (PNG)';
+            btnTelecharger.disabled = occupe;
+        }
+        if (btnCopier) btnCopier.disabled = occupe;
         if (btnPartager) {
-            const attente = estClip && !etat.clip.blob;
-            btnPartager.disabled = attente || etat.clip.enregistrement;
-            btnPartager.title = attente ? 'Crée d’abord le clip avec « Créer le clip »' : '';
+            btnPartager.disabled = occupe || attenteClip;
+            btnPartager.title = attenteClip ? 'Crée d’abord le clip avec « Créer le clip »' : '';
         }
-        if (btnClipTelecharger) btnClipTelecharger.hidden = !(estClip && !!etat.clip.blob);
-        if (canvas) canvas.classList.toggle('studio-canvas-clip', estClip);
-    }
-    function reinitialiserBoutonsClip() {
+        if (btnClipTelecharger) {
+            btnClipTelecharger.hidden = !(estClip && !!cl.blob);
+            btnClipTelecharger.disabled = occupe;
+            btnClipTelecharger.classList.toggle('primaire', estClip && !!cl.blob);
+            btnClipTelecharger.classList.toggle('discret', !(estClip && !!cl.blob));
+        }
         if (btnClipEnregistrer) {
-            btnClipEnregistrer.textContent = 'Créer le clip';
-            btnClipEnregistrer.classList.add('primaire');
-            btnClipEnregistrer.classList.remove('discret');
-            btnClipEnregistrer.disabled = false;
+            btnClipEnregistrer.disabled = occupe;
+            btnClipEnregistrer.textContent = occupe ? 'Création en cours…' : (estClip && cl.blob ? 'Refaire le clip' : 'Créer le clip');
+            btnClipEnregistrer.classList.toggle('primaire', !(estClip && cl.blob) || occupe);
+            btnClipEnregistrer.classList.toggle('discret', estClip && !!cl.blob && !occupe);
         }
-        if (btnClipTelecharger) { btnClipTelecharger.hidden = true; btnClipTelecharger.disabled = false; }
-        if (btnClipJouer) { btnClipJouer.textContent = 'Lire l’aperçu'; btnClipJouer.disabled = false; }
-        if (infoClip) infoClip.textContent = '';
-    }
-    function verrouillerStudioClip(oui) {
-        document.querySelectorAll('.studio-modele').forEach(b => { b.disabled = !!oui; });
-        if (selectTheme) selectTheme.disabled = !!oui;
+        if (btnClipJouer) {
+            btnClipJouer.disabled = occupe;
+            btnClipJouer.textContent = cl.lecture ? 'Arrêter l’aperçu' : ((cl.temps || 0) > 0.05 ? 'Rejouer l’aperçu' : 'Lire l’aperçu');
+        }
+        document.querySelectorAll('.studio-modele').forEach(b => { b.disabled = occupe; });
+        if (selectTheme) selectTheme.disabled = occupe;
         const selVote = document.getElementById('studio-vote-clip');
-        if (selVote) selVote.disabled = !!oui;
-        [btnTelecharger, btnCopier, btnCopierImage, btnClipJouer, btnClipEnregistrer, btnClipTelecharger].forEach(b => { if (b) b.disabled = !!oui; });
-        if (btnPartager) btnPartager.disabled = !!oui;
-        if (!oui) majActionsClip();
+        if (selVote) selVote.disabled = occupe;
+        if (canvas) {
+            canvas.classList.toggle('studio-canvas-clip', estClip);
+            canvas.hidden = resultat;
+        }
+        if (videoClip) videoClip.hidden = !resultat;
+        if (zoneResultatClip) zoneResultatClip.hidden = !resultat;
+        if (infoClip) infoClip.textContent = cl.blob ? 'Clip prêt : ' + DUREE_CLIP + ' s · 1080 × 1920 px · ' + poidsLisible(cl.blob.size) : '';
     }
     function mouvementReduit() {
         try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
-    }
-    function majBoutonApercuClip() {
-        const cl = etat.clip;
-        if (!btnClipJouer || cl.enregistrement) return;
-        btnClipJouer.textContent = cl.lecture ? 'Arrêter l’aperçu' : ((cl.temps || 0) > 0.05 ? 'Rejouer l’aperçu' : 'Lire l’aperçu');
     }
     function arreterApercuClip() {
         const cl = etat.clip;
         if (cl.raf) { cancelAnimationFrame(cl.raf); cl.raf = 0; }
         cl.lecture = false;
-        majBoutonApercuClip();
+        majControlesClip();
     }
     function invaliderClip() {
         const cl = etat.clip;
@@ -1932,23 +1468,19 @@
             } catch (e) {}
             cl.url = null;
         }
-        cl.blob = null; cl.morceaux = []; cl.mime = ''; cl.temps = 0; cl.lecture = false;
-        if (zoneResultatClip) zoneResultatClip.hidden = true;
-        if (videoClip) videoClip.hidden = true;
-        if (canvas) canvas.hidden = false;
-        reinitialiserBoutonsClip();
-        majActionsClip();
+        cl.blob = null; cl.morceaux = []; cl.mime = ''; cl.temps = 0; cl.lecture = false; cl.resultat = false;
+        majControlesClip();
     }
     function lancerApercuClip() {
         if (!etat.donnees || etat.modele !== 'clip' || etat.clip.enregistrement) return;
+        if (!moteurClipPret()) return;
         arreterApercuClip();
-        if (canvas) canvas.hidden = false;
-        if (zoneResultatClip) zoneResultatClip.hidden = true;
         const cl = etat.clip;
         cl.lecture = true;
         cl.debut = performance.now();
         cl.temps = 0;
-        if (btnClipJouer) btnClipJouer.textContent = 'Arrêter l’aperçu';
+        cl.resultat = false;
+        majControlesClip();
         const pal = PALETTES[etat.theme] || PALETTES.clair;
         const etape = maintenant => {
             if (!cl.lecture || etat.modele !== 'clip' || cl.enregistrement) return;
@@ -1957,12 +1489,8 @@
             if (t < DUREE_CLIP) {
                 cl.raf = requestAnimationFrame(etape);
             } else {
-                cl.raf = 0; cl.lecture = false;
-                majBoutonApercuClip();
-                if (videoClip && cl.blob) {
-                    if (zoneResultatClip) zoneResultatClip.hidden = false;
-                    if (canvas) canvas.hidden = true;
-                }
+                cl.raf = 0; cl.lecture = false; cl.resultat = !!cl.blob;
+                majControlesClip();
             }
         };
         cl.raf = requestAnimationFrame(etape);
@@ -1970,10 +1498,10 @@
     // Lance l’aperçu automatiquement, sauf si l’utilisateur préfère réduire les animations.
     function apercuAutoClip() {
         if (!etat.donnees || etat.modele !== 'clip' || etat.clip.enregistrement) return;
+        if (!moteurClipPret()) return;
         if (mouvementReduit()) {
             etat.clip.temps = DUREE_CLIP;
             rendre();
-            majBoutonApercuClip();
             return;
         }
         lancerApercuClip();
@@ -1988,10 +1516,9 @@
             cl.recorder = null;
         }
         cl.enregistrement = false;
+        cl.resultat = false;
         cl.morceaux = [];
-        verrouillerStudioClip(false);
-        reinitialiserBoutonsClip();
-        majActionsClip();
+        majControlesClip();
         afficherMessage(message, true);
     }
     function finaliserClip() {
@@ -2004,10 +1531,9 @@
         if (cl.flux) { try { cl.flux.getTracks().forEach(tr => tr.stop()); } catch (e) {} cl.flux = null; }
         cl.recorder = null;
         cl.enregistrement = false;
-        verrouillerStudioClip(false);
+        cl.resultat = false;
         if (!morceaux.length) {
-            reinitialiserBoutonsClip();
-            majActionsClip();
+            majControlesClip();
             afficherMessage('L’enregistrement n’a rien produit. Réessaie ou télécharge l’affiche finale en PNG.', true);
             return;
         }
@@ -2016,6 +1542,7 @@
         cl.blob = blob;
         cl.mime = type;
         cl.url = URL.createObjectURL(blob);
+        cl.resultat = true;
         // Affiche de fin en poster : la vidéo montre le verdict avant même la lecture.
         let poster = '';
         try { poster = canvas.toDataURL('image/jpeg', 0.86); } catch (e) {}
@@ -2023,32 +1550,17 @@
             if (poster) videoClip.poster = poster;
             videoClip.setAttribute('aria-label', 'Clip vidéo prêt : ' + (legendeCourante ? legendeCourante.split(String.fromCharCode(10)).slice(0, 2).join(' ; ') : 'scrutin FSE'));
             videoClip.src = cl.url;
-            videoClip.hidden = false;
             try { videoClip.load(); } catch (e) {}
         }
-        if (canvas) canvas.hidden = true;
-        if (zoneResultatClip) zoneResultatClip.hidden = false;
+        majControlesClip();
         if (videoClip) { try { videoClip.focus(); } catch (e) {} }
-        if (btnClipTelecharger) {
-            btnClipTelecharger.hidden = false;
-            btnClipTelecharger.classList.add('primaire');
-            btnClipTelecharger.classList.remove('discret');
-        }
-        if (btnClipEnregistrer) {
-            btnClipEnregistrer.textContent = 'Refaire le clip';
-            btnClipEnregistrer.classList.remove('primaire');
-            btnClipEnregistrer.classList.add('discret');
-            btnClipEnregistrer.disabled = false;
-        }
-        if (btnClipJouer) { btnClipJouer.disabled = false; majBoutonApercuClip(); }
-        if (infoClip) infoClip.textContent = 'Clip prêt : ' + DUREE_CLIP + ' s · 1080 × 1920 px · ' + poidsLisible(blob.size);
-        majActionsClip();
         afficherMessage('Clip prêt ! Télécharge-le ou partage-le.');
     }
     function enregistrerClip() {
         if (!pretAction() || etat.modele !== 'clip') return;
         const cl = etat.clip;
         if (cl.enregistrement) return;
+        if (!moteurClipPret()) return;
         if (!supportEnregistrementClip()) {
             afficherMessage('Ton navigateur ne peut pas enregistrer de vidéo. Tu peux télécharger l’affiche finale en PNG.', true);
             return;
@@ -2056,10 +1568,7 @@
         invaliderClip();
         const pal = PALETTES[etat.theme] || PALETTES.clair;
         cl.enregistrement = true;
-        verrouillerStudioClip(true);
-        if (canvas) canvas.hidden = false;
-        if (zoneResultatClip) zoneResultatClip.hidden = true;
-        if (btnClipEnregistrer) btnClipEnregistrer.textContent = 'Création en cours…';
+        majControlesClip();
         dessinerFrameClip(0, pal);
         afficherMessage('Création du clip en cours… garde cet onglet ouvert (' + DUREE_CLIP + ' secondes).');
         const mime = choisirTypeClip();
@@ -2078,9 +1587,7 @@
             cl.enregistrement = false;
             cl.recorder = null;
             cl.flux = null;
-            verrouillerStudioClip(false);
-            reinitialiserBoutonsClip();
-            majActionsClip();
+            majControlesClip();
             afficherMessage('Impossible de démarrer l’enregistrement dans ce navigateur. Télécharge l’affiche finale en PNG.', true);
             return;
         }
@@ -2096,9 +1603,7 @@
             cl.enregistrement = false;
             cl.recorder = null;
             cl.flux = null;
-            verrouillerStudioClip(false);
-            reinitialiserBoutonsClip();
-            majActionsClip();
+            majControlesClip();
             afficherMessage('Impossible de démarrer l’enregistrement. Télécharge l’affiche finale en PNG.', true);
             return;
         }
@@ -2176,7 +1681,7 @@
         else if (etat.modele === 'clip') ok = dessinerClip(ctx, pal, etat.clip.temps || 0);
         ctx.restore();
         majAideFormat();
-        majActionsClip();
+        majControlesClip();
         if (ok) {
             const resume = etat.modele === 'vote' ? 'Résultat d’un vote'
                 : etat.modele === 'depute' ? 'Carte de député'
