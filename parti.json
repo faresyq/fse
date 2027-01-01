@@ -14,14 +14,14 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1015,
+      "adherents": 1014,
       "couleur": "#ffce08",
       "nous": false
     },
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 949,
+      "adherents": 948,
       "couleur": "#161556",
       "nous": false
     },
@@ -49,21 +49,21 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 497,
+      "adherents": 498,
       "couleur": "#00a1fe",
       "nous": false
     },
     {
       "sigle": "RD",
       "nom": "Renouveau Démocrates",
-      "adherents": 316,
+      "adherents": 315,
       "couleur": "#ff6400",
       "nous": false
     },
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 209,
+      "adherents": 208,
       "couleur": "#380363",
       "nous": false
     }
@@ -180,7 +180,7 @@
   ],
   "congres": {
     "poste": "Premier secrétaire",
-    "statut": "candidatures",
+    "statut": "campagne",
     "candidaturesFin": "2027-01-01",
     "vote": "2027-01-03",
     "candidats": [
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T22:58:15.984Z"
+  "genere": "2027-01-01T23:34:36.660Z"
 }
