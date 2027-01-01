@@ -63,7 +63,7 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 210,
+      "adherents": 209,
       "couleur": "#380363",
       "nous": false
     }
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T21:16:59.070Z"
+  "genere": "2027-01-01T21:52:57.454Z"
 }
