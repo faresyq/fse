@@ -28,7 +28,7 @@
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 799,
+      "adherents": 800,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T08:33:58.964Z"
+  "genere": "2027-01-01T10:16:50.754Z"
 }
