@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1015,
+      "adherents": 1014,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -49,7 +49,7 @@
     {
       "sigle": "LRH",
       "nom": "La République Humaniste",
-      "adherents": 496,
+      "adherents": 497,
       "couleur": "#00a1fe",
       "nous": false
     },
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T13:27:10.639Z"
+  "genere": "2027-01-01T14:18:51.994Z"
 }
