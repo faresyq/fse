@@ -14,7 +14,7 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1015,
+      "adherents": 1012,
       "couleur": "#ffce08",
       "nous": false
     },
@@ -35,7 +35,7 @@
     {
       "sigle": "FR",
       "nom": "Forces Républicaines",
-      "adherents": 628,
+      "adherents": 629,
       "couleur": "#021a70",
       "nous": false
     },
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T17:24:37.544Z"
+  "genere": "2027-01-01T17:56:49.366Z"
 }
