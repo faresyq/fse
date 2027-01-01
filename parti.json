@@ -2,7 +2,7 @@
   "source": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
   "nom": "Fédération Socialiste et Ecologiste",
   "sigle": "FSE",
-  "adherents": 612,
+  "adherents": 611,
   "deputes": 7,
   "page": "https://parti.hemicycle.org/partis/federation-socialiste-et-ecologiste",
   "statuts": {
@@ -21,7 +21,7 @@
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 949,
+      "adherents": 948,
       "couleur": "#161556",
       "nous": false
     },
@@ -42,7 +42,7 @@
     {
       "sigle": "FSE",
       "nom": "Fédération Socialiste et Ecologiste",
-      "adherents": 612,
+      "adherents": 611,
       "couleur": "#ff3549",
       "nous": true
     },
@@ -63,7 +63,7 @@
     {
       "sigle": "UM",
       "nom": "Union Monarchiste",
-      "adherents": 208,
+      "adherents": 210,
       "couleur": "#380363",
       "nous": false
     }
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T20:40:08.484Z"
+  "genere": "2027-01-01T21:16:59.070Z"
 }
