@@ -14,21 +14,21 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1016,
+      "adherents": 1015,
       "couleur": "#ffce08",
       "nous": false
     },
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 950,
+      "adherents": 949,
       "couleur": "#161556",
       "nous": false
     },
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 799,
+      "adherents": 800,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -56,7 +56,7 @@
     {
       "sigle": "RD",
       "nom": "Renouveau Démocrates",
-      "adherents": 315,
+      "adherents": 316,
       "couleur": "#ff6400",
       "nous": false
     },
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T22:23:49.660Z"
+  "genere": "2027-01-01T22:58:15.984Z"
 }
