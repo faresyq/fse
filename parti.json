@@ -14,21 +14,21 @@
     {
       "sigle": "IND",
       "nom": "Indépendants",
-      "adherents": 1014,
+      "adherents": 1015,
       "couleur": "#ffce08",
       "nous": false
     },
     {
       "sigle": "IN",
       "nom": "Identité Nationale",
-      "adherents": 948,
+      "adherents": 949,
       "couleur": "#161556",
       "nous": false
     },
     {
       "sigle": "FC",
       "nom": "Le Front Communard",
-      "adherents": 800,
+      "adherents": 799,
       "couleur": "#b4061a",
       "nous": false
     },
@@ -189,5 +189,5 @@
       "Lay"
     ]
   },
-  "genere": "2027-01-01T23:34:36.660Z"
+  "genere": "2027-01-02T00:07:34.211Z"
 }
